@@ -71,7 +71,7 @@ const CustomerReservation = () => {
 
   const loadStore = async () => {
     const { data } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, name, address, contact_number, logo_url, catalog_primary_color")
       .eq("slug", storeSlug!)
       .eq("status", "active")
@@ -93,7 +93,7 @@ const CustomerReservation = () => {
 
     // Get all tables that can fit the party
     const { data: allTables } = await supabase
-      .from("salezy_store_tables")
+      .from("medico_store_tables")
       .select("id, table_number, capacity, section")
       .eq("store_id", store.id)
       .gte("capacity", size)
@@ -106,7 +106,7 @@ const CustomerReservation = () => {
 
     // Get reservations for that date/time to exclude occupied tables
     const { data: existingReservations } = await supabase
-      .from("salezy_table_reservations")
+      .from("medico_table_reservations")
       .select("table_id, reservation_time, duration_minutes")
       .eq("store_id", store.id)
       .eq("reservation_date", dateStr)
@@ -148,7 +148,7 @@ const CustomerReservation = () => {
     const bestTable = availableTables[0];
     const dateStr = format(date, "yyyy-MM-dd");
 
-    const { error } = await supabase.from("salezy_table_reservations").insert({
+    const { error } = await supabase.from("medico_table_reservations").insert({
       store_id: store!.id,
       table_id: bestTable.id,
       customer_name: name.trim(),

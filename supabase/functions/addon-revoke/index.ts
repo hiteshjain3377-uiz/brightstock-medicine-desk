@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     const admin = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
 
     const { data: conn } = await admin
-      .from("salezy_store_addon_connections")
+      .from("medico_store_addon_connections")
       .select("id, status")
       .eq("store_id", store_id)
       .eq("software_id", software_id)
@@ -29,13 +29,13 @@ Deno.serve(async (req) => {
 
     if (!conn) return jsonResponse({ revoked: false, message: "No active connection found" });
 
-    await admin.from("salezy_store_addon_connections")
+    await admin.from("medico_store_addon_connections")
       .update({ status: "revoked", revoked_at: new Date().toISOString() })
       .eq("id", conn.id);
 
     // Update add-on's Supabase
     const { data: software } = await admin
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .select("addon_supabase_url, addon_supabase_anon_key, webhook_enabled, webhook_endpoint")
       .eq("id", software_id)
       .maybeSingle();

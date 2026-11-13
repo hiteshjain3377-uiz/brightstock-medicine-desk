@@ -196,12 +196,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const fetchData = async () => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
-      cq(ck(storeId, "inv:categories"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date, created_at").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
-      cq(ck(storeId, "inv:item_names"), () => supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:categories"), () => supabase.from("medico_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("medico_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date, created_at").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:item_names"), () => supabase.from("medico_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
-    const { data: vars } = await cq(ck(storeId, "inv:variants"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).order("display_order"), { fresh: true });
+    const { data: vars } = await cq(ck(storeId, "inv:variants"), () => supabase.from("medico_item_variants").select("*").eq("store_id", storeId).order("display_order"), { fresh: true });
     const grouped: Record<string, StockVariant[]> = {};
     ((vars || []) as any[]).forEach(v => { (grouped[v.catalog_item_id] ||= []).push(v); });
     setVariantsByItem(grouped);
@@ -215,12 +215,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
     const batchRows: Record<string, unknown> = {};
     try {
-      const { data: ex, error: exErr } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
-      const { data: bx, error: bxErr } = await (supabase.from("salezy_catalog_items") as any).select("id, medicine_batches").eq("store_id", storeId).not("stock", "is", null);
+      const { data: ex, error: exErr } = await (supabase.from("medico_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
+      const { data: bx, error: bxErr } = await (supabase.from("medico_catalog_items") as any).select("id, medicine_batches").eq("store_id", storeId).not("stock", "is", null);
       if (!bxErr) (bx || []).forEach((r: any) => { batchRows[r.id] = r.medicine_batches; });
       if (!exErr) (ex || []).forEach((r: any) => { extras[r.id] = r; });
       else {
-        const { data: ex2 } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
+        const { data: ex2 } = await (supabase.from("medico_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
         (ex2 || []).forEach((r: any) => { extras[r.id] = r; });
       }
     } catch { /* column not available yet */ }
@@ -276,7 +276,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Category name is required", variant: "destructive" });
       return;
     }
-    const { data, error } = await supabase.from("salezy_catalog_categories")
+    const { data, error } = await supabase.from("medico_catalog_categories")
       .insert({ store_id: storeId, name: newCategoryName.trim(), description: newCategoryDesc.trim() || null, display_order: categories.length })
       .select().single();
     if (error) {
@@ -292,13 +292,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const handleToggleAvailable = async (itemId: string, available: boolean) => {
-    await supabase.from("salezy_catalog_items").update({ is_available: available }).eq("id", itemId);
+    await supabase.from("medico_catalog_items").update({ is_available: available }).eq("id", itemId);
     fetchData();
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from("salezy_catalog_items").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("medico_catalog_items").delete().eq("id", deleteTarget.id);
     if (error) {
       toast({ title: "Failed to delete item", variant: "destructive" });
     } else {
@@ -325,7 +325,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     if (!savedName) return;
     const request = (nameLookups.current[String(key)] || 0) + 1;
     nameLookups.current[String(key)] = request;
-    const { data, error } = await cq(ck(storeId, "inv:medicine_previous", savedName), () => supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).eq("name", savedName).order("created_at", { ascending: false }).limit(1).maybeSingle(), { fresh: true });
+    const { data, error } = await cq(ck(storeId, "inv:medicine_previous", savedName), () => supabase.from("medico_catalog_items").select("*").eq("store_id", storeId).eq("name", savedName).order("created_at", { ascending: false }).limit(1).maybeSingle(), { fresh: true });
     if (error || !data || nameLookups.current[String(key)] !== request) return;
     const patch = previousMedicineDetails(data as Record<string, unknown>);
     const apply = (form: ItemForm) => medicineNameKey(form.name) === medicineNameKey(name) ? { ...form, ...patch } : form;
@@ -434,8 +434,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const saveCatalogRow = async (payload: Record<string, unknown>, editId?: string) => {
     const run = () => editId
-      ? supabase.from("salezy_catalog_items").update(payload as never).eq("id", editId).select("id").maybeSingle()
-      : supabase.from("salezy_catalog_items").insert(payload as never).select("id").maybeSingle();
+      ? supabase.from("medico_catalog_items").update(payload as never).eq("id", editId).select("id").maybeSingle()
+      : supabase.from("medico_catalog_items").insert(payload as never).select("id").maybeSingle();
     let res: any = await run();
     for (let i = 0; i < 10 && res.error; i++) {
       const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
@@ -520,7 +520,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       return;
     }
     if (entries.some(e => e.rows.some(r => r.use_item_dates === false))) {
-      const { error } = await supabase.from("salezy_item_variants").select("manufacture_date, expiry_date, use_item_dates" as never).eq("store_id", storeId).limit(1);
+      const { error } = await supabase.from("medico_item_variants").select("manufacture_date, expiry_date, use_item_dates" as never).eq("store_id", storeId).limit(1);
       if (error) {
         toast({ title: "Variant dates could not be saved", description: "The connected store must support variant dates. Your entries are still here; retry after the store update or connection is restored.", variant: "destructive" });
         return;
@@ -533,7 +533,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       if (defaultName) {
         let categoryId = resolvedCategories.get(defaultName) ?? categories.find(c => c.name.trim().toLowerCase() === defaultName.toLowerCase())?.id;
         if (!categoryId) {
-          const { data, error } = await supabase.from("salezy_catalog_categories")
+          const { data, error } = await supabase.from("medico_catalog_categories")
             .insert({ store_id: storeId, name: defaultName, display_order: categories.length + resolvedCategories.size })
             .select("id, name").single();
           if (error || !data) {
@@ -689,7 +689,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       manufacture_date: v.manufacture_date || "", expiry_date: v.expiry_date || "", use_item_dates: v.use_item_dates !== false,
     })));
     setAddDialogOpen(true);
-    const { data } = await cq(ck(storeId, "inv:item", item.id), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
+    const { data } = await cq(ck(storeId, "inv:item", item.id), () => supabase.from("medico_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
     if (data) {
       const d = data as any;
       setFormData(f => ({
@@ -887,7 +887,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         let category = categoryByName.get(categoryKey);
 
         if (!category) {
-          const { data: newCat, error: catError } = await supabase.from("salezy_catalog_categories")
+          const { data: newCat, error: catError } = await supabase.from("medico_catalog_categories")
             .insert({ store_id: storeId, name: validRow.categoryName, display_order: localCategories.length })
             .select().single();
           if (catError) continue;
@@ -897,7 +897,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           categoriesCreated++;
         }
 
-        const { error: itemError } = await supabase.from("salezy_catalog_items").insert({
+        const { error: itemError } = await supabase.from("medico_catalog_items").insert({
           store_id: storeId,
           category_id: category.id,
           name: validRow.itemName,

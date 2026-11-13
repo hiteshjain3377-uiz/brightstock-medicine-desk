@@ -8,7 +8,7 @@ import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
  * Token Display Board — full-screen "Now Serving" board for TV / secondary screen.
  *
  * Route: /token-display?store=<storeId>
- * Realtime: subscribes to salezy_orders changes for the store.
+ * Realtime: subscribes to medico_orders changes for the store.
  */
 const formatToken = (n: number | null | undefined) =>
   n == null ? "" : `T-${String(n).padStart(3, "0")}`;
@@ -32,14 +32,14 @@ const TokenDisplay = () => {
     today.setHours(0, 0, 0, 0);
 
     const { data: store } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("name")
       .eq("id", storeId)
       .maybeSingle();
     if (store) setStoreName(store.name);
 
     const { data } = await supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("id, token_number, order_number, status")
       .eq("store_id", storeId)
       .in("status", ["preparing", "ready"])
@@ -63,7 +63,7 @@ const TokenDisplay = () => {
       .channel(`token-display-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "salezy_orders", filter: `store_id=eq.${storeId}` },
+        { event: "*", schema: "public", table: "medico_orders", filter: `store_id=eq.${storeId}` },
         () => fetchAll()
       )
       .subscribe();

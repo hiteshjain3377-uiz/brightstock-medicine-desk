@@ -150,7 +150,7 @@ const StampCardAnimation = ({
 
       try {
         const { data: settings } = await supabase
-          .from("salezy_stamp_settings")
+          .from("medico_stamp_settings")
           .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, min_order_value")
           .eq("store_id", storeId)
           .maybeSingle();
@@ -177,7 +177,7 @@ const StampCardAnimation = ({
         // stamp count; the realtime subscription below will animate the
         // increment as soon as the admin accepts the order.
         const { data: existing } = await supabase
-          .from("salezy_customer_stamps")
+          .from("medico_customer_stamps")
           .select("stamps")
           .eq("store_id", storeId)
           .eq("customer_phone", customerPhone)
@@ -234,12 +234,12 @@ const StampCardAnimation = ({
       if (cancelled) return;
       const [{ data: settings }, { data: latest }] = await Promise.all([
         supabase
-          .from("salezy_stamp_settings")
+          .from("medico_stamp_settings")
           .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
           .eq("store_id", storeId)
           .maybeSingle(),
         supabase
-          .from("salezy_customer_stamps")
+          .from("medico_customer_stamps")
           .select("stamps")
           .eq("store_id", storeId)
           .eq("customer_phone", customerPhone)
@@ -358,7 +358,7 @@ const StampCardAnimation = ({
         {
           event: "*",
           schema: "public",
-          table: "salezy_customer_stamps",
+          table: "medico_customer_stamps",
           filter: `store_id=eq.${storeId}`,
         },
         async (payload) => {

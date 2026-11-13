@@ -135,7 +135,7 @@ const SubscriptionManagement = () => {
 
   const fetchActiveAddons = async (storeId: string) => {
     const { data } = await supabase
-      .from("salezy_store_addon_subscriptions" as any)
+      .from("medico_store_addon_subscriptions" as any)
       .select("id, addon_key, end_date, payment_status")
       .eq("store_id", storeId)
       .eq("payment_status", "completed")
@@ -146,7 +146,7 @@ const SubscriptionManagement = () => {
   const handleRevokeAddon = async (id: string) => {
     setRevokingAddonId(id);
     const { error } = await supabase
-      .from("salezy_store_addon_subscriptions" as any)
+      .from("medico_store_addon_subscriptions" as any)
       .update({ end_date: new Date().toISOString(), payment_status: "revoked" })
       .eq("id", id);
     setRevokingAddonId(null);
@@ -163,7 +163,7 @@ const SubscriptionManagement = () => {
     // row per addon_key so price edits in HeadAdmin → Add-ons reflect here
     // immediately (and any stale duplicate rows are ignored).
     const { data } = await supabase
-      .from("salezy_addon_plans" as any)
+      .from("medico_addon_plans" as any)
       .select("id, addon_key, duration_months, price, is_active, updated_at")
       .eq("is_active", true)
       .eq("duration_months", 12)
@@ -195,7 +195,7 @@ const SubscriptionManagement = () => {
         payment_status: "completed",
       };
     });
-    const { error } = await supabase.from("salezy_store_addon_subscriptions" as any).insert(rows);
+    const { error } = await supabase.from("medico_store_addon_subscriptions" as any).insert(rows);
     setAssigningAddon(false);
     if (error) {
       toast({ title: "Error assigning add-ons", description: error.message, variant: "destructive" });
@@ -215,11 +215,11 @@ const SubscriptionManagement = () => {
       { data: subsData },
     ] = await Promise.all([
       supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name, owner_name, email, created_at")
         .order("created_at", { ascending: false }),
       supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("*")
         .order("created_at", { ascending: false }),
     ]);
@@ -300,7 +300,7 @@ const SubscriptionManagement = () => {
       const isLocalPlan = plan.id.startsWith("local_");
 
       const { data: newSubscription, error } = await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .insert({
           store_id: selectedStore.id,
           plan_type: getStorageSafePlanType(plan.id),
@@ -323,7 +323,7 @@ const SubscriptionManagement = () => {
       }
 
       await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ status: "active" })
         .eq("id", selectedStore.id);
 
@@ -369,7 +369,7 @@ const SubscriptionManagement = () => {
     if (!currentSub) return;
 
     const { data: updatedSubscription, error } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .update({ 
         plan_type: plan.id, 
         amount: plan.price,
@@ -394,7 +394,7 @@ const SubscriptionManagement = () => {
 
   const handleRemoveSubscription = async (storeId: string, storeName: string) => {
     const { data: cancelledSubscriptions, error: subError } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .update({ end_date: new Date().toISOString(), payment_status: "cancelled" })
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid", "pending"])
@@ -406,7 +406,7 @@ const SubscriptionManagement = () => {
     }
 
     const { error: storeError } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ status: "frozen" })
       .eq("id", storeId);
 
@@ -433,7 +433,7 @@ const SubscriptionManagement = () => {
     const endDate = addMonths(startDate, plan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .insert({
         store_id: storeId,
         plan_type: plan.id,
@@ -455,7 +455,7 @@ const SubscriptionManagement = () => {
     }
 
     await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ status: "active" })
       .eq("id", storeId);
 

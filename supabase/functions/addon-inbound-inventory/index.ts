@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
 
     const inboundHash = await sha256Hex(rawKey);
     const { data: conn, error: cErr } = await admin
-      .from("salezy_installed_addons")
+      .from("medico_installed_addons")
       .select("id, store_id, inbound_permissions, status")
       .eq("inbound_key_hash", inboundHash)
       .maybeSingle();
@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     // Tombstone path: delete only rows that originated from this expense_id.
     if (tombstone) {
       const { data: deleted, error: delErr } = await admin
-        .from("salezy_catalog_items")
+        .from("medico_catalog_items")
         .delete()
         .eq("store_id", storeId)
         .eq("expense_id", expense_id)
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
       if (delErr) return json({ error: delErr.message }, 500);
 
       await admin
-        .from("salezy_installed_addons")
+        .from("medico_installed_addons")
         .update({ inbound_last_used_at: new Date().toISOString() })
         .eq("id", conn.id);
       return json({ ok: true, reverted: deleted?.length ?? 0 });
@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
     let categoryId: string | null = null;
     {
       const { data: existing } = await admin
-        .from("salezy_catalog_categories")
+        .from("medico_catalog_categories")
         .select("id")
         .eq("store_id", storeId)
         .ilike("name", categoryName)
@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
         categoryId = existing.id;
       } else {
         const { data: cat, error: catErr } = await admin
-          .from("salezy_catalog_categories")
+          .from("medico_catalog_categories")
           .insert({ store_id: storeId, name: categoryName, is_active: true })
           .select("id")
           .single();
@@ -208,7 +208,7 @@ Deno.serve(async (req) => {
       if (mode === "merge") {
         // Find by case-insensitive name within this store
         const { data: rows } = await admin
-          .from("salezy_catalog_items")
+          .from("medico_catalog_items")
           .select("id, name, stock, price")
           .eq("store_id", storeId)
           .ilike("name", name)
@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
           const newStock = Number(row.stock || 0) + qty;
           const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
           const { error: updErr } = await admin
-            .from("salezy_catalog_items")
+            .from("medico_catalog_items")
             .update({
               stock: newStock,
               price: newPrice,
@@ -236,7 +236,7 @@ Deno.serve(async (req) => {
           continue;
         }
         // fall through to insert
-        const { error: insErr } = await admin.from("salezy_catalog_items").insert({
+        const { error: insErr } = await admin.from("medico_catalog_items").insert({
           store_id: storeId,
           category_id: categoryId,
           name,
@@ -255,7 +255,7 @@ Deno.serve(async (req) => {
         // separate: always insert. Suffix name if it collides.
         let finalName = name;
         const { data: existingRows } = await admin
-          .from("salezy_catalog_items")
+          .from("medico_catalog_items")
           .select("name")
           .eq("store_id", storeId)
           .ilike("name", `${name}%`);
@@ -268,7 +268,7 @@ Deno.serve(async (req) => {
           finalName = `${name} (${n})`;
         }
 
-        const { error: insErr } = await admin.from("salezy_catalog_items").insert({
+        const { error: insErr } = await admin.from("medico_catalog_items").insert({
           store_id: storeId,
           category_id: categoryId,
           name: finalName,
@@ -287,7 +287,7 @@ Deno.serve(async (req) => {
     }
 
     await admin
-      .from("salezy_installed_addons")
+      .from("medico_installed_addons")
       .update({ inbound_last_used_at: new Date().toISOString() })
       .eq("id", conn.id);
 

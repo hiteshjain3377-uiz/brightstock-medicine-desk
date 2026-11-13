@@ -35,7 +35,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
 
   const saveEntries = async (entries: CustomerEntry[]) => {
     const validated = entries.map(entry => customerEntrySchema.parse(entry));
-    const { data, error: readError } = await (supabase as any).from("salezy_customers").select("phone").eq("store_id", storeId);
+    const { data, error: readError } = await (supabase as any).from("medico_customers").select("phone").eq("store_id", storeId);
     if (readError) throw readError;
     const result = validateCustomerRows([
       ["Customer Name", "Phone Number"], ...validated.map(entry => [entry.name, entry.phone]),
@@ -49,7 +49,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
         const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
         return { id, store_id: storeId, name: entry.name, phone: entry.phone };
       }));
-      const { error: writeError } = await (supabase as any).from("salezy_customers").insert(payload);
+      const { error: writeError } = await (supabase as any).from("medico_customers").insert(payload);
       if (writeError) throw writeError;
     }
     await onSaved();

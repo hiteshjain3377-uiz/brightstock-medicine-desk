@@ -60,10 +60,10 @@ const AssignAddonToStore = () => {
 
   const fetchAll = async () => {
     const [s, p, a] = await Promise.all([
-      supabase.from("salezy_stores").select("id, name").order("name"),
-      supabase.from("salezy_addon_plans" as any).select("*").eq("is_active", true),
+      supabase.from("medico_stores").select("id, name").order("name"),
+      supabase.from("medico_addon_plans" as any).select("*").eq("is_active", true),
       supabase
-        .from("salezy_store_addon_subscriptions" as any)
+        .from("medico_store_addon_subscriptions" as any)
         .select("id, store_id, addon_key, end_date, start_date, payment_status, amount")
         .order("created_at", { ascending: false }),
     ]);
@@ -98,7 +98,7 @@ const AssignAddonToStore = () => {
     const end = new Date();
     end.setMonth(end.getMonth() + plan.duration_months);
 
-    const { error } = await supabase.from("salezy_store_addon_subscriptions" as any).insert({
+    const { error } = await supabase.from("medico_store_addon_subscriptions" as any).insert({
       store_id: storeId,
       addon_key: addonKey,
       addon_plan_id: planId,
@@ -120,7 +120,7 @@ const AssignAddonToStore = () => {
 
   const handleRevoke = async (id: string) => {
     const { error } = await supabase
-      .from("salezy_store_addon_subscriptions" as any)
+      .from("medico_store_addon_subscriptions" as any)
       .update({ end_date: new Date().toISOString(), payment_status: "revoked" })
       .eq("id", id);
     if (error) {

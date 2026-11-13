@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
 
     const db = createHostClient();
 
-    const { data: me } = await db.from("salezy_store_admin_sessions").select("*")
+    const { data: me } = await db.from("medico_store_admin_sessions").select("*")
       .eq("session_token", session_token).maybeSingle();
 
     if (action === "register") {
@@ -28,10 +28,10 @@ Deno.serve(async (req) => {
       const user_agent = String(req.headers.get("user-agent") ?? "").slice(0, 400);
       if (me) {
         if (me.store_id !== store_id || me.revoked_at) return json({ revoked: true });
-        await db.from("salezy_store_admin_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", me.id);
+        await db.from("medico_store_admin_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", me.id);
         return json({ ok: true });
       }
-      const { error } = await db.from("salezy_store_admin_sessions").insert({ store_id, session_token, device_name, user_agent });
+      const { error } = await db.from("medico_store_admin_sessions").insert({ store_id, session_token, device_name, user_agent });
       if (error) throw error;
       return json({ ok: true });
     }
@@ -40,12 +40,12 @@ Deno.serve(async (req) => {
     if (!me || me.store_id !== store_id || me.revoked_at) return json({ revoked: true });
 
     if (action === "check") {
-      await db.from("salezy_store_admin_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", me.id);
+      await db.from("medico_store_admin_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", me.id);
       return json({ ok: true });
     }
 
     if (action === "list") {
-      const { data, error } = await db.from("salezy_store_admin_sessions")
+      const { data, error } = await db.from("medico_store_admin_sessions")
         .select("id, device_name, user_agent, created_at, last_seen_at")
         .eq("store_id", store_id).is("revoked_at", null).order("last_seen_at", { ascending: false });
       if (error) throw error;
@@ -58,11 +58,11 @@ Deno.serve(async (req) => {
       if (typeof target !== "string" || !uuidRe.test(target)) return json({ error: "Invalid device" }, 400);
       if (typeof password !== "string" || !password) return json({ error: "Password required" }, 400);
       const host = createHostClient();
-      const { data: store } = await host.from("salezy_stores")
+      const { data: store } = await host.from("medico_stores")
         .select("admin_password, access_code").eq("id", store_id).maybeSingle();
       const expected = store?.admin_password || store?.access_code;
       if (!expected || password.trim() !== String(expected).trim()) return json({ error: "Incorrect store admin password" }, 403);
-      const { error } = await db.from("salezy_store_admin_sessions").update({ revoked_at: new Date().toISOString() })
+      const { error } = await db.from("medico_store_admin_sessions").update({ revoked_at: new Date().toISOString() })
         .eq("id", target).eq("store_id", store_id);
       if (error) throw error;
       return json({ ok: true });

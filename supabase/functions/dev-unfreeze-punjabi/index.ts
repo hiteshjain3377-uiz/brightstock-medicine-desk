@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const { data: stores } = await sb
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id,name,status")
       .or("name.ilike.%PUNJABI%,slug.eq.DAD247");
     const store = (stores || [])[0];
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const newEnd = new Date(Date.now() + 1000 * 60 * 60 * 24 * 180).toISOString(); // +180 days
 
     const { data: subs } = await sb
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .select("id, plan_type, end_date, payment_status, created_at")
       .eq("store_id", store.id)
       .order("created_at", { ascending: false });
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     let updated: any = null;
     if (target) {
       const { data } = await sb
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .update({ end_date: newEnd, payment_status: "completed" })
         .eq("id", target.id)
         .select()
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: storeUpdated } = await sb
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ status: "active" })
       .eq("id", store.id)
       .select("id,name,status")

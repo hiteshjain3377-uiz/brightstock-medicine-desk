@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
   const { data: settings, error } = await supabase
-    .from('salezy_head_admin_settings')
+    .from('medico_head_admin_settings')
     .select('access_code, password')
     .limit(1)
     .maybeSingle()

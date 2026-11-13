@@ -93,8 +93,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const fetchData = async () => {
     const [{ data: platform }, { data: store }] = await Promise.all([
-      supabase.from("salezy_platform_softwares").select("*").eq("is_active", true).order("display_order"),
-      supabase.from("salezy_store_softwares").select("*").eq("store_id", storeId),
+      supabase.from("medico_platform_softwares").select("*").eq("is_active", true).order("display_order"),
+      supabase.from("medico_store_softwares").select("*").eq("store_id", storeId),
     ]);
     setPlatformSoftwares((platform as any[]) || []);
     setStoreSoftwares((store as any[]) || []);
@@ -116,7 +116,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
     // Look up existing active connection (if any) so we can show its state.
     const { data: existing } = await supabase
-      .from("salezy_store_addon_connections")
+      .from("medico_store_addon_connections")
       .select("id, api_key_prefix, connection_label, connected_at, data_permissions")
       .eq("store_id", storeId)
       .eq("software_id", platformId)
@@ -159,7 +159,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       } catch (_) { /* non-blocking */ }
 
       const { error } = await supabase
-        .from("salezy_store_addon_connections")
+        .from("medico_store_addon_connections")
         .update({ status: "revoked", revoked_at: new Date().toISOString() } as any)
         .eq("id", existingConnection.id);
       if (error) throw error;
@@ -265,7 +265,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       await tryRevokeAddon(ss.platform_software_id);
     }
     const { error } = await supabase
-      .from("salezy_store_softwares")
+      .from("medico_store_softwares")
       .update({ is_active: turningOn } as any)
       .eq("id", ssId);
     if (!error) {
@@ -277,7 +277,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const addSoftware = async (platformId: string) => {
     const { error } = await supabase
-      .from("salezy_store_softwares")
+      .from("medico_store_softwares")
       .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any)
       .select("id")
       .single();
@@ -296,7 +296,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     const ss = storeSoftwares.find(s => s.id === deleteTarget.id);
     if (ss) await tryRevokeAddon(ss.platform_software_id);
     const { error } = await supabase
-      .from("salezy_store_softwares")
+      .from("medico_store_softwares")
       .delete()
       .eq("id", deleteTarget.id);
     if (!error) {
@@ -308,7 +308,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const saveUrl = async (ssId: string) => {
     await supabase
-      .from("salezy_store_softwares")
+      .from("medico_store_softwares")
       .update({ custom_url: urlInput || null } as any)
       .eq("id", ssId);
     setEditingUrl(null);
@@ -319,7 +319,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const saveRename = async (ssId: string) => {
     await supabase
-      .from("salezy_store_softwares")
+      .from("medico_store_softwares")
       .update({ custom_name: renameInput || null } as any)
       .eq("id", ssId);
     setRenamingId(null);

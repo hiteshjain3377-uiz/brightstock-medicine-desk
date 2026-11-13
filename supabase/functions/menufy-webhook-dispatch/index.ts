@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
     const { data: software } = await admin
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .select("webhook_enabled, webhook_endpoint")
       .eq("id", software_id)
       .maybeSingle();
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: conn } = await admin
-      .from("salezy_store_addon_connections")
+      .from("medico_store_addon_connections")
       .select("id, api_key_hash, status")
       .eq("store_id", store_id)
       .eq("software_id", software_id)
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       }
 
       // Log each attempt
-      await admin.from("salezy_webhook_logs").insert({
+      await admin.from("medico_webhook_logs").insert({
         store_id,
         software_id,
         connection_id: conn.id,

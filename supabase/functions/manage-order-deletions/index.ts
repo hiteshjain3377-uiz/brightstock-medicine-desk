@@ -28,21 +28,21 @@ Deno.serve(async req => {
     const db = createHostClient();
     let counter: string | null = null;
     if (b.mode === "admin") {
-      const { data, error } = await db.from("salezy_stores").select("admin_password, access_code").eq("id", b.store_id).maybeSingle();
+      const { data, error } = await db.from("medico_stores").select("admin_password, access_code").eq("id", b.store_id).maybeSingle();
       if (error) return json({ error: "Store verification unavailable" }, 503);
       const expected = data?.admin_password || data?.access_code;
       const authorized = hasSession ? await verifyStaffSession(b.staff_token, getHostServiceRoleKey(), { storeId: b.store_id, mode: b.mode }, String(expected || "").trim()) : expected && String(expected).trim() === b.password.trim();
       if (!authorized) return json({ error: "Store sign-in expired or invalid. Please sign in again." }, 403);
     } else {
       if (typeof b.counter_name !== "string" || !b.counter_name || b.counter_name.length > 120) return json({ error: "Invalid counter" }, 400);
-      const { data, error } = await db.from("salezy_store_counters").select("counter_name, password, is_active")
+      const { data, error } = await db.from("medico_store_counters").select("counter_name, password, is_active")
         .eq("store_id", b.store_id).eq("counter_name", b.counter_name).maybeSingle();
       if (error) return json({ error: "Counter verification unavailable" }, 503);
       const authorized = data?.is_active && data.password && (hasSession ? await verifyStaffSession(b.staff_token, getHostServiceRoleKey(), { storeId: b.store_id, mode: b.mode, counterName: b.counter_name }, String(data.password).trim()) : data.password === b.password.trim());
       if (!authorized) return json({ error: "Counter sign-in expired or invalid. Please sign in again." }, 403);
       counter = data.counter_name;
     }
-    const { data, error } = await db.rpc("salezy_manage_order_deletion", {
+    const { data, error } = await db.rpc("medico_manage_order_deletion", {
       _store_id: b.store_id, _action: b.action, _actor: counter || "Store Admin", _counter: counter,
       _order_id: b.order_id || null, _request_id: b.request_id || null, _reason: b.reason || null,
     });

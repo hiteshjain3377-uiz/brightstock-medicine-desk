@@ -95,8 +95,8 @@ const SuperAdminAnalytics = () => {
 
   const fetchTicketLeadData = async () => {
     const [{ data: ticketsData }, { data: queriesData }] = await Promise.all([
-      supabase.from("salezy_support_tickets" as any).select("id, status, created_at"),
-      supabase.from("salezy_contact_queries").select("id, lifecycle_state, lead_stage, created_at, first_contacted_at"),
+      supabase.from("medico_support_tickets" as any).select("id, status, created_at"),
+      supabase.from("medico_contact_queries").select("id, lifecycle_state, lead_stage, created_at, first_contacted_at"),
     ]);
     const mappedTickets = (ticketsData as any[] ?? []).map((t: any) => ({
       id: t.id,
@@ -120,7 +120,7 @@ const SuperAdminAnalytics = () => {
   const fetchAnalyticsData = async () => {
     try {
       let subsQuery = supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("plan_type, amount, created_at, payment_status");
 
       if (dateRange.from) {
@@ -141,7 +141,7 @@ const SuperAdminAnalytics = () => {
       }));
 
       const { data: rawStores, error: storesError } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, created_at, status");
       if (storesError) throw storesError;
 

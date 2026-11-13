@@ -57,7 +57,7 @@ export const supabase: typeof cloudClient = new Proxy(cloudClient, {
           const sid = getCurrentLocalStoreId();
           if (
             sid &&
-            (fn === "salezy_apply_customer_due" || fn === "salezy_apply_wallet_transaction")
+            (fn === "medico_apply_customer_due" || fn === "medico_apply_wallet_transaction")
           ) {
             return localRpc(sid, fn, args);
           }

@@ -107,7 +107,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
 
   const inboundHash = await sha256Hex(rawKey);
   const { data: conn, error: cErr } = await admin
-    .from("salezy_store_addon_connections")
+    .from("medico_store_addon_connections")
     .select("id, store_id, inbound_permissions, status")
     .eq("inbound_key_hash", inboundHash)
     .maybeSingle();
@@ -122,14 +122,14 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
 
   if (tombstone) {
     const { data: deleted, error: delErr } = await admin
-      .from("salezy_catalog_items")
+      .from("medico_catalog_items")
       .delete()
       .eq("store_id", storeId)
       .eq("expense_id", expense_id)
       .select("id");
     if (delErr) return jsonResponse({ error: delErr.message }, 500);
 
-    await admin.from("salezy_store_addon_connections")
+    await admin.from("medico_store_addon_connections")
       .update({ inbound_last_used_at: new Date().toISOString() })
       .eq("id", conn.id);
     return jsonResponse({ ok: true, reverted: deleted?.length ?? 0 });
@@ -140,7 +140,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   let categoryId: string | null = null;
   {
     const { data: existing } = await admin
-      .from("salezy_catalog_categories")
+      .from("medico_catalog_categories")
       .select("id")
       .eq("store_id", storeId)
       .ilike("name", categoryName)
@@ -149,7 +149,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
       categoryId = existing.id;
     } else {
       const { data: cat, error: catErr } = await admin
-        .from("salezy_catalog_categories")
+        .from("medico_catalog_categories")
         .insert({ store_id: storeId, name: categoryName, is_active: true })
         .select("id")
         .single();
@@ -175,7 +175,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     if (mode === "separate") {
       let finalName = name;
       const { data: existingRows } = await admin
-        .from("salezy_catalog_items")
+        .from("medico_catalog_items")
         .select("name")
         .eq("store_id", storeId)
         .ilike("name", `${name}%`);
@@ -186,7 +186,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         finalName = `${name} (${n})`;
       }
 
-      const { error: insErr } = await admin.from("salezy_catalog_items").insert({
+      const { error: insErr } = await admin.from("medico_catalog_items").insert({
         store_id: storeId,
         category_id: categoryId,
         name: finalName,
@@ -204,7 +204,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     }
 
     const { data: rows } = await admin
-      .from("salezy_catalog_items")
+      .from("medico_catalog_items")
       .select("id, name, stock, price")
       .eq("store_id", storeId)
       .ilike("name", name)
@@ -214,7 +214,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     if (row) {
       const newStock = Number(row.stock || 0) + qty;
       const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
-      await admin.from("salezy_catalog_items").update({
+      await admin.from("medico_catalog_items").update({
         stock: newStock,
         price: newPrice,
         cost_price: buyingPrice,
@@ -225,7 +225,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
       }).eq("id", row.id);
       updated++;
     } else {
-      const { error: insErr } = await admin.from("salezy_catalog_items").insert({
+      const { error: insErr } = await admin.from("medico_catalog_items").insert({
         store_id: storeId,
         category_id: categoryId,
         name,
@@ -242,7 +242,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     }
   }
 
-  await admin.from("salezy_store_addon_connections")
+  await admin.from("medico_store_addon_connections")
     .update({ inbound_last_used_at: new Date().toISOString() })
     .eq("id", conn.id);
 
@@ -268,7 +268,7 @@ async function authenticate(req: Request, admin: SupabaseClient): Promise<{ ctx:
   }
   const hash = await sha256Hex(raw);
   const { data: conn } = await admin
-    .from("salezy_store_addon_connections")
+    .from("medico_store_addon_connections")
     .select("id, store_id, software_id, status, data_permissions")
     .eq("api_key_hash", hash)
     .maybeSingle();
@@ -276,7 +276,7 @@ async function authenticate(req: Request, admin: SupabaseClient): Promise<{ ctx:
   if (conn.status !== "active") {
     return { error: jsonResponse({ error: `API key is ${conn.status}` }, 401) };
   }
-  admin.from("salezy_store_addon_connections")
+  admin.from("medico_store_addon_connections")
     .update({ last_used_at: new Date().toISOString() })
     .eq("id", conn.id)
     .then(() => {});
@@ -459,9 +459,9 @@ Deno.serve(async (req) => {
   try {
     switch (route) {
       case "verify": {
-        const { data: store } = await admin.from("salezy_stores").select("name").eq("id", ctx.store_id).maybeSingle();
+        const { data: store } = await admin.from("medico_stores").select("name").eq("id", ctx.store_id).maybeSingle();
         const { data: conn } = await admin
-          .from("salezy_store_addon_connections")
+          .from("medico_store_addon_connections")
           .select("connected_at, inbound_key_hash, inbound_key_prefix, inbound_permissions, data_permissions")
           .eq("id", ctx.connection_id)
           .maybeSingle();
@@ -478,7 +478,7 @@ Deno.serve(async (req) => {
           const { raw, prefix } = generateInboundKey(ctx.store_id);
           const hash = await sha256Hex(raw);
           await admin
-            .from("salezy_store_addon_connections")
+            .from("medico_store_addon_connections")
             .update({
               inbound_key_hash: hash,
               inbound_key_prefix: prefix,
@@ -516,7 +516,7 @@ Deno.serve(async (req) => {
         // basis: dashboard (all non-cancelled active orders) | paid (financial books)
         const basis = (url.searchParams.get("basis") || "dashboard").toLowerCase() === "paid" ? "paid" : "dashboard";
 
-        let q = admin.from("salezy_orders")
+        let q = admin.from("medico_orders")
           .select("id, total_amount, tax_amount, discount_amount, subtotal, created_at, status, payment_status, is_online_order, online_platform")
           .eq("store_id", ctx.store_id)
           .gte("created_at", range.from_utc)
@@ -610,7 +610,7 @@ Deno.serve(async (req) => {
         const limit = Math.min(Number(url.searchParams.get("limit") ?? 100), 500);
         const offset = Number(url.searchParams.get("offset") ?? 0);
 
-        let q = admin.from("salezy_orders")
+        let q = admin.from("medico_orders")
           .select("*, order_items(*)", { count: "exact" })
           .eq("store_id", ctx.store_id)
           .gte("created_at", range.from_utc)
@@ -642,7 +642,7 @@ Deno.serve(async (req) => {
         const range = resolveRange(url);
         if ("error" in range) return range.error;
         const category = url.searchParams.get("category");
-        let q = admin.from("salezy_expenses").select("*").eq("store_id", ctx.store_id).order("expense_date", { ascending: false });
+        let q = admin.from("medico_expenses").select("*").eq("store_id", ctx.store_id).order("expense_date", { ascending: false });
         // expense_date is a date column → compare to local date strings directly.
         q = q.gte("expense_date", range.from_date).lte("expense_date", range.to_date);
         if (category) q = q.eq("category", category);
@@ -653,7 +653,7 @@ Deno.serve(async (req) => {
 
       case "staff": {
         const fail = requirePerm(ctx, "staff"); if (fail) return fail;
-        const { data, error } = await admin.from("salezy_store_counters")
+        const { data, error } = await admin.from("medico_store_counters")
           .select("id, counter_name, cashier_name, is_active, created_at")
           .eq("store_id", ctx.store_id);
         if (error) return jsonResponse({ error: error.message }, 500);
@@ -664,7 +664,7 @@ Deno.serve(async (req) => {
         const fail = requirePerm(ctx, "cash_register"); if (fail) return fail;
         const range = resolveRange(url);
         if ("error" in range) return range.error;
-        let q = admin.from("salezy_cash_register").select("*").eq("store_id", ctx.store_id).order("date", { ascending: false });
+        let q = admin.from("medico_cash_register").select("*").eq("store_id", ctx.store_id).order("date", { ascending: false });
         q = q.gte("date", range.from_date).lte("date", range.to_date);
         const { data, error } = await q;
         if (error) return jsonResponse({ error: error.message }, 500);
@@ -673,7 +673,7 @@ Deno.serve(async (req) => {
 
       case "inventory": {
         const fail = requirePerm(ctx, "inventory"); if (fail) return fail;
-        const { data, error } = await admin.from("salezy_catalog_items")
+        const { data, error } = await admin.from("medico_catalog_items")
           .select("id, name, category_id, stock, is_available, price")
           .eq("store_id", ctx.store_id)
           .not("stock", "is", null);
@@ -686,7 +686,7 @@ Deno.serve(async (req) => {
         const limit = Math.min(Number(url.searchParams.get("limit") ?? 100), 500);
         const offset = Number(url.searchParams.get("offset") ?? 0);
         const search = url.searchParams.get("search");
-        let q = admin.from("salezy_customers")
+        let q = admin.from("medico_customers")
           .select("*", { count: "exact" })
           .eq("store_id", ctx.store_id)
           .order("created_at", { ascending: false })

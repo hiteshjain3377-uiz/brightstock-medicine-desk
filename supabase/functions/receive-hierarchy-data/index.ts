@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
         // Check by access_code first (most reliable match)
         const { data: existingByCode } = accessCodeFromPayload
           ? await supabase
-              .from("salezy_stores")
+              .from("medico_stores")
               .select("id")
               .eq("access_code", accessCodeFromPayload)
               .maybeSingle()
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
         const email = (data.email as string) || "";
         if (email) {
           const { data: existingByNameEmail } = await supabase
-            .from("salezy_stores")
+            .from("medico_stores")
             .select("id")
             .eq("name", storeName)
             .eq("email", email)
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
           if (existingByNameEmail) {
             // Update existing record with hierarchy metadata
             await supabase
-              .from("salezy_stores")
+              .from("medico_stores")
               .update({
                 access_code: accessCodeFromPayload || undefined,
                 status: (data.status as string) || "active",
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
       if (!accessCode) {
         // Fallback: generate a new code (should rarely happen now)
         const { data: generatedCode, error: codeError } = await supabase.rpc(
-          "salezy_generate_store_access_code",
+          "medico_generate_store_access_code",
           { _store_name: storeName }
         );
         if (codeError) {
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
         accessCode = generatedCode;
       }
 
-      const { error } = await supabase.from("salezy_stores").insert({
+      const { error } = await supabase.from("medico_stores").insert({
         name: storeName,
         owner_name: (data.owner_name as string) || storeName,
         email: (data.email as string) || `hierarchy-${Date.now()}@placeholder.com`,
@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
     }
 
     if (entityType === "ticket") {
-      const { error } = await supabase.from("salezy_support_tickets").insert({
+      const { error } = await supabase.from("medico_support_tickets").insert({
         store_name: (data.store_name as string) || null,
         subject: (data.subject as string) || "Hierarchy Ticket",
         description: (data.description as string) || null,
@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
     }
 
     if (entityType === "lead") {
-      const { error } = await supabase.from("salezy_contact_queries").insert({
+      const { error } = await supabase.from("medico_contact_queries").insert({
         name: (data.name as string) || "Unknown",
         email: (data.email as string) || `hierarchy-${Date.now()}@placeholder.com`,
         phone_number: (data.phone as string) || "0000000000",

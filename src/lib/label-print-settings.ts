@@ -127,7 +127,7 @@ export function loadLabelSettings(storeId?: string | null): LabelPrintSettings {
   }
 }
 
-/** Saves for this store only: device cache + salezy_stores.label_print_settings. */
+/** Saves for this store only: device cache + medico_stores.label_print_settings. */
 export function saveLabelSettings(settings: LabelPrintSettings, storeId?: string | null): void {
   try {
     localStorage.setItem(keyFor(storeId), JSON.stringify(settings));
@@ -139,7 +139,7 @@ export function saveLabelSettings(settings: LabelPrintSettings, storeId?: string
   saveTimers[storeId] = setTimeout(async () => {
     const { supabase } = await import("@/lib/supabase");
     await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ label_print_settings: settings })
       .eq("id", storeId);
   }, 500);
@@ -151,7 +151,7 @@ export async function syncLabelSettingsFromDb(storeId: string): Promise<LabelPri
   try {
     const { supabase } = await import("@/lib/supabase");
     const { data, error } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("label_print_settings")
       .eq("id", storeId)
       .maybeSingle();

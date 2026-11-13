@@ -69,7 +69,7 @@ interface SubRow {
 async function alreadySent(subscriptionId: string, bucket: number) {
   const idemKey = `sub-expiry-${subscriptionId}-${bucket}`;
   const { data } = await supabase
-    .from("salezy_email_send_log")
+    .from("medico_email_send_log")
     .select("id")
     .eq("template_name", "subscription-expiry")
     .contains("metadata", { idempotency_key: idemKey })
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
       dayEnd.setDate(dayEnd.getDate() + 1);
 
       const { data: subs, error } = await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("id, store_id, plan_type, end_date, payment_status")
         .eq("payment_status", "completed")
         .gte("end_date", dayStart.toISOString())
@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
 
       const storeIds = Array.from(new Set(subList.map((s) => s.store_id)));
       const { data: storesData, error: storesErr } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name, owner_name, owner_email, email")
         .in("id", storeIds);
       if (storesErr) {

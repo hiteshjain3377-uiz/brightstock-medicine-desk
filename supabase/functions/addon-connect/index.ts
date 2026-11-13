@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
     // Confirm software exists
     const { data: software, error: swErr } = await admin
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .select("id, name, addon_supabase_url, data_permissions, webhook_enabled, webhook_endpoint")
       .eq("id", software_id)
       .maybeSingle();
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
     // Confirm store exists
     const { data: store, error: stErr } = await admin
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, name")
       .eq("id", store_id)
       .maybeSingle();
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
 
     // Reuse any existing row for this (store, software) — there's a logical 1:1.
     const { data: existing } = await admin
-      .from("salezy_store_addon_connections")
+      .from("medico_store_addon_connections")
       .select("id")
       .eq("store_id", store_id)
       .eq("software_id", software_id)
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
 
     const writeConn = existing
       ? admin
-          .from("salezy_store_addon_connections")
+          .from("medico_store_addon_connections")
           .update({
             api_key_hash: hash,
             api_key_prefix: prefix,
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
           .select()
           .single()
       : admin
-          .from("salezy_store_addon_connections")
+          .from("medico_store_addon_connections")
           .insert({
             store_id,
             software_id,

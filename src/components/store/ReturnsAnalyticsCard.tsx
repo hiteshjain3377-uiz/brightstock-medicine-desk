@@ -20,7 +20,7 @@ export function ReturnsAnalyticsCard({ storeId, revenue, todayStart, weekStart, 
     const now = new Date();
     const yearStart = new Date(now.getFullYear(), 0, 1).toISOString();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    (supabase as any).from("salezy_customer_returns")
+    (supabase as any).from("medico_customer_returns")
       .select("refund_amount, quantity, restocked, created_at, return_group_id")
       .eq("store_id", storeId).gte("created_at", yearStart)
       .then(({ data }: any) => {

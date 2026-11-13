@@ -64,7 +64,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
         {
           event: "*",
           schema: "public",
-          table: "salezy_store_subscriptions",
+          table: "medico_store_subscriptions",
           filter: `store_id=eq.${storeId}`,
         },
         refresh,
@@ -74,7 +74,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
         {
           event: "*",
           schema: "public",
-          table: "salezy_stores",
+          table: "medico_stores",
           filter: `id=eq.${storeId}`,
         },
         refresh,
@@ -100,7 +100,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     if (!opts?.silent) setIsLoading(true);
 
     if (!isOnlineNow()) {
-      const { data } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("salezy_store_subscriptions").select("*").eq("store_id", storeId));
+      const { data } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("medico_store_subscriptions").select("*").eq("store_id", storeId));
       const active = (data || []).find((sub: any) => resolveSubscriptionTier([sub]) !== null);
       setSubscription(active || null);
       setCanAccessDashboard(Boolean(active));
@@ -109,7 +109,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     }
 
     const { data: store } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("status")
       .eq("id", storeId)
       .maybeSingle();
@@ -120,7 +120,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
       setSubscription(activeSub);
       setCanAccessDashboard(true);
       if ((store as any)?.status === "frozen") {
-        await supabase.from("salezy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+        await supabase.from("medico_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
         void syncStoreById("head-admin", storeId);
       }
       setIsLoading(false);
@@ -129,7 +129,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
     // No active subscription found. Check if there's an expired sub — if so, freeze the store.
     const { data: anySubs } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .select("end_date, payment_status, amount")
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"])
@@ -140,7 +140,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const isExpired = latestSub?.end_date && new Date(latestSub.end_date) <= new Date();
 
     if (isExpired && (store as any)?.status !== "frozen") {
-      await supabase.from("salezy_stores").update({ status: "frozen" }).eq("id", storeId);
+      await supabase.from("medico_stores").update({ status: "frozen" }).eq("id", storeId);
       void syncStoreById("head-admin", storeId);
     }
 
@@ -179,7 +179,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .insert({
         store_id: storeId,
         plan_type: selectedPlan.id,

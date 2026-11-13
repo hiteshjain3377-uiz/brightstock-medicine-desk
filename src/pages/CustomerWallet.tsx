@@ -53,14 +53,14 @@ const CustomerWallet = () => {
       const { storeId, customerId } = decoded;
       try {
         const [storeRes, custRes, txnRes] = await Promise.all([
-          supabase.from("salezy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("medico_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
           supabase
-            .from("salezy_customers")
+            .from("medico_customers")
             .select("name, phone, wallet_balance")
             .eq("id", customerId)
             .maybeSingle(),
           supabase
-            .from("salezy_customer_wallet_transactions")
+            .from("medico_customer_wallet_transactions")
             .select("id, type, amount, balance_after, note, payment_method, created_at")
             .eq("customer_id", customerId)
             .order("created_at", { ascending: false })

@@ -45,7 +45,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
 
       // Subscription
       const { data: subs } = await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("plan_type, end_date, payment_status")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false });
@@ -66,7 +66,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
 
       // Add-ons (latest end_date per key)
       const { data: addons } = await supabase
-        .from("salezy_store_addon_subscriptions")
+        .from("medico_store_addon_subscriptions")
         .select("addon_key, end_date, payment_status")
         .eq("store_id", storeId)
         .in("payment_status", ["completed", "paid"]);
@@ -101,12 +101,12 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
       .channel(`expiry-banner-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "salezy_store_subscriptions", filter: `store_id=eq.${storeId}` },
+        { event: "*", schema: "public", table: "medico_store_subscriptions", filter: `store_id=eq.${storeId}` },
         () => load(),
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "salezy_store_addon_subscriptions", filter: `store_id=eq.${storeId}` },
+        { event: "*", schema: "public", table: "medico_store_addon_subscriptions", filter: `store_id=eq.${storeId}` },
         () => load(),
       )
       .subscribe();

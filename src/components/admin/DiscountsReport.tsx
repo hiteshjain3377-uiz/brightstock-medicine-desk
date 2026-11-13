@@ -82,7 +82,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
     (async () => {
       setLoading(true);
       const { data, error } = await supabase
-        .from("salezy_orders")
+        .from("medico_orders")
         .select("id, order_number, created_at, customer_name, customer_phone, subtotal, tax_amount, total_amount, stamp_reward_discount, membership_discount, milestone_discount, promo_discount, status")
         .eq("store_id", storeId)
         .in("status", ALLOWED_STATUSES)

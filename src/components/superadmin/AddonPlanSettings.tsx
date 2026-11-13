@@ -40,7 +40,7 @@ const AddonPlanSettings = () => {
 
   const fetchPlans = async () => {
     const { data, error } = await supabase
-      .from("salezy_addon_plans" as any)
+      .from("medico_addon_plans" as any)
       .select("*")
       .order("addon_key", { ascending: true })
       .order("duration_months", { ascending: true });
@@ -54,7 +54,7 @@ const AddonPlanSettings = () => {
 
   const fetchCombo = async () => {
     const { data } = await supabase
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .select("id, addon_combo_price")
       .limit(1)
       .single();
@@ -70,7 +70,7 @@ const AddonPlanSettings = () => {
     if (editedCombo === null || !comboSettingsId) return;
     setSavingCombo(true);
     const { error } = await supabase
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .update({ addon_combo_price: editedCombo, updated_at: new Date().toISOString() } as any)
       .eq("id", comboSettingsId);
     if (error) {
@@ -92,7 +92,7 @@ const AddonPlanSettings = () => {
     if (!changes) return;
     setSaving(plan.id);
     const { error } = await supabase
-      .from("salezy_addon_plans" as any)
+      .from("medico_addon_plans" as any)
       .update({ ...changes, updated_at: new Date().toISOString() })
       .eq("id", plan.id);
     if (error) {
@@ -115,7 +115,7 @@ const AddonPlanSettings = () => {
       price: t.price,
       is_active: true,
     }));
-    const { error } = await supabase.from("salezy_addon_plans" as any).insert(rows);
+    const { error } = await supabase.from("medico_addon_plans" as any).insert(rows);
     if (error) {
       toast({ title: "Failed to create pricing tiers", description: error.message, variant: "destructive" });
     } else {

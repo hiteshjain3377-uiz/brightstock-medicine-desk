@@ -4,14 +4,14 @@ export interface ReportLine {
 
 interface ReportOrder {
   total_amount?: number | string | null;
-  salezy_order_items?: ReportLine[] | null;
+  medico_order_items?: ReportLine[] | null;
   order_items?: ReportLine[] | null;
 }
 
 // Allocate the final bill, including tax, discounts and charges, without
 // rounding individual lines; only presentation rounds to currency precision.
 export function lineBillRevenue(order: ReportOrder, item: ReportLine): number {
-  const items = order.salezy_order_items ?? order.order_items ?? [];
+  const items = order.medico_order_items ?? order.order_items ?? [];
   const base = items.reduce((sum, line) => sum + (Number(line.total_price) || 0), 0);
   const line = Number(item.total_price) || 0;
   const total = Number(order.total_amount);

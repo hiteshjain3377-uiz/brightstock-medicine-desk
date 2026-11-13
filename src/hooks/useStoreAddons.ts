@@ -32,7 +32,7 @@ export const useStoreAddons = (storeId: string | null) => {
       return;
     }
     const { data } = await supabase
-      .from("salezy_store_addon_subscriptions")
+      .from("medico_store_addon_subscriptions")
       .select("addon_key, end_date, payment_status")
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"]);
@@ -69,7 +69,7 @@ export const useStoreAddons = (storeId: string | null) => {
         {
           event: "*",
           schema: "public",
-          table: "salezy_store_addon_subscriptions",
+          table: "medico_store_addon_subscriptions",
           filter: `store_id=eq.${storeId}`,
         },
         () => load(),

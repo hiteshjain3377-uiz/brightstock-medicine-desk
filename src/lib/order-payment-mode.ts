@@ -24,7 +24,7 @@ export async function changeOrderPaymentMode(storeId: string, order: PaymentMode
   if (!isOnlineNow() && !isDemoMode() && getStorageModeSync(storeId) !== "local") {
     throw new Error("Connect to the internet to change the payment mode.");
   }
-  const { data, error } = await supabase.from("salezy_orders")
+  const { data, error } = await supabase.from("medico_orders")
     .update({ payment_method: mode })
     .eq("store_id", storeId).eq("id", order.id)
     .eq("payment_method", order.payment_method)

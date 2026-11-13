@@ -5,7 +5,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SUBSCRIPTION_TABLES = ["salezy_store_subscriptions", "store_subscriptions"] as const;
+const SUBSCRIPTION_TABLES = ["medico_store_subscriptions", "store_subscriptions"] as const;
 
 const isMissingTableError = (error: { code?: string; message?: string } | null) =>
   error?.code === "PGRST205" || error?.code === "42P01" || error?.message?.includes("Could not find the table");
@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: activatedStore, error: storeUpdateError } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ status: "active" })
       .eq("id", storeId)
       .select("id, name, status")

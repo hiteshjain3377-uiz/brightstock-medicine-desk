@@ -9,7 +9,7 @@ export const getStoreCodePrefix = (value?: string | null, fallback = "STR") => {
 };
 
 export const generateStoreAccessCode = async (storeName?: string | null) => {
-  const { data, error } = await supabase.rpc("salezy_generate_store_access_code", {
+  const { data, error } = await supabase.rpc("medico_generate_store_access_code", {
     _store_name: storeName ?? "",
   } as never);
 

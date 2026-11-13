@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     const host = createClient(hostUrl, hostKey, { auth: { persistSession: false } });
 
     const { data: store, error: storeErr } = await host
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, email, owner_email")
       .eq("access_code", accessCode)
       .maybeSingle();
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
     // Find matching active OTP for this store + email
     const { data: match, error: matchErr } = await host
-      .from("salezy_store_admin_otp")
+      .from("medico_store_admin_otp")
       .select("*")
       .eq("store_id", store.id)
       .eq("email", recipientEmail)
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     if (!match) {
       // Count wrong attempt against newest active OTP
       const { data: active } = await host
-        .from("salezy_store_admin_otp")
+        .from("medico_store_admin_otp")
         .select("id, attempts")
         .eq("store_id", store.id)
         .eq("email", recipientEmail)
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
         );
       }
       const newAttempts = (active.attempts ?? 0) + 1;
-      await host.from("salezy_store_admin_otp").update({ attempts: newAttempts }).eq("id", active.id);
+      await host.from("medico_store_admin_otp").update({ attempts: newAttempts }).eq("id", active.id);
       const remaining = Math.max(0, MAX_ATTEMPTS - newAttempts);
       return new Response(
         JSON.stringify({
@@ -98,10 +98,10 @@ Deno.serve(async (req) => {
     }
 
     // Mark OTP used and update password
-    await host.from("salezy_store_admin_otp").update({ verified: true }).eq("id", match.id);
+    await host.from("medico_store_admin_otp").update({ verified: true }).eq("id", match.id);
 
     const { error: updateErr } = await host
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ admin_password: newPassword })
       .eq("id", store.id);
 

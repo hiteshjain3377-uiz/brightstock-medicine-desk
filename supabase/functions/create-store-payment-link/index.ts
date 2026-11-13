@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
 
     // 1. Insert pending record (gets the id we'll embed in the callback URL)
     const { data: pending, error: insErr } = await supabase
-      .from("salezy_pending_store_payments")
+      .from("medico_pending_store_payments")
       .insert({
         store_email: storeEmail.trim().toLowerCase(),
         signup_data: signupData,
@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
     if (!rpRes.ok) {
       console.error("Razorpay payment_links error:", rpData);
       await supabase
-        .from("salezy_pending_store_payments")
+        .from("medico_pending_store_payments")
         .update({ status: "failed" })
         .eq("id", pendingId);
       return new Response(
@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
     }
 
     const { error: saveError } = await supabase
-      .from("salezy_pending_store_payments")
+      .from("medico_pending_store_payments")
       .update({
         razorpay_payment_link_id: rpData.id,
         razorpay_payment_link_url: rpData.short_url,
@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
         const errText = await emailRes.text();
         console.error("payment-request email failed:", emailRes.status, errText);
         await supabase
-          .from("salezy_pending_store_payments")
+          .from("medico_pending_store_payments")
           .update({ status: "email_failed" })
           .eq("id", pendingId);
         return new Response(
@@ -229,7 +229,7 @@ Deno.serve(async (req) => {
     } catch (e) {
       console.error("payment-request email enqueue failed:", e);
       await supabase
-        .from("salezy_pending_store_payments")
+        .from("medico_pending_store_payments")
         .update({ status: "email_failed" })
         .eq("id", pendingId);
       return new Response(

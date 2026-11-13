@@ -15,7 +15,7 @@ export interface GroupLoyalty {
  */
 export async function getGroupLoyalty(storeId: string, phone: string): Promise<GroupLoyalty> {
   const clean = (phone || "").replace(/[^0-9]/g, "");
-  const { data, error } = await (supabase as any).rpc("get_salezy_group_loyalty", {
+  const { data, error } = await (supabase as any).rpc("get_medico_group_loyalty", {
     _store_id: storeId,
     _customer_phone: clean,
   });
@@ -49,7 +49,7 @@ export async function resolveWalletCustomer(
   phone: string,
 ): Promise<{ id: string; name: string | null; balance: number } | null> {
   const { data: local } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .select("id, name, wallet_balance")
     .eq("store_id", storeId)
     .eq("phone", phone)
@@ -60,7 +60,7 @@ export async function resolveWalletCustomer(
   }
   if (!group || group.wallet_balance <= 0) return null;
   const { data: others } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .select("id, name, wallet_balance")
     .eq("phone", phone)
     .neq("store_id", storeId)

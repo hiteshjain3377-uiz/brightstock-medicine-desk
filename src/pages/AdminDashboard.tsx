@@ -133,7 +133,7 @@ const AdminDashboard = () => {
         const store = JSON.parse(stored);
         // Fetch full store data including created_at and status
         const { data: fullStore } = await cq(ck(store.id, "staff:store"), () => supabase
-          .from("salezy_stores")
+          .from("medico_stores")
           .select("id, name, created_at, operations_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single(), { fresh: true, offlineOnlyFallback: true });
@@ -181,12 +181,12 @@ const AdminDashboard = () => {
     if (!hasFeature("Multi-Store Management")) { setLinkedBranches([]); return; }
     (async () => {
       const { data: links } = await supabase
-        .from("salezy_linked_stores")
+        .from("medico_linked_stores")
         .select("linked_store_id")
         .eq("primary_store_id", storeData.id);
       const ids = (links || []).map((l: any) => l.linked_store_id).filter(Boolean);
       if (ids.length === 0) { setLinkedBranches([]); return; }
-      const { data: stores } = await supabase.from("salezy_stores").select("id, name").in("id", ids);
+      const { data: stores } = await supabase.from("medico_stores").select("id, name").in("id", ids);
       setLinkedBranches((stores || []).map((s: any) => ({ storeId: s.id, label: s.name, prefix: "salezy" })));
     })();
   }, [storeData?.id, tier, tierLoading]);
@@ -198,7 +198,7 @@ const AdminDashboard = () => {
     const fetchPendingCount = async () => {
       const today = new Date().toISOString().split('T')[0];
       const { count } = await supabase
-        .from("salezy_orders")
+        .from("medico_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeData.id)
         .eq("status", "pending")
@@ -215,7 +215,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'salezy_orders',
+        table: 'medico_orders',
         filter: `store_id=eq.${storeData.id}`
       }, (payload) => {
         fetchPendingCount();
@@ -239,7 +239,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', {
         event: 'UPDATE',
         schema: 'public',
-        table: 'salezy_stores',
+        table: 'medico_stores',
         filter: `id=eq.${storeData.id}`
       }, async (payload) => {
         const newStatus = (payload.new as any)?.status;

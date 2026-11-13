@@ -4,7 +4,7 @@ import { formatReportCurrency, lineBillRevenue, summarizeCashRegisterSales } fro
 describe("final bill item/category revenue", () => {
   it("allocates tax, discounts and charges proportionally and retains fractional revenue", () => {
     const lines = [{ total_price: 100 }, { total_price: 200 }];
-    const order = { total_amount: 315.75, salezy_order_items: lines };
+    const order = { total_amount: 315.75, medico_order_items: lines };
     expect(lineBillRevenue(order, lines[0])).toBe(105.25);
     expect(lineBillRevenue(order, lines[1])).toBe(210.5);
     expect(lines.reduce((sum, line) => sum + lineBillRevenue(order, line), 0)).toBe(315.75);
@@ -18,7 +18,7 @@ describe("final bill item/category revenue", () => {
   });
 
   it("falls back to line subtotal for zero base or invalid bill", () => {
-    expect(lineBillRevenue({ total_amount: 100, salezy_order_items: [] }, { total_price: 25 })).toBe(25);
+    expect(lineBillRevenue({ total_amount: 100, medico_order_items: [] }, { total_price: 25 })).toBe(25);
     expect(lineBillRevenue({ total_amount: "invalid", order_items: [{ total_price: 25 }] }, { total_price: 25 })).toBe(25);
   });
 

@@ -73,7 +73,7 @@ const EmployeeCashCounter = () => {
       .channel(`counter-new-order-alert-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "salezy_orders", filter: `store_id=eq.${storeId}` },
+        { event: "INSERT", schema: "public", table: "medico_orders", filter: `store_id=eq.${storeId}` },
         () => {
           if (activeTabRef.current !== "orders") {
             setNewOrderAlertCount((c) => c + 1);
@@ -107,7 +107,7 @@ const EmployeeCashCounter = () => {
     setCheckingCounter(true);
     if (!storeId || counterLimit === 0) { setCheckingCounter(false); return; }
     void (async () => {
-      const { data, error } = await cq(ck(storeId, "staff:permitted_counters"), () => supabase.from("salezy_store_counters")
+      const { data, error } = await cq(ck(storeId, "staff:permitted_counters"), () => supabase.from("medico_store_counters")
         .select("id, counter_name, is_active, created_at").eq("store_id", storeId).eq("is_active", true)
         .order("created_at").order("id"), { fresh: true, offlineOnlyFallback: true });
       if (alive) {
@@ -121,7 +121,7 @@ const EmployeeCashCounter = () => {
   const loadStore = async () => {
     if (!storeId) return;
     const { data: store } = await cq(ck(storeId, "staff:counter_store"), () => supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("name, logo_url")
       .eq("id", storeId)
       .single(), { fresh: true, offlineOnlyFallback: true });
@@ -150,7 +150,7 @@ const EmployeeCashCounter = () => {
       return;
     }
     const { data } = await supabase
-      .from("salezy_store_counters")
+      .from("medico_store_counters")
       .select("password")
       .eq("store_id", storeId)
       .eq("counter_name", decodedCounterName)
@@ -180,7 +180,7 @@ const EmployeeCashCounter = () => {
     }
 
     const { data } = await supabase
-      .from("salezy_store_counters")
+      .from("medico_store_counters")
       .select("password")
       .eq("store_id", storeId)
       .eq("counter_name", decodedCounterName)

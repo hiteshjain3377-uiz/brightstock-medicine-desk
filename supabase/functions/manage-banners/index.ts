@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const ALLOWED_TABLES = new Set(['salezy_hero_banners', 'salezy_dashboard_banners'])
+const ALLOWED_TABLES = new Set(['medico_hero_banners', 'medico_dashboard_banners'])
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   if (!accessCode || !password) return json({ error: 'missing_credentials' }, 401)
 
   const { data: settings } = await supabase
-    .from('salezy_head_admin_settings')
+    .from('medico_head_admin_settings')
     .select('access_code, password')
     .limit(1)
     .maybeSingle()

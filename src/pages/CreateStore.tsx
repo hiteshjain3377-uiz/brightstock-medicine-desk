@@ -67,7 +67,7 @@ const CreateStore = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("salezy_head_admin_settings")
+        .from("medico_head_admin_settings")
         .select("registration_fee, subscription_gst_percent")
         .limit(1)
         .maybeSingle();
@@ -113,7 +113,7 @@ const CreateStore = () => {
 
   useEffect(() => {
     supabase
-      .from("salezy_supported_countries")
+      .from("medico_supported_countries")
       .select("*")
       .eq("is_active", true)
       .order("country_name")
@@ -137,7 +137,7 @@ const CreateStore = () => {
 
   useEffect(() => {
     supabase
-      .from("salezy_addon_plans" as any)
+      .from("medico_addon_plans" as any)
       .select("id, addon_key, price, duration_months, is_active")
       .eq("is_active", true)
       .eq("duration_months", 12)
@@ -310,7 +310,7 @@ const CreateStore = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("salezy_registration_promo_codes")
+      .from("medico_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -385,7 +385,7 @@ const CreateStore = () => {
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .insert({
           name: storeName.trim(),
           email: storeEmail.trim().toLowerCase(),
@@ -439,7 +439,7 @@ const CreateStore = () => {
         endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
 
         const { data: newSub } = await supabase
-          .from("salezy_store_subscriptions")
+          .from("medico_store_subscriptions")
           .insert({
             store_id: newStore.id,
             plan_type: selectedPlan.id,
@@ -474,7 +474,7 @@ const CreateStore = () => {
           };
         });
         const { error: addonErr } = await supabase
-          .from("salezy_store_addon_subscriptions" as any)
+          .from("medico_store_addon_subscriptions" as any)
           .insert(addonRows);
         if (addonErr) console.error("Add-on activation failed:", addonErr);
         else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key as AddonKey));
@@ -503,7 +503,7 @@ const CreateStore = () => {
         }
       }).catch((err) => console.error("Store creation emails failed:", err));
 
-      await supabase.from("salezy_store_registration_requests").insert({
+      await supabase.from("medico_store_registration_requests").insert({
         store_name: storeName.trim(),
         owner_name: ownerName.trim(),
         owner_email: ownerEmail.trim().toLowerCase() || storeEmail.trim().toLowerCase(),
@@ -525,13 +525,13 @@ const CreateStore = () => {
 
       if (appliedPromoId) {
         const { data: promoData } = await supabase
-          .from("salezy_registration_promo_codes")
+          .from("medico_registration_promo_codes")
           .select("used_count")
           .eq("id", appliedPromoId)
           .single();
         if (promoData) {
           await supabase
-            .from("salezy_registration_promo_codes")
+            .from("medico_registration_promo_codes")
             .update({ used_count: ((promoData as any).used_count || 0) + 1 })
             .eq("id", appliedPromoId);
         }

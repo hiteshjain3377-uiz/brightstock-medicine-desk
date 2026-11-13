@@ -58,7 +58,7 @@ export const MarkAsDueDialog = ({
 
   useEffect(() => {
     if (!open) return;
-    supabase.from("salezy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
+    supabase.from("medico_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }: any) => setWalletEnabled(!!data?.wallet_enabled));
   }, [open, storeId]);
 
@@ -114,7 +114,7 @@ export const MarkAsDueDialog = ({
       }
 
       // 2) Apply customer due via RPC
-      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("salezy_apply_customer_due", {
+      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("medico_apply_customer_due", {
         _store_id: storeId,
         _customer_phone: phone,
         _customer_name: name,
@@ -138,14 +138,14 @@ export const MarkAsDueDialog = ({
       if (counterName) updatePayload.counter_name = counterName;
 
       const { error: updErr } = await (supabase as any)
-        .from("salezy_orders")
+        .from("medico_orders")
         .update(updatePayload)
         .eq("id", order.id);
       if (updErr) throw updErr;
 
       // 4) Audit log (best-effort)
       try {
-        await (supabase as any).from("salezy_dues_audit_log").insert({
+        await (supabase as any).from("medico_dues_audit_log").insert({
           store_id: storeId,
           order_id: order.id,
           order_number: order.order_number || null,

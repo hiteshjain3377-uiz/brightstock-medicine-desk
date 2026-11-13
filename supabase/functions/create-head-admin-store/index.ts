@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     const db = createHostClient();
 
     const { data: admin } = await db
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .select("access_code, password")
       .eq("access_code", String(accessCode))
       .maybeSingle();
@@ -42,13 +42,13 @@ Deno.serve(async (req) => {
     for (const k of ALLOWED) if (store[k] !== undefined) row[k] = store[k];
 
     let code = "";
-    const { data: rpc } = await db.rpc("salezy_generate_store_access_code", { _store_name: store.name } as never);
+    const { data: rpc } = await db.rpc("medico_generate_store_access_code", { _store_name: store.name } as never);
     if (typeof rpc === "string" && rpc) code = rpc;
     if (!code) code = fallbackCode(store.name);
     row.access_code = code;
     row.admin_password = code;
 
-    const { data: created, error } = await db.from("salezy_stores").insert(row).select("id").single();
+    const { data: created, error } = await db.from("medico_stores").insert(row).select("id").single();
     if (error || !created) {
       console.error("insert failed", error);
       return json({ ok: false, error: error?.message || "insert_failed" }, 500);

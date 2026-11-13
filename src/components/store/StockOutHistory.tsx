@@ -64,7 +64,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
   const [paper, setPaper] = useState<"58" | "80" | "a4">(() => (localStorage.getItem(`salezy:stockout-print-paper:${storeId}`) as any) || "58");
   useEffect(() => { try { localStorage.setItem(`salezy:stockout-print-mode:${storeId}`, printMode); localStorage.setItem(`salezy:stockout-print-paper:${storeId}`, paper); } catch { /* ignore */ } }, [printMode, paper, storeId]);
   useEffect(() => {
-    (supabase as any).from("salezy_stores").select("*").eq("id", storeId).maybeSingle().then(({ data }: any) => { setStoreName(data?.name || ""); setStoreInfo(data || null); });
+    (supabase as any).from("medico_stores").select("*").eq("id", storeId).maybeSingle().then(({ data }: any) => { setStoreName(data?.name || ""); setStoreInfo(data || null); });
   }, [storeId]);
 
   const range = useMemo(() => {
@@ -83,7 +83,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
     setLoading(true);
     const baseCols = "id, item_name, quantity, reason, note, performed_by, stock_before, stock_after, unit_price, created_at";
     const run = (cols: string) => (supabase as any)
-      .from("salezy_inventory_stock_outs")
+      .from("medico_inventory_stock_outs")
       .select(cols)
       .eq("store_id", storeId)
       .gte("created_at", range.start)
@@ -123,7 +123,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
   const markReceived = async (r: Row) => {
     let by = "";
     try { by = localStorage.getItem(`salezy:stockout-by:${storeId}`) || ""; } catch { /* ignore */ }
-    const { data, error } = await (supabase as any).rpc("mark_salezy_stock_out_refund_received", { _id: r.id, _store_id: storeId, _by: by || null, _mode: null });
+    const { data, error } = await (supabase as any).rpc("mark_medico_stock_out_refund_received", { _id: r.id, _store_id: storeId, _by: by || null, _mode: null });
     if (error || data?.status !== "ok") {
       toast({ title: "Couldn't update refund", description: error?.message || "Needs internet and the latest database setup.", variant: "destructive" });
       return;

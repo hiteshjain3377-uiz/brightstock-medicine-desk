@@ -32,7 +32,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
   const [open, setOpen] = useState(false);
   const [storeName, setStoreName] = useState("");
 
-  useEffect(() => { (supabase as any).from("salezy_stores").select("name").eq("id", storeId).maybeSingle().then(({ data }: any) => setStoreName(data?.name || "")); }, [storeId]);
+  useEffect(() => { (supabase as any).from("medico_stores").select("name").eq("id", storeId).maybeSingle().then(({ data }: any) => setStoreName(data?.name || "")); }, [storeId]);
 
   const range = useMemo(() => {
     if (preset === "custom") { if (!from || !to) return null; return { start: new Date(`${from}T00:00:00`).toISOString(), end: new Date(`${to}T23:59:59.999`).toISOString() }; }
@@ -42,7 +42,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
   const load = async () => {
     if (!range) return;
     setLoading(true);
-    const { data, error } = await (supabase as any).from("salezy_customer_returns").select("*").eq("store_id", storeId).gte("created_at", range.start).lt("created_at", range.end).order("created_at", { ascending: false }).limit(2000);
+    const { data, error } = await (supabase as any).from("medico_customer_returns").select("*").eq("store_id", storeId).gte("created_at", range.start).lt("created_at", range.end).order("created_at", { ascending: false }).limit(2000);
     setSetupMissing(!!error && /does not exist|schema cache|relation/i.test(String(error.message)));
     setRows(data || []); setLoading(false);
   };

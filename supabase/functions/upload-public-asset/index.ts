@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
   }
 
   const admin = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
-  const storageBucket = bucket === 'store-logos' ? 'salezy-store-logos' : 'salezy-software-logos'
+  const storageBucket = bucket === 'store-logos' ? 'medico-store-logos' : 'medico-software-logos'
 
   // --- Authorization ---
   if (bucket === 'store-logos') {
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     if (!storeId || !accessCode) return json({ error: 'missing_store_credentials' }, 401)
 
     const { data: store, error } = await admin
-      .from('salezy_stores')
+      .from('medico_stores')
       .select('id, access_code')
       .eq('id', storeId)
       .maybeSingle()
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     if (!accessCode || !password) return json({ error: 'missing_admin_credentials' }, 401)
 
     const { data: settings, error } = await admin
-      .from('salezy_head_admin_settings')
+      .from('medico_head_admin_settings')
       .select('access_code, password')
       .limit(1)
       .maybeSingle()

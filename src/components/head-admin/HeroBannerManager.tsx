@@ -83,10 +83,10 @@ const BannerSection = ({
     try {
       const converted = await prepareUploadedImage(file);
       const fileName = `${filePrefix}-${Date.now()}-${crypto.randomUUID()}.webp`;
-      const { error: uploadError } = await supabase.storage.from("salezy-store-logos")
+      const { error: uploadError } = await supabase.storage.from("medico-store-logos")
         .upload(fileName, converted, { upsert: true, contentType: converted.type });
       if (uploadError) throw uploadError;
-      const { data } = supabase.storage.from("salezy-store-logos").getPublicUrl(fileName);
+      const { data } = supabase.storage.from("medico-store-logos").getPublicUrl(fileName);
       const nextOrder = banners.length ? Math.max(...banners.map(b => b.display_order)) + 1 : displayOrderOffset;
       const result = await callManage(banner ? "update" : "insert", tableName, {
         ...(banner ? { id: banner.id } : {}),
@@ -240,7 +240,7 @@ const HeroBannerManager = () => {
       <BannerSection
         title="Hero Banners (16:6)"
         description="Hero banner images shown on the My Softwares tab. Recommended ratio: 16:6."
-        tableName="salezy_hero_banners"
+        tableName="medico_hero_banners"
         filePrefix="hero-banner"
         aspectClass="aspect-[16/6]"
         previewWidthClass="w-48"
@@ -249,7 +249,7 @@ const HeroBannerManager = () => {
       <BannerSection
         title="Dashboard Slider (3:4)"
         description="Portrait images shown in the admin dashboard side slider. Recommended ratio: 3:4."
-        tableName="salezy_hero_banners"
+        tableName="medico_hero_banners"
         filePrefix="dashboard-banner"
         aspectClass="aspect-[3/4]"
         previewWidthClass="w-24"

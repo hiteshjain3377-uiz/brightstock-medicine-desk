@@ -170,7 +170,7 @@ const PlanSettings = () => {
 
   const fetchPlans = async () => {
     const { data, error } = await supabase
-      .from("salezy_subscription_plans")
+      .from("medico_subscription_plans")
       .select("*")
       .order("duration_months", { ascending: true });
     if (error) {
@@ -183,7 +183,7 @@ const PlanSettings = () => {
 
   const fetchRegistrationFee = async () => {
     const { data } = await supabase
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .select("id, registration_fee, subscription_gst_percent")
       .limit(1)
       .single();
@@ -198,7 +198,7 @@ const PlanSettings = () => {
     if (editedGst === null || !adminSettingsId) return;
     setSavingGst(true);
     const { error } = await supabase
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .update({ subscription_gst_percent: editedGst, updated_at: new Date().toISOString() } as any)
       .eq("id", adminSettingsId);
     if (error) {
@@ -215,7 +215,7 @@ const PlanSettings = () => {
     if (editedFee === null || !adminSettingsId) return;
     setSavingFee(true);
     const { error } = await supabase
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .update({ registration_fee: editedFee, updated_at: new Date().toISOString() } as any)
       .eq("id", adminSettingsId);
     if (error) {
@@ -240,7 +240,7 @@ const PlanSettings = () => {
     if (!changes) return;
     setSaving(plan.id);
     const { error } = await supabase
-      .from("salezy_subscription_plans")
+      .from("medico_subscription_plans")
       .update({ ...changes, updated_at: new Date().toISOString() })
       .eq("id", plan.id);
     if (error) {
@@ -275,7 +275,7 @@ const PlanSettings = () => {
   ) => {
     setSaving(`seed-${tier}`);
     const { error } = await supabase
-      .from("salezy_subscription_plans")
+      .from("medico_subscription_plans")
       .upsert(rows as any, { onConflict: "plan_key" });
     if (error) {
       toast({ title: `Could not create ${tier} plans`, description: error.message, variant: "destructive" });

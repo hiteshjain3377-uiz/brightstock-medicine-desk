@@ -280,7 +280,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     fetchWalletAnalytics();
     (async () => {
       try {
-        const { data } = await (supabase as any).from("salezy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle();
+        const { data } = await (supabase as any).from("medico_stores").select("wallet_enabled").eq("id", storeId).maybeSingle();
         setWalletEnabled(!!(data as any)?.wallet_enabled);
       } catch { setWalletEnabled(false); }
     })();
@@ -317,17 +317,17 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       const hourlyBuckets = isSingleDay ? getHourlyBuckets(fromRaw, toRaw) : [];
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
-        (supabase as any).from("salezy_customer_dues").select("balance").eq("store_id", storeId),
-        (supabase as any).from("salezy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
+        (supabase as any).from("medico_customer_dues").select("balance").eq("store_id", storeId),
+        (supabase as any).from("medico_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
         (supabase as any)
-          .from("salezy_dues_audit_log")
+          .from("medico_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
           .gte("created_at", rangeStartIso)
           .lt("created_at", rangeEndExclusiveIso),
         // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
         (supabase as any)
-          .from("salezy_dues_audit_log")
+          .from("medico_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
           .gte("created_at", rangeEndExclusiveIso),
@@ -411,7 +411,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       const hourlyBuckets = isSingleDay ? getHourlyBuckets(a, b) : [];
 
       const { data } = await (supabase as any)
-        .from("salezy_customer_wallet_transactions")
+        .from("medico_customer_wallet_transactions")
         .select("type, amount, created_at")
         .eq("store_id", storeId)
         .gte("created_at", a.toISOString())
@@ -474,7 +474,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
 
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
     const { data: ordersRaw, error: ordersErr } = await supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("*").neq("status", "deleted")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
@@ -491,7 +491,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       let itemsByOrder: Record<string, any[]> = {};
       if (orderIds.length > 0) {
         const { data: items } = await supabase
-          .from("salezy_order_items")
+          .from("medico_order_items")
           .select("*")
           .in("order_id", orderIds);
         (items || []).forEach((it: any) => {
@@ -500,7 +500,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       }
       orders = ordersRaw.map((o: any) => ({
         ...o,
-        salezy_order_items: itemsByOrder[o.id] || [],
+        medico_order_items: itemsByOrder[o.id] || [],
       }));
       setAllOrders(orders);
     }
@@ -543,7 +543,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       // Calculate top 20 items
       const itemMap = new Map<string, { quantity: number; revenue: number }>();
       filteredOrders.forEach(order => {
-        ((order.salezy_order_items ?? order.order_items) as any[])?.forEach(item => {
+        ((order.medico_order_items ?? order.order_items) as any[])?.forEach(item => {
           const existing = itemMap.get(item.item_name) || { quantity: 0, revenue: 0 };
           itemMap.set(item.item_name, {
             quantity: existing.quantity + item.quantity,
@@ -681,12 +681,12 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
 
     // Fetch category sales
     const { data: categories } = await supabase
-      .from("salezy_catalog_categories")
+      .from("medico_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId);
 
     const { data: catalogItems } = await supabase
-      .from("salezy_catalog_items")
+      .from("medico_catalog_items")
       .select("id, name, category_id")
       .eq("store_id", storeId);
 
@@ -703,7 +703,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       });
 
       filteredOrders.forEach(order => {
-        ((order.salezy_order_items ?? order.order_items) as any[])?.forEach(item => {
+        ((order.medico_order_items ?? order.order_items) as any[])?.forEach(item => {
           const catalogItem = catalogItems.find(m => m.id === item.catalog_item_id);
           if (catalogItem && catalogItem.category_id) {
             const catData = categoryMap.get(catalogItem.category_id);

@@ -17,7 +17,7 @@ export const useSubscriptionTier = (storeId: string | null) => {
     const refresh = async () => {
       const currentRequest = ++request;
       try {
-        const { data, error } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("salezy_store_subscriptions")
+        const { data, error } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("medico_store_subscriptions")
           .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
           .eq("store_id", storeId).order("created_at", { ascending: false }), { fresh: true, offlineOnlyFallback: true });
         if (!alive || currentRequest !== request) return;
@@ -31,7 +31,7 @@ export const useSubscriptionTier = (storeId: string | null) => {
     };
     void refresh();
     const channel = supabase.channel(`plan-entitlements-${storeId}-${Math.random()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_store_subscriptions", filter: `store_id=eq.${storeId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_store_subscriptions", filter: `store_id=eq.${storeId}` }, refresh)
       .subscribe();
     const timer = setInterval(refresh, 30000);
     const visible = () => { if (document.visibilityState === "visible") void refresh(); };

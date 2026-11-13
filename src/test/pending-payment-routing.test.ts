@@ -39,7 +39,7 @@ describe("Signup pending payments on the shared store backend", () => {
     };
     const response = await handler(finalizeSource, host, vi.fn())(new Request("https://functions.example.test/payment", { method: "POST", body: JSON.stringify({ pendingId: "pending-test" }) }));
     expect(response.status).toBe(200);
-    expect(rows.salezy_stores).toMatchObject({ gst_number: "27ABCDE1234F1Z5", address_state: "West Bengal", address_country: "India", country_name: "India" });
+    expect(rows.medico_stores).toMatchObject({ gst_number: "27ABCDE1234F1Z5", address_state: "West Bengal", address_country: "India", country_name: "India" });
   });
   it("saves a payment link before requesting the branded email from Cloud", async () => {
     const writes: unknown[] = [];
@@ -59,7 +59,7 @@ describe("Signup pending payments on the shared store backend", () => {
     }));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ pendingId: "pending-test", paymentLinkId: "plink_test" });
-    expect(host.from).toHaveBeenCalledWith("salezy_pending_store_payments");
+    expect(host.from).toHaveBeenCalledWith("medico_pending_store_payments");
     expect(writes).toContainEqual(expect.objectContaining({ amount: 3, status: "pending" }));
     expect(writes).toContainEqual(expect.objectContaining({ razorpay_payment_link_id: "plink_test" }));
     expect(fetchMock.mock.calls[1][0]).toBe("https://functions.example.test/functions/v1/send-transactional-email");
@@ -72,6 +72,6 @@ describe("Signup pending payments on the shared store backend", () => {
       method: "POST", body: JSON.stringify({ action: "info", pendingId: "missing-test" }),
     }));
     expect(response.status).toBe(404);
-    expect(host.from).toHaveBeenCalledWith("salezy_pending_store_payments");
+    expect(host.from).toHaveBeenCalledWith("medico_pending_store_payments");
   });
 });

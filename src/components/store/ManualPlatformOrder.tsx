@@ -88,7 +88,7 @@ export const ManualPlatformOrder = ({
       fetchCatalogData();
       fetchStoreSettings();
       fetchAggregators();
-      supabase.from("salezy_promo_codes").select("is_active, discount_type, discount_value")
+      supabase.from("medico_promo_codes").select("is_active, discount_type, discount_value")
         .eq("store_id", storeId).eq("code", DEFAULT_PROMOTION_CODE).maybeSingle()
         .then(({ data }) => setDefaultPromotion(data));
     }
@@ -96,7 +96,7 @@ export const ManualPlatformOrder = ({
 
   const fetchAggregators = async () => {
     const { data } = await supabase
-      .from("salezy_food_aggregators")
+      .from("medico_food_aggregators")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true);
@@ -110,13 +110,13 @@ export const ManualPlatformOrder = ({
   const fetchCatalogData = async () => {
     // Fetch categories - using 'any' to bypass Supabase types issue
     const categoriesResult: { data: Category[] | null } = await (supabase as any)
-      .from("salezy_catalog_categories")
+      .from("medico_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .order("display_order");
     
     const { data: itemsData } = await supabase
-      .from("salezy_catalog_items")
+      .from("medico_catalog_items")
       .select("id, name, price, category_id")
       .eq("store_id", storeId)
       .eq("is_available", true);
@@ -127,7 +127,7 @@ export const ManualPlatformOrder = ({
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("gst_percentage")
       .eq("id", storeId)
       .single();
@@ -214,7 +214,7 @@ export const ManualPlatformOrder = ({
       // Get today's order count for order number
       const today = new Date().toISOString().split("T")[0];
       const { count } = await supabase
-        .from("salezy_orders")
+        .from("medico_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`);
@@ -223,7 +223,7 @@ export const ManualPlatformOrder = ({
 
       // Create order
       const { data: order, error: orderError } = await supabase
-        .from("salezy_orders")
+        .from("medico_orders")
         .insert({
           store_id: storeId,
           order_number: orderNumber,
@@ -259,7 +259,7 @@ export const ManualPlatformOrder = ({
         status: "pending",
       }));
 
-      const { error: itemsError } = await supabase.from("salezy_order_items").insert(itemsToInsert);
+      const { error: itemsError } = await supabase.from("medico_order_items").insert(itemsToInsert);
 
       if (itemsError) throw itemsError;
 

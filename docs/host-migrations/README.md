@@ -66,3 +66,6 @@ Every time Lovable makes a backend change:
 
 This means **at any point** you can swap to a different Supabase project by
 running the files in this folder top-to-bottom.
+
+## MEDIco (current)
+Run only `medico_full_install.sql` in the shared project's SQL Editor. It contains every SALEzy-era change plus all pharmacy updates, renamed to `medico_` tables/functions and `medico-` storage folders; it never touches `salezy_`, `menufy_` or `crm_` items.

@@ -16,7 +16,7 @@ describe("SALEzy counter installation isolation", () => {
     const install = counterIosInstallUrl(path);
     expect(install).toBe("/counter-install.html?counter=%2Fcash-counter%2Fstore-1%2FTill%2520A%2520%252F%252050%2525");
     expect(counterTarget(new URL(install || "", window.location.origin).search, window.location.origin)).toBe(path);
-    expect(localStorage.getItem("salezy_counter_app_target")).toBeNull();
+    expect(localStorage.getItem("medico_counter_app_target")).toBeNull();
   });
   it.each(["/admin/dashboard", "https://example.com/cash-counter/s/c", "//example.com/cash-counter/s/c", "/cash-counter/s/..", "/cash-counter/s/%2e%2e", "/cash-counter/s/%", "/cash-counter/s/%20", "/cash-counter/s/c?admin=true", "/cash-counter/s/c#admin", "/cash-counter/s/c\\admin", "/cash-counter/s/%00"])("rejects unsafe iPhone launch target %s", path => {
     expect(counterIosInstallUrl(path)).toBeNull();
@@ -36,7 +36,7 @@ describe("SALEzy counter installation isolation", () => {
     rememberCounterTarget({ storeId: "store-1", counterName: "Counter 1" });
     expect(readCounterTarget()?.path).toBe("/cash-counter/store-1/Counter%201");
     expect(localStorage.getItem("menufy_counter_app_target")).toBeNull();
-    localStorage.setItem("salezy_counter_app_target", JSON.stringify({ path: "/admin/dashboard" }));
+    localStorage.setItem("medico_counter_app_target", JSON.stringify({ path: "/admin/dashboard" }));
     expect(readCounterTarget()).toBeNull();
   });
   it("keeps Safari on the exact counter page rather than the Admin manifest", () => {

@@ -47,7 +47,7 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("salezy_membership_plans" as any)
+        .from("medico_membership_plans" as any)
         .select("*")
         .eq("store_id", storeId);
       if (data) {
@@ -96,10 +96,10 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
     };
     let error;
     if (p.id) {
-      ({ error } = await (supabase as any).from("salezy_membership_plans").update(payload).eq("id", p.id));
+      ({ error } = await (supabase as any).from("medico_membership_plans").update(payload).eq("id", p.id));
     } else {
       const res = await (supabase as any)
-        .from("salezy_membership_plans")
+        .from("medico_membership_plans")
         .upsert(payload, { onConflict: "store_id,tier" })
         .select("id")
         .single();

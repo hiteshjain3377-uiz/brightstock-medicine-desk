@@ -280,7 +280,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     let active = true;
     const request = ++gstPricingReadRef.current;
     setBillGstOverride(null);
-    cq(ck(storeId, "store:bargain"), () => (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle(), { fresh: true })
+    cq(ck(storeId, "store:bargain"), () => (supabase as any).from("medico_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
     readPosGstSettings(storeId).then((settings) => {
       if (active && request === gstPricingReadRef.current) {
@@ -356,7 +356,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   useEffect(() => {
     if (!isCheckoutOpen || !storeId) return;
     let alive = true;
-    cq(ck(storeId, "past_customers"), () => (supabase as any).from("salezy_orders").select("customer_name, customer_phone")
+    cq(ck(storeId, "past_customers"), () => (supabase as any).from("medico_orders").select("customer_name, customer_phone")
       .eq("store_id", storeId).not("customer_name", "is", null).neq("customer_name", ""), { fresh: true })
       .then(async ({ data }: any) => {
         if (!alive) return;
@@ -471,9 +471,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (!storeId || !isOnline) return;
     const channel = supabase
       .channel(`pos-catalog-${storeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_catalog_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_item_modifiers", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_catalog_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_item_modifiers", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .subscribe();
     const onFocus = () => fetchData();
     const refreshTimer = window.setInterval(fetchData, 5000);
@@ -495,7 +495,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       if (!selectedCounter) { setCounterCanSellMembership(true); return; }
       const { data } = await (supabase as any)
-        .from("salezy_store_counters")
+        .from("medico_store_counters")
         .select("can_sell_membership")
         .eq("store_id", storeId)
         .eq("counter_name", selectedCounter)
@@ -574,7 +574,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await cq(ck(storeId, "pos:counters", today), () => supabase
-      .from("salezy_cash_register")
+      .from("medico_cash_register")
       .select("counter_name")
       .eq("store_id", storeId)
       .eq("date", today), { fresh: true });
@@ -636,14 +636,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchData = async () => {
     const [catRes, itemRes, varRes, modRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
-      cq(ck(storeId, "catalog:categories:active"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "catalog:items"), () => supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "catalog:variants:all"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId), { fresh: true }),
-      cq(ck(storeId, "catalog:modifiers"), () => supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId), { fresh: true }),
-      cq(ck(storeId, "discount_milestones"), () => supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }), { fresh: true }),
-      cq(ck(storeId, "promo_codes"), () => supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true), { fresh: true }),
-      cq(ck(storeId, "store:pos_settings"), () => withStoreDrugLicense(supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(), storeId), { fresh: true }),
-      cq(ck(storeId, "loyalty_discounts"), () => supabase.from("salezy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }), { fresh: true }),
+      cq(ck(storeId, "catalog:categories:active"), () => supabase.from("medico_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "catalog:items"), () => supabase.from("medico_catalog_items").select("*").eq("store_id", storeId).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "catalog:variants:all"), () => supabase.from("medico_item_variants").select("*").eq("store_id", storeId), { fresh: true }),
+      cq(ck(storeId, "catalog:modifiers"), () => supabase.from("medico_item_modifiers").select("*").eq("store_id", storeId), { fresh: true }),
+      cq(ck(storeId, "discount_milestones"), () => supabase.from("medico_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }), { fresh: true }),
+      cq(ck(storeId, "promo_codes"), () => supabase.from("medico_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true), { fresh: true }),
+      cq(ck(storeId, "store:pos_settings"), () => withStoreDrugLicense(supabase.from("medico_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(), storeId), { fresh: true }),
+      cq(ck(storeId, "loyalty_discounts"), () => supabase.from("medico_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }), { fresh: true }),
     ]);
     
     const pendingStock = await getUnsyncedRows(storeId, "catalog_items");
@@ -717,7 +717,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     const { data: plansData } = await cq(ck(storeId, "membership_plans"), () => (supabase as any)
-      .from("salezy_membership_plans")
+      .from("medico_membership_plans")
       .select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
       .eq("is_enabled", true), { fresh: true });
@@ -726,7 +726,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchPastCustomers = async () => {
     const { data } = await cq(ck(storeId, "past_customers"), () => supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("customer_name, customer_phone")
       .eq("store_id", storeId)
       .not("customer_name", "is", null)
@@ -790,7 +790,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const checkPreviousDues = async (phone: string) => {
     try {
       const { data } = await supabase
-        .from("salezy_customer_dues")
+        .from("medico_customer_dues")
         .select("balance")
         .eq("store_id", storeId)
         .eq("customer_phone", phone)
@@ -812,7 +812,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
     // Count past orders for this phone number at this store
-    const { count } = await supabase.from("salezy_orders").select("*", { count: "exact", head: true }).eq("store_id", storeId).eq("customer_phone", phone);
+    const { count } = await supabase.from("medico_orders").select("*", { count: "exact", head: true }).eq("store_id", storeId).eq("customer_phone", phone);
 
     const visitCount = count || 0;
     setCustomerVisitCount(visitCount);
@@ -834,7 +834,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (!canReadLive()) return;
     try {
       const { data: settings } = await (supabase as any)
-        .from("salezy_stamp_settings")
+        .from("medico_stamp_settings")
         .select("is_enabled, stamps_required, min_order_value, reward_type, reward_value, reward_max_discount, reward_item_id, reward_label")
         .eq("store_id", storeId)
         .maybeSingle();
@@ -1665,7 +1665,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Apply customer dues atomically (server-side RPC handles ledger + balance)
     let remainingDuesAfter = previousDueBalance;
     if (phoneForDues && (dueAmount > 0 || previousDuesCleared > 0)) {
-      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("salezy_apply_customer_due", {
+      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("medico_apply_customer_due", {
         _store_id: storeId,
         _customer_phone: phoneForDues,
         _customer_name: customerName || null,
@@ -1675,7 +1675,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         _clear: previousDuesCleared,
       });
       if (duesErr) {
-        console.error("salezy_apply_customer_due failed:", duesErr);
+        console.error("medico_apply_customer_due failed:", duesErr);
         toast({ title: "Dues sync failed", description: duesErr.message, variant: "destructive" });
       } else if (duesRes && typeof duesRes === "object") {
         remainingDuesAfter = Number((duesRes as any).balance ?? remainingDuesAfter) || 0;
@@ -1689,7 +1689,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           : dueAmount > 0 ? "mark_due"
           : previousDuesCleared >= previousDueBalance && previousDueBalance > 0 ? "clear_all"
           : "partial_clear";
-        await (supabase as any).from("salezy_dues_audit_log").insert({
+        await (supabase as any).from("medico_dues_audit_log").insert({
           store_id: storeId,
           order_id: order.id,
           order_number: orderNumber,
@@ -1771,7 +1771,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const stampPhone = (customerPhone || "").replace(/[^0-9]/g, "");
       if (!orderResult.queued && stampPhone.length === 10) {
         const { data: stampSettings } = await supabase
-          .from("salezy_stamp_settings")
+          .from("medico_stamp_settings")
           .select("is_enabled, stamps_required, min_order_value")
           .eq("store_id", storeId)
           .maybeSingle();
@@ -1781,7 +1781,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           (minOrderValue <= 0 || getTotal() >= minOrderValue)
         ) {
           const stampsRequired = Number(stampSettings.stamps_required) || 10;
-          await (supabase as any).rpc("credit_salezy_group_stamp", {
+          await (supabase as any).rpc("credit_medico_group_stamp", {
             _store_id: storeId,
             _customer_phone: stampPhone,
             _order_id: order.id,
@@ -2052,7 +2052,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     let active = true;
     (async () => {
       const { data } = await (supabase as any)
-        .from("salezy_customer_memberships")
+        .from("medico_customer_memberships")
         .select("tier, end_date, customer_name, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
@@ -2118,7 +2118,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { data: upserted, error } = await (supabase as any)
-      .from("salezy_customer_memberships")
+      .from("medico_customer_memberships")
       .upsert(
         {
           store_id: storeId,

@@ -36,12 +36,12 @@ export async function creditStampForAcceptedOrder(opts: {
   try {
     const [{ data: settings, error: settingsError }, { data: order, error: orderError }] = await Promise.all([
       supabase
-        .from("salezy_stamp_settings")
+        .from("medico_stamp_settings")
         .select("is_enabled, stamps_required, min_order_value")
         .eq("store_id", storeId)
         .maybeSingle(),
       supabase
-        .from("salezy_orders")
+        .from("medico_orders")
         .select("total_amount")
         .eq("id", orderId)
         .eq("store_id", storeId)
@@ -65,7 +65,7 @@ export async function creditStampForAcceptedOrder(opts: {
 
     const effectiveStampsRequired = Number((settings as any).stamps_required) || stampsRequired || 10;
 
-    const { data, error } = await (supabase as any).rpc("credit_salezy_group_stamp", {
+    const { data, error } = await (supabase as any).rpc("credit_medico_group_stamp", {
       _store_id: storeId,
       _customer_phone: customerPhone,
       _order_id: orderId,
@@ -122,7 +122,7 @@ export async function getStoreStampConfig(storeId: string): Promise<{
 }> {
   try {
     const { data } = await supabase
-      .from("salezy_stamp_settings")
+      .from("medico_stamp_settings")
       .select("is_enabled, stamps_required, min_order_value")
       .eq("store_id", storeId)
       .maybeSingle();

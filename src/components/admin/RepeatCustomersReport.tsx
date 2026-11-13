@@ -105,7 +105,7 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
 
       const [{ data: rangeData }, { data: lifetimeData }, { data: stampsData }, { data: memData }] = await Promise.all([
         supabase
-          .from("salezy_orders")
+          .from("medico_orders")
           .select("id, created_at, customer_name, customer_phone, total_amount")
           .eq("store_id", storeId)
           .in("status", ALLOWED_STATUSES)
@@ -113,17 +113,17 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
           .lte("created_at", to.toISOString())
           .limit(20000),
         supabase
-          .from("salezy_orders")
+          .from("medico_orders")
           .select("id, created_at, customer_name, customer_phone, total_amount")
           .eq("store_id", storeId)
           .in("status", ALLOWED_STATUSES)
           .limit(50000),
         supabase
-          .from("salezy_customer_stamps")
+          .from("medico_customer_stamps")
           .select("customer_phone, stamps, total_earned")
           .eq("store_id", storeId),
         supabase
-          .from("salezy_customer_memberships")
+          .from("medico_customer_memberships")
           .select("customer_phone, tier, end_date")
           .eq("store_id", storeId),
       ]);

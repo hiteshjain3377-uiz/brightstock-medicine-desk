@@ -17,7 +17,7 @@ const DashboardBannerCarousel = () => {
   useEffect(() => {
     const fetchBanners = async () => {
       const { data } = await supabase
-        .from("salezy_hero_banners")
+        .from("medico_hero_banners")
         .select("*")
         .eq("is_active", true)
         .gte("display_order", 1000)

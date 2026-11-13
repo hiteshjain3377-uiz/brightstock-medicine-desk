@@ -130,7 +130,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
 
   const fetchStoreSettings = async () => {
     const { data } = await cq(ck(storeId, "store:counter_settings"), () => withStoreDrugLicense(supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single(), storeId), { fresh: true });
@@ -139,9 +139,9 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
 
   const fetchModuleFlags = async () => {
     const [stampRes, memRes, storeRes] = await Promise.all([
-      cq(ck(storeId, "flags:stamp"), () => supabase.from("salezy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
-      cq(ck(storeId, "flags:membership"), () => (supabase as any).from("salezy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
-      cq(ck(storeId, "flags:wallet"), () => (supabase as any).from("salezy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:stamp"), () => supabase.from("medico_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:membership"), () => (supabase as any).from("medico_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:wallet"), () => (supabase as any).from("medico_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(), { fresh: true }),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
@@ -156,7 +156,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'salezy_orders',
+        table: 'medico_orders',
         filter: `store_id=eq.${storeId}`,
       }, () => {
         fetchOrders();
@@ -170,7 +170,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   const fetchOrders = async () => {
     setIsLoading(true);
     const { data, error } = await cq(ck(storeId, "orders", `${activeRange.start}|${activeRange.end}`), () => supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("*")
       .eq("store_id", storeId)
       .neq("status", "deleted")
@@ -283,7 +283,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       return;
     }
     const { data: items } = await cq(ck(storeId, "order_items", order.id), () => supabase
-      .from("salezy_order_items")
+      .from("medico_order_items")
       .select("item_name, quantity, total_price")
       .eq("order_id", order.id), { fresh: true });
     await generateBillPdfAndSendWhatsApp({
@@ -364,7 +364,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   const viewOrderDetails = async (order: Order) => {
     setSelectedOrder(order);
     const { data } = await cq(ck(storeId, "order_items", order.id), () => supabase
-      .from("salezy_order_items")
+      .from("medico_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });
     setOrderItems([...(data || []), ...(await getUnsyncedRows(storeId, "order_items")).filter(i => i.order_id === order.id && !(data || []).some((r: any) => r.id === i.id))]);
@@ -385,7 +385,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const { data: items } = await cq(ck(storeId, "order_items", order.id), () => supabase
-      .from("salezy_order_items")
+      .from("medico_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });
     const itemsArr = [...(items || []), ...(await getUnsyncedRows(storeId, "order_items")).filter(i => i.order_id === order.id && !(items || []).some((r: any) => r.id === i.id))];

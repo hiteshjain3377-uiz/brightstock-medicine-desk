@@ -19,9 +19,9 @@ export async function readPosGstSettings(storeId: string): Promise<PosGstSetting
     if (data) return resolvePosGstSettings(data);
   }
   const { data, error } = await cq(ck(storeId, "store:gst_mode"), async () => {
-    const result = await (supabase as any).from("salezy_stores").select("prices_include_gst, gst_enabled").eq("id", storeId).maybeSingle();
+    const result = await (supabase as any).from("medico_stores").select("prices_include_gst, gst_enabled").eq("id", storeId).maybeSingle();
     if (result.error && /gst_enabled/i.test(result.error.message)) {
-      return (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle();
+      return (supabase as any).from("medico_stores").select("prices_include_gst").eq("id", storeId).maybeSingle();
     }
     return result;
   }, { fresh: true, exact: true });
@@ -37,7 +37,7 @@ export async function savePosGstSetting(storeId: string, field: keyof PosGstSett
   const patch = field === "prices_include_gst" ? { prices_include_gst: next, gst_enabled: previous.gst_enabled } : { gst_enabled: next };
   const { data, error } = local
     ? await localFrom(storeId, "SALEzy_settings").upsert({ id: `pos-gst:${storeId}`, store_id: storeId, ...previous, ...patch }).select("*").single()
-    : await (supabase as any).from("salezy_stores").update(patch).eq("id", storeId).select("prices_include_gst, gst_enabled").single();
+    : await (supabase as any).from("medico_stores").update(patch).eq("id", storeId).select("prices_include_gst, gst_enabled").single();
   if (error) throw new Error(/gst_enabled/i.test(error.message) ? "The store service needs the supplied GST settings SQL update before these separate controls can be saved." : error.message);
   if (!data || data[field] !== next) throw new Error("GST setting was not saved. Please try again.");
   const settings = resolvePosGstSettings(data);

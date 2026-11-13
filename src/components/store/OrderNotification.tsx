@@ -146,7 +146,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
 
     const orderChannel = supabase
       .channel(`new-orders-${storeId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "salezy_orders", filter: `store_id=eq.${storeId}` }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "medico_orders", filter: `store_id=eq.${storeId}` }, (payload) => {
         const newOrder = payload.new as Order;
         if (newOrder.status === "pending") handleNewOrder(newOrder);
       })
@@ -154,7 +154,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
 
     const reservationChannel = supabase
       .channel(`new-reservations-${storeId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "salezy_table_reservations", filter: `store_id=eq.${storeId}` }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "medico_table_reservations", filter: `store_id=eq.${storeId}` }, (payload) => {
         handleNewReservation(payload.new as Reservation);
       })
       .subscribe();

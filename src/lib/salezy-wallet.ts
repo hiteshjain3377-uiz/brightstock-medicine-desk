@@ -176,7 +176,7 @@ export const applySALEzyWalletTransaction = async (
   };
 
   // LINKup grouped wallet (same as per-store when the branch isn't grouped)
-  const { data, error } = await (supabase as any).rpc("apply_salezy_group_wallet_transaction", args);
+  const { data, error } = await (supabase as any).rpc("apply_medico_group_wallet_transaction", args);
   if (!error) {
     const r = (data ?? {}) as Record<string, unknown>;
     if (r.status === "insufficient_balance") {

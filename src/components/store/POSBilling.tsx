@@ -1781,7 +1781,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           (minOrderValue <= 0 || getTotal() >= minOrderValue)
         ) {
           const stampsRequired = Number(stampSettings.stamps_required) || 10;
-          await (supabase as any).rpc("credit_salezy_group_stamp", {
+          await (supabase as any).rpc("credit_medico_group_stamp", {
             _store_id: storeId,
             _customer_phone: stampPhone,
             _order_id: order.id,

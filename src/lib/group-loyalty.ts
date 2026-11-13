@@ -15,7 +15,7 @@ export interface GroupLoyalty {
  */
 export async function getGroupLoyalty(storeId: string, phone: string): Promise<GroupLoyalty> {
   const clean = (phone || "").replace(/[^0-9]/g, "");
-  const { data, error } = await (supabase as any).rpc("get_salezy_group_loyalty", {
+  const { data, error } = await (supabase as any).rpc("get_medico_group_loyalty", {
     _store_id: storeId,
     _customer_phone: clean,
   });

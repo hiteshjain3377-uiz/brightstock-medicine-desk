@@ -65,7 +65,7 @@ export async function creditStampForAcceptedOrder(opts: {
 
     const effectiveStampsRequired = Number((settings as any).stamps_required) || stampsRequired || 10;
 
-    const { data, error } = await (supabase as any).rpc("credit_salezy_group_stamp", {
+    const { data, error } = await (supabase as any).rpc("credit_medico_group_stamp", {
       _store_id: storeId,
       _customer_phone: customerPhone,
       _order_id: orderId,

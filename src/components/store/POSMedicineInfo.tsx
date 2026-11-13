@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { loadMedicineReference, type MedicineReference } from "@/lib/medicine-reference";
 
-const NOT_PROVIDED = "Not provided in spreadsheet";
+const NOT_PROVIDED = "Data Not Found";
 
 export function POSMedicineInfo({ name, onReturnToSearch }: { name: string; onReturnToSearch: () => void }) {
   const [open, setOpen] = useState(false);
@@ -45,9 +45,9 @@ export function POSMedicineInfo({ name, onReturnToSearch }: { name: string; onRe
         <DialogHeader><DialogTitle>Medicine information</DialogTitle></DialogHeader>
         <h3 className="font-semibold text-base break-words">{name}</h3>
         {loading ? <p role="status" className="text-sm text-muted-foreground">Loading medicine details…</p> : error ? <div role="alert" className="space-y-3 text-sm"><p>{error}</p><Button variant="outline" size="sm" onClick={() => setRetry(value => value + 1)}><RotateCcw className="h-4 w-4 mr-2" />Retry</Button></div> : <>
-          {!record && <p className="text-sm text-muted-foreground">No exact medicine-name match in the spreadsheet. Details from similarly named medicines have not been used.</p>}
+          {!record && <p className="text-sm text-muted-foreground">Data Not Found for this medicine.</p>}
           <dl className="space-y-4 text-sm">{fields.map(([label, value]) => <div key={label}><dt className="font-medium text-muted-foreground">{label}</dt><dd className="mt-1 break-words">{value}</dd></div>)}</dl>
-          <p className="text-xs text-muted-foreground">The supplied spreadsheet does not include an action field.</p>
+          <p className="text-xs text-muted-foreground">Action: Data Not Found</p>
         </>}
         <div className="flex items-start gap-2 border-t border-border pt-3 text-xs text-muted-foreground"><ShieldAlert className="h-4 w-4 shrink-0 text-primary" /><p>Reference information only. A pharmacist must verify prescription requirements and patient suitability before dispensing.</p></div>
       </DialogContent>

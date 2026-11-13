@@ -8,13 +8,13 @@ import { loadMedicineReference, medicineReferenceKey, referenceSource, searchRef
 import { confirmedSubstituteChoice, findStockedSubstitutes, originalInventoryStatus, stockedMedicineChoices, type MedicineStockItem, type MedicineStockVariant, type MedicineCartQuantity, type StockedSubstitute } from "@/lib/medicine-substitutes";
 import { effectiveVariantDates } from "@/lib/variant-entry";
 
-const NOT_PROVIDED = "Not provided in dataset";
+const NOT_PROVIDED = "Data Not Found";
 const SAFETY = "Dataset-listed alternative, not a verified equivalent. Pharmacist must verify ingredients, strength, dosage form, release type, prescription requirements and patient suitability before dispensing.";
 
 function ReferenceDetails({ name, record, stock, stockedNames }: { name: string; record: MedicineReference | null; stock?: StockedSubstitute; stockedNames: Set<string> }) {
   const dates = stock?.variant ? effectiveVariantDates(stock.variant, stock.item) : stock?.item;
   const fields = [
-    ["Prescription", record ? record.prescription === true ? "Required according to dataset" : record.prescription === false ? "Not required according to dataset" : "Unknown" : "Unknown"],
+    ["Prescription", record ? record.prescription === true ? "Required according to dataset" : record.prescription === false ? "Not required according to dataset" : "Data Not Found" : "Data Not Found"],
     ["Composition", record?.composition || NOT_PROVIDED],
     ["Listed uses", record?.uses.join("; ") || NOT_PROVIDED],
     ["Listed side effects", record?.sideEffects.join("; ") || NOT_PROVIDED],

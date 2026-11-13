@@ -70,7 +70,7 @@ export async function saveCustomerReturn(input: ReturnInput) {
   }
   if (totalRefund > 0 && input.refundMode === "Adjust against dues") {
     if (!phone) throw new Error("Customer phone is needed to adjust dues.");
-    const { error } = await (supabase as any).rpc("salezy_apply_customer_due", {
+    const { error } = await (supabase as any).rpc("medico_apply_customer_due", {
       _store_id: input.storeId, _customer_phone: phone, _customer_name: input.customerName || null,
       _order_id: input.orderId || null, _order_number: `RETURN-${cn}`, _add: 0, _clear: totalRefund,
     });
@@ -82,11 +82,11 @@ export async function saveCustomerReturn(input: ReturnInput) {
     let before: number | null = null;
     let after: number | null = null;
     if (l.restocked && l.catalog_item_id) {
-      const { data: item } = await (supabase as any).from("salezy_catalog_items").select("stock").eq("id", l.catalog_item_id).maybeSingle();
+      const { data: item } = await (supabase as any).from("medico_catalog_items").select("stock").eq("id", l.catalog_item_id).maybeSingle();
       if (item && item.stock !== null && item.stock !== undefined) {
         before = Number(item.stock) || 0;
         after = before + Number(l.quantity);
-        await (supabase as any).from("salezy_catalog_items").update({ stock: after, is_available: true }).eq("id", l.catalog_item_id);
+        await (supabase as any).from("medico_catalog_items").update({ stock: after, is_available: true }).eq("id", l.catalog_item_id);
       }
     }
     rows.push({
@@ -103,10 +103,10 @@ export async function saveCustomerReturn(input: ReturnInput) {
       note: input.note || null, performed_by: input.performedBy || null,
     });
   }
-  let { error } = await (supabase as any).from("salezy_customer_returns").insert(rows);
+  let { error } = await (supabase as any).from("medico_customer_returns").insert(rows);
   if (error && /gst_rate|taxable_amount|line_tax_amount/i.test(`${error.message} ${error.details ?? ""}`)) {
     // GST columns not migrated yet — save without them.
-    ({ error } = await (supabase as any).from("salezy_customer_returns")
+    ({ error } = await (supabase as any).from("medico_customer_returns")
       .insert(rows.map(({ gst_rate, taxable_amount, line_tax_amount, ...r }) => r)));
   }
   if (error) throw error;
@@ -140,7 +140,7 @@ export async function saveCustomerReturn(input: ReturnInput) {
   if (totalRefund > 0 && input.refundMode === "Cash") {
     try {
       const businessDate = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
-      await (supabase as any).from("salezy_counter_expenses").insert({
+      await (supabase as any).from("medico_counter_expenses").insert({
         store_id: input.storeId,
         counter_name: (input.counterName || "Admin").trim() || "Admin",
         business_date: businessDate,
@@ -168,7 +168,7 @@ export async function fetchReturnsByOrder(orderIds: string[]): Promise<Map<strin
   const map = new Map<string, OrderReturnSummary>();
   if (!orderIds.length) return map;
   for (let i = 0; i < orderIds.length; i += 200) {
-    const { data } = await (supabase as any).from("salezy_customer_returns")
+    const { data } = await (supabase as any).from("medico_customer_returns")
       .select("order_id, quantity, refund_amount").in("order_id", orderIds.slice(i, i + 200));
     (data || []).forEach((r: any) => {
       const m = map.get(r.order_id) || { qty: 0, refund: 0 };

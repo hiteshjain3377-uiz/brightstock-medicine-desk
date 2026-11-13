@@ -23,7 +23,7 @@ export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; sym
     let active = true;
     setLoading(true);
     setLoadError(false);
-    supabase.from("salezy_promo_codes").select("id, is_active, discount_type, discount_value")
+    supabase.from("medico_promo_codes").select("id, is_active, discount_type, discount_value")
       .eq("store_id", storeId).eq("code", DEFAULT_PROMOTION_CODE).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return;
@@ -51,8 +51,8 @@ export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; sym
       min_order_value: null, max_discount: null, usage_limit: null,
     };
     const query = promotionId
-      ? supabase.from("salezy_promo_codes").update(payload).eq("id", promotionId).eq("store_id", storeId)
-      : supabase.from("salezy_promo_codes").insert(payload);
+      ? supabase.from("medico_promo_codes").update(payload).eq("id", promotionId).eq("store_id", storeId)
+      : supabase.from("medico_promo_codes").insert(payload);
     const { data, error } = await query.select("id").single();
     setSaving(false);
     if (error) { toast.error("Could not save default promotion", { description: error.message }); return; }

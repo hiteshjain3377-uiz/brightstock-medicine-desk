@@ -163,18 +163,18 @@ const HeadAdminDashboard = () => {
   useEffect(() => {
     const channel = supabase
       .channel('head-admin-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_stores' }, () => fetchStores())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_store_subscriptions' }, () => { fetchStores(); fetchDashboardUpdates(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_contact_queries' }, () => fetchDashboardUpdates())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_support_tickets' }, () => fetchDashboardUpdates())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_stores' }, () => fetchStores())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_store_subscriptions' }, () => { fetchStores(); fetchDashboardUpdates(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_contact_queries' }, () => fetchDashboardUpdates())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_support_tickets' }, () => fetchDashboardUpdates())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, []);
 
   const fetchStores = async () => {
     const [{ data: storesData, error }, { data: subsData }] = await Promise.all([
-      supabase.from("salezy_stores").select("*").order("created_at", { ascending: false }),
-      supabase.from("salezy_store_subscriptions").select("store_id, end_date, created_at, payment_status").order("created_at", { ascending: false }),
+      supabase.from("medico_stores").select("*").order("created_at", { ascending: false }),
+      supabase.from("medico_store_subscriptions").select("store_id, end_date, created_at, payment_status").order("created_at", { ascending: false }),
     ]);
     if (error) return;
 
@@ -205,9 +205,9 @@ const HeadAdminDashboard = () => {
 
   const fetchDashboardUpdates = async () => {
     const [{ data: q }, { data: t }, { data: s }] = await Promise.all([
-      supabase.from("salezy_contact_queries").select("id, status, lifecycle_state, lead_stage, first_contacted_at, created_at").order("created_at", { ascending: false }),
-      supabase.from("salezy_support_tickets").select("id, status, created_at, updated_at").order("updated_at", { ascending: false }),
-      supabase.from("salezy_store_subscriptions").select("id, store_id, amount, payment_status, created_at, plan_type").order("created_at", { ascending: false }),
+      supabase.from("medico_contact_queries").select("id, status, lifecycle_state, lead_stage, first_contacted_at, created_at").order("created_at", { ascending: false }),
+      supabase.from("medico_support_tickets").select("id, status, created_at, updated_at").order("updated_at", { ascending: false }),
+      supabase.from("medico_store_subscriptions").select("id, store_id, amount, payment_status, created_at, plan_type").order("created_at", { ascending: false }),
     ]);
     setQueryUpdates(q ?? []);
     setTicketUpdates(t ?? []);
@@ -256,7 +256,7 @@ const HeadAdminDashboard = () => {
   };
 
   const handleFreezeStore = async (store: StoreData) => {
-    const { error } = await supabase.from("salezy_stores").update({ status: "frozen" }).eq("id", store.id);
+    const { error } = await supabase.from("medico_stores").update({ status: "frozen" }).eq("id", store.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     setStores(stores.map(s => s.id === store.id ? { ...s, status: "frozen" } : s));
     void syncStoreById("head-admin", store.id);
@@ -264,7 +264,7 @@ const HeadAdminDashboard = () => {
   };
 
   const handleResumeStore = async (store: StoreData) => {
-    const { error } = await supabase.from("salezy_stores").update({ status: "active" }).eq("id", store.id);
+    const { error } = await supabase.from("medico_stores").update({ status: "active" }).eq("id", store.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     setStores(stores.map(s => s.id === store.id ? { ...s, status: "active" } : s));
     void syncStoreById("head-admin", store.id);
@@ -273,7 +273,7 @@ const HeadAdminDashboard = () => {
 
   const handleDeleteStore = async () => {
     if (!deleteConfirmStore) return;
-    const { error } = await supabase.from("salezy_stores").delete().eq("id", deleteConfirmStore.id);
+    const { error } = await supabase.from("medico_stores").delete().eq("id", deleteConfirmStore.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); setDeleteConfirmStore(null); return; }
     setStores(stores.filter(s => s.id !== deleteConfirmStore.id));
     void pushStoreDeletion("head-admin", deleteConfirmStore.id);

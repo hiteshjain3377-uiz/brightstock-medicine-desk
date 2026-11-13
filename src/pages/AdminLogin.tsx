@@ -81,7 +81,7 @@ const AdminLogin = () => {
           const store = JSON.parse(storedStore);
           // Verify store still exists and is active
           const { data, error } = await supabase
-            .from("salezy_stores")
+            .from("medico_stores")
             .select("id, name, status")
             .eq("id", store.id)
             .maybeSingle();
@@ -180,7 +180,7 @@ const AdminLogin = () => {
 
     // Look up store by access code
     const { data: store, error } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, name, email, status, access_code, admin_password, created_at")
       .eq("access_code", storeCode.toUpperCase())
       .maybeSingle();
@@ -252,7 +252,7 @@ const AdminLogin = () => {
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { error } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .insert({
         store_id: authenticatedStore.id,
         plan_type: selectedPlan.id,

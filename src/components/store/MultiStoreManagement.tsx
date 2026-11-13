@@ -68,7 +68,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   useEffect(() => {
     const fetchCurrentStoreName = async () => {
       const { data } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("name")
         .eq("id", storeId)
         .single();
@@ -80,7 +80,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   const fetchLinkedStores = async () => {
     try {
       const { data: links, error } = await supabase
-        .from("salezy_linked_stores")
+        .from("medico_linked_stores")
         .select("id, linked_store_id, linked_at")
         .eq("primary_store_id", storeId);
 
@@ -90,7 +90,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
       let storesById: Record<string, { id: string; name: string; access_code: string }> = {};
       if (ids.length > 0) {
         const { data: stores, error: sErr } = await supabase
-          .from("salezy_stores")
+          .from("medico_stores")
           .select("id, name, access_code")
           .in("id", ids);
         if (sErr) throw sErr;
@@ -134,7 +134,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
 
     try {
       const { data: store, error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name, access_code, admin_password")
         .eq("access_code", code)
         .maybeSingle();
@@ -177,7 +177,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
         return;
       }
 
-      const { data: subscriptions, error: subscriptionError } = await supabase.from("salezy_store_subscriptions")
+      const { data: subscriptions, error: subscriptionError } = await supabase.from("medico_store_subscriptions")
         .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
         .eq("store_id", store.id).order("created_at", { ascending: false });
       if (subscriptionError || !hasPlanFeature(resolveSubscriptionTier(subscriptions || []), "Multi-Store Management")) {
@@ -185,7 +185,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
         return;
       }
       const { error: insertError } = await supabase
-        .from("salezy_linked_stores")
+        .from("medico_linked_stores")
         .insert({
           primary_store_id: storeId,
           linked_store_id: store.id,
@@ -215,7 +215,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   const handleUnlinkStore = async (linkId: string) => {
     try {
       const { error } = await supabase
-        .from("salezy_linked_stores")
+        .from("medico_linked_stores")
         .delete()
         .eq("id", linkId);
 

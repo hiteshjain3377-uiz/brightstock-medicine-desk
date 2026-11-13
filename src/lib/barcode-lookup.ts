@@ -28,7 +28,7 @@ const ts = (r: any) => new Date(r?.updated_at || r?.created_at || 0).getTime();
 
 async function findSalezyItem(code: string, storeId?: string) {
   const run = async (loose: boolean, scoped: boolean) => {
-    let q = supabase.from("salezy_catalog_items").select("*");
+    let q = supabase.from("medico_catalog_items").select("*");
     q = loose ? q.ilike("barcode", code) : q.eq("barcode", code);
     if (scoped && storeId) q = q.eq("store_id", storeId);
     const { data, error } = await q.limit(50);
@@ -62,7 +62,7 @@ export async function lookupItemByBarcode(barcode: string, storeId?: string): Pr
       const row = hit.row;
       let categoryName: string | null = null;
       if (row.category_id) {
-        const { data: cat } = await supabase.from("salezy_catalog_categories").select("name").eq("id", row.category_id).limit(1);
+        const { data: cat } = await supabase.from("medico_catalog_categories").select("name").eq("id", row.category_id).limit(1);
         categoryName = (cat as any[])?.[0]?.name ?? null;
       }
       const veg = row.is_veg ?? row.is_vegetarian;

@@ -34,7 +34,7 @@ export function BranchFilterDropdown({
       if (allIds.length === 0) return;
 
       const { data } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name")
         .in("id", allIds);
 

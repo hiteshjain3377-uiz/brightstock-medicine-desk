@@ -38,7 +38,7 @@ export async function revertStampForRejectedOrder(opts: {
 
   try {
     const { data, error } = await (supabase as any).rpc(
-      "salezy_revert_customer_stamp",
+      "medico_revert_customer_stamp",
       {
         _store_id: storeId,
         _customer_phone: customerPhone,

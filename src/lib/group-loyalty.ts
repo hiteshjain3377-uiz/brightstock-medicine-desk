@@ -49,7 +49,7 @@ export async function resolveWalletCustomer(
   phone: string,
 ): Promise<{ id: string; name: string | null; balance: number } | null> {
   const { data: local } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .select("id, name, wallet_balance")
     .eq("store_id", storeId)
     .eq("phone", phone)
@@ -60,7 +60,7 @@ export async function resolveWalletCustomer(
   }
   if (!group || group.wallet_balance <= 0) return null;
   const { data: others } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .select("id, name, wallet_balance")
     .eq("phone", phone)
     .neq("store_id", storeId)

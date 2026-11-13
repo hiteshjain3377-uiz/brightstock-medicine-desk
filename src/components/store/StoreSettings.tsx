@@ -368,7 +368,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       onCustomerSettingChange?.(derived);
       if (storeId) {
         (supabase as any)
-          .from("salezy_stores")
+          .from("medico_stores")
           .update({ require_customer_details: derived })
           .eq("id", storeId)
           .then(() => {});
@@ -381,28 +381,28 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     if (!storeId || addonsLoading) return;
     if (!hasLoyaltyAddon && stampModuleEnabled) {
       (supabase as any)
-        .from("salezy_stamp_settings")
+        .from("medico_stamp_settings")
         .update({ is_enabled: false })
         .eq("store_id", storeId)
         .then(() => setStampModuleEnabled(false));
     }
     if (!hasMembershipAddon && membershipModuleEnabled) {
       (supabase as any)
-        .from("salezy_membership_settings")
+        .from("medico_membership_settings")
         .update({ is_enabled: false })
         .eq("store_id", storeId)
         .then(() => setMembershipModuleEnabled(false));
     }
     if (!hasWhatsAppAddon && settings.whatsapp_bill_enabled) {
       (supabase as any)
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ whatsapp_bill_enabled: false })
         .eq("id", storeId)
         .then(() => setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: false })));
     }
     if (!hasWalletAddon && settings.wallet_enabled) {
       (supabase as any)
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ wallet_enabled: false })
         .eq("id", storeId)
         .then(() => setSettings((prev) => ({ ...prev, wallet_enabled: false })));
@@ -457,7 +457,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
-      .from("salezy_membership_settings")
+      .from("medico_membership_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -470,20 +470,20 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     setMembershipModuleEnabled(checked);
     try {
       const { data: existing } = await (supabase as any)
-        .from("salezy_membership_settings")
+        .from("medico_membership_settings")
         .select("id")
         .eq("store_id", storeId)
         .maybeSingle();
 
       if (existing?.id) {
         const { error } = await (supabase as any)
-          .from("salezy_membership_settings")
+          .from("medico_membership_settings")
           .update({ is_enabled: checked })
           .eq("id", existing.id);
         if (error) throw error;
       } else {
         const { error } = await (supabase as any)
-          .from("salezy_membership_settings")
+          .from("medico_membership_settings")
           .insert({ store_id: storeId, is_enabled: checked });
         if (error) throw error;
       }
@@ -499,7 +499,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const fetchStampModule = async () => {
     const { data } = await supabase
-      .from("salezy_stamp_settings")
+      .from("medico_stamp_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -512,20 +512,20 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     setStampModuleEnabled(checked);
     try {
       const { data: existing } = await supabase
-        .from("salezy_stamp_settings")
+        .from("medico_stamp_settings")
         .select("id")
         .eq("store_id", storeId)
         .maybeSingle();
 
       if (existing?.id) {
         const { error } = await supabase
-          .from("salezy_stamp_settings")
+          .from("medico_stamp_settings")
           .update({ is_enabled: checked })
           .eq("id", existing.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
-          .from("salezy_stamp_settings")
+          .from("medico_stamp_settings")
           .insert({ store_id: storeId, is_enabled: checked });
         if (error) throw error;
       }
@@ -542,7 +542,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   const fetchSettings = async () => {
     try {
       const { data, error } = await cq(ck(storeId, "store:settings"), () => withStoreDrugLicense(supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, operations_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, catalog_link_password, inventory_link_password, orders_link_password, operations_link_password, reservation_link_password, customer_link_password, catalog_primary_color, catalog_bg_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle(), storeId), { fresh: true });
@@ -628,7 +628,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         // without these columns still load the rest of the settings.
         try {
           const { data: addr } = await (supabase as any)
-            .from("salezy_stores")
+            .from("medico_stores")
             .select("address_city, address_state, address_country, address_pincode")
             .eq("id", storeId)
             .maybeSingle();
@@ -757,13 +757,13 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       // hasn't had the migration applied yet, retry without it and persist
       // the value in localStorage so the setting still works client-side.
       let { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ ...basePayload, kot_bill_print_delay_ms: clampedKotDelay } as any)
         .eq("id", storeId);
 
       if (error && /kot_bill_print_delay_ms/i.test(error.message || "")) {
         const retry = await supabase
-          .from("salezy_stores")
+          .from("medico_stores")
           .update(basePayload as any)
           .eq("id", storeId);
         error = retry.error;
@@ -894,7 +894,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       // Save to database immediately
       const { error: dbError } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ logo_url: publicUrl } as any)
         .eq("id", storeId);
 
@@ -928,7 +928,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     try {
       // Update database to remove logo_url
       const { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ logo_url: null } as any)
         .eq("id", storeId);
 
@@ -964,7 +964,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   const handleStartPasswordChange = async () => {
     try {
       const { data: storeData, error: fetchError } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("email, owner_name")
         .eq("id", storeId)
         .maybeSingle();
@@ -1061,7 +1061,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
     try {
       const { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ admin_password: newPassword })
         .eq("id", storeId);
 
@@ -1171,7 +1171,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const handleStartFaceChange = async () => {
     const { data } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("admin_face_data")
       .eq("id", storeId)
       .maybeSingle();
@@ -1206,7 +1206,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
     try {
       const { data: storeData } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("admin_face_data, name")
         .eq("id", storeId)
         .maybeSingle();
@@ -1296,7 +1296,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       }
 
       const { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ admin_face_data: serializeFaceRegistration(nextSamples) })
         .eq("id", storeId);
 

@@ -3,8 +3,8 @@ import { demoFrom, DEMO_STORE_ID } from "./demo-supabase";
 
 describe("pharmacy demo stock", () => {
   it("keeps variant stock totals aligned with the parent and bills their own prices", async () => {
-    const { data: items } = await demoFrom("salezy_catalog_items").select("*").eq("store_id", DEMO_STORE_ID);
-    const { data: variants } = await demoFrom("salezy_item_variants").select("*").eq("store_id", DEMO_STORE_ID);
+    const { data: items } = await demoFrom("medico_catalog_items").select("*").eq("store_id", DEMO_STORE_ID);
+    const { data: variants } = await demoFrom("medico_item_variants").select("*").eq("store_id", DEMO_STORE_ID);
     const parent = items.find((item: { name: string }) => item.name === "Paracetamol 500mg Tablet");
     expect(parent).toBeDefined();
     const skus = variants.filter((variant: { catalog_item_id: string }) => variant.catalog_item_id === parent?.id);

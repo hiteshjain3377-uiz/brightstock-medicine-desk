@@ -57,7 +57,7 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
     const load = async () => {
       setIsLoading(true);
       const { data } = await supabase
-        .from("salezy_store_addon_subscriptions")
+        .from("medico_store_addon_subscriptions")
         .select("addon_key, start_date, end_date, payment_status")
         .eq("store_id", storeId)
         .in("payment_status", ["completed", "paid"]);

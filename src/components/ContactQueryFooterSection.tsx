@@ -71,7 +71,7 @@ const ContactQueryFooterSection = () => {
 
     setIsSubmitting(true);
 
-    const { data: createdLead, error } = await supabase.from("salezy_contact_queries").insert({
+    const { data: createdLead, error } = await supabase.from("medico_contact_queries").insert({
       name: parsed.data.name,
       email: parsed.data.email,
       phone_number: parsed.data.phoneNumber,

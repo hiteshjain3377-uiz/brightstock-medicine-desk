@@ -81,7 +81,7 @@ const PromoCodeManagement = () => {
   const fetchCodes = async () => {
     setIsLoading(true);
     const { data, error } = await supabase
-      .from("salezy_registration_promo_codes")
+      .from("medico_registration_promo_codes")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -91,7 +91,7 @@ const PromoCodeManagement = () => {
 
   const fetchPlans = async () => {
     const { data } = await supabase
-      .from("salezy_subscription_plans")
+      .from("medico_subscription_plans")
       .select("id, name, plan_key, plan_tier, price, duration_months")
       .eq("is_active", true)
       .order("plan_tier")
@@ -127,7 +127,7 @@ const PromoCodeManagement = () => {
     }
 
     setIsSaving(true);
-    const { error } = await supabase.from("salezy_registration_promo_codes").insert({
+    const { error } = await supabase.from("medico_registration_promo_codes").insert({
       code: newCode.trim().toUpperCase(),
       description: newDescription.trim() || null,
       discount_type: newDiscountType,
@@ -153,13 +153,13 @@ const PromoCodeManagement = () => {
   };
 
   const handleToggle = async (code: PromoCode) => {
-    await supabase.from("salezy_registration_promo_codes").update({ is_active: !code.is_active }).eq("id", code.id);
+    await supabase.from("medico_registration_promo_codes").update({ is_active: !code.is_active }).eq("id", code.id);
     setCodes(codes.map(c => c.id === code.id ? { ...c, is_active: !c.is_active } : c));
   };
 
   const handleDelete = async () => {
     if (!deleteCode) return;
-    await supabase.from("salezy_registration_promo_codes").delete().eq("id", deleteCode.id);
+    await supabase.from("medico_registration_promo_codes").delete().eq("id", deleteCode.id);
     setCodes(codes.filter(c => c.id !== deleteCode.id));
     setDeleteCode(null);
     toast({ title: "Promo code deleted" });

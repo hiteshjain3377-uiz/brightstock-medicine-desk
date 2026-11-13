@@ -26,7 +26,7 @@ const hostClient = () =>
 async function verifyHeadAdmin(accessCode: string, password: string) {
   if (!accessCode || !password) return false;
   const { data } = await hostClient()
-    .from("salezy_head_admin_settings")
+    .from("medico_head_admin_settings")
     .select("access_code, password")
     .maybeSingle();
   if (!data) return false;
@@ -39,14 +39,14 @@ async function verifyHeadAdmin(accessCode: string, password: string) {
 async function getCurrentPassword(): Promise<string> {
   const c = hostClient();
   const { data } = await c
-    .from("salezy_store_signup_gate_settings")
+    .from("medico_store_signup_gate_settings")
     .select("id, password")
     .limit(1)
     .maybeSingle();
   if (data) return String(data.password || "");
   // seed if missing
   const { data: ins } = await c
-    .from("salezy_store_signup_gate_settings")
+    .from("medico_store_signup_gate_settings")
     .insert({ password: "START-SALEzy" })
     .select("password")
     .single();
@@ -84,18 +84,18 @@ Deno.serve(async (req) => {
 
       const c = hostClient();
       const { data: row } = await c
-        .from("salezy_store_signup_gate_settings")
+        .from("medico_store_signup_gate_settings")
         .select("id")
         .limit(1)
         .maybeSingle();
       if (row?.id) {
         const { error } = await c
-          .from("salezy_store_signup_gate_settings")
+          .from("medico_store_signup_gate_settings")
           .update({ password: newPassword, updated_at: new Date().toISOString() })
           .eq("id", row.id);
         if (error) throw error;
       } else {
-        await c.from("salezy_store_signup_gate_settings").insert({ password: newPassword });
+        await c.from("medico_store_signup_gate_settings").insert({ password: newPassword });
       }
       return json({ ok: true });
     }

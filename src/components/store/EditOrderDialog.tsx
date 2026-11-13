@@ -112,9 +112,9 @@ export const EditOrderDialog = ({
     if (!order) return;
     setLoading(true);
     const [itemsRes, catalogRes, milestoneRes] = await Promise.all([
-      supabase.from("salezy_order_items").select("id, catalog_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
-      supabase.from("salezy_catalog_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
-      supabase.from("salezy_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
+      supabase.from("medico_order_items").select("id, catalog_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
+      supabase.from("medico_catalog_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("medico_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
     ]);
     setExisting((itemsRes.data as any) || []);
     setCatalogItems(((catalogRes.data as any) || []).filter((m: CatalogItem) => m.price != null));
@@ -239,7 +239,7 @@ export const EditOrderDialog = ({
 
     // Re-check payment lock
     const { data: latest, error: chkErr } = await supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("payment_status, payment_method, status, edit_history")
       .eq("id", order.id)
       .single();
@@ -267,7 +267,7 @@ export const EditOrderDialog = ({
       const newQty = ex.quantity + inc.delta;
       const newTotal = +(Number(ex.unit_price) * newQty).toFixed(2);
       const { error } = await supabase
-        .from("salezy_order_items")
+        .from("medico_order_items")
         .update({ quantity: newQty, total_price: newTotal })
         .eq("id", ex.id);
       if (error) {
@@ -287,7 +287,7 @@ export const EditOrderDialog = ({
         unit_price: l.unit_price,
         total_price: +(l.unit_price * l.quantity).toFixed(2),
       }));
-      const { error } = await supabase.from("salezy_order_items").insert(rows);
+      const { error } = await supabase.from("medico_order_items").insert(rows);
       if (error) {
         toast({ title: "Failed to add items", description: error.message, variant: "destructive" });
         setSaving(false);
@@ -313,7 +313,7 @@ export const EditOrderDialog = ({
 
     // Update order totals + history (recompute discount breakdown too)
     const { error: updErr } = await supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .update({
         subtotal: newSubtotal,
         tax_amount: newTax,

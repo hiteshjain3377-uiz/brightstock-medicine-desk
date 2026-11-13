@@ -168,7 +168,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Stores",
         endpoint: "sync-stores",
         getData: async () => {
-          const { data } = await supabase.from("salezy_stores").select("id, name, slug, status, owner_name, email, address, contact_number, created_at");
+          const { data } = await supabase.from("medico_stores").select("id, name, slug, status, owner_name, email, address, contact_number, created_at");
           return { stores: data || [] };
         },
       },
@@ -176,7 +176,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Store Directory",
         endpoint: "sync-store-directory",
         getData: async () => {
-          const { data } = await supabase.from("salezy_stores").select("*");
+          const { data } = await supabase.from("medico_stores").select("*");
           return { directory: data || [] };
         },
       },
@@ -184,14 +184,14 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Subscriptions",
         endpoint: "sync-subscriptions",
         getData: async () => {
-          const { data: subscriptions } = await supabase.from("salezy_store_subscriptions").select("*");
+          const { data: subscriptions } = await supabase.from("medico_store_subscriptions").select("*");
           if (!subscriptions || subscriptions.length === 0) {
             return { subscriptions: [] };
           }
 
           const storeIds = [...new Set(subscriptions.map((subscription) => subscription.store_id))];
           const { data: stores } = await supabase
-            .from("salezy_stores")
+            .from("medico_stores")
             .select("id, name, email, access_code")
             .in("id", storeIds);
 
@@ -213,7 +213,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Tickets",
         endpoint: "sync-tickets",
         getData: async () => {
-          const { data } = await supabase.from("salezy_support_tickets" as any).select("*");
+          const { data } = await supabase.from("medico_support_tickets" as any).select("*");
           return { tickets: data || [] };
         },
       },
@@ -221,7 +221,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Leads",
         endpoint: "sync-leads",
         getData: async () => {
-          const { data } = await supabase.from("salezy_contact_queries").select("*");
+          const { data } = await supabase.from("medico_contact_queries").select("*");
           return { leads: data || [] };
         },
       },
@@ -229,7 +229,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Transactions",
         endpoint: "sync-transactions",
         getData: async () => {
-          const { data } = await supabase.from("salezy_store_subscriptions").select("id, store_id, amount, payment_status, plan_type, created_at");
+          const { data } = await supabase.from("medico_store_subscriptions").select("id, store_id, amount, payment_status, plan_type, created_at");
           return { transactions: data || [] };
         },
       },

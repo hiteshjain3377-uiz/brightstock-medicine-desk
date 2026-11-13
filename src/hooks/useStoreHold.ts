@@ -10,7 +10,7 @@ export interface StoreHoldState {
 }
 
 /**
- * Watches `salezy_stores.is_on_hold` for a given store and updates in realtime.
+ * Watches `medico_stores.is_on_hold` for a given store and updates in realtime.
  * Use the last known hold snapshot only offline; unknown states block operations.
  */
 export const useStoreHold = (storeId: string | null | undefined): StoreHoldState => {
@@ -27,7 +27,7 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
     }
     try {
       const { data, error } = await cq(ck(storeId, "store:hold"), () => supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("is_on_hold, hold_started_at")
         .eq("id", storeId)
         .maybeSingle(), { fresh: true, offlineOnlyFallback: true });
@@ -53,7 +53,7 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
       .channel(`store-hold-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "salezy_stores", filter: `id=eq.${storeId}` },
+        { event: "UPDATE", schema: "public", table: "medico_stores", filter: `id=eq.${storeId}` },
         (payload) => {
           const next: any = payload.new;
           if (next && "is_on_hold" in next) {

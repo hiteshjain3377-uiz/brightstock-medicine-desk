@@ -5,7 +5,7 @@ vi.mock("./connectivity", () => ({ isOnlineNow: () => state.online, isNetworkErr
 vi.mock("@/lib/storage-mode", () => ({ getStorageModeSync: () => state.mode }));
 vi.mock("@/lib/demo-supabase", () => ({ isDemoMode: () => false }));
 vi.mock("@/lib/shared-backend", () => ({ sharedBackendClient: { from: (table: string) => ({
-  upsert: async (payload: any) => { state.calls.push({ table, payload }); return { error: table === "salezy_orders" && state.failOrders || table === "salezy_order_items" && state.failItems ? { message: "Access denied" } : null }; },
+  upsert: async (payload: any) => { state.calls.push({ table, payload }); return { error: table === "medico_orders" && state.failOrders || table === "medico_order_items" && state.failItems ? { message: "Access denied" } : null }; },
 }) } }));
 vi.mock("@/lib/supabase", () => ({ supabase: { from: () => { throw new Error("Unexpected online insert"); } } }));
 vi.mock("@/lib/local-supabase", () => ({ isLocalRoutable: () => true, localFrom: () => ({ insert: (row: any) => ({ select: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }) }) }));
@@ -53,7 +53,7 @@ describe("durable SALEzy synchronization", () => {
     const order = await insertRow("store-a", "orders", { order_number: "SALE-2" });
     await insertRows("store-a", "order_items", [{ order_id: order.data.id, item_name: "Soap" }]);
     state.online = true; await runSync();
-    expect(state.calls.map(c => c.table)).toEqual(["salezy_orders", "salezy_order_items"]);
+    expect(state.calls.map(c => c.table)).toEqual(["medico_orders", "medico_order_items"]);
     expect(await offlineDb.sync_queue.count()).toBe(0);
     expect(Object.values(TABLE_FOR_ENTITY).every(t => t.startsWith("salezy_"))).toBe(true);
   });
@@ -61,7 +61,7 @@ describe("durable SALEzy synchronization", () => {
     const order = await insertRow("store-a", "orders", { order_number: "SALE-3" });
     await insertRows("store-a", "order_items", [{ order_id: order.data.id, item_name: "Soap" }]);
     state.online = true; state.failOrders = true; await runSync();
-    expect(state.calls.map(c => c.table)).toEqual(["salezy_orders"]);
+    expect(state.calls.map(c => c.table)).toEqual(["medico_orders"]);
     expect(await offlineDb.sync_queue.count()).toBe(2);
   });
   it("retries the same item UUID without creating a new bill", async () => {
@@ -70,7 +70,7 @@ describe("durable SALEzy synchronization", () => {
     state.online = true; state.failItems = true; await runSync();
     const failedId = state.calls[1].payload.id;
     state.failItems = false; await offlineDb.sync_queue.toCollection().modify({ next_attempt_at: 0 }); await runSync();
-    expect(state.calls.filter(c => c.table === "salezy_orders")).toHaveLength(1);
+    expect(state.calls.filter(c => c.table === "medico_orders")).toHaveLength(1);
     expect(state.calls[2].payload.id).toBe(failedId);
   });
   it("never drains another store's queue", async () => {

@@ -38,7 +38,7 @@ const SharedOrderManagement = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("name")
       .eq("id", storeId!)
       .single();
@@ -55,7 +55,7 @@ const SharedOrderManagement = () => {
   const checkPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("orders_link_password")
       .eq("id", storeId!)
       .single();
@@ -79,7 +79,7 @@ const SharedOrderManagement = () => {
     }
 
     const { data } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("orders_link_password")
       .eq("id", storeId!)
       .single();

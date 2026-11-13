@@ -38,10 +38,10 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
   const findOrder = async () => {
     const q = orderQuery.trim();
     if (!q) return;
-    const { data: o } = await (supabase as any).from("salezy_orders").select("*").neq("status", "deleted").eq("store_id", storeId).ilike("order_number", `%${q}%`).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: o } = await (supabase as any).from("medico_orders").select("*").neq("status", "deleted").eq("store_id", storeId).ilike("order_number", `%${q}%`).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (!o) { toast({ title: "Order not found", variant: "destructive" }); return; }
-    const { data: items } = await (supabase as any).from("salezy_order_items").select("*").eq("order_id", o.id);
-    const { data: prev } = await (supabase as any).from("salezy_customer_returns").select("catalog_item_id, item_name, quantity").eq("order_id", o.id);
+    const { data: items } = await (supabase as any).from("medico_order_items").select("*").eq("order_id", o.id);
+    const { data: prev } = await (supabase as any).from("medico_customer_returns").select("catalog_item_id, item_name, quantity").eq("order_id", o.id);
     const returned = new Map<string, number>();
     (prev || []).forEach((p: any) => { const k = p.catalog_item_id || p.item_name; returned.set(k, (returned.get(k) || 0) + Number(p.quantity)); });
     setOrder(o);
@@ -53,7 +53,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
   // Exact GST % of a catalog item, same rule as POS: item tax % → item GST → store default.
   const itemGstRate = async (catalogId: string | null): Promise<number | null> => {
     if (!catalogId) return null;
-    const { data } = await (supabase as any).from("salezy_catalog_items").select("*").eq("id", catalogId).maybeSingle();
+    const { data } = await (supabase as any).from("medico_catalog_items").select("*").eq("id", catalogId).maybeSingle();
     if (!data) return null;
     if (!(Number(data.tax_percentage) > 0) && String(data.tax_mode || "").toLowerCase() === "inclusive") return 0;
     for (const v of [data.tax_percentage, data.gst_rate]) {
@@ -64,7 +64,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
     return null;
   };
   const storeGstRate = async (): Promise<number> => {
-    const { data } = await (supabase as any).from("salezy_stores").select("gst_percentage").eq("id", storeId).maybeSingle();
+    const { data } = await (supabase as any).from("medico_stores").select("gst_percentage").eq("id", storeId).maybeSingle();
     return Number(data?.gst_percentage) || 0;
   };
 
@@ -93,7 +93,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
   const searchItems = async (q: string) => {
     setItemQuery(q);
     if (q.trim().length < 2) { setItemResults([]); return; }
-    const { data } = await (supabase as any).from("salezy_catalog_items").select("id, name, price, barcode").eq("store_id", storeId).or(`name.ilike.%${q}%,barcode.eq.${q}`).limit(8);
+    const { data } = await (supabase as any).from("medico_catalog_items").select("id, name, price, barcode").eq("store_id", storeId).or(`name.ilike.%${q}%,barcode.eq.${q}`).limit(8);
     setItemResults(data || []);
   };
 

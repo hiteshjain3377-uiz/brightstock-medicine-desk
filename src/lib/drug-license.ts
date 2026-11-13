@@ -21,7 +21,7 @@ export function drugLicenseHtml(value: unknown): string {
 }
 
 export async function readStoreDrugLicense(storeId: string) {
-  return cq(ck(storeId, "store:drug_license"), () => supabase.from("salezy_stores")
+  return cq(ck(storeId, "store:drug_license"), () => supabase.from("medico_stores")
     .select("drug_license_number").eq("id", storeId).maybeSingle(), { fresh: true, offlineOnlyFallback: true });
 }
 

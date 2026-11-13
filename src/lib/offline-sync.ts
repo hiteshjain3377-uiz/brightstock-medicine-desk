@@ -28,7 +28,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
         if (!orderData.id) throw new Error("Legacy offline bill needs review before synchronization");
         // Insert the order
         const { data: order, error: orderError } = await supabase
-          .from("salezy_orders")
+          .from("medico_orders")
           .upsert({
             id: orderData.id,
             store_id: pending.storeId,
@@ -69,7 +69,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             ...(item.stock_units != null ? { stock_units: item.stock_units, sell_unit: item.sell_unit ?? null } : {}),
           }));
 
-          const { error: itemsError } = await supabase.from("salezy_order_items").upsert(orderItems, { onConflict: "id" });
+          const { error: itemsError } = await supabase.from("medico_order_items").upsert(orderItems, { onConflict: "id" });
           if (itemsError) throw itemsError;
         }
 

@@ -122,7 +122,7 @@ const AddonCheckout = () => {
   useEffect(() => {
     (async () => {
       const { data: settings } = await supabase
-        .from("salezy_head_admin_settings")
+        .from("medico_head_admin_settings")
         .select("subscription_gst_percent, addon_combo_price")
         .limit(1)
         .single();
@@ -133,7 +133,7 @@ const AddonCheckout = () => {
       }
 
       const { data: addons } = await supabase
-        .from("salezy_addon_plans" as any)
+        .from("medico_addon_plans" as any)
         .select("*")
         .eq("is_active", true)
         .eq("duration_months", 12);
@@ -148,7 +148,7 @@ const AddonCheckout = () => {
     if (!storeId) return;
     (async () => {
       const { data } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("name, email")
         .eq("id", storeId)
         .maybeSingle();
@@ -186,7 +186,7 @@ const AddonCheckout = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("salezy_registration_promo_codes")
+      .from("medico_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -354,7 +354,7 @@ const AddonCheckout = () => {
             upi_transaction_id: response.razorpay_payment_id,
           }));
           const { error: insertError } = await supabase
-            .from("salezy_store_addon_subscriptions" as any)
+            .from("medico_store_addon_subscriptions" as any)
             .insert(rows);
           if (insertError) {
             toast({

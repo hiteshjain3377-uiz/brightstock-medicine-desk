@@ -11,7 +11,7 @@ import { canPerformDeletionAction, type DeletionMode } from "./order-deletion-ac
 import { resolveOrderStaffToken } from "./order-staff-session";
 
 export const DELETED_ORDER_STATUS = "deleted";
-const T = "salezy_order_deletions";
+const T = "medico_order_deletions";
 
 export type DeletionStatus = "pending" | "approved" | "rejected";
 export interface OrderDeletion {
@@ -96,12 +96,12 @@ export async function deletionAction(access: DeletionAccess, action: string, ext
   if (action === "seen") { await db.from(T).update({ counter_seen: true }).eq("id", extra.request_id); return; }
   if (["approve", "reject"].includes(action) && req?.status !== "pending") throw new Error("This request was already decided.");
   if (action === "reject") { await db.from(T).update({ status: "rejected", reviewed_by: "Store Admin", reviewed_at: new Date().toISOString(), counter_seen: false }).eq("id", req.id); return; }
-  const { data: order } = await db.from("salezy_orders").select("*").eq("id", extra.order_id || req?.order_id).maybeSingle();
+  const { data: order } = await db.from("medico_orders").select("*").eq("id", extra.order_id || req?.order_id).maybeSingle();
   if (!order || order.store_id !== access.storeId) throw new Error("Order not found.");
   const block = deletionBlockReason(order, rows || []);
   if (block && !(action !== "request" && block.includes("waiting"))) throw new Error(block);
   if (["delete", "request"].includes(action) && !String(extra.reason || "").trim()) throw new Error("Please enter a reason.");
-  const { data: items } = await db.from("salezy_order_items").select("*").eq("order_id", order.id);
+  const { data: items } = await db.from("medico_order_items").select("*").eq("order_id", order.id);
   const pending = req || (rows || []).find((d: OrderDeletion) => d.order_id === order.id && d.status === "pending");
   const payload = { store_id: access.storeId, order_id: order.id, order_number: order.order_number,
     order_amount: order.total_amount, order_created_at: order.created_at, previous_status: order.status,
@@ -113,5 +113,5 @@ export async function deletionAction(access: DeletionAccess, action: string, ext
     refund_amount: action === "request" ? 0 : collectedForRefund(order), refund_method: order.payment_method, counter_seen: false, dues_reversed: 0,
   };
   if (pending) await db.from(T).update(payload).eq("id", pending.id); else await db.from(T).insert(payload);
-  if (action !== "request") await db.from("salezy_orders").update({ status: "deleted" }).eq("id", order.id);
+  if (action !== "request") await db.from("medico_orders").update({ status: "deleted" }).eq("id", order.id);
 }

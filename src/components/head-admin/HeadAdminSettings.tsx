@@ -50,7 +50,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     (async () => {
       try {
         const { data } = await supabase
-          .from("salezy_head_admin_settings" as any)
+          .from("medico_head_admin_settings" as any)
           .select(
             "company_name, company_address, company_city, company_country, company_pincode, company_email, company_gst_number, company_state, gst_tax_type, invoice_sac_code, subscription_gst_percent"
           )
@@ -87,7 +87,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     setSavingGst(true);
     try {
       const { error } = await supabase
-        .from("salezy_head_admin_settings" as any)
+        .from("medico_head_admin_settings" as any)
         .update({
           company_name: company.company_name.trim() || null,
           company_address: company.company_address.trim() || null,

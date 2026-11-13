@@ -41,7 +41,7 @@ export function getDeviceKey(): string {
 
 export async function fetchExpenseCategories(storeId: string): Promise<string[]> {
   const { data } = await cq(ck(storeId, "counter:expense_categories"), () => (supabase as any)
-    .from("salezy_counter_expense_categories")
+    .from("medico_counter_expense_categories")
     .select("name, is_active, sort_order")
     .eq("store_id", storeId)
     .order("sort_order", { ascending: true }), { fresh: true });
@@ -52,7 +52,7 @@ export async function fetchExpenseCategories(storeId: string): Promise<string[]>
   // Seed defaults on first use, then fall back to them regardless of outcome.
   try {
     if (!isOnlineNow()) return DEFAULT_EXPENSE_CATEGORIES;
-    await (supabase as any).from("salezy_counter_expense_categories").insert(
+    await (supabase as any).from("medico_counter_expense_categories").insert(
       DEFAULT_EXPENSE_CATEGORIES.map((name, i) => ({ store_id: storeId, name, sort_order: i })),
     );
   } catch {
@@ -74,7 +74,7 @@ export async function fetchCounterExpenses(params: {
     !wanted || String(c || "").trim().toLowerCase() === wanted;
 
   const q = (supabase as any)
-    .from("salezy_counter_expenses")
+    .from("medico_counter_expenses")
     .select("*")
     .eq("store_id", params.storeId)
     .gte("business_date", params.fromDate)

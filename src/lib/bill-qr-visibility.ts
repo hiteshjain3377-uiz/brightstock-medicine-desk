@@ -1,6 +1,6 @@
 /**
  * Store-level toggle for showing the UPI payment QR on bills.
- * Source of truth: salezy_stores.bill_qr_enabled (shared across devices).
+ * Source of truth: medico_stores.bill_qr_enabled (shared across devices).
  * A per-store localStorage mirror (+ the "active" value) keeps printing
  * synchronous and working offline. Default ON.
  */
@@ -34,7 +34,7 @@ export async function syncBillQrFromDb(storeId: string): Promise<boolean> {
   writeLocal(storeId, isBillQrEnabled(storeId));
   try {
     const { data } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("bill_qr_enabled")
       .eq("id", storeId)
       .maybeSingle();
@@ -54,7 +54,7 @@ export async function setBillQrEnabled(storeId: string, enabled: boolean): Promi
   writeLocal(storeId, enabled);
   try {
     const { error } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ bill_qr_enabled: enabled })
       .eq("id", storeId);
     return !error;

@@ -22,7 +22,7 @@ vi.mock("@/lib/supabase", () => ({
     select: () => ({
       eq: () => ({
         maybeSingle: async () => ({ data: { name: "SALEzy Test", email: "" } }),
-        order: async () => ({ data: table === "salezy_addon_plans" ? [{
+        order: async () => ({ data: table === "medico_addon_plans" ? [{
           id: "plan-1", addon_key: "whatsapp_bill", name: "WhatsApp Bill Sharing",
           price: 100, duration_months: 12, is_active: true,
         }] : [] }),

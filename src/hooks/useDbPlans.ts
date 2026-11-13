@@ -19,7 +19,7 @@ export const useDbPlans = () => {
   useEffect(() => {
     const fetchPlans = async () => {
       const { data } = await supabase
-        .from("salezy_subscription_plans")
+        .from("medico_subscription_plans")
         .select("plan_key, name, price, duration_months, plan_tier")
         .eq("is_active", true);
 

@@ -54,7 +54,7 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
   const [printOpen, setPrintOpen] = useState(false);
   const [storeName, setStoreName] = useState("");
   useEffect(() => {
-    supabase.from("salezy_stores" as never).select("name").eq("id", storeId).maybeSingle()
+    supabase.from("medico_stores" as never).select("name").eq("id", storeId).maybeSingle()
       .then(({ data }: any) => setStoreName(data?.name || ""));
   }, [storeId]);
 

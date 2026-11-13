@@ -83,14 +83,14 @@ const ContactQueriesPanel = () => {
 
     const queryChannel = supabase
       .channel("superadmin-queries")
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_contact_queries" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_contact_queries" }, () => {
         void fetchQueries();
       })
       .subscribe();
 
     const commentsChannel = supabase
       .channel("superadmin-query-comments")
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_contact_query_comments" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_contact_query_comments" }, () => {
         void fetchComments();
         void fetchQueries();
       })
@@ -105,7 +105,7 @@ const ContactQueriesPanel = () => {
   const fetchQueries = async () => {
     setLoading(true);
     const { data: localData, error } = await supabase
-      .from("salezy_contact_queries")
+      .from("medico_contact_queries")
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
       .order("created_at", { ascending: false });
 
@@ -131,7 +131,7 @@ const ContactQueriesPanel = () => {
 
   const fetchComments = async () => {
     const { data, error } = await supabase
-      .from("salezy_contact_query_comments" as never)
+      .from("medico_contact_query_comments" as never)
       .select("id, query_id, comment_text, created_at")
       .order("created_at", { ascending: false });
 
@@ -151,7 +151,7 @@ const ContactQueriesPanel = () => {
   const handleQueryUpdate = async (queryId: string, patch: Partial<Pick<ContactQuery, "lifecycle_state" | "lead_stage">>) => {
     setUpdatingId(queryId);
     const { data, error } = await supabase
-      .from("salezy_contact_queries")
+      .from("medico_contact_queries")
       .update(patch)
       .eq("id", queryId)
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
@@ -174,7 +174,7 @@ const ContactQueriesPanel = () => {
     setInterestDrafts((current) => ({ ...current, [queryId]: String(parsed) }));
     setSavingInterestId(queryId);
     const { data, error } = await supabase
-      .from("salezy_contact_queries")
+      .from("medico_contact_queries")
       .update({ interest_percentage: parsed } as never)
       .eq("id", queryId)
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
@@ -199,7 +199,7 @@ const ContactQueriesPanel = () => {
 
     setSavingCommentId(queryId);
     const { data, error } = await supabase
-      .from("salezy_contact_query_comments" as never)
+      .from("medico_contact_query_comments" as never)
       .insert({ query_id: queryId, comment_text: commentText } as never)
       .select("id, query_id, comment_text, created_at")
       .single();

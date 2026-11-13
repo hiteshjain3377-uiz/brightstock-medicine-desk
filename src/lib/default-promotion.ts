@@ -1,6 +1,6 @@
 import { round2 } from "./money";
 
-// Reserved configuration row in salezy_promo_codes, not a customer-entered code.
+// Reserved configuration row in medico_promo_codes, not a customer-entered code.
 export const DEFAULT_PROMOTION_CODE = "SALEZYDEFAULT";
 export interface DefaultPromotion {
   is_active: boolean | null;

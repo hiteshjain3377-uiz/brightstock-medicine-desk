@@ -39,7 +39,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     const syncStores = async () => {
       // Only sync locally-created stores — hierarchy stores are already in SuperAdmin
       const { data } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name, slug, status, owner_name, email, address, contact_number, access_code, created_at, created_via")
         .neq("created_via", "hierarchy");
       await Promise.all([
@@ -50,7 +50,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
     const syncSubscriptions = async () => {
       const { data: subscriptions, error } = await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("*");
 
       if (error) {
@@ -65,7 +65,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
       const storeIds = [...new Set(subscriptions.map((subscription) => subscription.store_id))];
       const { data: stores } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("id, name, email, access_code")
         .in("id", storeIds);
 
@@ -84,18 +84,18 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     };
 
     const syncTickets = async () => {
-      const { data } = await supabase.from("salezy_support_tickets" as any).select("*");
+      const { data } = await supabase.from("medico_support_tickets" as any).select("*");
       await pushTickets(configStoreId, (data as any) ?? []);
     };
 
     const syncLeads = async () => {
-      const { data } = await supabase.from("salezy_contact_queries").select("*");
+      const { data } = await supabase.from("medico_contact_queries").select("*");
       await pushLeads(configStoreId, data ?? []);
     };
 
     const syncTransactions = async () => {
       const { data: subs, error } = await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .select("id, store_id, amount, payment_status, plan_type, created_at, start_date, end_date");
 
       if (error) {
@@ -111,7 +111,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       }
 
       const storeIds = [...new Set(activeSubscriptions.map(s => s.store_id))];
-      const { data: stores } = await supabase.from("salezy_stores").select("id, name, email").in("id", storeIds);
+      const { data: stores } = await supabase.from("medico_stores").select("id, name, email").in("id", storeIds);
       const storeMap = new Map((stores || []).map(s => [s.id, s]));
       const enriched = activeSubscriptions.map(s => {
         const store = storeMap.get(s.store_id);
@@ -185,16 +185,16 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
     const channel = supabase
       .channel(`auto-sync-to-superadmin-${configStoreId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_stores" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_stores" }, () => {
         debouncedSync("stores", syncStores);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_store_subscriptions" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_store_subscriptions" }, () => {
         debouncedSync("subscriptions", syncSubscriptionsAndTransactions);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_support_tickets" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_support_tickets" }, () => {
         debouncedSync("tickets", syncTickets);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_contact_queries" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "medico_contact_queries" }, () => {
         debouncedSync("leads", syncLeads);
       })
       .subscribe((status) => {

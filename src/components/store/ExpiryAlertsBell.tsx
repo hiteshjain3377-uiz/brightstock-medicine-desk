@@ -12,7 +12,7 @@ export function ExpiryAlertsBell({ storeId, onOpenInventory }: { storeId: string
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const { data, error } = await (supabase.from("salezy_catalog_items") as any).select("id, name, medicine_batches").eq("store_id", storeId);
+      const { data, error } = await (supabase.from("medico_catalog_items") as any).select("id, name, medicine_batches").eq("store_id", storeId);
       if (alive && !error) setAlerts(batchExpiryAlerts(data || []));
     };
     void load();

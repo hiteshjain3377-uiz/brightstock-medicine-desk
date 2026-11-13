@@ -3,7 +3,7 @@ import icon512 from "@/assets/medico/install-512.png.asset.json";
 import appleIcon from "@/assets/medico/install-180.png.asset.json";
 import { counterTarget } from "../../public/counter-install.js";
 
-const TARGET_KEY = "salezy_counter_app_target";
+const TARGET_KEY = "medico_counter_app_target";
 const MANIFEST_ID = "salezy-counter-manifest";
 export const COUNTER_ICON_URL = icon192.url;
 const COUNTER_THEME = "#01a0a6";

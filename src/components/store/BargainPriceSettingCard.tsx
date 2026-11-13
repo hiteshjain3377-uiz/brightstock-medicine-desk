@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
-/** Admin module toggle for the Bargain Price feature (salezy_stores.bargain_price_enabled). */
+/** Admin module toggle for the Bargain Price feature (medico_stores.bargain_price_enabled). */
 export function BargainPriceSettingCard({ storeId }: { storeId: string }) {
   const { toast } = useToast();
   const [enabled, setEnabled] = useState(false);
@@ -16,7 +16,7 @@ export function BargainPriceSettingCard({ storeId }: { storeId: string }) {
   useEffect(() => {
     let active = true;
     (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("bargain_price_enabled")
       .eq("id", storeId)
       .maybeSingle()
@@ -32,7 +32,7 @@ export function BargainPriceSettingCard({ storeId }: { storeId: string }) {
     setSaving(true);
     setEnabled(next);
     const { error } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ bargain_price_enabled: next })
       .eq("id", storeId);
     setSaving(false);

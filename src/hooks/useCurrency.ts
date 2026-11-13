@@ -9,7 +9,7 @@ export function useCurrency(storeId: string | undefined) {
     if (!storeId) return;
 
     cq(ck(storeId, "store:currency"), () => supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("currency_symbol")
       .eq("id", storeId)
       .maybeSingle(), { fresh: true })

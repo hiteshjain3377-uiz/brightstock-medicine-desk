@@ -94,7 +94,7 @@ const LoyaltyBenefits = () => {
     }
     setEnabling(true);
     const { error } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ require_customer_details: true, whatsapp_bill_enabled: true } as any)
       .eq("id", storeId);
     setEnabling(false);

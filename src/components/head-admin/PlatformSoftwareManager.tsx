@@ -76,7 +76,7 @@ const PlatformSoftwareManager = () => {
 
   const fetchSoftwares = async () => {
     const { data } = await supabase
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .select("*")
       .order("display_order");
     setSoftwares((data as PlatformSoftware[]) || []);
@@ -171,7 +171,7 @@ const PlatformSoftwareManager = () => {
 
     if (editing) {
       const { error } = await supabase
-        .from("salezy_platform_softwares")
+        .from("medico_platform_softwares")
         .update({ ...payload, updated_at: new Date().toISOString() } as any)
         .eq("id", editing.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); }
@@ -179,7 +179,7 @@ const PlatformSoftwareManager = () => {
     } else {
       const maxOrder = softwares.length > 0 ? Math.max(...softwares.map(s => s.display_order)) + 1 : 0;
       const { error } = await supabase
-        .from("salezy_platform_softwares")
+        .from("medico_platform_softwares")
         .insert({ ...payload, display_order: maxOrder, is_active: true } as any);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); }
       else { toast({ title: "Software added" }); }
@@ -192,7 +192,7 @@ const PlatformSoftwareManager = () => {
 
   const toggleActive = async (sw: PlatformSoftware) => {
     await supabase
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .update({ is_active: !sw.is_active, updated_at: new Date().toISOString() })
       .eq("id", sw.id);
     toast({ title: sw.is_active ? "Software disabled" : "Software enabled" });
@@ -201,8 +201,8 @@ const PlatformSoftwareManager = () => {
 
   const handleDelete = async () => {
     if (!deleteConfirm) return;
-    await supabase.from("salezy_store_softwares").delete().eq("platform_software_id", deleteConfirm.id);
-    await supabase.from("salezy_platform_softwares").delete().eq("id", deleteConfirm.id);
+    await supabase.from("medico_store_softwares").delete().eq("platform_software_id", deleteConfirm.id);
+    await supabase.from("medico_platform_softwares").delete().eq("id", deleteConfirm.id);
     toast({ title: "Software deleted" });
     setDeleteConfirm(null);
     fetchSoftwares();

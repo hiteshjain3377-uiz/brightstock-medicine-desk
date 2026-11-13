@@ -42,23 +42,23 @@ const toPayload = (storeId: string, itemId: string, r: VariantRow, idx: number) 
 
 /** Replace an item's variants with the given rows (update kept, insert new, delete removed). */
 export async function saveItemVariants(storeId: string, itemId: string, rows: VariantRow[]) {
-  const { data: existing } = await supabase.from("salezy_item_variants").select("id").eq("catalog_item_id", itemId);
+  const { data: existing } = await supabase.from("medico_item_variants").select("id").eq("catalog_item_id", itemId);
   const keep = new Set(rows.map(r => r.id).filter(Boolean) as string[]);
   const removed = (existing || []).map((e: any) => e.id).filter((id: string) => !keep.has(id));
   if (removed.length) {
-    const del = await supabase.from("salezy_item_variants").delete().in("id", removed);
+    const del = await supabase.from("medico_item_variants").delete().in("id", removed);
     if (del.error) return del;
   }
   for (const [idx, r] of rows.entries()) {
     if (!r.id) continue;
     const variantId = r.id;
     const res = await withColumnFallback([toPayload(storeId, itemId, r, idx)], p =>
-      supabase.from("salezy_item_variants").update(p[0] as never).eq("id", variantId));
+      supabase.from("medico_item_variants").update(p[0] as never).eq("id", variantId));
     if (res.error) return res;
   }
   const fresh = rows.map((r, idx) => (r.id ? null : toPayload(storeId, itemId, r, idx))).filter(Boolean) as Record<string, unknown>[];
   if (fresh.length) {
-    const res = await withColumnFallback(fresh, p => supabase.from("salezy_item_variants").insert(p as never));
+    const res = await withColumnFallback(fresh, p => supabase.from("medico_item_variants").insert(p as never));
     if (res.error) return res;
   }
   return { error: null };

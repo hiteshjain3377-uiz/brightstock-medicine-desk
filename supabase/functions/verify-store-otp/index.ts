@@ -34,7 +34,7 @@ const handler = async (req: Request): Promise<Response> => {
     // because email delivery may be delayed/out-of-order after resend; matching by
     // code prevents a valid received code from being rejected as "incorrect".
     const { data: latest, error: latestError } = await supabase
-      .from("salezy_store_admin_otp")
+      .from("medico_store_admin_otp")
       .select("*")
       .eq("email", normalizedEmail)
       .eq("verified", false)
@@ -51,7 +51,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (latest) {
       await supabase
-        .from("salezy_store_admin_otp")
+        .from("medico_store_admin_otp")
         .update({ verified: true })
         .eq("id", latest.id);
 
@@ -68,7 +68,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // No exact match: use the newest active code only to count the wrong attempt.
     const { data: activeOtp, error: activeError } = await supabase
-      .from("salezy_store_admin_otp")
+      .from("medico_store_admin_otp")
       .select("*")
       .eq("email", normalizedEmail)
       .eq("verified", false)
@@ -106,7 +106,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const newAttempts = currentAttempts + 1;
     await supabase
-      .from("salezy_store_admin_otp")
+      .from("medico_store_admin_otp")
       .update({ attempts: newAttempts })
       .eq("id", activeOtp.id);
 

@@ -281,7 +281,7 @@ export const CreateStoreDialog = ({
 
       // Store face data in the store record
       const { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({ admin_face_data: capturedImage })
         .eq("id", createdStoreId);
 

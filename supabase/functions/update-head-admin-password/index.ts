@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     const client = createClient(url, key, { auth: { persistSession: false } });
 
     const { data, error } = await client
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .select("id, access_code, password")
       .limit(1)
       .maybeSingle();
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     if (currentPassword !== data.password) return json({ ok: false, error: "wrong_current" });
 
     const { error: upErr } = await client
-      .from("salezy_head_admin_settings")
+      .from("medico_head_admin_settings")
       .update({ password: newPassword, updated_at: new Date().toISOString() })
       .eq("id", data.id);
     if (upErr) throw upErr;

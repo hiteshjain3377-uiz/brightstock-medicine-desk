@@ -72,7 +72,7 @@ const CountryManagement = () => {
   const fetchCountries = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("salezy_supported_countries")
+      .from("medico_supported_countries")
       .select("*")
       .order("country_name");
     if (!error && data) setCountries(data as any);
@@ -125,7 +125,7 @@ const CountryManagement = () => {
     };
 
     if (editingId) {
-      const { error } = await supabase.from("salezy_supported_countries").update(record).eq("id", editingId);
+      const { error } = await supabase.from("medico_supported_countries").update(record).eq("id", editingId);
       if (error) {
         toast({ title: "Error updating country", description: error.message, variant: "destructive" });
         setSaving(false);
@@ -134,7 +134,7 @@ const CountryManagement = () => {
         toast({ title: "Country updated" });
       }
     } else {
-      const { error } = await supabase.from("salezy_supported_countries").insert(record);
+      const { error } = await supabase.from("medico_supported_countries").insert(record);
       if (error) {
         toast({ title: "Error adding country", description: error.message, variant: "destructive" });
         setSaving(false);
@@ -150,7 +150,7 @@ const CountryManagement = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("salezy_supported_countries").delete().eq("id", id);
+    const { error } = await supabase.from("medico_supported_countries").delete().eq("id", id);
     if (error) {
       toast({ title: "Error deleting country", variant: "destructive" });
     } else {

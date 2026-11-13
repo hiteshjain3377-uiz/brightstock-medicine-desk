@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
     // Look up the add-on (lives in platform_softwares; addon_supabase_url = base URL)
     const { data: software, error: swErr } = await admin
-      .from("salezy_platform_softwares")
+      .from("medico_platform_softwares")
       .select("id, name, addon_supabase_url")
       .eq("id", software_id)
       .maybeSingle();
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 
     // Confirm store
     const { data: store, error: stErr } = await admin
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, name")
       .eq("id", store_id)
       .maybeSingle();
@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
 
     // Upsert by (store_id, addon_slug, api_key_hash) — unique idx prevents duplicates
     const { data: existing } = await admin
-      .from("salezy_installed_addons")
+      .from("medico_installed_addons")
       .select("id")
       .eq("store_id", store_id)
       .eq("addon_slug", slug)
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     const writePromise = existing
-      ? admin.from("salezy_installed_addons").update({
+      ? admin.from("medico_installed_addons").update({
           addon_name: software.name,
           addon_base_url: baseUrl,
           api_key_prefix: prefix,
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
           inbound_key_hash: inboundHash,
           inbound_permissions: inboundPermissions,
         }).eq("id", existing.id).select().single()
-      : admin.from("salezy_installed_addons").insert({
+      : admin.from("medico_installed_addons").insert({
           store_id,
           addon_slug: slug,
           addon_name: software.name,

@@ -13,12 +13,12 @@ Deno.serve(async req => {
     let expected: string | null = null;
     let counterName: string | null = null;
     if (b.mode === "admin") {
-      const { data, error } = await db.from("salezy_stores").select("admin_password, access_code").eq("id", b.store_id).maybeSingle();
+      const { data, error } = await db.from("medico_stores").select("admin_password, access_code").eq("id", b.store_id).maybeSingle();
       if (error) return json({ error: "Store verification unavailable" }, 503);
       expected = data?.admin_password || data?.access_code;
     } else {
       if (typeof b.counter_name !== "string" || !b.counter_name || b.counter_name.length > 120) return json({ error: "Invalid counter" }, 400);
-      const { data, error } = await db.from("salezy_store_counters").select("counter_name, password, is_active").eq("store_id", b.store_id).eq("counter_name", b.counter_name).maybeSingle();
+      const { data, error } = await db.from("medico_store_counters").select("counter_name, password, is_active").eq("store_id", b.store_id).eq("counter_name", b.counter_name).maybeSingle();
       if (error) return json({ error: "Counter verification unavailable" }, 503);
       if (data?.is_active) { expected = data.password; counterName = data.counter_name; }
     }

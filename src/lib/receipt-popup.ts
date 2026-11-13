@@ -1,6 +1,6 @@
 /**
  * Store-level toggle for the "Order Receipt" pop-up after a POS order.
- * Source of truth: salezy_stores.receipt_popup_enabled (shared across devices),
+ * Source of truth: medico_stores.receipt_popup_enabled (shared across devices),
  * mirrored per store in localStorage for instant/offline use. Default ON.
  * Turning it off only skips the pop-up — orders are still saved normally.
  */
@@ -19,7 +19,7 @@ export function isReceiptPopupEnabled(storeId: string): boolean {
 export async function syncReceiptPopupFromDb(storeId: string): Promise<boolean> {
   try {
     const { data } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("receipt_popup_enabled")
       .eq("id", storeId)
       .maybeSingle();
@@ -36,7 +36,7 @@ export async function setReceiptPopupEnabled(storeId: string, enabled: boolean):
   writeLocal(storeId, enabled);
   try {
     const { error } = await (supabase as any)
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({ receipt_popup_enabled: enabled })
       .eq("id", storeId);
     return !error;

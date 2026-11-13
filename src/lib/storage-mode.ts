@@ -59,7 +59,7 @@ export async function getStorageMode(storeId: string): Promise<StorageMode> {
 export async function refreshStorageMode(storeId: string): Promise<StorageMode> {
   try {
     const { data, error } = await sharedBackendClient
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .select("plan_type, upi_transaction_id, end_date, payment_status, created_at")
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"])

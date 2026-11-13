@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
 
     // Match by store name AND (owner_name OR second_owner_name) — case-insensitive
     const { data: stores, error } = await host
-      .from("salezy_stores")
+      .from("medico_stores")
       .select(
         "id, name, access_code, admin_password, email, owner_email, owner_name, second_owner_name, second_owner_email"
       )

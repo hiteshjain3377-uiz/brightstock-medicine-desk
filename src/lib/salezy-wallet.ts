@@ -27,7 +27,7 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
 const isMissingWalletRpc = (error: unknown) => {
   const message = String((error as { message?: string } | null)?.message ?? "").toLowerCase();
   return (
-    message.includes("salezy_apply_wallet_transaction") &&
+    message.includes("medico_apply_wallet_transaction") &&
     (message.includes("schema cache") || message.includes("could not find the function"))
   );
 };
@@ -68,7 +68,7 @@ const insertWalletLedger = async (input: SALEzyWalletTransactionInput, customerI
   };
 
   const { error } = await (supabase as any)
-    .from("salezy_customer_wallet_transactions")
+    .from("medico_customer_wallet_transactions")
     .insert(fullLedgerRow);
 
   if (!error) return;
@@ -86,7 +86,7 @@ const insertWalletLedger = async (input: SALEzyWalletTransactionInput, customerI
   };
 
   const { error: legacyError } = await (supabase as any)
-    .from("salezy_customer_wallet_transactions")
+    .from("medico_customer_wallet_transactions")
     .insert(legacyLedgerRow);
 
   if (legacyError) throw legacyError;
@@ -101,7 +101,7 @@ const applyWalletTransactionDirectly = async (
   }
 
   const { data: existing, error: lookupError } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .select("id, name, wallet_balance")
     .eq("store_id", input.storeId)
     .eq("phone", phone)
@@ -113,7 +113,7 @@ const applyWalletTransactionDirectly = async (
 
   if (!customer) {
     const { data: inserted, error: insertError } = await (supabase as any)
-      .from("salezy_customers")
+      .from("medico_customers")
       .insert({
         store_id: input.storeId,
         phone,
@@ -127,7 +127,7 @@ const applyWalletTransactionDirectly = async (
     customer = inserted;
   } else if (input.customerName && !customer.name) {
     await (supabase as any)
-      .from("salezy_customers")
+      .from("medico_customers")
       .update({ name: input.customerName })
       .eq("id", customer.id);
   }
@@ -143,7 +143,7 @@ const applyWalletTransactionDirectly = async (
   }
 
   const { error: updateError } = await (supabase as any)
-    .from("salezy_customers")
+    .from("medico_customers")
     .update({ wallet_balance: nextBalance })
     .eq("id", customer.id);
 
@@ -188,7 +188,7 @@ export const applySALEzyWalletTransaction = async (
   }
 
   // Fallback for local-plan stores / older backends
-  const { data: d2, error: e2 } = await (supabase as any).rpc("salezy_apply_wallet_transaction", args);
+  const { data: d2, error: e2 } = await (supabase as any).rpc("medico_apply_wallet_transaction", args);
   if (!e2) return normalizeRpcResult(d2);
   if (!isMissingWalletRpc(e2)) throw e2;
   return applyWalletTransactionDirectly(input);

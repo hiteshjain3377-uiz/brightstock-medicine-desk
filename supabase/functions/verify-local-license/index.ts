@@ -5,7 +5,7 @@
 // Output : { valid, expires_at, plan_key, grace_days }
 //
 // Storage: license keys live in `subscription_plans`-linked rows in
-// `salezy_store_subscriptions` (plan_type starts with "local_"). The desktop
+// `medico_store_subscriptions` (plan_type starts with "local_"). The desktop
 // app is responsible for caching the last successful response and entering a
 // grace period if offline.
 
@@ -53,10 +53,10 @@ Deno.serve(async (req) => {
     });
 
     // Look up the subscription by license_key. We store the license_key in the
-    // `upi_transaction_id` text field on salezy_store_subscriptions (re-using
+    // `upi_transaction_id` text field on medico_store_subscriptions (re-using
     // an existing column to avoid extra schema churn).
     const { data: sub, error } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .select("plan_type, end_date, payment_status, store_id, install_id")
       .eq("upi_transaction_id", license_key)
       .like("plan_type", "local_%")
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     // Bind license to install on first use.
     if (!sub.install_id) {
       await supabase
-        .from("salezy_store_subscriptions")
+        .from("medico_store_subscriptions")
         .update({ install_id })
         .eq("upi_transaction_id", license_key);
     } else if (sub.install_id !== install_id) {

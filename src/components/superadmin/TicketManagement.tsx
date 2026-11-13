@@ -65,8 +65,8 @@ const TicketManagement = () => {
     
     const channel = supabase
       .channel('headadmin-tickets')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_support_tickets' }, () => fetchTickets())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'salezy_ticket_replies' }, (payload) => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_support_tickets' }, () => fetchTickets())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'medico_ticket_replies' }, (payload) => {
         if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
           fetchReplies(selectedTicket.id);
         }
@@ -82,7 +82,7 @@ const TicketManagement = () => {
     setIsLoading(true);
 
     const { data: localData, error: localError } = await supabase
-      .from("salezy_support_tickets" as any)
+      .from("medico_support_tickets" as any)
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -99,7 +99,7 @@ const TicketManagement = () => {
   const fetchReplies = async (ticketId: string) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("salezy_ticket_replies" as any)
+      .from("medico_ticket_replies" as any)
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -119,11 +119,11 @@ const TicketManagement = () => {
       if (replyImage) {
         const converted = await prepareUploadedImage(replyImage);
         const fileName = `ticket-reply-${Date.now()}-${crypto.randomUUID()}.webp`;
-        const { error } = await supabase.storage.from("salezy-bills").upload(fileName, converted, { contentType: converted.type });
+        const { error } = await supabase.storage.from("medico-bills").upload(fileName, converted, { contentType: converted.type });
         if (error) throw error;
-        imageUrl = supabase.storage.from("salezy-bills").getPublicUrl(fileName).data.publicUrl;
+        imageUrl = supabase.storage.from("medico-bills").getPublicUrl(fileName).data.publicUrl;
       }
-      const { error } = await supabase.from("salezy_ticket_replies" as any).insert({
+      const { error } = await supabase.from("medico_ticket_replies" as any).insert({
         ticket_id: selectedTicket.id, message: newReply.trim() || (imageUrl ? "Image attached" : ""),
         is_admin_reply: true, image_url: imageUrl,
       } as any);
@@ -136,7 +136,7 @@ const TicketManagement = () => {
 
   const handleStatusChange = async (ticketId: string, newStatus: string) => {
     const { error } = await supabase
-      .from("salezy_support_tickets" as any)
+      .from("medico_support_tickets" as any)
       .update({ status: newStatus } as any)
       .eq("id", ticketId);
 

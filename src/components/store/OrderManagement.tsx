@@ -197,7 +197,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'salezy_orders',
+        table: 'medico_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchOrders();
@@ -234,7 +234,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchStoreSettings = async () => {
     const { data } = await cq(ck(storeId, "store:order_settings"), () => withStoreDrugLicense(supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single(), storeId), { fresh: true });
@@ -263,9 +263,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchModuleFlags = async () => {
     const [stampRes, memRes, storeRes] = await Promise.all([
-      cq(ck(storeId, "flags:stamp"), () => supabase.from("salezy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
-      cq(ck(storeId, "flags:membership"), () => (supabase as any).from("salezy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
-      cq(ck(storeId, "flags:wallet"), () => (supabase as any).from("salezy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:stamp"), () => supabase.from("medico_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:membership"), () => (supabase as any).from("medico_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "flags:wallet"), () => (supabase as any).from("medico_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(), { fresh: true }),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
@@ -278,7 +278,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     setIsLoading(true);
 
     const { data, error } = await cq(ck(storeId, "orders", `${dateFrom.toISOString()}|${dateTo.toISOString()}`), () => supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .select("*")
       .eq("store_id", storeId)
       .neq("status", "deleted")
@@ -310,7 +310,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchOrderItems = async (orderId: string) => {
     const { data } = await cq(ck(storeId, "order_items", orderId), () => supabase
-      .from("salezy_order_items")
+      .from("medico_order_items")
       .select("*")
       .eq("order_id", orderId), { fresh: true });
     
@@ -526,7 +526,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }, cs, storeSettings.kot_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)
     supabase
-      .from("salezy_orders")
+      .from("medico_orders")
       .update({ bill_printed: true })
       .eq("id", order.id)
       .then(() => {});
@@ -608,7 +608,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
     // Fetch order items for the bill record
     const { data: orderItems } = await cq(ck(storeId, "order_items", order.id), () => supabase
-      .from("salezy_order_items")
+      .from("medico_order_items")
       .select("item_name, quantity, total_price, variant_id")
       .eq("order_id", order.id), { fresh: true });
 

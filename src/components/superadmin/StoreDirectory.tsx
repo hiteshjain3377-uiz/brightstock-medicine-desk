@@ -44,7 +44,7 @@ const StoreDirectory = () => {
 
   const fetchRevenue = async () => {
     const { data } = await supabase
-      .from("salezy_store_subscriptions")
+      .from("medico_store_subscriptions")
       .select("amount, payment_status")
       .in("payment_status", ["completed", "paid"]);
     
@@ -56,12 +56,12 @@ const StoreDirectory = () => {
     setLoading(true);
 
     const { data: allStores } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .select("id, name, owner_name, email, status, created_at, contact_number, whatsapp_number, owner_email, owner_contact_number, owner_whatsapp_number, second_owner_name, second_owner_email, second_owner_contact_number, second_owner_whatsapp_number")
       .order("created_at", { ascending: false });
 
     const { data: registrations } = await supabase
-      .from("salezy_store_registration_requests")
+      .from("medico_store_registration_requests")
       .select("created_store_id");
 
     const registeredStoreIds = new Set(

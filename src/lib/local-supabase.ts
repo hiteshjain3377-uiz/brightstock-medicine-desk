@@ -10,7 +10,7 @@
  *   .eq .neq .in .gt .gte .lt .lte .is .not .like .ilike .contains .match
  *   .order .limit .range .single .maybeSingle
  *
- * Nested selects (`select("*, items:salezy_order_items(*)")`) are detected and
+ * Nested selects (`select("*, items:medico_order_items(*)")`) are detected and
  * a follow-up read is performed for the most common case (orders ↔ order_items).
  * Anything truly exotic falls back to throwing — the caller can fall back to
  * cloud explicitly if needed.
@@ -24,41 +24,41 @@ import { sharedBackendClient } from "@/lib/shared-backend";
 // ---------- Table-name mapping (SALEzy_* → IndexedDB store) ----------
 
 const TABLE_MAP: Record<string, string> = {
-  salezy_orders: "orders",
-  salezy_order_items: "order_items",
-  salezy_catalog_items: "catalog_items",
-  salezy_catalog_categories: "catalog_categories",
+  medico_orders: "orders",
+  medico_order_items: "order_items",
+  medico_catalog_items: "catalog_items",
+  medico_catalog_categories: "catalog_categories",
   SALEzy_categories: "catalog_categories",
-  salezy_item_variants: "item_variants",
-  salezy_item_modifiers: "item_modifiers",
-  salezy_store_counters: "store_counters",
-  salezy_store_tables: "store_tables",
-  salezy_table_reservations: "table_reservations",
-  salezy_customer_stamps: "customer_stamps",
-  salezy_stamp_settings: "stamp_settings",
-  salezy_promo_codes: "promo_codes",
-  salezy_loyalty_discounts: "loyalty_discounts",
-  salezy_discount_milestones: "discount_milestones",
-  salezy_expenses: "expenses",
-  salezy_food_aggregators: "food_aggregators",
-  salezy_cash_register: "cash_register",
-  salezy_customers: "customers",
-  salezy_customer_dues: "customer_dues",
-  salezy_customer_due_ledger: "customer_due_ledger",
-  salezy_dues_audit_log: "dues_audit_log",
-  salezy_customer_memberships: "customer_memberships",
-  salezy_membership_plans: "membership_plans",
-  salezy_membership_settings: "membership_settings",
-  salezy_stamp_reminder_logs: "stamp_reminder_logs",
+  medico_item_variants: "item_variants",
+  medico_item_modifiers: "item_modifiers",
+  medico_store_counters: "store_counters",
+  medico_store_tables: "store_tables",
+  medico_table_reservations: "table_reservations",
+  medico_customer_stamps: "customer_stamps",
+  medico_stamp_settings: "stamp_settings",
+  medico_promo_codes: "promo_codes",
+  medico_loyalty_discounts: "loyalty_discounts",
+  medico_discount_milestones: "discount_milestones",
+  medico_expenses: "expenses",
+  medico_food_aggregators: "food_aggregators",
+  medico_cash_register: "cash_register",
+  medico_customers: "customers",
+  medico_customer_dues: "customer_dues",
+  medico_customer_due_ledger: "customer_due_ledger",
+  medico_dues_audit_log: "dues_audit_log",
+  medico_customer_memberships: "customer_memberships",
+  medico_membership_plans: "membership_plans",
+  medico_membership_settings: "membership_settings",
+  medico_stamp_reminder_logs: "stamp_reminder_logs",
   SALEzy_khata_entries: "khata_entries",
   SALEzy_settings: "settings",
   SALEzy_inventory_movements: "inventory_movements",
-  salezy_bill_records: "bill_records",
-  salezy_customer_wallet_transactions: "customer_wallet_transactions",
+  medico_bill_records: "bill_records",
+  medico_customer_wallet_transactions: "customer_wallet_transactions",
 };
 
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
-const MENU_SEED_TABLES = ["salezy_catalog_categories", "salezy_catalog_items", "salezy_item_variants", "salezy_item_modifiers"];
+const MENU_SEED_TABLES = ["medico_catalog_categories", "medico_catalog_items", "medico_item_variants", "medico_item_modifiers"];
 const catalogSeedLocks = new Map<string, Promise<void>>();
 
 /** Returns true if this table should be stored locally for Local-plan stores. */
@@ -273,7 +273,7 @@ function makeBuilder(state: BuilderState): LocalBuilder {
       if (state.range) rows = rows.slice(state.range.from, state.range.to + 1);
       if (state.limit) rows = rows.slice(0, state.limit);
 
-      // Nested select: "*, items:salezy_order_items(*)" — perform follow-up join
+      // Nested select: "*, items:medico_order_items(*)" — perform follow-up join
       if (state.selectCols && /\b\w+:salezy_\w+\(/.test(state.selectCols)) {
         const matches = [...state.selectCols.matchAll(/(\w+):salezy_(\w+)\(/g)];
         for (const m of matches) {
@@ -377,10 +377,10 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
 }
 
 export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
-  if (fn === "salezy_apply_wallet_transaction") {
+  if (fn === "medico_apply_wallet_transaction") {
     return localApplyWalletTransaction(storeId, args);
   }
-  if (fn !== "salezy_apply_customer_due") {
+  if (fn !== "medico_apply_customer_due") {
     return { data: null, error: { message: `[local-supabase] rpc ${fn} not mapped for local routing` } };
   }
 
@@ -448,7 +448,7 @@ export async function localRpc(storeId: string, fn: string, args: Record<string,
   }
 }
 
-// Local mirror of salezy_apply_wallet_transaction: maintains per-customer
+// Local mirror of medico_apply_wallet_transaction: maintains per-customer
 // wallet balance + ledger entirely in the device's IndexedDB.
 async function localApplyWalletTransaction(storeId: string, args: Record<string, unknown>) {
   try {

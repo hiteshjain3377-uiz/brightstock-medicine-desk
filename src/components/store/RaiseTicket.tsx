@@ -92,12 +92,12 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       .channel('admin-ticket-updates')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'salezy_support_tickets', filter: `store_id=eq.${storeId}` },
+        { event: '*', schema: 'public', table: 'medico_support_tickets', filter: `store_id=eq.${storeId}` },
         () => fetchTickets()
       )
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'salezy_ticket_replies' },
+        { event: 'INSERT', schema: 'public', table: 'medico_ticket_replies' },
         (payload) => {
           const row = payload.new as { ticket_id: string; is_admin_reply: boolean; created_at: string };
           if (row.is_admin_reply) {
@@ -118,7 +118,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
   const fetchTickets = async () => {
     const { data, error } = await supabase
-      .from("salezy_support_tickets")
+      .from("medico_support_tickets")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
@@ -128,7 +128,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       const ids = data.map((t) => t.id);
       if (ids.length) {
         const { data: adminReplies } = await supabase
-          .from("salezy_ticket_replies")
+          .from("medico_ticket_replies")
           .select("ticket_id, created_at")
           .in("ticket_id", ids)
           .eq("is_admin_reply", true)
@@ -147,7 +147,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const fetchReplies = async (ticketId: string, markSeen = false) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("salezy_ticket_replies")
+      .from("medico_ticket_replies")
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -178,7 +178,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     setIsSubmitting(true);
     const unblock = blockAppRefresh();
     try {
-    const { data: createdTicket, error } = await supabase.from("salezy_support_tickets").insert({
+    const { data: createdTicket, error } = await supabase.from("medico_support_tickets").insert({
       store_id: storeId,
       store_name: storeName,
       subject: newTicket.subject,
@@ -217,7 +217,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     setIsSendingReply(true);
     const unblock = blockAppRefresh();
     try {
-      const { error } = await supabase.from("salezy_ticket_replies").insert({
+      const { error } = await supabase.from("medico_ticket_replies").insert({
         ticket_id: selectedTicket.id, message: newReply, is_admin_reply: false, image_url: null,
       });
       if (error) throw error;

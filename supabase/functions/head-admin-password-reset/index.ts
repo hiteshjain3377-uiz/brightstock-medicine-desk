@@ -79,11 +79,11 @@ Deno.serve(async (req) => {
       const hostUrl = Deno.env.get("NEW_HOST_SUPABASE_URL") || Deno.env.get("HOST_SUPABASE_URL")!;
       const hostKey = Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") || Deno.env.get("HOST_SERVICE_ROLE_KEY")!;
       const client = createClient(hostUrl, hostKey, { auth: { persistSession: false } });
-      const { data, error } = await client.from("salezy_head_admin_settings").select("id").limit(1).maybeSingle();
+      const { data, error } = await client.from("medico_head_admin_settings").select("id").limit(1).maybeSingle();
       if (error) throw error;
       if (!data) return json({ ok: false, error: "not_found" }, 404);
       const { error: upErr } = await client
-        .from("salezy_head_admin_settings")
+        .from("medico_head_admin_settings")
         .update({ password: newPassword, updated_at: new Date().toISOString() })
         .eq("id", data.id);
       if (upErr) throw upErr;

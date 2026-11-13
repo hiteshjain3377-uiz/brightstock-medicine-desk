@@ -7,10 +7,10 @@ import { countSyncChanges } from "./sync-counts";
 import { isOnlineNow, isNetworkError, subscribeConnectivity } from "./connectivity";
 
 export const TABLE_FOR_ENTITY: Record<SyncEntity, string> = {
-  orders: "salezy_orders", order_items: "salezy_order_items", order_status: "salezy_orders",
-  table_status: "salezy_store_tables", cash_register: "salezy_cash_register",
-  counter_expenses: "salezy_counter_expenses", catalog_items: "salezy_catalog_items",
-  inventory_stock_outs: "salezy_inventory_stock_outs",
+  orders: "medico_orders", order_items: "medico_order_items", order_status: "medico_orders",
+  table_status: "medico_store_tables", cash_register: "medico_cash_register",
+  counter_expenses: "medico_counter_expenses", catalog_items: "medico_catalog_items",
+  inventory_stock_outs: "medico_inventory_stock_outs",
 };
 const PRIORITY: SyncEntity[] = ["orders", "order_items", "order_status", "table_status", "cash_register", "counter_expenses", "catalog_items", "inventory_stock_outs"];
 const listeners = new Set<() => void>();

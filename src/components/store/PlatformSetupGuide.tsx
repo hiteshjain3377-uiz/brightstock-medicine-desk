@@ -44,7 +44,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
   const fetchSettings = async () => {
     try {
       const { data, error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select("zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key")
         .eq("id", storeId)
         .maybeSingle();
@@ -70,7 +70,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
     setSaving(true);
     try {
       const { error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .update({
           zomato_api_key: settings.zomato_api_key || null,
           swiggy_api_key: settings.swiggy_api_key || null,

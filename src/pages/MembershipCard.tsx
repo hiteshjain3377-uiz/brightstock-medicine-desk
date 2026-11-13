@@ -168,7 +168,7 @@ const MembershipCard = () => {
       const { storeId, phone } = decoded;
       try {
         const [storeRes, memRes] = await Promise.all([
-          supabase.from("salezy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("medico_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
           getGroupLoyalty(storeId, phone)
             .then((g) => ({ data: g.membership }))
             .catch(() => ({ data: null as any })),
@@ -184,7 +184,7 @@ const MembershipCard = () => {
           return;
         }
         const planRes = await (supabase as any)
-          .from("salezy_membership_plans")
+          .from("medico_membership_plans")
           .select("*")
           .eq("store_id", storeId)
           .eq("tier", memRes.data.tier)

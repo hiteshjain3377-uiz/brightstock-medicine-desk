@@ -11,14 +11,14 @@ function randomBarcode(): string {
   return `${BARCODE_PREFIX}${digits}`;
 }
 
-/** Generates a barcode not already used in salezy_catalog_items nor in `exclude`. */
+/** Generates a barcode not already used in medico_catalog_items nor in `exclude`. */
 export async function generateUniqueBarcode(exclude: (string | null | undefined)[] = []): Promise<string> {
   const taken = new Set(exclude.filter(Boolean).map((c) => String(c).trim().toUpperCase()));
   for (let attempt = 0; attempt < 12; attempt++) {
     const candidate = randomBarcode();
     if (taken.has(candidate)) continue;
     try {
-      const { data, error } = await supabase.from("salezy_catalog_items").select("id").eq("barcode", candidate).limit(1);
+      const { data, error } = await supabase.from("medico_catalog_items").select("id").eq("barcode", candidate).limit(1);
       if (error || !data || data.length === 0) return candidate;
     } catch {
       return candidate;

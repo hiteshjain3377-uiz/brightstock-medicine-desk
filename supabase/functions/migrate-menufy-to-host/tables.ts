@@ -64,8 +64,8 @@ export const TABLES = [
 ];
 
 export const BUCKETS: Array<{ src: string; dst: string }> = [
-  { src: "store-logos", dst: "salezy-store-logos" },
-  { src: "bills", dst: "salezy-bills" },
-  { src: "employee-faces", dst: "salezy-employee-faces" },
-  { src: "software-logos", dst: "salezy-software-logos" },
+  { src: "store-logos", dst: "medico-store-logos" },
+  { src: "bills", dst: "medico-bills" },
+  { src: "employee-faces", dst: "medico-employee-faces" },
+  { src: "software-logos", dst: "medico-software-logos" },
 ];

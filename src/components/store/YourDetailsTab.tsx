@@ -59,7 +59,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
     const load = async () => {
       setLoading(true);
       const { data, error } = await supabase
-        .from("salezy_stores")
+        .from("medico_stores")
         .select(
           "name, email, contact_number, business_whatsapp_number, gst_number, address_state, country_name, owner_name, owner_email, owner_contact_number, owner_whatsapp_number, second_owner_name, second_owner_email, second_owner_contact_number, second_owner_whatsapp_number"
         )
@@ -112,7 +112,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
 
     setSaving(true);
     const { error } = await supabase
-      .from("salezy_stores")
+      .from("medico_stores")
       .update({
         // name is intentionally NOT updated (locked)
         email: form.email.trim().toLowerCase(),

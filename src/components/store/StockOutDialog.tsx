@@ -53,12 +53,12 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
     let alive = true;
     (async () => {
       try {
-        const { data, error } = await (supabase as any).from("salezy_catalog_items").select("cost_price").eq("id", item.id).maybeSingle();
+        const { data, error } = await (supabase as any).from("medico_catalog_items").select("cost_price").eq("id", item.id).maybeSingle();
         const c = !error && data && data.cost_price != null && Number(data.cost_price) > 0 ? Number(data.cost_price) : null;
         if (alive) setUnitCost(c);
       } catch { /* offline or no column */ }
       try {
-        const { data, error } = await (supabase as any).from("salezy_expenses_vendors").select("id, name").eq("store_id", storeId).order("name");
+        const { data, error } = await (supabase as any).from("medico_expenses_vendors").select("id, name").eq("store_id", storeId).order("name");
         if (alive) setVendors(!error && Array.isArray(data) ? data : []);
       } catch { if (alive) setVendors([]); }
     })();

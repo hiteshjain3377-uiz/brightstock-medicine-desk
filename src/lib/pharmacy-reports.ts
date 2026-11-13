@@ -11,7 +11,7 @@ export interface PharmacyLine {
 }
 export interface PharmacyOrder {
   id: string; status: string; created_at: string; total_amount?: number | string | null;
-  salezy_order_items: PharmacyLine[];
+  medico_order_items: PharmacyLine[];
 }
 
 export function manufacturerSales(items: PharmacyItem[], orders: PharmacyOrder[]) {
@@ -19,13 +19,13 @@ export function manufacturerSales(items: PharmacyItem[], orders: PharmacyOrder[]
   const groups = new Map<string, { name: string; revenue: number; bills: Set<string> }>();
   for (const order of orders) {
     if (!PHARMACY_SALE_STATUSES.includes(order.status)) continue;
-    const lines = order.salezy_order_items.map(line => ({ ...line, total_price: line.total_price ?? line.total }));
+    const lines = order.medico_order_items.map(line => ({ ...line, total_price: line.total_price ?? line.total }));
     for (const line of lines) {
       const item = catalog.get(line.catalog_item_id ?? "");
       const name = item?.manufacturer?.trim() || item?.brand?.trim() || "Unassigned";
       const key = name.toLowerCase();
       const group = groups.get(key) ?? { name, revenue: 0, bills: new Set<string>() };
-      group.revenue += lineBillRevenue({ ...order, salezy_order_items: lines }, line);
+      group.revenue += lineBillRevenue({ ...order, medico_order_items: lines }, line);
       group.bills.add(order.id);
       groups.set(key, group);
     }
@@ -40,7 +40,7 @@ export function slowMovingStock(items: PharmacyItem[], orders: PharmacyOrder[], 
   for (const order of orders) {
     const date = Date.parse(order.created_at);
     if (!PHARMACY_SALE_STATUSES.includes(order.status) || !Number.isFinite(date) || date > now.getTime()) continue;
-    for (const line of order.salezy_order_items) {
+    for (const line of order.medico_order_items) {
       if (!line.catalog_item_id || !Number.isFinite(Number(line.quantity)) || Number(line.quantity) <= 0) continue;
       lastSales.set(line.catalog_item_id, Math.max(lastSales.get(line.catalog_item_id) ?? 0, date));
     }

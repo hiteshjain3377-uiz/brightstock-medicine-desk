@@ -77,9 +77,9 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       setBusinessDateTick(getCurrentBusinessDate(hours.resetTime));
       setStoreHoursLoaded(true);
     });
-    supabase.from("salezy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
+    supabase.from("medico_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
-    (supabase as any).from("salezy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle()
+    (supabase as any).from("medico_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle()
       .then(({ data }: any) => setMembershipEnabled(!!data?.is_enabled));
     return () => { cancelled = true; };
   }, [storeId]);
@@ -93,7 +93,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'salezy_orders',
+        table: 'medico_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchSales();
@@ -101,7 +101,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'salezy_order_items'
+        table: 'medico_order_items'
       }, () => {
         fetchSales();
       })
@@ -128,7 +128,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
 
   const fetchConfiguredCashier = async () => {
-    const { data } = await cq(ck(storeId, "counter:cashier", counterName), () => supabase.from("salezy_store_counters")
+    const { data } = await cq(ck(storeId, "counter:cashier", counterName), () => supabase.from("medico_store_counters")
       .select("cashier_name").eq("store_id", storeId).eq("counter_name", counterName).maybeSingle(), { fresh: true, exact: true });
     return String(data?.cashier_name || "").trim();
   };
@@ -137,7 +137,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const day = dayOverride || today;
     const { data: cachedRecord } = await cq(ck(storeId, "cash_register", `${counterName}|${day}`), () =>
       supabase
-        .from("salezy_cash_register")
+        .from("medico_cash_register")
         .select("*")
         .eq("store_id", storeId)
         .eq("date", day)
@@ -168,7 +168,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         setCashierName(cached);
       } else {
         const { data: prev } = await supabase
-          .from("salezy_cash_register")
+          .from("medico_cash_register")
           .select("cashier_name")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
@@ -193,7 +193,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(day, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const { data: orders } = await cq<any[]>(ck(storeId, "cash_register:sales", `${counterName}|${day}`), () =>
       (supabase as any)
-        .from("salezy_orders")
+        .from("medico_orders")
         .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", bdStart)
@@ -239,7 +239,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
     // Wallet recharges for this counter today
     const { data: recharges } = await (supabase as any)
-      .from("salezy_customer_wallet_transactions")
+      .from("medico_customer_wallet_transactions")
       .select("amount, payment_method")
       .eq("store_id", storeId)
       .eq("type", "recharge")
@@ -262,7 +262,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     if (membershipActive) {
       try {
         const { data: paidOrders, error: orderErr } = await (supabase as any)
-          .from("salezy_orders")
+          .from("medico_orders")
           .select("id").neq("status", "deleted")
           .eq("store_id", storeId)
           .gte("created_at", bdStart)
@@ -274,7 +274,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         const membershipOrderItems: any[] = [];
         for (let i = 0; i < paidOrderIds.length; i += 100) {
           const { data: items, error: itemErr } = await (supabase as any)
-            .from("salezy_order_items")
+            .from("medico_order_items")
             .select("order_id, item_name, total_price")
             .in("order_id", paidOrderIds.slice(i, i + 100))
             .ilike("item_name", "%membership%");
@@ -294,7 +294,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         });
         if (membershipOrderItems.length === 0) {
           const { data: memberships, error: mErr } = await (supabase as any)
-            .from("salezy_customer_memberships")
+            .from("medico_customer_memberships")
             .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
             .eq("store_id", storeId)
             .in("payment_status", ["completed", "paid"]);

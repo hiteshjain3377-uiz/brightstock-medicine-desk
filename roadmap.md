@@ -236,3 +236,6 @@
 - [x] Add read-only Raw Materials sub-tab, totals, breakdowns, charts and export using salezy_expenses.
 - [x] Verify spend separation and payment statuses (6 tests); verify populated demo row, GST split, three breakdowns and Raw Materials-only Excel export. Build OK.
 - [ ] Verify incoming XPNDly rows in a real store: authenticated access to the external shared backend is unavailable; no schema changes were made.
+# Medicine batches and pack sizes
+- [x] Batch-level expiry with first-expiry-first-out selling and 90-day batch alerts on the Near Expiry tab; extra pack sizes (e.g. Strip of 15) sold from the same tablet stock in POS. Demo alert and POS Strip of 15 (₹45) verified; 18 tests pass.
+- [ ] Apply docs/host-migrations/2026-11-13_salezy_medicine_batches_pack_sizes.sql on the connected store service so live stores can save batches/pack sizes and deduct batches on sale.

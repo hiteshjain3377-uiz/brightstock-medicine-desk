@@ -34,6 +34,10 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { MedicineUnitSelect } from "./MedicineUnitSelect";
 import { MedicinePackagingFields, formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
+import { MedicineBatchesFields } from "./MedicineBatchesFields";
+import { MedicinePackOptionsFields, type PackOptionDraft } from "./MedicinePackOptionsFields";
+import { batchesFromRow, batchPayload, batchTotal, cleanBatches, batchExpiryAlerts, BATCH_EXPIRY_ALERT_DAYS, type MedicineBatch } from "@/lib/medicine-batches";
+import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
 import { medicineDetails } from "@/lib/medicine-inventory";
 import { MedicineNameInput } from "./MedicineNameInput";
@@ -64,6 +68,7 @@ interface InventoryItem {
   expiry_date?: string | null;
   manufacture_date?: string | null;
   packaging?: Record<string, any> | null;
+  medicine_batches?: unknown;
 }
 
 interface Category {
@@ -105,6 +110,10 @@ const EMPTY_FORM = {
   stock_qty: "",
   packaging_touched: false,
   original_units_per_pack: "",
+  batches: [] as MedicineBatch[],
+  had_batches: false,
+  pack_options: [] as PackOptionDraft[],
+  had_pack_options: false,
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -200,8 +209,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     const pending = await getUnsyncedRows(storeId, "catalog_items");
     // Optional read: hosts awaiting the medicine-fields update simply show "—".
     const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
+    const batchRows: Record<string, unknown> = {};
     try {
       const { data: ex, error: exErr } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
+      const { data: bx, error: bxErr } = await (supabase.from("salezy_catalog_items") as any).select("id, medicine_batches").eq("store_id", storeId).not("stock", "is", null);
+      if (!bxErr) (bx || []).forEach((r: any) => { batchRows[r.id] = r.medicine_batches; });
       if (!exErr) (ex || []).forEach((r: any) => { extras[r.id] = r; });
       else {
         const { data: ex2 } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
@@ -219,6 +231,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       manufacturer: (pending.find(r => r.id === item.id) as any)?.manufacturer ?? extras[item.id]?.manufacturer ?? null,
       rack_location: (pending.find(r => r.id === item.id) as any)?.rack_location ?? extras[item.id]?.rack_location ?? null,
       packaging: { ...(extras[item.id] || {}), ...((pending.find(r => r.id === item.id) as any) || {}) },
+      medicine_batches: (pending.find(r => r.id === item.id) as any)?.medicine_batches ?? batchRows[item.id] ?? null,
     }));
     setItems(enriched);
     setLoading(false);
@@ -409,6 +422,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
+      ...(cleanBatches(f.batches).length || f.had_batches ? batchPayload(f.batches) : {}),
+      ...(packed && (f.pack_options.length || f.had_pack_options)
+        ? packOptionsPayload(f.pack_options.map(o => ({ units: Number(o.units), price: Number(o.price), label: o.label }))) : {}),
     };
   };
 
@@ -424,6 +440,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const PACK_COLS = ["base_unit", "pack_unit", "units_per_pack", "packs_per_box", "content_size_value", "content_size_unit", "allow_loose_sale"];
       if (PACK_COLS.includes(m[1]) && (Number(payload.units_per_pack) > 1 || payload.allow_loose_sale)) {
         return { id: undefined, error: { message: "Strip/loose packing needs the connected store service update first. Your entries have been kept." } };
+      }
+      if ((m[1] === "medicine_batches" || m[1] === "pack_options") && Array.isArray(payload[m[1]]) && (payload[m[1]] as unknown[]).length) {
+        return { id: undefined, error: { message: "Batches and extra pack sizes need the connected store service update first. Your entries have been kept." } };
       }
       if (["manufacturer", "rack_location"].includes(m[1]) && payload[m[1]]) {
         return { id: undefined, error: { message: "Manufacturer and rack location need the connected store service update first. Your entries have been kept." } };
@@ -682,6 +701,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         expiry_date: d.expiry_date ?? "",
         manufacturer: d.manufacturer ?? "",
         rack_location: d.rack_location ?? "",
+        batches: batchesFromRow(d), had_batches: batchesFromRow(d).length > 0,
+        pack_options: packOptionsFromRow(d).map(o => ({ units: String(o.units), price: String(o.price), label: o.label })), had_pack_options: packOptionsFromRow(d).length > 0,
         ...(hasPackaging(d) ? (() => { const pk = packagingFromRow(d); return {
           base_unit: pk.base_unit, pack_unit: pk.pack_unit, units_per_pack: String(pk.units_per_pack),
           packs_per_box: pk.packs_per_box ? String(pk.packs_per_box) : "", content_size_value: pk.content_size_value == null ? "" : String(pk.content_size_value),
@@ -928,6 +949,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
   const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
   const nearExpiryItems = getVariantExpiryEntries(items, canUseVariants ? variantsByItem : {}, nearDays);
+  const batchAlerts = batchExpiryAlerts(items);
   const openStockOut = (item: InventoryItem) => setStockOutTarget({
     id: item.id, name: item.name, stock: item.stock, price: Number(item.price) || 0,
     is_available: item.is_available, expired: expiryState(item.expiry_date, nearDays) === "expired",
@@ -998,8 +1020,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </TabsTrigger>}
           <TabsTrigger value="near-expiry" className="gap-1.5">
             Near Expiry
-            {nearExpiryItems.length > 0 && (
-              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{nearExpiryItems.length}</Badge>
+            {nearExpiryItems.length + batchAlerts.length > 0 && (
+              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{nearExpiryItems.length + batchAlerts.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
@@ -1286,7 +1308,42 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </div>}
         </TabsContent>}
 
-        <TabsContent value="near-expiry" className="mt-0">
+        <TabsContent value="near-expiry" className="mt-0 space-y-6">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Batches Expiring Within {BATCH_EXPIRY_ALERT_DAYS} Days</CardTitle>
+              <CardDescription>Stocked batches that expire within {BATCH_EXPIRY_ALERT_DAYS} days or have already expired. Billing sells the earliest-expiring batch first and skips expired batches.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {batchAlerts.length === 0 ? (
+                <div className="py-6 text-center text-sm text-muted-foreground">No batches expire within {BATCH_EXPIRY_ALERT_DAYS} days. Add batches from Edit Medicine.</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader><TableRow>
+                      <TableHead>Medicine Name</TableHead><TableHead>Batch</TableHead><TableHead>Qty</TableHead><TableHead>Expiry Date</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
+                    </TableRow></TableHeader>
+                    <TableBody>
+                      {batchAlerts.map((a, i) => {
+                        const parent = items.find(it => it.id === a.itemId);
+                        const qty = parent && hasPackaging(parent.packaging) ? formatStock(a.qty, packagingFromRow(parent.packaging)) : String(a.qty);
+                        return (
+                          <TableRow key={`${a.itemId}-${a.batch_number}-${i}`}>
+                            <TableCell className="font-medium">{a.name}</TableCell>
+                            <TableCell>{a.batch_number}</TableCell>
+                            <TableCell>{qty}</TableCell>
+                            <TableCell className="whitespace-nowrap">{formatExpiryDate(a.expiry_date)}</TableCell>
+                            <TableCell><Badge variant={a.days < 0 ? "destructive" : "outline"} className={cn("text-xs", a.days >= 0 && a.days <= 30 && "bg-orange-500/10 text-orange-600 border-orange-500/30")}>{expiryLabel(a.expiry_date)}</Badge></TableCell>
+                            <TableCell className="text-right"><Button size="sm" variant="ghost" onClick={() => { if (parent) void openEdit(parent); }}><Edit2 className="w-4 h-4 mr-1" /> Edit</Button></TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Near Expiry Items</CardTitle>
@@ -1410,6 +1467,19 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <Label htmlFor="medicine-rack" className="text-xs">Rack / Location</Label>
                   <Input id="medicine-rack" value={formData.rack_location} onChange={e => setFormData(f => ({ ...f, rack_location: e.target.value }))} placeholder="e.g. A-12" />
                 </div>
+
+                <MedicineBatchesFields
+                  batches={formData.batches}
+                  baseUnit={formData.base_unit || formData.purchase_unit || "Unit"}
+                  onChange={next => setFormData(f => { const t = String(batchTotal(next)); return { ...f, batches: next, ...(next.length ? { stock: t, stock_qty: t, stock_mode: "loose" as StockEntryMode } : {}) }; })}
+                />
+
+                {formData.base_unit && <MedicinePackOptionsFields
+                  options={formData.pack_options}
+                  baseUnit={formData.base_unit}
+                  packUnit={formData.pack_unit}
+                  onChange={next => setFormData(f => ({ ...f, pack_options: next }))}
+                />}
 
                 <MedicinePackagingFields
                   value={formData}

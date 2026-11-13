@@ -137,3 +137,41 @@ export const baseUnitsForSale = (qty: number, mode: "pack" | "loose", p: Pick<Pa
 export function rescaleStock(baseUnits: number, _oldPer: number, _newPer: number, keepBase = true): number {
   return keepBase ? baseUnits : Math.floor(baseUnits / Math.max(1, _oldPer)) * Math.max(1, _newPer);
 }
+
+/** Extra pack sizes sold from the same loose-unit stock, e.g. a strip of 15 alongside the strip of 10. */
+export interface PackOption { units: number; price: number; label: string }
+
+export function packOptionsFromRow(row: Record<string, any> | null | undefined): PackOption[] {
+  const raw = row?.pack_options;
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : [];
+  const seen = new Set<number>();
+  return (Array.isArray(list) ? list : []).map((o: any) => ({
+    units: Math.floor(Number(o?.units)), price: Number(o?.price), label: String(o?.label ?? "").trim(),
+  })).filter(o => Number.isFinite(o.units) && o.units >= 2 && Number.isFinite(o.price) && o.price >= 0 && !seen.has(o.units) && (seen.add(o.units), true));
+}
+
+/** Sell mode for a cart line: main pack, loose units, or an extra pack size ("alt:15"). */
+export type SellMode = "pack" | "loose" | `alt:${number}`;
+
+export const altMode = (units: number): SellMode => `alt:${Math.floor(units)}`;
+const altUnits = (mode: string) => (mode.startsWith("alt:") ? Math.floor(Number(mode.slice(4))) : NaN);
+
+export interface SellChoice { mode: SellMode; label: string; units: number; price: number }
+
+/** All ways a medicine can be sold. Extra sizes equal to the main pack are ignored. */
+export function sellChoices(packPrice: number, p: Packaging, options: PackOption[]): SellChoice[] {
+  const per = Math.max(1, p.units_per_pack);
+  const out: SellChoice[] = [{ mode: "pack", label: per > 1 ? `${p.pack_unit} of ${per}` : p.base_unit, units: per, price: Number(packPrice) || 0 }];
+  for (const o of options) if (o.units !== per) out.push({ mode: altMode(o.units), label: o.label || `${p.pack_unit} of ${o.units}`, units: o.units, price: o.price });
+  if (p.allow_loose_sale && per > 1) out.push({ mode: "loose", label: `Loose ${p.base_unit}`, units: 1, price: linePrice(packPrice, "loose", p) });
+  return out;
+}
+
+/** Resolves a sell mode; unknown extra sizes fall back to the main pack. */
+export function resolveSellChoice(mode: string | undefined, packPrice: number, p: Packaging, options: PackOption[]): SellChoice {
+  const choices = sellChoices(packPrice, p, options);
+  if (mode && !Number.isNaN(altUnits(mode))) return choices.find(c => c.mode === mode) ?? choices[0];
+  return choices.find(c => c.mode === (mode ?? "pack")) ?? choices[0];
+}
+
+export const packOptionsPayload = (options: PackOption[]) => ({ pack_options: packOptionsFromRow({ pack_options: options }) });

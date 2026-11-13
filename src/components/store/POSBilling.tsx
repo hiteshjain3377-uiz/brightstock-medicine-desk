@@ -16,7 +16,7 @@ import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/p
 import { POSCouponBrowser } from "./POSCouponBrowser";
 import { POSMedicineSubstitutes } from "./POSMedicineSubstitutes";
 import { POSMedicineInfo } from "./POSMedicineInfo";
-import { packagingFromRow, hasPackaging, linePrice, baseUnitsForSale, unitLabel } from "@/lib/medicine-packaging";
+import { packagingFromRow, hasPackaging, linePrice, baseUnitsForSale, unitLabel, packOptionsFromRow, resolveSellChoice, sellChoices, type SellMode } from "@/lib/medicine-packaging";
 import { shouldRedirectPosTyping } from "@/lib/pos-search-keyboard";
 import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -125,16 +125,21 @@ interface CartItem {
   /** Negotiated per-unit price (Bargain Price feature). Undefined = regular price. */
   bargainUnitPrice?: number;
   /** Strip/pack vs loose units for medicines with packing details (base item only). */
-  sellMode?: "pack" | "loose";
+  sellMode?: SellMode;
 }
 
 /** Packing for a cart line; variants and unpacked medicines sell 1 unit per quantity. */
 const linePacking = (item: Pick<CartItem, "catalogItem" | "variant">) =>
   item.catalogItem && !item.variant && hasPackaging(item.catalogItem as any) ? packagingFromRow(item.catalogItem as any) : null;
 /** Base stock units used by a cart line (1 strip of 10 = 10). */
-const cartLineUnits = (item: CartItem) => {
+/** Selected pack size (main pack, extra size or loose) for a packed line. */
+const lineChoice = (item: Pick<CartItem, "catalogItem" | "variant" | "sellMode">) => {
   const pk = linePacking(item);
-  return pk ? baseUnitsForSale(item.quantity, item.sellMode ?? "pack", pk) : item.quantity;
+  return pk ? resolveSellChoice(item.sellMode, item.catalogItem?.price || 0, pk, packOptionsFromRow(item.catalogItem as any)) : null;
+};
+const cartLineUnits = (item: CartItem) => {
+  const c = lineChoice(item);
+  return c ? c.units * item.quantity : item.quantity;
 };
 const stockRows = (cart: CartItem[]) => cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: cartLineUnits(row) }));
 
@@ -142,7 +147,7 @@ const stockRows = (cart: CartItem[]) => cart.filter(row => row.catalogItem).map(
 const regularUnitPrice = (item: CartItem) => {
   if (item.isMembership) return item.totalPrice / Math.max(1, item.quantity);
   const pk = linePacking(item);
-  const base = item.variant ? item.variant.price : pk ? linePrice(item.catalogItem?.price || 0, item.sellMode ?? "pack", pk) : (item.catalogItem?.price || 0);
+  const base = item.variant ? item.variant.price : pk ? lineChoice(item)!.price : (item.catalogItem?.price || 0);
   const mods = (item.modifiers || []).reduce((s, m) => s + (Number(m.price) || 0), 0);
   return base + mods;
 };
@@ -1112,7 +1117,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         if (delta > 0 && item.catalogItem) {
           const remaining = remainingMedicineStock(item.catalogItem, item.variant, stockRows(cart));
           const pkq = linePacking(item);
-          if (remaining < (pkq ? baseUnitsForSale(delta, item.sellMode ?? "pack", pkq) : delta)) {
+          if (remaining < (pkq ? lineChoice(item)!.units * delta : delta)) {
             toast({ title: "Out of stock", description: "No additional stock remains for this medicine or variant.", variant: "destructive" });
             return item;
           }
@@ -1141,14 +1146,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }));
   };
 
-  const setLineSellMode = (cartId: string, mode: "pack" | "loose") => {
+  const setLineSellMode = (cartId: string, mode: SellMode) => {
     const line = cart.find(c => c.id === cartId);
     const pk = line && linePacking(line);
     if (!line || !pk || (line.sellMode ?? "pack") === mode) return;
     const next = { ...line, sellMode: mode, quantity: 1, bargainUnitPrice: undefined };
     const others = stockRows(cart.filter(c => c.id !== cartId));
     if (remainingMedicineStock(line.catalogItem!, undefined, others) < cartLineUnits(next)) {
-      toast({ title: "Out of stock", description: `Not enough stock to sell a full ${pk.pack_unit}.`, variant: "destructive" });
+      toast({ title: "Out of stock", description: `Not enough loose stock for ${lineChoice(next)?.label ?? `a full ${pk.pack_unit}`}.`, variant: "destructive" });
       return;
     }
     setCart(cart.map(c => c.id === cartId ? { ...next, totalPrice: round2(regularUnitPrice(next)) } : c));
@@ -1618,8 +1623,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         ? (item.customName || "Membership")
         : item.variant
           ? `${item.catalogItem!.name} (${item.variant.name})`
-          : linePacking(item) && linePacking(item)!.units_per_pack > 1
-            ? `${item.catalogItem!.name} (${unitLabel((item.sellMode ?? "pack") === "loose" ? linePacking(item)!.base_unit : linePacking(item)!.pack_unit, item.quantity)})`
+          : linePacking(item) && (linePacking(item)!.units_per_pack > 1 || (item.sellMode ?? "pack").startsWith("alt:"))
+            ? `${item.catalogItem!.name} (${(item.sellMode ?? "pack").startsWith("alt:") ? lineChoice(item)!.label : unitLabel((item.sellMode ?? "pack") === "loose" ? linePacking(item)!.base_unit : linePacking(item)!.pack_unit, item.quantity)})`
             : item.catalogItem!.name,
       quantity: item.quantity,
       ...(linePacking(item) && cartLineUnits(item) !== item.quantity ? { stock_units: cartLineUnits(item), sell_unit: item.sellMode ?? "pack" } : {}),
@@ -1627,7 +1632,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         ? item.totalPrice
         : item.bargainUnitPrice != null
           ? item.bargainUnitPrice
-          : item.variant ? item.variant.price : item.catalogItem!.price,
+          : item.variant ? item.variant.price : lineChoice(item) ? lineChoice(item)!.price : item.catalogItem!.price,
       total_price: item.totalPrice,
       // Exact GST % and amount charged on this line, so returns can reverse it precisely.
       gst_rate: round2(getLineGstPercent(item)),
@@ -2218,17 +2223,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       {item.isMembership ? item.customName : item.catalogItem?.name}
                       {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                     </h4>
-                    {(() => { const pk = linePacking(item); if (!pk || pk.units_per_pack <= 1) return null; const mode = item.sellMode ?? "pack";
-                      return pk.allow_loose_sale ? (
-                        <div className="mt-1 inline-flex rounded-md border border-border overflow-hidden text-[11px]" role="group" aria-label="Sell as">
-                          {(["pack", "loose"] as const).map(m => (
-                            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setLineSellMode(item.id, m)}
-                              className={`px-2 py-0.5 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}>
-                              {m === "pack" ? `${pk.pack_unit} of ${pk.units_per_pack}` : `Loose ${pk.base_unit}`}
+                    {(() => { const pk = linePacking(item); if (!pk) return null; const mode = item.sellMode ?? "pack";
+                      const choices = sellChoices(item.catalogItem?.price || 0, pk, packOptionsFromRow(item.catalogItem as any));
+                      if (choices.length < 2) return pk.units_per_pack > 1 ? <p className="text-[11px] text-muted-foreground mt-0.5">{pk.pack_unit} of {pk.units_per_pack} {unitLabel(pk.base_unit, pk.units_per_pack)}</p> : null;
+                      return (
+                        <div className="mt-1 inline-flex flex-wrap rounded-md border border-border overflow-hidden text-[11px]" role="group" aria-label="Sell as">
+                          {choices.map(c => (
+                            <button key={c.mode} type="button" aria-pressed={mode === c.mode} onClick={() => setLineSellMode(item.id, c.mode)}
+                              className={`px-2 py-0.5 ${mode === c.mode ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}>
+                              {c.label}
                             </button>
                           ))}
                         </div>
-                      ) : <p className="text-[11px] text-muted-foreground mt-0.5">{pk.pack_unit} of {pk.units_per_pack} {unitLabel(pk.base_unit, pk.units_per_pack)}</p>; })()}
+                      ); })()}
                     {!item.isMembership && item.modifiers.length > 0 && (
                       <div className="mt-1 space-y-0.5">
                         {item.modifiers.map((mod) => (

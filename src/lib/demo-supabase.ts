@@ -99,7 +99,13 @@ function buildSeed(): Tables {
   // Strip/loose packing examples (stock is counted in the smallest unit).
   const pack = (n: string, p: Row) => { const row = items.find(i => i.name === n); if (row) Object.assign(row, p); };
   const strip10 = { base_unit: "Tablet", pack_unit: "Strip", units_per_pack: 10, packs_per_box: 10, allow_loose_sale: true, content_size_value: null, content_size_unit: null };
-  pack("Metformin 500mg Tablet", { ...strip10, stock: 150 });
+  pack("Metformin 500mg Tablet", { ...strip10, stock: 150,
+    pack_options: [{ units: 15, price: 45, label: "Strip of 15" }],
+    medicine_batches: [
+      { id: "demo-batch-met-1", batch_number: "MT2401", expiry_date: new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10), qty: 40 },
+      { id: "demo-batch-met-2", batch_number: "MT2409", expiry_date: new Date(Date.now() + 400 * 86400000).toISOString().slice(0, 10), qty: 110 },
+    ],
+    batch_number: "MT2401", expiry_date: new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10) });
   pack("Amlodipine 5mg Tablet", { ...strip10, stock: 186 });
   pack("Ambroxol 15mg/5ml Syrup", { base_unit: "Bottle", pack_unit: "Carton", units_per_pack: 1, packs_per_box: null, allow_loose_sale: false, content_size_value: 100, content_size_unit: "ml" });
   pack("Clotrimazole 1% Cream", { base_unit: "Tube", pack_unit: "Box", units_per_pack: 1, packs_per_box: null, allow_loose_sale: false, content_size_value: 15, content_size_unit: "gm" });

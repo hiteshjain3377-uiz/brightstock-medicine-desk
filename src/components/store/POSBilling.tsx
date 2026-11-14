@@ -1029,7 +1029,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       cartCountRef.current = updated.length;
       setCart(updated);
     }
-    focusMedicineSearch();
   };
 
   // Barcode scanner: each scan adds the product; repeat scans increase quantity.

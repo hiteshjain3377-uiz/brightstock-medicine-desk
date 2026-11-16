@@ -1,3 +1,4 @@
+import { openWhatsAppShare } from "@/lib/whatsapp-share";
 import { withStoreDrugLicense } from "@/lib/drug-license";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { updateRow, getUnsyncedRows } from "@/lib/offline/writes";
@@ -656,15 +657,13 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     title: string,
     url: string,
   ) => {
-    const cleaned = phone.replace(/[^0-9]/g, "");
-    const fullPhone = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
     const name = customerName || "there";
     const storeName = storeSettings?.name || "us";
     const message =
       `Hi ${name} 💛,\n\n` +
       `Here's your *${title}* from ${storeName}:\n${url}\n\n` +
       `Tap the link to view it anytime. ✨`;
-    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    openWhatsAppShare(phone, message);
   };
 
   const handleShareLoyaltyCard = (order: Order) => {

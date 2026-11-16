@@ -1,0 +1,2 @@
+# WhatsApp sharing
+- Pending-payment bill sharing uses the shared MEDIco bill service after successful payment persistence and rereads the store-scoped paid order; retain add-on, store setting and phone gates so unavailable or failed payments never become shareable bills.

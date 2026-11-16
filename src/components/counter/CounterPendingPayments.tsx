@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "@/components/store/WalletRechargeDialog";
 import { MarkAsDueDialog } from "@/components/store/MarkAsDueDialog";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 
 interface CounterPendingPaymentsProps {
   storeId: string;
@@ -21,6 +22,10 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWalletAddon = hasAddon("virtual_wallet");
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
+  const [storeInfo, setStoreInfo] = useState<any>(null);
+  const [paidOrders, setPaidOrders] = useState<any[]>([]);
+  const [sharingOrder, setSharingOrder] = useState<string | null>(null);
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
@@ -32,7 +37,71 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const walletActive = walletEnabled;
 
+  const rememberPayment = (order: any, method: string) => {
+    setPaidOrders(prev => [{ ...order, payment_method: method, payment_status: "paid" }, ...prev.filter(o => o.id !== order.id)]);
+    setPendingOrders(prev => prev.filter(o => o.id !== order.id));
+    void fetchPendingPayments();
+  };
+
+  const handleSendWhatsApp = async (order: any) => {
+    if (sharingOrder || !hasWhatsAppAddon || !storeInfo?.whatsapp_bill_enabled || !order.customer_phone || !storeInfo?.slug) return;
+    setSharingOrder(order.id);
+    try {
+      const { data: fullOrder, error: orderError } = await supabase
+        .from("medico_orders").select("*").eq("store_id", storeId)
+        .eq("id", order.id).neq("status", "deleted").maybeSingle();
+      if (orderError) throw orderError;
+      if (!fullOrder || fullOrder.payment_status !== "paid" || (fullOrder.counter_name && fullOrder.counter_name !== counterName)) {
+        throw new Error("This paid bill is no longer available for this counter.");
+      }
+      const { data: items, error: itemsError } = await supabase
+        .from("medico_order_items").select("item_name, quantity, total_price")
+        .eq("order_id", order.id);
+      if (itemsError) throw itemsError;
+      await generateBillPdfAndSendWhatsApp({
+        storeId,
+        storeName: storeInfo.name,
+        storeSlug: storeInfo.slug,
+        customerName: fullOrder.customer_name || "Customer",
+        customerPhone: fullOrder.customer_phone || order.customer_phone,
+        customerGstNumber: fullOrder.customer_gst_number,
+        orderNumber: fullOrder.order_number,
+        orderTotal: Number(fullOrder.total_amount),
+        paymentMethod: fullOrder.payment_method || order.payment_method,
+        items: (items || []).map(item => ({ name: item.item_name, quantity: item.quantity, totalPrice: item.total_price })),
+        logoUrl: storeInfo.logo_url || null,
+        storeAddress: storeInfo.address || null,
+        storePhone: storeInfo.contact_number || null,
+        gstAmount: fullOrder.tax_amount ?? undefined,
+        packingCharge: Number(fullOrder.packing_charge || 0),
+        discountAmount: fullOrder.discount_amount ?? undefined,
+        subtotal: fullOrder.subtotal ?? undefined,
+        milestoneDiscount: Number(fullOrder.milestone_discount || 0),
+        milestonePercent: Number(fullOrder.milestone_percent || 0),
+        membershipDiscount: Number(fullOrder.membership_discount || 0),
+        membershipPercent: Number(fullOrder.membership_percent || 0),
+        membershipLabel: fullOrder.membership_label || undefined,
+        promoDiscount: Number(fullOrder.promo_discount || 0),
+        promoCode: fullOrder.promo_code || undefined,
+        stampRewardDiscount: Number(fullOrder.stamp_reward_discount || 0),
+        stampRewardLabel: fullOrder.stamp_reward_label || undefined,
+        orderType: fullOrder.order_type,
+        previousDuesCleared: Number(fullOrder.previous_dues_cleared || 0),
+        newDueAmount: Number(fullOrder.due_amount || 0),
+        amountPaid: Number(fullOrder.amount_paid || 0),
+        currencySymbol: cs,
+      });
+      setPaidOrders(prev => prev.filter(o => o.id !== order.id));
+    } catch (error) {
+      toast({ title: "Couldn't share bill", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setSharingOrder(null);
+    }
+  };
+
   useEffect(() => {
+    setPaidOrders([]);
+    setStoreInfo(null);
     fetchPendingPayments();
     loadStoreFlag();
 
@@ -54,10 +123,11 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const loadStoreFlag = async () => {
     const { data } = await supabase
       .from("medico_stores")
-      .select("wallet_enabled")
+      .select("name, address, slug, whatsapp_bill_enabled, wallet_enabled, logo_url, contact_number")
       .eq("id", storeId)
       .maybeSingle();
     setWalletEnabled(!!(data as any)?.wallet_enabled);
+    setStoreInfo(data || null);
   };
 
   const fetchPendingPayments = async () => {
@@ -77,11 +147,13 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
     const { error } = await supabase
       .from("medico_orders")
       .update({ payment_method: method, payment_status: "paid", counter_name: counterName })
-      .eq("id", orderId);
+      .eq("id", orderId).eq("store_id", storeId);
     if (error) {
       toast({ title: "Error updating payment", variant: "destructive" });
     } else {
       toast({ title: `Payment recorded as ${method}` });
+      const order = pendingOrders.find(o => o.id === orderId);
+      if (order) rememberPayment(order, method);
     }
   };
 
@@ -113,9 +185,10 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       const { error } = await supabase
         .from("medico_orders")
         .update({ payment_method: "wallet", payment_status: "paid", counter_name: counterName })
-        .eq("id", order.id);
+        .eq("id", order.id).eq("store_id", storeId);
       if (error) throw error;
       toast({ title: "Paid from wallet" });
+      rememberPayment(order, "wallet");
     } catch (e: any) {
       toast({ title: "Wallet payment failed", description: e?.message || "Try again", variant: "destructive" });
     } finally {
@@ -123,7 +196,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
     }
   };
 
-  if (pendingOrders.length === 0) {
+  if (pendingOrders.length === 0 && paidOrders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <Clock className="w-12 h-12 text-muted-foreground/40 mb-3" />
@@ -135,6 +208,26 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   return (
     <div className="max-w-2xl mx-auto space-y-3">
+      {paidOrders.length > 0 && (
+        <section className="space-y-3" aria-label="Payment Registered">
+          <h3 className="font-semibold">Payment Registered</h3>
+          {paidOrders.map(order => (
+            <Card key={order.id}>
+              <CardContent className="p-3 flex flex-wrap items-center gap-3">
+                <span className="font-bold text-sm">{order.order_number}</span>
+                <Badge variant="outline" className="capitalize">{order.payment_method}</Badge>
+                <span className="font-bold">{cs}{Number(order.total_amount || 0).toFixed(2)}</span>
+                {storeInfo?.whatsapp_bill_enabled && hasWhatsAppAddon && (order.customer_phone ? (
+                  <Button size="sm" disabled={sharingOrder !== null} onClick={() => handleSendWhatsApp(order)}>
+                    <MessageCircle className="w-3 h-3 mr-1" />{sharingOrder === order.id ? "Preparing…" : "Send WhatsApp"}
+                  </Button>
+                ) : <span className="text-xs text-muted-foreground">No phone number</span>)}
+                <Button size="sm" variant="ghost" onClick={() => setPaidOrders(prev => prev.filter(o => o.id !== order.id))}>Dismiss</Button>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+      )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Badge className="bg-orange-500/20 text-orange-500 border-orange-500/30">

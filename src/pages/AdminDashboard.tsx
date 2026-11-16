@@ -113,8 +113,10 @@ const AdminDashboard = () => {
     { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
   ];
 
-  // Show every admin module; retain Local availability and subscription locks.
+  // Presentation-only hiding: keep the modules intact for future restoration.
+  const hiddenAdminTabs = ["expenses", "discounts", "repeat-customers"];
   const navItems = allNavItems
+    .filter(item => !hiddenAdminTabs.includes(item.id))
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,

@@ -244,3 +244,8 @@
 # Medicine batches and pack sizes
 - [x] Batch-level expiry with first-expiry-first-out selling and 90-day batch alerts on the Near Expiry tab; extra pack sizes (e.g. Strip of 15) sold from the same tablet stock in POS. Demo alert and POS Strip of 15 (₹45) verified; 18 tests pass.
 - [ ] Apply docs/host-migrations/2026-11-13_salezy_medicine_batches_pack_sizes.sql on the connected store service so live stores can save batches/pack sizes and deduct batches on sale.
+
+# Uploaded membership minimum update
+- [x] Merge optional tier minimums, password-verified Cloud saving, shared POS/customer discount eligibility, membership card and help into MEDIco without replacing pharmacy features. Cloud minimum table/RPC applied; Local/demo routing retained.
+- [x] Minimum and saving regressions pass; demo Gold minimum of 500 saves and reads back after reopening Promotions, with no page errors and build OK.
+- [ ] Verify real-store saving and checkout: authorized access to the separate operational store service is unavailable; demo readback and isolated routing/rule tests cover the update.

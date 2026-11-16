@@ -1,3 +1,5 @@
+import { meetsMembershipMinimum, type MembershipMinimums } from "@/lib/membership-minimum";
+import { readMembershipMinimums } from "@/lib/membership-plan-service";
 import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -243,6 +245,7 @@ const DigitalCatalog = () => {
     birth_date: string | null;
   }
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlanRow[]>([]);
+  const [membershipMinimums, setMembershipMinimums] = useState<MembershipMinimums | null>(null);
   const [customerMembership, setCustomerMembership] = useState<CustomerMembership | null>(null);
 
   // Guards against duplicate reward application from rapid realtime/polling resyncs
@@ -302,7 +305,7 @@ const DigitalCatalog = () => {
 
       return deduped;
     });
-  }, [stampReward, cart, orderType, store?.takeaway_packing_charge, discountMilestones, loyaltyDiscountPercent, customerMembership, membershipPlans]);
+  }, [stampReward, cart, orderType, store?.takeaway_packing_charge, discountMilestones, loyaltyDiscountPercent, customerMembership, membershipPlans, membershipMinimums]);
 
   useEffect(() => {
     if (slug) {
@@ -414,6 +417,8 @@ const DigitalCatalog = () => {
       .select("tier, special_discount_percentage, birthday_discount_percentage")
       .eq("store_id", storeId);
     if (data) setMembershipPlans(data as MembershipPlanRow[]);
+    try { setMembershipMinimums(await readMembershipMinimums(storeId)); }
+    catch { setMembershipMinimums(null); }
   };
 
   const checkMembership = async (phone: string) => {
@@ -840,7 +845,7 @@ const DigitalCatalog = () => {
       return { percent: 0, isBirthday: false, label: "Member Discount" };
     }
     const plan = membershipPlans.find((p) => p.tier === customerMembership.tier);
-    if (!plan) return { percent: 0, isBirthday: false, label: "Member Discount" };
+    if (!plan || !membershipMinimums || !meetsMembershipMinimum(getCartTotal(), membershipMinimums[customerMembership.tier])) return { percent: 0, isBirthday: false, label: "Member Discount" };
     let isBirthday = false;
     if (customerMembership.birth_date) {
       const [, mm, dd] = customerMembership.birth_date.split("-").map((n) => parseInt(n, 10));

@@ -12,6 +12,15 @@ export interface SettingsModuleKnowledge {
 /** Shared factual guidance for the assistant and Help & Info. */
 export const settingsModuleKnowledge: SettingsModuleKnowledge[] = [
   {
+    id: "membership-minimum", title: "Membership Minimum Bill Value",
+    keywords: ["membership minimum", "membership plan", "minimum bill value", "minimum order value"],
+    purpose: "Set an optional minimum bill value separately for Bronze, Silver and Gold membership discounts.",
+    setup: ["Enable the existing Membership Plans module in Settings → Modules, then open Promotions and enter Min. order value on the required plan.", "Leave blank or enter zero for no minimum, then save that plan."],
+    usage: ["Special and birthday discounts apply only when the item subtotal before discounts reaches that member's plan minimum.", "Packing charges do not count toward the minimum. Each plan is independent."],
+    benefits: ["Keep member benefits available on qualifying bills without changing medicine prices."],
+    notes: ["Existing bills are unchanged. Connected stores require connectivity to save; Local and demo stores keep their own data.", "If minimums cannot be read or recovered from this store's cache, membership discounts are withheld until a successful refresh."],
+  },
+  {
     id: "logged-in-devices", title: "Logged-in Devices",
     keywords: ["logged in devices", "logged in device", "login devices", "signed in devices", "remove device", "device access", "device sessions", "log out another device"],
     purpose: "Review which devices are signed in to your store dashboard and remove unwanted access.",

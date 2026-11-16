@@ -1,0 +1,2 @@
+# WhatsApp sharing
+- Route bill, membership and loyalty sharing through whatsapp-share with HTTPS destinations and a MEDIco-specific reusable tab; keep existing bill snapshots and storage adapters so imports cannot change pharmacy pricing or cross into another product's tables.

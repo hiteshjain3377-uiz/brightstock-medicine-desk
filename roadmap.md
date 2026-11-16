@@ -1,3 +1,8 @@
+# Uploaded reminder-message update
+- [x] Add read-only existing reminder messages and per-customer WhatsApp previews, preserving MEDIco customers, billing and Local/demo isolation; omit the uploaded unrestricted SQL and unused save helper.
+- [x] All 27 reminder/sharing/guidance regressions pass; populated demo preview, encoded MEDIco WhatsApp handoff, Last Reminded refresh readback and phone dialog verified with no page errors or overflow; build OK.
+- [ ] Verify real-store template reads and actual WhatsApp delivery; separate operational-store access and a WhatsApp session are unavailable.
+
 # Uploaded WhatsApp sharing updates
 - [x] Merge desktop/mobile HTTPS sharing and MEDIco named-tab reuse for bills, membership and loyalty cards without replacing pharmacy billing.
 - [x] Add Send WhatsApp to counter pending payments after payment registration, retaining store setting, add-on and phone requirements.

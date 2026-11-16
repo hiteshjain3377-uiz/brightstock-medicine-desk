@@ -12,6 +12,15 @@ export interface SettingsModuleKnowledge {
 /** Shared factual guidance for the assistant and Help & Info. */
 export const settingsModuleKnowledge: SettingsModuleKnowledge[] = [
   {
+    id: "customer-reminders", title: "Customer Reminder Messages",
+    keywords: ["remind", "reminder", "remind again", "reminder message", "reminder template", "customer reminder", "whatsapp reminder", "send reminder"],
+    purpose: "Send individual WhatsApp reminders from Customers using existing read-only messages.",
+    setup: ["Open Customers → Reminder Messages to view existing templates and their saved links.", "Messages cannot be created, edited or deleted in this view."],
+    usage: ["Choose Remind or Remind again beside a customer, select a template and review the read-only personalized preview.", "Select Send on WhatsApp, then send the prefilled message in WhatsApp."],
+    benefits: ["Use existing loyalty, return-visit and pending-dues messages without altering saved templates."],
+    notes: ["There is no bulk sending. Customers need a phone number.", "Non-applicable placeholders are blank. Last Reminded and counts track sharing attempts, not confirmed delivery.", "Local and demo stores use device-only templates. Connected stores fall back to this store's cached messages or built-ins when optional saved templates are unavailable."],
+  },
+  {
     id: "membership-minimum", title: "Membership Minimum Bill Value",
     keywords: ["membership minimum", "membership plan", "minimum bill value", "minimum order value"],
     purpose: "Set an optional minimum bill value separately for Bronze, Silver and Gold membership discounts.",

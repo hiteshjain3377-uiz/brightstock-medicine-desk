@@ -33,6 +33,9 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CustomerEntryActions } from "./CustomerEntryActions";
+import { ReminderTemplatesDialog } from "./ReminderTemplatesDialog";
+import { SendReminderDialog } from "./SendReminderDialog";
+import { DEFAULT_TEMPLATES, loadReminderTemplates, type ReminderTemplate } from "@/lib/reminder-templates";
 
 type Tier = "bronze" | "silver" | "gold";
 const TIER_STYLES: Record<Tier, string> = {
@@ -94,6 +97,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [storeName, setStoreName] = useState<string>("");
+  const [storeSlug, setStoreSlug] = useState("");
+  const [reminderTemplates, setReminderTemplates] = useState<ReminderTemplate[]>(DEFAULT_TEMPLATES);
+  const [reminderTarget, setReminderTarget] = useState<Customer | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [stampsRequired, setStampsRequired] = useState<number>(10);
   const [rewardLabel, setRewardLabel] = useState<string>("");
   const [availablePlans, setAvailablePlans] = useState<{ tier: Tier; price: number; duration_months: number; birthday_discount_percentage?: number; special_discount_percentage?: number }[]>([]);
@@ -130,6 +137,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     fetchCustomers();
     fetchStoreMeta();
     fetchDuesStats();
+    let cancelled = false;
+    setReminderTemplates(DEFAULT_TEMPLATES);
+    setReminderTarget(null);
+    setTemplatesOpen(false);
+    setStoreSlug("");
+    loadReminderTemplates(storeId).then(list => { if (!cancelled) setReminderTemplates(list); });
+    return () => { cancelled = true; };
   }, [storeId]);
 
   const fetchDuesStats = async () => {
@@ -195,7 +209,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchStoreMeta = async () => {
     try {
       const [storeRes, settingsRes] = await Promise.all([
-        (supabase as any).from("medico_stores").select("name, wallet_enabled").eq("id", storeId).maybeSingle(),
+        (supabase as any).from("medico_stores").select("name, slug, wallet_enabled").eq("id", storeId).maybeSingle(),
         supabase
           .from("medico_stamp_settings")
           .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
@@ -203,6 +217,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .maybeSingle(),
       ]);
       if (storeRes.data?.name) setStoreName(storeRes.data.name);
+      setStoreSlug(storeRes.data?.slug || "");
       setWalletEnabled(!!(storeRes.data as any)?.wallet_enabled);
       if (settingsRes.data) {
         setStampEnabled(!!(settingsRes.data as any).is_enabled);
@@ -416,42 +431,28 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     return true;
   });
 
-  const sendStampReminder = async (c: Customer) => {
-    const phone = c.phone.replace(/[^0-9]/g, "");
-    if (!phone) {
+  const openReminder = (c: Customer) => {
+    if (isNameKey(c.phone)) return;
+    if (!c.phone.replace(/[^0-9]/g, "")) {
       toast({ title: "No phone number", description: "Cannot send reminder.", variant: "destructive" });
       return;
     }
-    const remaining = Math.max(stampsRequired - c.stamps, 0);
-    const brand = storeName || "us";
-    const rewardText = rewardLabel ? ` and unlock *${rewardLabel}* 🎁` : "";
-    const cardUrl = buildLoyaltyCardUrl(storeId, c.phone);
+    setReminderTarget(c);
+  };
 
-    let message = "";
-    if (c.stamps <= 0) {
-      message =
-        `Hey ${c.name} 👋,\n\n` +
-        `It's been a while! 💛 Visit *${brand}* and start earning stamps on your next order.\n` +
-        `Collect *${stampsRequired} stamps*${rewardText}.\n\n` +
-        `🎫 Your personal loyalty card:\n${cardUrl}\n\n` +
-        `⏳ Hurry up — your reward is waiting! ✨`;
-    } else if (remaining === 0) {
-      message =
-        `Hey ${c.name} 🎉,\n\n` +
-        `You've earned *${c.stamps}/${stampsRequired} stamps* at *${brand}*!\n` +
-        `Your reward${rewardText ? ` (${rewardLabel})` : ""} is ready to claim 🎁\n\n` +
-        `🎫 View your loyalty card:\n${cardUrl}\n\n` +
-        `⏳ Hurry up and visit us before it expires! ✨`;
-    } else {
-      message =
-        `Hey ${c.name} 👋,\n\n` +
-        `You're at *${c.stamps}/${stampsRequired} stamps* at *${brand}*! 🌟\n` +
-        `Just *${remaining} more ${remaining === 1 ? "stamp" : "stamps"}* to go${rewardText}.\n\n` +
-        `🎫 Track your stamps live:\n${cardUrl}\n\n` +
-        `⏳ Hurry up — visit us soon and complete your card! 🚀`;
-    }
+  const reminderContext = (c: Customer) => ({
+    customer_name: c.name,
+    store_name: storeName,
+    stamps: stampEnabled ? c.stamps : null,
+    stamps_required: stampEnabled ? stampsRequired : null,
+    reward: rewardLabel || undefined,
+    loyalty_link: stampEnabled ? buildLoyaltyCardUrl(storeId, c.phone) : "",
+    menu_link: storeSlug ? `${window.location.origin}/menu/${storeSlug}` : "",
+    dues_amount: c.dues_balance && c.dues_balance > 0 ? `${cs}${c.dues_balance.toFixed(2)}` : "",
+    wallet_balance: c.wallet_balance != null ? `${cs}${Number(c.wallet_balance).toFixed(2)}` : "",
+  });
 
-    // Log the reminder before opening WhatsApp
+  const sendReminder = async (c: Customer, message: string, template?: ReminderTemplate) => {
     try {
       const { error: logError } = await (supabase as any).from("medico_stamp_reminder_logs").insert({
         store_id: storeId,
@@ -460,28 +461,21 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         channel: "whatsapp",
         stamps_at_send: c.stamps,
         stamps_required: stampsRequired,
-        message_preview: message.slice(0, 200),
+        message_preview: `${template ? `[${template.name}] ` : ""}${message}`.slice(0, 200),
       });
       if (logError) console.error("Failed to log reminder:", logError);
-
-      // Optimistically update local state
       const nowIso = new Date().toISOString();
       setCustomers((prev) =>
         prev.map((cust) =>
           cust.phone === c.phone
-            ? {
-                ...cust,
-                last_reminded_at: nowIso,
-                last_reminder_channel: "whatsapp",
-                reminder_count: (cust.reminder_count || 0) + 1,
-              }
+            ? { ...cust, last_reminded_at: nowIso, last_reminder_channel: "whatsapp", reminder_count: (cust.reminder_count || 0) + 1 }
             : cust
         )
       );
     } catch (e) {
       console.error("Reminder log error:", e);
     }
-
+    setReminderTarget(null);
     openWhatsAppShare(c.phone, message);
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
   };
@@ -801,6 +795,22 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       <CustomerEntryActions key={storeId} storeId={storeId} existingPhones={customers.map(customer => customer.phone)} onSaved={fetchCustomers} />
+
+      <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
+        <MessageCircle className="w-4 h-4 mr-2" />Reminder Messages
+      </Button>
+      <ReminderTemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} templates={reminderTemplates} />
+      {reminderTarget && (
+        <SendReminderDialog
+          open={!templatesOpen}
+          onOpenChange={(open) => { if (!open) setReminderTarget(null); }}
+          customerName={reminderTarget.name}
+          templates={reminderTemplates}
+          context={reminderContext(reminderTarget)}
+          onManage={() => setTemplatesOpen(true)}
+          onSend={(message, template) => sendReminder(reminderTarget, message, template)}
+        />
+      )}
 
       {/* Stats */}
       <div className={`grid grid-cols-2 sm:grid-cols-3 ${isPro ? (walletEnabled ? "lg:grid-cols-5" : "lg:grid-cols-4") : "lg:grid-cols-3"} gap-4`}>
@@ -1305,11 +1315,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         size="sm"
                         variant={customer.last_reminded_at ? "ghost" : "outline"}
                         className="h-8 gap-1.5"
-                        onClick={() => sendStampReminder(customer)}
+                        onClick={() => openReminder(customer)}
                         title={
                           customer.last_reminded_at
                             ? `Last reminded ${formatRelative(customer.last_reminded_at)} — send again`
-                            : "Send WhatsApp stamp reminder"
+                            : "Send WhatsApp reminder"
                         }
                       >
                         <MessageCircle className="w-3.5 h-3.5 text-primary" />

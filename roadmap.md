@@ -1,7 +1,8 @@
 # Uploaded WhatsApp sharing updates
-- [ ] Merge desktop/mobile HTTPS sharing and MEDIco named-tab reuse for bills, membership and loyalty cards without replacing pharmacy billing.
-- [ ] Add Send WhatsApp to counter pending payments after payment registration, retaining store setting, add-on and phone requirements.
-- [ ] Run sharing/payment regressions and verify the available browser flow; report live-service limitations.
+- [x] Merge desktop/mobile HTTPS sharing and MEDIco named-tab reuse for bills, membership and loyalty cards without replacing pharmacy billing.
+- [x] Add Send WhatsApp to counter pending payments after payment registration, retaining store setting, add-on and phone requirements.
+- [x] All 50 sharing/payment/order/packing regressions pass; populated demo paid-bill detail opens the encoded WhatsApp Web bill link with the MEDIco tab name, no page errors and build OK.
+- [ ] Verify real-store counter payment-to-share and actual WhatsApp delivery; authorized access to the separate operational store service and a WhatsApp device/session are unavailable. Staff must send the prefilled message themselves.
 
 # Pharmacy sales and stock reports
 - [x] Add Top Manufacturers/Brands revenue rankings to Analytics using its selected dates; include shares, bill counts and unassigned sales.

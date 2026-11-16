@@ -453,6 +453,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   });
 
   const sendReminder = async (c: Customer, message: string, template?: ReminderTemplate) => {
+    const nowIso = new Date().toISOString();
     try {
       const { error: logError } = await (supabase as any).from("medico_stamp_reminder_logs").insert({
         store_id: storeId,
@@ -462,9 +463,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         stamps_at_send: c.stamps,
         stamps_required: stampsRequired,
         message_preview: `${template ? `[${template.name}] ` : ""}${message}`.slice(0, 200),
+        sent_at: nowIso,
       });
       if (logError) console.error("Failed to log reminder:", logError);
-      const nowIso = new Date().toISOString();
       setCustomers((prev) =>
         prev.map((cust) =>
           cust.phone === c.phone

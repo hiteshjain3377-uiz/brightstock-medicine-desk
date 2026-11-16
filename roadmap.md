@@ -246,5 +246,6 @@
 - [ ] Apply docs/host-migrations/2026-11-13_salezy_medicine_batches_pack_sizes.sql on the connected store service so live stores can save batches/pack sizes and deduct batches on sale.
 
 # Uploaded membership minimum update
-- [ ] Merge optional tier minimums, verified Cloud saving, POS/customer discount eligibility, membership card and help into MEDIco without replacing pharmacy features.
-- [ ] Run minimum/save regressions and verify preview readback and discount boundaries.
+- [x] Merge optional tier minimums, password-verified Cloud saving, shared POS/customer discount eligibility, membership card and help into MEDIco without replacing pharmacy features. Cloud minimum table/RPC applied; Local/demo routing retained.
+- [x] Minimum and saving regressions pass; demo Gold minimum of 500 saves and reads back after reopening Promotions, with no page errors and build OK.
+- [ ] Verify real-store saving and checkout: authorized access to the separate operational store service is unavailable; demo readback and isolated routing/rule tests cover the update.

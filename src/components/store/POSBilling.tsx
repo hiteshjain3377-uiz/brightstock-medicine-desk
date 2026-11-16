@@ -1,3 +1,5 @@
+import { meetsMembershipMinimum, type MembershipMinimums } from "@/lib/membership-minimum";
+import { readMembershipMinimums } from "@/lib/membership-plan-service";
 import { withStoreDrugLicense } from "@/lib/drug-license";
 import { canSaveCheckoutOffline } from "@/lib/offline/checkout-policy";
 import { billGstPricing, resolveBillGstMode } from "@/lib/pos-bill-gst";
@@ -429,6 +431,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
   const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; birthday_discount_percentage: number | null }>>([]);
+  const [membershipMinimums, setMembershipMinimums] = useState<MembershipMinimums | null>(null);
   const [showMembershipDialog, setShowMembershipDialog] = useState(false);
   const [membershipTier, setMembershipTier] = useState<"bronze" | "silver" | "gold">("bronze");
   const [membershipCustomerName, setMembershipCustomerName] = useState("");
@@ -722,6 +725,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       .eq("store_id", storeId)
       .eq("is_enabled", true), { fresh: true });
     setMembershipPlans((plansData || []) as any);
+    try { setMembershipMinimums(await readMembershipMinimums(storeId)); }
+    catch { setMembershipMinimums(null); }
   };
 
   const fetchPastCustomers = async () => {
@@ -1232,7 +1237,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return { percent: 0, isBirthday: false, expired: true };
     }
     const plan = membershipPlans.find((p) => p.tier === m.tier);
-    if (!plan) return { percent: 0, isBirthday: false, expired: false };
+    if (!plan || !membershipMinimums || !meetsMembershipMinimum(getSubtotal(), membershipMinimums[m.tier])) return { percent: 0, isBirthday: false, expired: false };
     let isBirthday = false;
     if (m.birth_date) {
       // birth_date is "YYYY-MM-DD" — parse manually to avoid UTC interpretation

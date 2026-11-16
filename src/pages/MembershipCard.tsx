@@ -1,3 +1,5 @@
+import { readMembershipMinimums } from "@/lib/membership-plan-service";
+import { useCurrency } from "@/hooks/useCurrency";
 import { useEffect, useRef, useState, MouseEvent } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useParams } from "react-router-dom";
@@ -40,6 +42,7 @@ interface Data {
     birthday_reward: string | null;
     duration_months: number;
     price: number;
+    min_order_value: number | null;
   } | null;
 }
 
@@ -152,6 +155,8 @@ function MembershipCardVisual({ storeName, storeLogo, name, cardNumber, memberSi
 
 const MembershipCard = () => {
   const { customerId } = useParams<{ customerId: string }>();
+  const [currencyStoreId, setCurrencyStoreId] = useState("");
+  const cs = useCurrency(currencyStoreId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<Data | null>(null);
@@ -166,6 +171,7 @@ const MembershipCard = () => {
         return;
       }
       const { storeId, phone } = decoded;
+      setCurrencyStoreId(storeId);
       try {
         const [storeRes, memRes] = await Promise.all([
           supabase.from("medico_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
@@ -190,6 +196,7 @@ const MembershipCard = () => {
           .eq("tier", memRes.data.tier)
           .maybeSingle();
 
+        const minimums = await readMembershipMinimums(storeId);
         setData({
           storeName: storeRes.data.name,
           storeLogo: storeRes.data.logo_url,
@@ -205,6 +212,7 @@ const MembershipCard = () => {
                 birthday_reward: planRes.data.birthday_reward,
                 duration_months: planRes.data.duration_months,
                 price: Number(planRes.data.price) || 0,
+                min_order_value: minimums[memRes.data.tier as "bronze" | "silver" | "gold"] ?? null,
               }
             : null,
         });
@@ -266,7 +274,7 @@ const MembershipCard = () => {
                 <div>
                   <p className="font-semibold text-sm">Special Discount</p>
                   <p className="text-sm text-muted-foreground">
-                    {data.plan.special_discount_percentage}% off on every order
+                    {data.plan.special_discount_percentage}% off{data.plan.min_order_value ? ` on bills of ${cs}${data.plan.min_order_value.toFixed(2)} or more` : " on every bill"}
                   </p>
                 </div>
               </div>
@@ -285,7 +293,7 @@ const MembershipCard = () => {
                 <Cake className="w-5 h-5 text-pink-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-sm">Birthday Reward</p>
-                  <p className="text-sm text-muted-foreground">{formatBirthdayReward(data.plan.birthday_reward)}</p>
+                  <p className="text-sm text-muted-foreground">{formatBirthdayReward(data.plan.birthday_reward)}{data.plan.min_order_value ? ` on bills of ${cs}${data.plan.min_order_value.toFixed(2)} or more` : ""}</p>
                 </div>
               </div>
             )}

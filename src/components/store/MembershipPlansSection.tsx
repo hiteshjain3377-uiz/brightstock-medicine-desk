@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
+import { membershipMinimumError } from "@/lib/membership-minimum";
+import { readMembershipMinimums, saveMembershipPlan } from "@/lib/membership-plan-service";
 
 type Tier = "bronze" | "silver" | "gold";
 const TIERS: { key: Tier; label: string; color: string }[] = [
@@ -24,6 +26,7 @@ interface PlanRow {
   duration_months: string;
   special_discount_percentage: string;
   birthday_discount_percentage: string;
+  min_order_value: string;
 }
 
 const blankPlan = (tier: Tier): PlanRow => ({
@@ -33,6 +36,7 @@ const blankPlan = (tier: Tier): PlanRow => ({
   duration_months: "12",
   special_discount_percentage: "",
   birthday_discount_percentage: "",
+  min_order_value: "",
 });
 
 export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
@@ -46,6 +50,9 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
 
   useEffect(() => {
     (async () => {
+      let minimums: Awaited<ReturnType<typeof readMembershipMinimums>>;
+      try { minimums = await readMembershipMinimums(storeId); }
+      catch { toast.error("Could not load membership minimums. Please reconnect and retry."); return; }
       const { data } = await supabase
         .from("medico_membership_plans" as any)
         .select("*")
@@ -62,6 +69,7 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
               duration_months: String(p.duration_months ?? 12),
               special_discount_percentage: String(p.special_discount_percentage ?? ""),
               birthday_discount_percentage: String(p.birthday_discount_percentage ?? ""),
+              min_order_value: String(minimums[p.tier as Tier] ?? ""),
             };
           }
         });
@@ -83,6 +91,8 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
     if (isNaN(duration) || duration <= 0) return toast.error("Enter valid duration in months");
     if (isNaN(discount) || discount < 0 || discount > 100) return toast.error("Discount must be 0-100");
     if (isNaN(bdayDiscount) || bdayDiscount < 0 || bdayDiscount > 100) return toast.error("Birthday discount must be 0-100");
+    const minimumError = membershipMinimumError(p.min_order_value);
+    if (minimumError) return toast.error(minimumError);
 
     setSaving(tier);
     const payload = {
@@ -94,24 +104,14 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
       special_discount_percentage: discount,
       birthday_discount_percentage: bdayDiscount,
     };
-    let error;
-    if (p.id) {
-      ({ error } = await (supabase as any).from("medico_membership_plans").update(payload).eq("id", p.id));
-    } else {
-      const res = await (supabase as any)
-        .from("medico_membership_plans")
-        .upsert(payload, { onConflict: "store_id,tier" })
-        .select("id")
-        .single();
-      error = res.error;
-      if (res.data?.id) update(tier, { id: res.data.id });
-    }
-    setSaving(null);
-    if (error) {
-      console.error(error);
-      toast.error("Failed to save plan");
-    } else {
+    try {
+      const id = await saveMembershipPlan(storeId, tier, payload, p.min_order_value.trim() ? Number(p.min_order_value) : null);
+      if (id) update(tier, { id });
       toast.success(`${tier[0].toUpperCase() + tier.slice(1)} plan saved`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to save plan");
+    } finally {
+      setSaving(null);
     }
   };
 
@@ -184,6 +184,10 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
                       value={p.birthday_discount_percentage}
                       onChange={(e) => update(key, { birthday_discount_percentage: e.target.value })}
                     />
+                  </div>
+                  <div>
+                    <Label htmlFor={`membership-minimum-${key}`} className="text-xs">Min. order value ({cs}) — optional</Label>
+                    <Input id={`membership-minimum-${key}`} type="number" min="0" step="0.01" placeholder="No minimum" value={p.min_order_value} onChange={(e) => update(key, { min_order_value: e.target.value })} />
                   </div>
                   <Button
                     className="w-full"

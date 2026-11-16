@@ -1168,6 +1168,27 @@ export type Database = {
           },
         ]
       }
+      medico_membership_plan_minimums: {
+        Row: {
+          min_order_value: number | null
+          store_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          min_order_value?: number | null
+          store_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          min_order_value?: number | null
+          store_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       membership_plans: {
         Row: {
           birthday_discount_percentage: number
@@ -3103,6 +3124,13 @@ export type Database = {
         Returns: string
       }
       lookup_barcode_catalog: { Args: { _barcode: string }; Returns: string }
+      medico_get_membership_plan_minimums: {
+        Args: { _store_id: string }
+        Returns: {
+          min_order_value: number
+          tier: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string

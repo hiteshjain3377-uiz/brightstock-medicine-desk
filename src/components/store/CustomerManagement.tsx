@@ -789,17 +789,19 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           <h2 className="text-2xl font-bold">Customers</h2>
           <p className="text-sm text-muted-foreground">Customer data from orders</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
-          <RefreshCcw className="w-4 h-4 mr-2" />
-          Refresh
-        </Button>
       </div>
 
-      <CustomerEntryActions key={storeId} storeId={storeId} existingPhones={customers.map(customer => customer.phone)} onSaved={fetchCustomers} />
-
-      <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
-        <MessageCircle className="w-4 h-4 mr-2" />Reminder Messages
-      </Button>
+      <div role="toolbar" aria-label="Customer actions" className="flex w-full min-w-0 items-center justify-between gap-2 overflow-x-auto pb-1">
+        <CustomerEntryActions key={storeId} storeId={storeId} existingPhones={customers.map(customer => customer.phone)} onSaved={fetchCustomers} />
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
+            <MessageCircle className="w-4 h-4 mr-2" />Reminder Messages
+          </Button>
+          <Button className="shrink-0" variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
+            <RefreshCcw className="w-4 h-4 mr-2" />Refresh
+          </Button>
+        </div>
+      </div>
       <ReminderTemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} templates={reminderTemplates} />
       {reminderTarget && (
         <SendReminderDialog

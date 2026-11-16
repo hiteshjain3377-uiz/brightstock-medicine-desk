@@ -99,7 +99,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
   };
 
   return <>
-    <div className="flex flex-wrap gap-2" aria-busy={busy || uploading}>
+    <div className="flex shrink-0 items-center gap-2" aria-busy={busy || uploading}>
       <Button variant="outline" size="sm" onClick={downloadTemplate}><Download className="mr-2 h-4 w-4" />Download Template</Button>
       <Button variant="outline" size="sm" disabled={busy || uploading} onClick={() => inputRef.current?.click()}>{uploading || (busy && uploadOpen) ? <Loader size="sm" className="mr-2" /> : <Upload className="mr-2 h-4 w-4" />}Upload Template</Button>
       <Button size="sm" disabled={busy || uploading} onClick={() => { setError(""); setOpen(true); }}><UserPlus className="mr-2 h-4 w-4" />Add Customer</Button>

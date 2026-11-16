@@ -1,3 +1,8 @@
+# Uploaded WhatsApp sharing updates
+- [ ] Merge desktop/mobile HTTPS sharing and MEDIco named-tab reuse for bills, membership and loyalty cards without replacing pharmacy billing.
+- [ ] Add Send WhatsApp to counter pending payments after payment registration, retaining store setting, add-on and phone requirements.
+- [ ] Run sharing/payment regressions and verify the available browser flow; report live-service limitations.
+
 # Pharmacy sales and stock reports
 - [x] Add Top Manufacturers/Brands revenue rankings to Analytics using its selected dates; include shares, bill counts and unassigned sales.
 - [x] Add a separate Dead / Slow-Moving Stock Inventory tab with 30/60/90-day filters, current stock, last sale, manufacturer/rack search and aged never-sold medicines.

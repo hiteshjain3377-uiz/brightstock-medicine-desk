@@ -1,3 +1,7 @@
+# Uploaded Customers toolbar UI
+- [x] Match the reference toolbar: customer entry actions left, Reminder Messages and Refresh right, horizontally scrollable on narrow screens; preserve MEDIco colours and actions.
+- [x] Verified all five desktop buttons align at 36px height, phone scrolling reaches right-side actions with no page overflow, download and customer/reminder dialogs work; 10 regression tests pass and build OK.
+
 # Uploaded reminder-message update
 - [x] Add read-only existing reminder messages and per-customer WhatsApp previews, preserving MEDIco customers, billing and Local/demo isolation; omit the uploaded unrestricted SQL and unused save helper.
 - [x] All 27 reminder/sharing/guidance regressions pass; populated demo preview, encoded MEDIco WhatsApp handoff, Last Reminded refresh readback and phone dialog verified with no page errors or overflow; build OK.

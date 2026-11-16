@@ -2281,7 +2281,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     >
                       <Minus className="w-3 h-3" />
                     </Button>
-                    <span className="w-8 text-center font-medium">{item.quantity}</span>
+                    {item.isMembership ? (
+                      <span className="w-8 text-center font-medium">{item.quantity}</span>
+                    ) : (
+                      <input
+                        key={`${item.id}-${item.quantity}`}
+                        type="text"
+                        inputMode="numeric"
+                        aria-label={`Quantity for ${item.name}`}
+                        defaultValue={item.quantity}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 5); }}
+                        onBlur={(e) => {
+                          const n = parseInt(e.currentTarget.value, 10);
+                          if (!Number.isFinite(n) || n < 1) { e.currentTarget.value = String(item.quantity); return; }
+                          if (n !== item.quantity) updateQuantity(item.id, n - item.quantity);
+                        }}
+                        onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                        className="w-12 h-7 rounded-md border border-input bg-background text-center font-medium text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                      />
+                    )}
                     <Button
                       variant="outline"
                       size="icon"

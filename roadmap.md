@@ -1,6 +1,6 @@
 # Uploaded reminder-message update
-- [ ] Add read-only existing reminder messages and per-customer WhatsApp previews, preserving MEDIco customers, billing and Local/demo isolation.
-- [ ] Test reminder substitution, saved-message protection and scoped loading; verify the customer-to-sharing flow.
+- [x] Add read-only existing reminder messages and per-customer WhatsApp previews, preserving MEDIco customers, billing and Local/demo isolation; omit the uploaded unrestricted SQL and unused save helper.
+- [x] All 27 reminder/sharing/guidance regressions pass; populated demo preview, encoded MEDIco WhatsApp handoff, Last Reminded refresh readback and phone dialog verified with no page errors or overflow; build OK.
 - [ ] Verify real-store template reads and actual WhatsApp delivery; separate operational-store access and a WhatsApp session are unavailable.
 
 # Uploaded WhatsApp sharing updates

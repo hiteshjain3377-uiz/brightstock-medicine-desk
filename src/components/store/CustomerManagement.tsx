@@ -1125,7 +1125,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                               className="h-6 w-6"
                               title="Share wallet on WhatsApp"
                               onClick={() => {
-                                      const msg = buildWalletWhatsAppMessage(
+                                const phone = customer.phone.replace(/[^0-9]/g, "");
+                                const msg = buildWalletWhatsAppMessage(
                                   storeName || "our store",
                                   customer.name,
                                   customer.wallet_balance || 0,

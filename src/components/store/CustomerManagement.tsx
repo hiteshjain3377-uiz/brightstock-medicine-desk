@@ -996,8 +996,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Birthday</TableHead>}
-                  {stampEnabled && <TableHead className="text-center">Last Reminded</TableHead>}
-                  {stampEnabled && <TableHead className="text-center">Reminder</TableHead>}
+                  <TableHead className="text-center">Last Reminded</TableHead>
+                  <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1287,7 +1287,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       })()}
                     </TableCell>
                     )}
-                    {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
@@ -1308,14 +1307,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    )}
-                    {stampEnabled && (
                     <TableCell className="text-center">
                       <Button
                         size="sm"
                         variant={customer.last_reminded_at ? "ghost" : "outline"}
                         className="h-8 gap-1.5"
                         onClick={() => openReminder(customer)}
+                        disabled={isNameKey(customer.phone) || !customer.phone.replace(/[^0-9]/g, "")}
                         title={
                           customer.last_reminded_at
                             ? `Last reminded ${formatRelative(customer.last_reminded_at)} — send again`
@@ -1328,7 +1326,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         </span>
                       </Button>
                     </TableCell>
-                    )}
                   </TableRow>
                 ))}
               </TableBody>

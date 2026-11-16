@@ -875,7 +875,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       {/* Header */}
       <div data-admin-page-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Sales History</h2>
+          <h2 className="text-2xl font-bold">Bills</h2>
           <p className="text-muted-foreground">Track and manage all bills</p>
         </div>
         <div className="flex gap-2 flex-wrap">

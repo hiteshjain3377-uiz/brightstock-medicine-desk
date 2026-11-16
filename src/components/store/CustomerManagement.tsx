@@ -1,3 +1,4 @@
+import { openWhatsAppShare } from "@/lib/whatsapp-share";
 import { useState, useEffect } from "react";
 import { customerKeyForOrder, isNameKey } from "@/lib/customer-name-key";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
@@ -421,7 +422,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       toast({ title: "No phone number", description: "Cannot send reminder.", variant: "destructive" });
       return;
     }
-    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
     const remaining = Math.max(stampsRequired - c.stamps, 0);
     const brand = storeName || "us";
     const rewardText = rewardLabel ? ` and unlock *${rewardLabel}* 🎁` : "";
@@ -482,7 +482,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       console.error("Reminder log error:", e);
     }
 
-    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    openWhatsAppShare(c.phone, message);
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
   };
 
@@ -501,7 +501,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       toast({ title: "No phone number", variant: "destructive" });
       return;
     }
-    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
     const plan = availablePlans.find((p) => p.tier === c.membership_tier);
     const discount = Number(plan?.birthday_discount_percentage || 0);
     const tierLbl = (c.membership_tier || "").toUpperCase();
@@ -521,7 +520,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       (cardUrl ? `🎫 Show your membership card to claim:\n${cardUrl}\n\n` : "") +
       `🥳 Come celebrate with us — your treat is waiting!`;
 
-    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    openWhatsAppShare(c.phone, message);
     toast({ title: "Birthday wish ready", description: `Opening WhatsApp for ${c.name}` });
   };
 
@@ -1126,8 +1125,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                               className="h-6 w-6"
                               title="Share wallet on WhatsApp"
                               onClick={() => {
-                                const phone = customer.phone.replace(/[^0-9]/g, "");
-                                const msg = buildWalletWhatsAppMessage(
+                                      const msg = buildWalletWhatsAppMessage(
                                   storeName || "our store",
                                   customer.name,
                                   customer.wallet_balance || 0,
@@ -1169,14 +1167,12 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       {(() => {
                         const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, customer.phone)}`;
                         const shareMembership = () => {
-                          const phone = customer.phone.replace(/[^0-9]/g, "");
-                          const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
-                          const tierLbl = (customer.membership_tier || "").toUpperCase();
+                                                const tierLbl = (customer.membership_tier || "").toUpperCase();
                           const msg =
                             `Hi ${customer.name} 👋\n\n` +
                             `Here's your *${tierLbl}* membership card at *${storeName || "our store"}*:\n${cardUrl}\n\n` +
                             `Show this link on your next visit to enjoy your member benefits 🎁`;
-                          window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`;
+                          openWhatsAppShare(customer.phone, msg);
                         };
                         if (customer.membership_tier) {
                           return (

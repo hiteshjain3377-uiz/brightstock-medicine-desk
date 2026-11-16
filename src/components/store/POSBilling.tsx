@@ -1,3 +1,4 @@
+import { openWhatsAppShare } from "@/lib/whatsapp-share";
 import { meetsMembershipMinimum, type MembershipMinimums } from "@/lib/membership-minimum";
 import { readMembershipMinimums } from "@/lib/membership-plan-service";
 import { withStoreDrugLicense } from "@/lib/drug-license";
@@ -2154,11 +2155,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (!customerPhone) setCustomerPhone(phoneDigits);
 
     if (shareWhatsApp) {
-      const fullPhone = `91${phoneDigits}`;
       const tierLbl = membershipTier.charAt(0).toUpperCase() + membershipTier.slice(1);
       const storeName = storeSettings?.name || "our store";
       const msg = `Hi ${membershipCustomerName} 👋 Your *${tierLbl}* membership at *${storeName}* is now active!\n\nView your e-membership card: ${cardUrl}`;
-      window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`;
+      openWhatsAppShare(phoneDigits, msg);
     } else {
       try {
         await navigator.clipboard.writeText(cardUrl);

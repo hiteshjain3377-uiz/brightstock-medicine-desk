@@ -3,6 +3,8 @@ import { getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
 import { normalizeCustomerGst } from "@/lib/customer-gst";
 
+import { openWhatsAppShare } from "@/lib/whatsapp-share";
+
 interface BillData {
   storeName: string;
   storeSlug: string;
@@ -119,9 +121,6 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     ? `${origin}/bill/${encodedSlug}/${encodedOrder}?t=${shortToken}`
     : `${origin}/bill/${encodedSlug}/${encodedOrder}`;
 
-  const phone = customerPhone.replace(/[^0-9]/g, "");
-  const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
-
   const message =
     `🧾 *Bill from ${storeName}*\n\n` +
     `Hi ${customerName} 💛,\n\n` +
@@ -132,6 +131,5 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     `✨ Thank you for visiting ${storeName}!\n` +
     `We loved having you. Hope to see you again soon! 🌟🙏`;
 
-  // Open WhatsApp desktop app directly to the customer's number with the bill link
-  window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  openWhatsAppShare(customerPhone, message);
 }

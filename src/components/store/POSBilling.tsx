@@ -2288,7 +2288,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         key={`${item.id}-${item.quantity}`}
                         type="text"
                         inputMode="numeric"
-                        aria-label={`Quantity for ${item.name}`}
+                        aria-label={`Quantity for ${item.catalogItem?.name ?? "item"}`}
                         defaultValue={item.quantity}
                         onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 5); }}

@@ -40,7 +40,7 @@ import { MedicineStockFields } from "./MedicineStockFields";
 import { type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
-import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
+import { applyMedicineCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
 import { medicineDetails } from "@/lib/medicine-inventory";
 import { MedicineNameInput } from "./MedicineNameInput";
 import { medicineNameKey, previousMedicineDetails } from "@/lib/medicine-suggestions";
@@ -493,16 +493,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const changeMedicineCategory = (key: BlockKey, id: string) => {
     const name = medicineCategoryChoices(categories).find(c => c.id === id)?.name;
-    const preset = presetForCategory(name);
-    const applyCategory = (f: ItemForm): ItemForm => {
-      const next = { ...f, category_id: id };
-      const apply = !f.packaging_touched || !f.base_unit || window.confirm("Apply new category defaults for the packing fields?");
-      if (!apply) return next;
-      const pr = preset ?? { base_unit: "Piece", pack_unit: "Box", units_per_pack: 1, allow_loose_sale: false, content_size_unit: null };
-      return { ...next, base_unit: pr.base_unit, pack_unit: pr.pack_unit, units_per_pack: String(pr.units_per_pack), allow_loose_sale: pr.allow_loose_sale,
-        content_size_unit: pr.content_size_unit ?? "", packs_per_box: "", packaging_touched: false,
-        stock_mode: (pr.units_per_pack > 1 ? "pack" : "loose") as StockEntryMode };
-    };
+    const applyCategory = (f: ItemForm): ItemForm => applyMedicineCategory(f, id, name);
     if (key === "main") setFormData(applyCategory);
     else setExtraItems(list => list.map((f, i) => i === key ? applyCategory(f) : f));
   };
@@ -1302,7 +1293,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Batches Expiring Within {expiryWindow} Days</CardTitle>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Tabs value={String(expiryWindow)} onValueChange={v => { setExpiryWindow(Number(v)); setSelectedBatches([]); }}><TabsList aria-label="Batch expiry window">{[30, 60, 90].map(days => <TabsTrigger key={days} value={String(days)}>{days} days</TabsTrigger>)}</TabsList></Tabs>
+                <Tabs value={String(expiryWindow)} onValueChange={v => { setExpiryWindow(Number(v)); setSelectedBatches([]); }}><TabsList aria-label="Batch expiry window">{[15, 30, 60, 90].map(days => <TabsTrigger key={days} value={String(days)}>{days} days</TabsTrigger>)}</TabsList></Tabs>
                 <Button variant="outline" size="sm" disabled={!selectedBatches.length} onClick={() => setBatchTargets(batchAlerts.filter(a => selectedBatches.includes(`${a.itemId}:${a.batchId}`)))}><PackageMinus className="w-4 h-4 mr-1" /> Stock Out Selected ({selectedBatches.length})</Button>
               </div>
             </CardHeader>

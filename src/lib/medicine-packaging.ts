@@ -47,6 +47,19 @@ export function presetForCategory(name: string | null | undefined): PackagingPre
 
 export const DEFAULT_PACKAGING: Packaging = { base_unit: "Piece", pack_unit: "Box", units_per_pack: 1, packs_per_box: null, content_size_value: null, content_size_unit: null, allow_loose_sale: false };
 
+/** Category selection is pure: never prompt inside a React state updater or replace custom packing. */
+export function applyMedicineCategory<T extends { category_id: string; packaging_touched: boolean; base_unit: string }>(draft: T, categoryId: string, categoryName?: string): T {
+  const next = { ...draft, category_id: categoryId };
+  if (draft.packaging_touched && draft.base_unit) return next;
+  const preset = presetForCategory(categoryName) ?? DEFAULT_PACKAGING;
+  return {
+    ...next, base_unit: preset.base_unit, pack_unit: preset.pack_unit,
+    units_per_pack: String(preset.units_per_pack), allow_loose_sale: preset.allow_loose_sale,
+    content_size_unit: preset.content_size_unit ?? "", packs_per_box: "", packaging_touched: false,
+    stock_mode: preset.units_per_pack > 1 ? "pack" : "loose",
+  };
+}
+
 const posInt = (v: unknown, fallback: number) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 1 ? n : fallback; };
 
 /** Reads packaging from a saved row; rows without it behave as 1 unit per pack, loose off. */

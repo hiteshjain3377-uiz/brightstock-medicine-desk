@@ -1,3 +1,4 @@
 # WhatsApp sharing
 - Route bill, membership and loyalty sharing through whatsapp-share with HTTPS destinations and a MEDIco-specific reusable tab; keep existing bill snapshots and storage adapters so imports cannot change pharmacy pricing or cross into another product's tables.
 - Load reminder templates through the store-scoped read-only helper with optional host reads and isolated Local/demo caches; reminder previews never save templates or imply confirmed WhatsApp delivery.
+- Apply Inventory category packing defaults through the pure medicine-packaging helper only to untouched drafts; preserving custom entries avoids prompts and stock reinterpretation during React updates.

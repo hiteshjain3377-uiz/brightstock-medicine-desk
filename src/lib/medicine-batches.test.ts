@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { allocateFefo, batchesFromRow, batchExpiryAlerts, batchPayload, type MedicineBatch } from "./medicine-batches";
 import { packagingFromRow, packOptionsFromRow, resolveSellChoice, sellChoices } from "./medicine-packaging";
 
@@ -6,6 +6,16 @@ const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().sli
 const b = (id: string, exp: string | null, qty: number): MedicineBatch => ({ id, batch_number: id, expiry_date: exp, qty });
 
 describe("medicine batches", () => {
+  it("15-day alerts include expired and day-15 stock but exclude day-16 and empty batches", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 17, 12));
+    try {
+      const alerts = batchExpiryAlerts([{ id: "m", name: "Med", medicine_batches: [b("expired", "2026-11-16", 3), b("boundary", "2026-12-02", 5), b("later", "2026-12-03", 7), b("empty", "2026-11-20", 0)] }], 15);
+      expect(alerts.map(a => [a.batchId, a.qty, a.days])).toEqual([["expired", 3, -1], ["boundary", 5, 15]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("preserves 175.000 whole units from required fields and saved batch JSON", () => {
     const row = { id: "m", batch_number: "B", expiry_date: day(20), stock: "175.000" };
     expect(batchesFromRow(row)[0]?.qty).toBe(175);

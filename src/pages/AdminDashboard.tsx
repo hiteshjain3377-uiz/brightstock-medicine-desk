@@ -114,7 +114,7 @@ const AdminDashboard = () => {
   ];
 
   // Presentation-only hiding: keep the modules intact for future restoration.
-  const hiddenAdminTabs = ["expenses", "discounts", "repeat-customers"];
+  const hiddenAdminTabs = ["qrcodes", "expenses", "discounts", "repeat-customers"];
   const navItems = allNavItems
     .filter(item => !hiddenAdminTabs.includes(item.id))
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))

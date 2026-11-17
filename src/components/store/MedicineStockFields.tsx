@@ -1,6 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { batchTotal, type MedicineBatch } from "@/lib/medicine-batches";
-import { MedicineBatchesFields } from "./MedicineBatchesFields";
+import { type MedicineBatch } from "@/lib/medicine-batches";
 import { MedicinePackOptionsFields, type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { MedicinePackagingFields, type PackagingFormValue } from "./MedicinePackagingFields";
 
@@ -21,14 +20,6 @@ interface Props {
 /** Identical controls for every medicine draft; batches and packing never inherit another draft's data. */
 export function MedicineStockFields({ value, editing = false, onChange }: Props) {
   return <>
-    {editing && value.batches.length > 1 && <MedicineBatchesFields
-      batches={value.batches}
-      baseUnit={value.base_unit || value.purchase_unit || "Unit"}
-      onChange={batches => {
-        const total = String(batchTotal(batches));
-        onChange({ batches, ...(batches.length ? { stock: total, stock_qty: total, stock_mode: "loose" } : {}) });
-      }}
-    />}
     {value.base_unit && <MedicinePackOptionsFields
       options={value.pack_options}
       baseUnit={value.base_unit}

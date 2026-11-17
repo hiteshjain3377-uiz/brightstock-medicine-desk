@@ -1431,6 +1431,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handleCheckout = async () => {
+    const unavailable = cart.find(line => line.catalogItem && remainingMedicineStock(line.catalogItem, line.variant, stockRows(cart.filter(other => other.id !== line.id))) < cartLineUnits(line));
+    if (unavailable) { toast({ title: "Medicine unavailable", description: "Expired batches cannot be sold. Check the remaining unexpired stock before billing.", variant: "destructive" }); return; }
     if (customerGstError) {
       setCustomerGstTouched(true);
       toast({ title: "Invalid Customer GST", description: customerGstError, variant: "destructive" });

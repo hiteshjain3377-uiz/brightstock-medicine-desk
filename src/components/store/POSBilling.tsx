@@ -2543,6 +2543,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </>
               );
             })() : null}
+            {roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 && <div className="flex justify-between text-muted-foreground"><span>Round-off</span><span>{roundOffAdjustment(getActualTotal(), roundOffEnabled) > 0 ? "+" : "-"}{cs}{Math.abs(roundOffAdjustment(getActualTotal(), roundOffEnabled)).toFixed(2)}</span></div>}
             <div className="flex justify-between font-bold text-lg pt-2 border-t">
               <span>Grand Total{roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 ? " (rounded)" : ""}</span>
               <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
@@ -3401,6 +3402,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </>
                 );
               })() : null}
+              {roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 && <div className="flex justify-between text-sm text-muted-foreground"><span>Round-off</span><span>{roundOffAdjustment(getActualTotal(), roundOffEnabled) > 0 ? "+" : "-"}{cs}{Math.abs(roundOffAdjustment(getActualTotal(), roundOffEnabled)).toFixed(2)}</span></div>}
               <div className="flex justify-between font-bold pt-2 border-t">
                 <span>Grand Total{roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 ? " (rounded)" : ""}</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>

@@ -1,5 +1,5 @@
 # Selected-batch stock-out decimal fix
-- [ ] Fix numeric stock parsing in batch adjustments and FEFO; test decimal-backed whole units and reject fractional units without rounding.
+- [x] Fixed numeric stock parsing in batch adjustments and FEFO; disposable PostgreSQL tests reproduce 175.000 stock, remove 3 to retain 172, sell 2 to retain 170, and reject fractional units without rounding. Existing rollback/audit/expired-sale checks and 17 frontend regressions pass; build OK.
 - [ ] Apply the correction on the connected operational host and verify live stock-out; direct SQL access to that separate host is unavailable.
 
 # Expiry actions and simplified medicine entry

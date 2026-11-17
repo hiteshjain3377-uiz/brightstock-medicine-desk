@@ -22,7 +22,14 @@ DO $$ BEGIN
  EXCEPTION WHEN OTHERS THEN IF SQLERRM='Audit was editable' THEN RAISE; END IF; END;
  IF has_function_privilege('anon','medico_stock_out_batches(uuid,jsonb,text,text,text,text)','EXECUTE') THEN RAISE EXCEPTION 'Public execution allowed'; END IF;
 END $$;
--- Reproduce the connected host's 175.000 stock and empty legacy batch JSON.
+INSERT INTO medico_order_items VALUES(gen_random_uuid(),'00000000-0000-0000-0000-000000000001',NULL,5,5,NULL);
+DO $$ BEGIN
+ IF (SELECT medicine_batches->0->>'qty' FROM medico_catalog_items) <> '17' THEN RAISE EXCEPTION 'Expired batch was sold'; END IF;
+ IF (SELECT stock FROM medico_catalog_items) <> 22 THEN RAISE EXCEPTION 'FEFO deduction failed'; END IF;
+ BEGIN INSERT INTO medico_order_items VALUES(gen_random_uuid(),'00000000-0000-0000-0000-000000000001',NULL,6,6,NULL); RAISE EXCEPTION 'Expired stock allowed';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM='Expired stock allowed' THEN RAISE; END IF; END;
+ IF (SELECT stock FROM medico_catalog_items) <> 22 THEN RAISE EXCEPTION 'Rejected sale changed stock'; END IF;
+END $$;-- Reproduce the connected host's 175.000 stock and empty legacy batch JSON.
 INSERT INTO medico_catalog_items VALUES ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002','Decimal-backed tablets','[]',175.000,true,30,50,10,'DECIMAL',CURRENT_DATE+30);
 SELECT medico_stock_out_batches('00000000-0000-0000-0000-000000000002','[{"item_id":"00000000-0000-0000-0000-000000000003","batch_id":"item:00000000-0000-0000-0000-000000000003","quantity":3}]','Damaged','','','Store Admin');
 DO $$ BEGIN
@@ -45,12 +52,4 @@ DO $$ BEGIN
    IF SQLERRM <> 'Medicine batch stock must contain whole base units' THEN RAISE; END IF;
  END;
  IF (SELECT stock FROM medico_catalog_items WHERE batch_number='DECIMAL') <> 170.000 THEN RAISE EXCEPTION 'Fractional rejection changed stock'; END IF;
-END $$;
-INSERT INTO medico_order_items VALUES(gen_random_uuid(),'00000000-0000-0000-0000-000000000001',NULL,5,5,NULL);
-DO $$ BEGIN
- IF (SELECT medicine_batches->0->>'qty' FROM medico_catalog_items) <> '17' THEN RAISE EXCEPTION 'Expired batch was sold'; END IF;
- IF (SELECT stock FROM medico_catalog_items) <> 22 THEN RAISE EXCEPTION 'FEFO deduction failed'; END IF;
- BEGIN INSERT INTO medico_order_items VALUES(gen_random_uuid(),'00000000-0000-0000-0000-000000000001',NULL,6,6,NULL); RAISE EXCEPTION 'Expired stock allowed';
- EXCEPTION WHEN OTHERS THEN IF SQLERRM='Expired stock allowed' THEN RAISE; END IF; END;
- IF (SELECT stock FROM medico_catalog_items) <> 22 THEN RAISE EXCEPTION 'Rejected sale changed stock'; END IF;
 END $$;

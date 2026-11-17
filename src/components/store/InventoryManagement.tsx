@@ -53,6 +53,7 @@ import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantSt
 import { saveItemVariants } from "@/lib/variant-persistence";
 import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
 import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates, type VariantDraft, type VariantDates } from "@/lib/variant-entry";
+import { medicineStockStatus, minimumStockError, canEnableMedicine, type MinimumStockUnit } from "@/lib/medicine-low-stock";
 import { validateNewMedicineDates } from "@/lib/medicine-entry-validation";
 
 interface InventoryItem {
@@ -72,6 +73,8 @@ interface InventoryItem {
   packaging?: Record<string, any> | null;
   medicine_batches?: unknown;
   batch_number?: string | null;
+  minimum_stock?: number | null;
+  minimum_stock_unit?: MinimumStockUnit;
   created_at?: string | null;
   manufacturer?: string | null;
   rack_location?: string | null;
@@ -120,6 +123,8 @@ const EMPTY_FORM = {
   had_batches: false,
   pack_options: [] as PackOptionDraft[],
   had_pack_options: false,
+  minimum_stock: "",
+  minimum_stock_unit: "pack" as MinimumStockUnit,
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -145,6 +150,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   // Low stock alert config
   const [lowStockThreshold, setLowStockThreshold] = useState(10);
+  const [thresholdUnit, setThresholdUnit] = useState<MinimumStockUnit>("loose");
   const [showAlertConfig, setShowAlertConfig] = useState(false);
   const [alertDismissed, setAlertDismissed] = useState(false);
 
@@ -185,6 +191,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   useEffect(() => {
     const saved = localStorage.getItem(`inventory_low_stock_threshold_${storeId}`);
     setLowStockThreshold(saved && Number.isFinite(Number(saved)) && Number(saved) >= 0 ? Number(saved) : 10);
+    const unit = localStorage.getItem(`inventory_low_stock_unit_${storeId}`);
+    setThresholdUnit(unit === "pack" || unit === "box" ? unit : "loose");
     setAlertDismissed(false);
     setNearDays(getNearExpiryDays(storeId));
   }, [storeId]);
@@ -192,6 +200,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const saveThreshold = (val: number) => {
     setLowStockThreshold(val);
     localStorage.setItem(`inventory_low_stock_threshold_${storeId}`, val.toString());
+    localStorage.setItem(`inventory_low_stock_unit_${storeId}`, thresholdUnit);
     setNearExpiryDays(storeId, nearDays);
     setShowAlertConfig(false);
     setAlertDismissed(false);
@@ -219,6 +228,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     // Optional read: hosts awaiting the medicine-fields update simply show "—".
     const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
     const batchRows: Record<string, unknown> = {};
+    const minimumRows: Record<string, any> = {};
     try {
       const { data: ex, error: exErr } = await (supabase.from("medico_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
       const { data: bx, error: bxErr } = await (supabase.from("medico_catalog_items") as any).select("id, medicine_batches").eq("store_id", storeId).not("stock", "is", null);
@@ -229,7 +239,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         (ex2 || []).forEach((r: any) => { extras[r.id] = r; });
       }
     } catch { /* column not available yet */ }
+    try {
+      const { data: minima, error } = await (supabase.from("medico_catalog_items") as any).select("id, minimum_stock, minimum_stock_unit").eq("store_id", storeId);
+      if (!error) (minima || []).forEach((r: any) => { minimumRows[r.id] = r; });
+    } catch { /* optional additive host columns */ }
     const enriched = (catalogItems || []).map(item => ({
+      ...minimumRows[item.id],
       ...item,
       ...(pending.find(r => r.id === item.id) || {}),
       is_veg: item.is_veg ?? item.is_vegetarian ?? false,
@@ -297,8 +312,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const handleToggleAvailable = async (itemId: string, available: boolean) => {
-    await supabase.from("medico_catalog_items").update({ is_available: available }).eq("id", itemId);
-    fetchData();
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    if (available && !canEnableMedicine(item)) {
+      toast({ title: "No sellable stock", description: "Stock is 0 or expired. Add sellable stock before turning availability on.", variant: "destructive" });
+      return;
+    }
+    const { error } = await updateRow(storeId, "catalog_items", itemId, { is_available: available });
+    if (error) { toast({ title: "Could not change availability", variant: "destructive" }); return; }
+    void fetchData();
   };
 
   const handleDelete = async () => {
@@ -430,6 +452,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       manufacture_date: f.manufacture_date || null,
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
+      minimum_stock: f.minimum_stock === "" ? null : Number(f.minimum_stock),
+      minimum_stock_unit: f.minimum_stock_unit,
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
       ...(f.batches.length > 1 ? batchPayload(f.batches) : f.batch_number.trim() && f.expiry_date ? {
         medicine_batches: [{ id: f.batches[0]?.id || crypto.randomUUID(), batch_number: f.batch_number.trim(), expiry_date: f.expiry_date, qty: stockNum }],
@@ -448,6 +472,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
       const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
       if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      if (["minimum_stock", "minimum_stock_unit"].includes(m[1]) && payload.minimum_stock != null) {
+        return { id: undefined, error: { message: "Minimum stock needs the connected store update first. Your medicine entries have been kept." } };
+      }
       const PACK_COLS = ["base_unit", "pack_unit", "units_per_pack", "packs_per_box", "content_size_value", "content_size_unit", "allow_loose_sale"];
       if (PACK_COLS.includes(m[1]) && (Number(payload.units_per_pack) > 1 || payload.allow_loose_sale)) {
         return { id: undefined, error: { message: "Strip/loose packing needs the connected store service update first. Your entries have been kept." } };
@@ -515,6 +542,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         e.form = { ...e.form, stock: e.form.stock_qty === "" ? "" : String(packagingBaseUnits(e.form)) };
       }
       const f = e.form;
+      const minimumError = minimumStockError(f.minimum_stock);
+      if (minimumError) { toast({ title: `${e.label}: ${minimumError}`, variant: "destructive" }); return; }
       if (editItem && f.batches.length > 1 && (Number(f.stock) !== batchTotal(f.batches) || f.batch_number !== editItem.batch_number || f.expiry_date !== editItem.expiry_date)) {
         toast({ title: "This medicine has historical batches", description: "Use batch stock-out to reduce stock; add new stock as a separate medicine batch to preserve its history.", variant: "destructive" }); return;
       }
@@ -715,6 +744,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         batch_number: d.batch_number ?? "",
         manufacture_date: d.manufacture_date ?? "",
         expiry_date: d.expiry_date ?? "",
+        minimum_stock: d.minimum_stock == null ? "" : String(d.minimum_stock),
+        minimum_stock_unit: d.minimum_stock_unit === "loose" || d.minimum_stock_unit === "box" ? d.minimum_stock_unit : "pack",
         manufacturer: d.manufacturer ?? "",
         rack_location: d.rack_location ?? "",
         batches: batchesFromRow(d), had_batches: batchesFromRow(d).length > 0,
@@ -939,6 +970,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     }
   };
 
+  const stockStatus = (item: InventoryItem) => medicineStockStatus(item, { quantity: lowStockThreshold, unit: thresholdUnit });
   // Filtering
   const variantAlerts = canUseVariants ? getVariantStockAlerts(items, variantsByItem, lowStockThreshold) : [];
   const visibleVariantAlerts = variantAlerts.filter(a =>
@@ -952,18 +984,18 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       (item.description || "").toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = filterCategory === "all" || item.category_id === filterCategory;
     const matchesStock = filterStock === "all" ||
-      (filterStock === "low" && item.stock !== null && item.stock > 0 && item.stock <= lowStockThreshold) ||
-      (filterStock === "out" && item.stock !== null && item.stock <= 0) ||
+      (filterStock === "low" && stockStatus(item).state === "low") ||
+      (filterStock === "out" && stockStatus(item).state === "out") ||
       (filterStock === "variants" && variantAlerts.some(a => a.itemId === item.id)) ||
-      (filterStock === "in" && (item.stock === null || item.stock > lowStockThreshold));
+      (filterStock === "in" && stockStatus(item).state === "in");
     return matchesSearch && matchesCategory && matchesStock;
   });
 
   // Stats
   const totalItems = items.length;
-  const inStock = items.filter(i => i.stock === null || i.stock > lowStockThreshold).length;
-  const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
-  const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
+  const inStock = items.filter(i => stockStatus(i).state === "in").length;
+  const lowStockItems = items.filter(i => stockStatus(i).state === "low");
+  const outOfStock = items.filter(i => stockStatus(i).state === "out").length;
   const batchAlerts = batchExpiryAlerts(items, expiryWindow);
   const openStockOut = (item: InventoryItem) => {
     const alerts = batchExpiryAlerts([item], 100000);
@@ -1033,10 +1065,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="inventory">Inventory</TabsTrigger>
-          {canUseVariants && <TabsTrigger value="variant-alerts" className="gap-1.5">
-            Variant Alerts
-            {variantAlerts.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{variantAlerts.length}</Badge>}
-          </TabsTrigger>}
+          <TabsTrigger value="low-stock" className="gap-1.5">Low Stock
+            {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}
+          </TabsTrigger>
           <TabsTrigger value="near-expiry" className="gap-1.5">
             Near Expiry
             {batchAlerts.length > 0 && (
@@ -1048,54 +1079,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
         <TabsContent value="inventory" className="space-y-6 mt-0">
-      {variantAlerts.length > 0 && !alertDismissed && (
-        <div className="border-y border-border bg-accent/10 px-4 py-3 flex flex-wrap items-center gap-3">
-          <Bell className="h-5 w-5 text-accent shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold">{variantAlerts.length} variant{variantAlerts.length === 1 ? "" : "s"} need replenishing</p>
-            <p className="text-sm text-muted-foreground break-words">{variantAlerts.slice(0, 3).map(a => `${a.itemName} · ${a.variantName}: ${a.stock} left`).join("; ")}</p>
-          </div>
-          <Button size="sm" variant="outline" onClick={() => setInvTab("variant-alerts")}>View variant alerts</Button>
-        </div>
-      )}
-      {/* Low Stock Alert Banner */}
-      {lowStockItems.length > 0 && !alertDismissed && (
-        <Card className="border-yellow-500/50 bg-yellow-500/5">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Bell className="w-5 h-5 text-yellow-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-yellow-700 dark:text-yellow-400">
-                  ⚠️ Low Stock Alert — {lowStockItems.length} item{lowStockItems.length > 1 ? "s" : ""} below {lowStockThreshold} units
-                </p>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {lowStockItems.slice(0, 8).map(item => (
-                    <Badge key={item.id} variant="outline" className="border-yellow-500/30 text-yellow-700 dark:text-yellow-400 text-xs">
-                      {item.name} ({item.stock})
-                    </Badge>
-                  ))}
-                  {lowStockItems.length > 8 && (
-                    <Badge variant="outline" className="border-yellow-500/30 text-yellow-700 text-xs">
-                      +{lowStockItems.length - 8} more
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <div className="flex gap-1 shrink-0">
-                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setShowAlertConfig(true)} title="Configure threshold">
-                  <Settings className="w-3.5 h-3.5" />
-                </Button>
-                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setAlertDismissed(true)} title="Dismiss">
-                  <X className="w-3.5 h-3.5" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
@@ -1127,7 +1110,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </div>
             <div>
               <p className="text-2xl font-bold">{lowStockItems.length}</p>
-              <p className="text-xs text-muted-foreground">Low Stock (≤{lowStockThreshold})</p>
+              <p className="text-xs text-muted-foreground">Low Stock</p>
             </div>
           </CardContent>
         </Card>
@@ -1169,7 +1152,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               <SelectContent>
                 <SelectItem value="all">All Stock</SelectItem>
                 <SelectItem value="in">In Stock</SelectItem>
-                <SelectItem value="low">Low Stock (≤{lowStockThreshold})</SelectItem>
+                <SelectItem value="low">Low Stock</SelectItem>
                 <SelectItem value="out">Out of Stock</SelectItem>
                 {canUseVariants && <SelectItem value="variants">Variants need stock</SelectItem>}
               </SelectContent>
@@ -1257,7 +1240,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                               "px-2 py-1 rounded text-sm font-medium cursor-pointer hover:opacity-80 transition",
                               item.stock === null ? "bg-muted text-muted-foreground" :
                               item.stock <= 0 ? "bg-primary/10 text-primary" :
-                              item.stock <= lowStockThreshold ? "bg-yellow-500/10 text-yellow-700" :
+                              stockStatus(item).state === "low" ? "bg-yellow-500/10 text-yellow-700" :
                               "bg-green-500/10 text-green-700"
                             )}
                           >
@@ -1267,9 +1250,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </TableCell>
                       <TableCell className="text-center">
                         <Switch
-                          checked={item.is_available}
+                          checked={item.is_available && canEnableMedicine(item)}
+                          aria-label={`Availability for ${item.name}`}
                           onCheckedChange={v => handleToggleAvailable(item.id, v)}
                         />
+                        {!canEnableMedicine(item) && <p className="text-xs text-destructive mt-1">No sellable stock</p>}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
@@ -1294,39 +1279,23 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       </Card>
         </TabsContent>
 
-        {canUseVariants && <TabsContent value="variant-alerts" className="mt-0 space-y-4">
+        <TabsContent value="low-stock" className="mt-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold">Variant replenishment · {variantAlerts.length}</h3>
-            <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
-              <RefreshCw className="h-4 w-4 mr-2" /> Refresh stock
-            </Button>
+            <h3 className="text-lg font-semibold">Low Stock · {lowStockItems.length}</h3>
+            <Button variant="outline" size="sm" onClick={() => setShowAlertConfig(true)}><Settings className="h-4 w-4 mr-2" /> Alert Settings</Button>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search products or variants..." aria-label="Search variant alerts" />
-            <Select value={filterCategory} onValueChange={setFilterCategory}>
-              <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="all">All Categories</SelectItem>
-                {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          {loading ? <p className="py-8 text-center text-muted-foreground">Checking stock…</p> : visibleVariantAlerts.length === 0 ?
-            <p className="py-8 text-center text-muted-foreground">{variantAlerts.length ? "No matching variant alerts" : "No variants need replenishing"}</p> :
-            <div className="overflow-x-auto border-y border-border">
-              <Table>
-                <TableHeader><TableRow><TableHead>Item / Variant</TableHead><TableHead>Stock left</TableHead><TableHead>Alert at ≤</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader>
-                <TableBody>{visibleVariantAlerts.map(a => <TableRow key={a.variantId}>
-                  <TableCell><p className="font-medium">{a.itemName}</p><p className="text-sm text-muted-foreground">{a.variantName}</p></TableCell>
-                  <TableCell className="font-semibold">{a.stock}</TableCell><TableCell>{a.threshold}</TableCell>
-                  <TableCell><Badge variant={a.state === "out" ? "destructive" : "secondary"}>{a.state === "out" ? "Sold out" : "Low stock"}</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => {
-                    const item = items.find(i => i.id === a.itemId);
-                    if (item) void openEdit(item);
-                  }}><Edit2 className="h-4 w-4 mr-1" /> Update stock</Button></TableCell>
-                </TableRow>)}</TableBody>
-              </Table>
-            </div>}
-        </TabsContent>}
+          <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search medicines..." aria-label="Search low stock" />
+          {loading ? <p className="py-8 text-center text-muted-foreground">Checking stock…</p> :
+          <div className="overflow-x-auto border-y border-border">
+            <Table><TableHeader><TableRow><TableHead>Medicine Name</TableHead><TableHead>Sellable stock</TableHead><TableHead>Minimum stock</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+              <TableBody>{items.filter(i => stockStatus(i).state !== "in" && i.name.toLowerCase().includes(searchQuery.toLowerCase())).map(item => {
+                const status = stockStatus(item);
+                return <TableRow key={item.id}><TableCell className="font-medium">{item.name}</TableCell><TableCell>{status.stockLabel}</TableCell><TableCell>{status.minimumLabel}{status.inherited && <span className="block text-xs text-muted-foreground">Default threshold</span>}</TableCell><TableCell><Badge variant={status.state === "out" ? "destructive" : "secondary"}>{status.state === "out" ? "Out of stock" : "Low stock"}</Badge></TableCell><TableCell><Button variant="outline" size="sm" onClick={() => void openEdit(item)}><Edit2 className="h-4 w-4 mr-1" /> Edit Medicine</Button></TableCell></TableRow>;
+              })}</TableBody>
+            </Table>
+            {!items.some(i => stockStatus(i).state !== "in" && i.name.toLowerCase().includes(searchQuery.toLowerCase())) && <p className="py-8 text-center text-muted-foreground">No low-stock or out-of-stock medicines</p>}
+          </div>}
+        </TabsContent>
 
         <TabsContent value="near-expiry" className="mt-0 space-y-6">
           <Card>
@@ -1558,16 +1527,21 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Items with stock at or below this threshold will trigger an alert banner.
+              Default for medicines without their own minimum stock. Expired stock is excluded.
             </p>
             <div>
-              <Label>Threshold (units)</Label>
+              <Label>Default minimum stock</Label>
               <Input
                 type="number"
-                min="1"
+                min="0"
+                step="1"
                 value={lowStockThreshold}
-                onChange={e => setLowStockThreshold(parseInt(e.target.value) || 1)}
+                onChange={e => setLowStockThreshold(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Default threshold unit</Label>
+              <Select value={thresholdUnit} onValueChange={v => setThresholdUnit(v as MinimumStockUnit)}><SelectTrigger aria-label="Default threshold unit"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="loose">Base units (tablets, bottles…)</SelectItem><SelectItem value="pack">Pack units (strips, packs…)</SelectItem><SelectItem value="box">Boxes</SelectItem></SelectContent></Select>
             </div>
             <div>
               <Label>Near expiry alert (days before expiry)</Label>

@@ -9,6 +9,7 @@ export interface PackagingFormValue {
   base_unit: string; pack_unit: string; units_per_pack: string; packs_per_box: string;
   content_size_value: string; content_size_unit: string; allow_loose_sale: boolean;
   stock_mode: StockEntryMode; stock_qty: string;
+  minimum_stock?: string; minimum_stock_unit?: StockEntryMode;
 }
 
 export function formToPackaging(f: PackagingFormValue): Packaging {
@@ -101,6 +102,21 @@ export function MedicinePackagingFields({ value, price, priceInput, editing, onC
       <div className="space-y-1.5">
         <Label className="text-xs">MRP per {p.units_per_pack > 1 ? pack : base} (₹) *</Label>
         {priceInput}
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${fieldId}-minimum`} className="text-xs">Minimum stock (optional)</Label>
+        <Input id={`${fieldId}-minimum`} aria-label="Minimum stock" type="number" min="0" step="1" value={value.minimum_stock ?? ""} onChange={e => onChange({ minimum_stock: e.target.value })} placeholder="Use default threshold" />
+      </div>
+      <div className="space-y-1.5">
+        <Label className="text-xs">Minimum stock unit</Label>
+        <Select value={value.minimum_stock_unit ?? "pack"} onValueChange={v => onChange({ minimum_stock_unit: v as StockEntryMode })}>
+          <SelectTrigger aria-label="Minimum stock unit"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="loose">{unitLabel(base, 2)}</SelectItem>
+            <SelectItem value="pack">{unitLabel(pack, 2)} ({p.units_per_pack} {unitLabel(base, p.units_per_pack)})</SelectItem>
+            {p.packs_per_box && <SelectItem value="box">Boxes ({p.packs_per_box} {unitLabel(pack, p.packs_per_box)})</SelectItem>}
+          </SelectContent>
+        </Select>
       </div>
       <div className="col-span-full rounded-md bg-primary/10 px-3 py-2 text-sm text-foreground" aria-live="polite">
         {packagingPreview(base_units, priceNum, p)}

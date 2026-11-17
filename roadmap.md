@@ -1,3 +1,8 @@
+# Medicine low-stock alerts
+- [x] Replace Variant Alerts with Low Stock; add independent medicine minimums and base/pack/box unit selection with a global fallback, sellable-stock comparisons and zero-stock availability protection.
+- [x] Tested calculations and populated demo add/edit/alert flows: 3 strips against minimum 5, saved minimum readback, zero-stock warning and phone layout without page overflow. Supplied additive connected-host SQL.
+- [ ] Apply minimum-stock SQL and verify live-store saves on the separate connected operational host; direct host access is unavailable.
+
 # Selected-batch stock-out decimal fix
 - [x] Source-reviewed medicine entry/packing, batch and ordinary stock-outs, shared admin/counter POS, substitutes, expiry alerts/polling, returns/restocking, stock/history/print reports, inbound inventory integration, Local/demo storage, offline queue/reconnect, stock-out/refund RPCs and MEDIco install SQL. Decimal-zero values are handled through Number/numeric arithmetic; fixed ordinary stock-out truncation and stale batch casts in MEDIco installation SQL, which now ends with the corrected batch/FEFO definition. Unrelated SALEzy migration files were left unchanged. No settled records, permissions, settings or example data changed.
 - [x] Passed 64 focused frontend regressions plus disposable PostgreSQL decimal/rollback/audit/expiry tests. Browser selected-batch damage and supplier return read back 150→147→145 with matching history; phone has no page overflow or page errors. Live-store completed adjustment remains unverified until host SQL is applied; Local/demo adapters were read/tested, not live-device checkout.

@@ -53,7 +53,6 @@ import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantSt
 import { saveItemVariants } from "@/lib/variant-persistence";
 import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
 import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates, type VariantDraft, type VariantDates } from "@/lib/variant-entry";
-import { getVariantExpiryEntries } from "@/lib/variant-expiry";
 import { validateNewMedicineDates } from "@/lib/medicine-entry-validation";
 
 interface InventoryItem {
@@ -965,7 +964,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const inStock = items.filter(i => i.stock === null || i.stock > lowStockThreshold).length;
   const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
   const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
-  const nearExpiryItems = getVariantExpiryEntries(items, canUseVariants ? variantsByItem : {}, nearDays);
   const batchAlerts = batchExpiryAlerts(items, expiryWindow);
   const openStockOut = (item: InventoryItem) => {
     const alerts = batchExpiryAlerts([item], 100000);
@@ -1471,7 +1469,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </div>
 
                 <div className="contents">
-                  {true && <div className="space-y-1.5">
+                  {<div className="space-y-1.5">
                     <Label htmlFor="medicine-batch-number" className="text-xs">Batch Number{!editItem && " *"}</Label>
                     <Input id="medicine-batch-number" required={!editItem} value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
                   </div>}
@@ -1479,7 +1477,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Label htmlFor="medicine-mfg-date" className="text-xs">MFG Date (optional)</Label>
                     <Input id="medicine-mfg-date" type="date" value={formData.manufacture_date} onChange={e => setFormData(f => ({ ...f, manufacture_date: e.target.value }))} />
                   </div>
-                  {true && <div className="space-y-1.5">
+                  {<div className="space-y-1.5">
                     <Label htmlFor="medicine-expiry-date" className="text-xs">Expiry Date{!editItem && " *"}</Label>
                     <Input id="medicine-expiry-date" required={!editItem} type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
                   </div>}
@@ -1520,9 +1518,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="contents">
-                      {true && <div className="space-y-1.5"><Label htmlFor={`batch-${ex.form_key}`} className="text-xs">Batch Number *</Label><Input id={`batch-${ex.form_key}`} required value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="No." /></div>}
+                      {<div className="space-y-1.5"><Label htmlFor={`batch-${ex.form_key}`} className="text-xs">Batch Number *</Label><Input id={`batch-${ex.form_key}`} required value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="No." /></div>}
                       <div className="space-y-1.5"><Label htmlFor={`mfg-${ex.form_key}`} className="text-xs">MFG Date (optional)</Label><Input id={`mfg-${ex.form_key}`} type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
-                      {true && <div className="space-y-1.5"><Label htmlFor={`expiry-${ex.form_key}`} className="text-xs">Expiry Date *</Label><Input id={`expiry-${ex.form_key}`} required type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>}
+                      {<div className="space-y-1.5"><Label htmlFor={`expiry-${ex.form_key}`} className="text-xs">Expiry Date *</Label><Input id={`expiry-${ex.form_key}`} required type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>}
                     </div>
                   </div>
                 );

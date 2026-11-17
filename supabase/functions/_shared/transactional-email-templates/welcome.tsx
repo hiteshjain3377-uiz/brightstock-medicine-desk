@@ -15,9 +15,9 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://salezy.bisionn.in'
-const LOGO_URL = 'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
+const SITE_NAME = 'MEDIco by Bisionn'
+const SITE_URL = 'https://medico.bisionn.in'
+const LOGO_URL = 'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 
 interface WelcomeEmailProps {
   name?: string
@@ -34,7 +34,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
     <Body style={main}>
       <Container style={container}>
         <Section style={brandBar}>
-          <Img src={LOGO_URL} alt="SALEzy" width="160" style={logo} />
+          <Img src={LOGO_URL} alt="MEDIco" width="160" style={logo} />
         </Section>
 
         <Section style={celebrateBadge}>
@@ -55,7 +55,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
 
         <Section style={featureBox}>
           <Text style={featureTitle}>Here's what you can do next:</Text>
-          <Text style={featureItem}>• Set up your digital menu and categories</Text>
+          <Text style={featureItem}>• Set up your medicine inventory and categories</Text>
           <Text style={featureItem}>• Configure tables and QR codes</Text>
           <Text style={featureItem}>• Add staff counters and start billing</Text>
           <Text style={featureItem}>• Track orders and analytics in real time</Text>
@@ -101,13 +101,13 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
         <Section style={brandFooter}>
           <hr style={brandFooterDivider} />
           <Img
-            src="https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png"
+            src="https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png"
             alt="Bisionn"
             width="120"
             style={brandFooterLogo}
           />
-          <Text style={brandFooterCopy}>© 2025 SALEzy. All rights reserved.</Text>
-          <a href="http://bleuaiofficial.in/" style={brandFooterLink}>POWERED BY BLEU CAPITAL</a>
+          <Text style={brandFooterCopy}>© 2025 MEDIco. All rights reserved.</Text>
+          <a href="http://bleuaiofficial.in/" style={brandFooterLink}>POWERED BY BLEU</a>
         </Section>
       </Container>
     </Body>
@@ -118,13 +118,13 @@ export const template = {
   component: WelcomeEmail,
   subject: (data: Record<string, any>) =>
     data?.storeName
-      ? `🎉 Congratulations! ${data.storeName} is live on SALEzy`
-      : '🎉 Congratulations! Your store is live on SALEzy',
+      ? `🎉 Congratulations! ${data.storeName} is live on MEDIco`
+      : '🎉 Congratulations! Your store is live on MEDIco',
   displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',
-    storeName: 'SALEzy Electronics',
-    loginUrl: 'https://salezy.bisionn.in/admin/login',
+    storeName: 'City Care Pharmacy',
+    loginUrl: 'https://medico.bisionn.in/admin/login',
     accessCode: 'SPI-A1B2C3',
     password: 'SPI-A1B2C3',
   },
@@ -150,7 +150,7 @@ const celebrateLabel = {
   fontSize: '12px',
   fontWeight: '700' as const,
   letterSpacing: '3px',
-  color: '#003a77',
+  color: '#01a0a6',
   margin: '0',
 }
 const h1 = {
@@ -167,7 +167,7 @@ const text = {
   margin: '0 0 20px',
 }
 const featureBox = {
-  backgroundColor: '#bfd7fa',
+  backgroundColor: '#e3f8f9',
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '24px 0',
@@ -185,7 +185,7 @@ const featureItem = {
   margin: '0',
 }
 const button = {
-  backgroundColor: '#003a77',
+  backgroundColor: '#01a0a6',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,
@@ -257,6 +257,6 @@ const credentialLabel = {
 const credentialValue = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   fontWeight: '700' as const,
-  color: '#003a77',
+  color: '#01a0a6',
   letterSpacing: '0.5px',
 }

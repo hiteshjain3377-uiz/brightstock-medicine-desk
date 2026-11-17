@@ -13,10 +13,9 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
-import { BrandFooter } from '../email-templates/_footer.tsx'
 
-const SITE_NAME = 'SALEzy by Bisionn'
-const LOGO_URL = 'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
+const SITE_NAME = 'MEDIco by Bisionn'
+const LOGO_URL = 'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 
 interface HeadAdminOtpProps {
   otp?: string
@@ -30,7 +29,7 @@ const HeadAdminOtpEmail = ({ otp, expiresInMinutes = 10 }: HeadAdminOtpProps) =>
     <Body style={main}>
       <Container style={container}>
         <Section style={{ textAlign: 'center' as const, marginBottom: '24px' }}>
-          <Img src={LOGO_URL} alt="SALEzy" width="160" style={{ height: 'auto', display: 'inline-block' }} />
+          <Img src={LOGO_URL} alt="MEDIco" width="160" style={{ height: 'auto', display: 'inline-block' }} />
         </Section>
 
         <Heading style={h1}>Head Admin Password Reset</Heading>
@@ -50,7 +49,6 @@ const HeadAdminOtpEmail = ({ otp, expiresInMinutes = 10 }: HeadAdminOtpProps) =>
         </Text>
 
         <Text style={footer}>— The {SITE_NAME} Team</Text>
-        <BrandFooter />
       </Container>
     </Body>
   </Html>
@@ -82,8 +80,8 @@ const text = {
   margin: '0 0 20px',
 }
 const otpBox = {
-  backgroundColor: '#bfd7fa',
-  border: '1px solid #bfd7fa',
+  backgroundColor: '#e3f8f9',
+  border: '1px solid #b3e6e8',
   borderRadius: '12px',
   padding: '24px',
   margin: '24px 0',
@@ -93,7 +91,7 @@ const otpCode = {
   fontSize: '36px',
   fontWeight: '700' as const,
   letterSpacing: '8px',
-  color: '#003a77',
+  color: '#01a0a6',
   margin: 0,
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
 }

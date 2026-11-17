@@ -16,14 +16,14 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'SALEzy by Bisionn'
+const SITE_NAME = 'MEDIco by Bisionn'
 const LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 const BISIONN_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
 
-const ACCENT = '#003a77'
-const SOFT_BG = '#bfd7fa'
+const ACCENT = '#01a0a6'
+const SOFT_BG = '#e3f8f9'
 
 interface StoreCredential {
   name: string
@@ -47,7 +47,7 @@ const AccessCodeRecoveryEmail = ({
     <Html lang="en" dir="ltr">
       <Head />
       <Preview>
-        Your SALEzy access {count === 1 ? 'code' : 'codes'} for{' '}
+        Your MEDIco access {count === 1 ? 'code' : 'codes'} for{' '}
         {count === 1 ? stores[0]?.name || 'your store' : `${count} stores`}
       </Preview>
       <Body style={main}>
@@ -65,7 +65,7 @@ const AccessCodeRecoveryEmail = ({
             <Text style={greetingText}>{greeting}</Text>
             <Text style={paragraph}>
               We received a request to recover the access{' '}
-              {count === 1 ? 'code' : 'codes'} for your SALEzy{' '}
+              {count === 1 ? 'code' : 'codes'} for your MEDIco{' '}
               {count === 1 ? 'store' : 'stores'}. Below{' '}
               {count === 1 ? 'is the access code' : `are the access codes for all ${count} stores`}{' '}
               registered to your name.
@@ -119,9 +119,9 @@ const AccessCodeRecoveryEmail = ({
               width="120"
               style={footerLogo}
             />
-            <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
+            <Text style={copyText}>© 2025 MEDIco. All rights reserved.</Text>
             <Link href="http://bleuaiofficial.in/" style={poweredBy}>
-              POWERED BY BLEU CAPITAL
+              POWERED BY BLEU
             </Link>
           </Section>
         </Container>
@@ -134,14 +134,14 @@ export const template = {
   component: AccessCodeRecoveryEmail,
   subject: (data: Record<string, any>) => {
     const count = Array.isArray(data?.stores) ? data.stores.length : 0
-    if (count === 1) return `🔑 Your SALEzy access code for ${data.stores[0]?.name || 'your store'}`
-    return `🔑 Your SALEzy access codes (${count} stores)`
+    if (count === 1) return `🔑 Your MEDIco access code for ${data.stores[0]?.name || 'your store'}`
+    return `🔑 Your MEDIco access codes (${count} stores)`
   },
   displayName: 'Access Code Recovery',
   previewData: {
     ownerName: 'Rahul Sharma',
     stores: [
-      { name: 'SALEzy Mart', access_code: 'CAF123', admin_password: 'CAF123' },
+      { name: 'Wellness Medicals', access_code: 'MED123', admin_password: 'MED123' },
       { name: 'Aurora Express', access_code: 'AUR456', admin_password: 'secret' },
     ],
   },

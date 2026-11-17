@@ -17,15 +17,15 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://salezy.bisionn.in'
+const SITE_NAME = 'MEDIco by Bisionn'
+const SITE_URL = 'https://medico.bisionn.in'
 const LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 const BISIONN_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
 
-const ACCENT = '#003a77'
-const FOOTER_BG = '#bfd7fa'
+const ACCENT = '#01a0a6'
+const FOOTER_BG = '#e3f8f9'
 
 interface SubscriptionConfirmationProps {
   ownerName?: string
@@ -100,7 +100,7 @@ const SubscriptionConfirmationEmail = ({
         <Container style={container}>
           {/* Brand header */}
           <Section style={brandBar}>
-            <Img src={LOGO_URL} alt="SALEzy" width="160" style={logo} />
+            <Img src={LOGO_URL} alt="MEDIco" width="160" style={logo} />
           </Section>
 
           <Section style={celebrateBadge}>
@@ -189,8 +189,8 @@ const SubscriptionConfirmationEmail = ({
               </Column>
               <Column align="right">
                 <Text style={invoiceMetaLabel}>From</Text>
-                <Text style={billToName}>SALEzy by Bisionn</Text>
-                <Text style={billToSub}>Retail Management Platform</Text>
+                <Text style={billToName}>MEDIco by Bisionn</Text>
+                <Text style={billToSub}>Pharmacy Management Platform</Text>
                 <Text style={billToSub}>support@bisionn.in</Text>
               </Column>
             </Row>
@@ -304,10 +304,10 @@ const SubscriptionConfirmationEmail = ({
               style={brandFooterLogo}
             />
             <Text style={brandFooterCopy}>
-              © 2025 SALEzy. All rights reserved.
+              © 2025 MEDIco. All rights reserved.
             </Text>
             <a href="http://bleuaiofficial.in/" style={brandFooterLink}>
-              POWERED BY BLEU CAPITAL
+              POWERED BY BLEU
             </a>
           </Section>
         </Container>
@@ -320,12 +320,12 @@ export const template = {
   component: SubscriptionConfirmationEmail,
   subject: (data: Record<string, any>) =>
     data?.planLabel
-      ? `✅ Subscription Confirmed — ${data.planLabel} | SALEzy E-Bill`
-      : '✅ Subscription Confirmed — Your SALEzy E-Bill',
+      ? `✅ Subscription Confirmed — ${data.planLabel} | MEDIco E-Bill`
+      : '✅ Subscription Confirmed — Your MEDIco E-Bill',
   displayName: 'Subscription Confirmation + E-Bill',
   previewData: {
     ownerName: 'Rahul',
-    storeName: 'SALEzy Electronics',
+    storeName: 'City Care Pharmacy',
     storeEmail: 'owner@spicegarden.com',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
@@ -342,7 +342,7 @@ export const template = {
     invoiceNumber: 'MFB-A1B2C3D4',
     invoiceDate: '22 Apr 2026',
     isFreeTrial: false,
-    loginUrl: 'https://salezy.bisionn.in/admin/login',
+    loginUrl: 'https://medico.bisionn.in/admin/login',
   },
 } satisfies TemplateEntry
 

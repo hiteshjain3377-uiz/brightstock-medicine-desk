@@ -1,3 +1,8 @@
+# Uploaded round-off update
+- [ ] Add saved default-off final-total rounding, shared POS/customer billing and historical receipt adjustments without changing pharmacy taxes.
+- [ ] Apply protected Cloud preference storage and deploy verified MEDIco saving.
+- [ ] Run rounding/persistence/billing regressions and verify settings save/readback and completed demo bills; real-store verification requires authorized connected-store access.
+
 # Razorpay credentials update
 - [x] Securely replace both existing Razorpay credentials; all five payment functions use the shared environment values.
 - [x] Redeployed all five affected functions; Razorpay accepted the new credentials and created an unpaid INR order with the exact requested amount. All 7 verification/pending-routing regressions pass; build OK. No charge initiated.

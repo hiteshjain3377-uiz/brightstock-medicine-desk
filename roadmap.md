@@ -1,6 +1,6 @@
 # Razorpay credentials update
 - [x] Securely replace both existing Razorpay credentials; all five payment functions use the shared environment values.
-- [ ] Redeploy affected functions and verify provider order creation and payment-verification regressions.
+- [x] Redeployed all five affected functions; Razorpay accepted the new credentials and created an unpaid INR order with the exact requested amount. All 7 verification/pending-routing regressions pass; build OK. No charge initiated.
 - [ ] Verify a completed payment and subscription/add-on activation; requires a user-completed Razorpay checkout, without initiating a charge during diagnostics.
 
 # Inventory expiry options and category selection

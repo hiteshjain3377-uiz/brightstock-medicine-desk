@@ -1,3 +1,7 @@
+# Add Medicine required fields
+- [ ] Hide variants on all new-medicine forms, require independent batch numbers and expiry dates (or complete batch rows), keep MFG optional, and rename Add another medicine.
+- [ ] Run field-rule regressions and verify multi-medicine entry and save/readback.
+
 # Multiple-medicine entry
 - [x] Give every additional medicine the same packing, stock, batch/expiry, pack-size and 21 default-category choices; keep each medicine's entries independent.
 - [x] All 39 regressions pass; demo saves and reopens two medicines with independent stock (7 bottles and 17 tablets), batch expiry and strip-of-15 pricing. Removing a third draft preserves the second; phone forms have no overflow, no page errors and build OK. Real-store saving remains subject to the connected-store access/update blockers below.

@@ -1,3 +1,4 @@
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 // Subscription expiry checker
 // Runs daily via pg_cron. Finds active subscriptions expiring in 7, 3, 1 day(s)
 // or already expired (within last 1 day), and sends a branded alert email.
@@ -108,10 +109,13 @@ async function processSubscription(sub: SubRow, store: StoreRow | null, daysLeft
     },
   };
 
-  const { error } = await localSupabase.functions.invoke(
-    "send-transactional-email",
-    { body: payload },
-  );
+  let error: unknown = null;
+  try {
+    await sendTemplateEmail(payload.templateName, payload.recipientEmail, {
+      idempotencyKey: payload.idempotencyKey,
+      templateData: payload.templateData,
+    });
+  } catch (e) { error = e; }
 
   if (error) {
     console.error("send error", sub.id, error);

@@ -52,6 +52,7 @@ const TABLE_MAP: Record<string, string> = {
   medico_stamp_reminder_logs: "stamp_reminder_logs",
   SALEzy_khata_entries: "khata_entries",
   SALEzy_settings: "settings",
+  medico_settings: "settings",
   SALEzy_inventory_movements: "inventory_movements",
   medico_bill_records: "bill_records",
   medico_customer_wallet_transactions: "customer_wallet_transactions",

@@ -1,15 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn(), cached: vi.fn(), online: true }));
+const m = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn(), cached: vi.fn(), online: true, mode: "cloud", demo: false, localFrom: vi.fn(), demoFrom: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: m.rpc, functions: { invoke: m.invoke } } }));
-vi.mock("@/lib/supabase", () => ({ supabase: {} }));
-vi.mock("@/lib/demo-supabase", () => ({ isDemoMode: () => false }));
-vi.mock("@/lib/storage-mode", () => ({ getStorageModeSync: () => "cloud" }));
-vi.mock("@/lib/local-supabase", () => ({ localFrom: vi.fn() }));
+vi.mock("@/lib/supabase", () => ({ supabase: { from: m.demoFrom } }));
+vi.mock("@/lib/demo-supabase", () => ({ isDemoMode: () => m.demo }));
+vi.mock("@/lib/storage-mode", () => ({ getStorageModeSync: () => m.mode }));
+vi.mock("@/lib/local-supabase", () => ({ localFrom: m.localFrom }));
 vi.mock("@/lib/offline/connectivity", () => ({ isOnlineNow: () => m.online }));
 vi.mock("@/lib/offline/cached-query", () => ({ ck: (id: string, key: string) => `${id}:${key}`, cq: (_: string, read: () => unknown) => read(), writeCached: m.cached }));
 import { readStoreRoundOff, saveStoreRoundOff } from "./store-round-off";
 describe("store-scoped round-off persistence", () => {
-  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); m.online = true; });
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); m.online = true; m.mode = "cloud"; m.demo = false; });
+  it("keeps Local preferences on the existing device settings adapter", async () => {
+    m.mode = "local";
+    m.localFrom.mockReturnValue({ upsert: vi.fn().mockResolvedValue({ error: null }) });
+    await saveStoreRoundOff("local-store", true);
+    expect(m.localFrom).toHaveBeenCalledWith("local-store", "medico_settings");
+    expect(m.invoke).not.toHaveBeenCalled();
+  });
+  it("never sends demo preferences to real services", async () => {
+    m.demo = true;
+    m.demoFrom.mockReturnValue({ upsert: vi.fn().mockResolvedValue({ error: null }) });
+    await saveStoreRoundOff("demo-store", false);
+    expect(m.demoFrom).toHaveBeenCalledWith("medico_settings");
+    expect(m.invoke).not.toHaveBeenCalled();
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
   it("reads one store via public RPC, not direct listing", async () => {
     m.rpc.mockResolvedValue({ data: true, error: null });
     expect(await readStoreRoundOff("store-a")).toBe(true);

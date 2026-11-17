@@ -1,6 +1,6 @@
 # Add Medicine required fields
-- [ ] Hide variants on all new-medicine forms, require independent batch numbers and expiry dates (or complete batch rows), keep MFG optional, and rename Add another medicine.
-- [ ] Run field-rule regressions and verify multi-medicine entry and save/readback.
+- [x] Hide variants on all new-medicine forms, require independent batch numbers and expiry dates (or complete batch rows), keep MFG optional, and rename Add another medicine. Existing variant editing remains intact.
+- [x] All 16 field/stock/batch regressions pass; dashboard checks show no new-entry variants, independently block missing batch/expiry on medicine two, and save both medicines without MFG dates. Build OK; real-store writes remain subject to the existing connected-service access blockers.
 
 # Multiple-medicine entry
 - [x] Give every additional medicine the same packing, stock, batch/expiry, pack-size and 21 default-category choices; keep each medicine's entries independent.

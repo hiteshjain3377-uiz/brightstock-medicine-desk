@@ -399,14 +399,14 @@ const AdminDashboard = () => {
   const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
     <>
       {/* Brand Header */}
-      <div className={cn("border-b border-border", sidebarCollapsed && !isMobile ? "p-2 py-3" : "px-3 py-4")}>
+      <div className={cn("border-b border-border", sidebarCollapsed && !isMobile ? "px-1 py-3" : "px-3 py-4")}>
         <div className={cn("flex items-center", sidebarCollapsed && !isMobile ? "justify-center" : "justify-start")}>
           {(isMobile || !sidebarCollapsed) ? (
             <div className="overflow-hidden">
               <img src={salezyLogo} alt="MEDIco" className="h-12" />
             </div>
           ) : (
-            <img src={pharmacySidebarLogo.url} alt="MEDIco pharmacy" className="h-10 w-10 object-contain" />
+            <img src={pharmacySidebarLogo.url} alt="MEDIco pharmacy" className="h-14 w-14 shrink-0 object-contain" />
           )}
         </div>
       </div>

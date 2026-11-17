@@ -2,13 +2,15 @@ import { describe, it, expect, vi } from "vitest";
 vi.mock("./supabase", () => ({ supabase: {} }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("./order-staff-session", () => ({ resolveOrderStaffToken: vi.fn() }));
-import { removeBatchQuantity } from "./batch-stock-out";
+import { removeBatchQuantity, batchUnitCost } from "./batch-stock-out";
 import { batchExpiryAlerts, sellableBatchUnits, type MedicineBatch } from "./medicine-batches";
 import { remainingMedicineStock } from "./medicine-substitutes";
 
 const date = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const batch = (id: string, qty: number, days: number): MedicineBatch => ({ id, qty, batch_number: id, expiry_date: date(days) });
 describe("expiry stock-out rules", () => {
+  it("values loose stock at purchase cost per base unit, not per strip", () => { expect(batchUnitCost(30,10)).toBe(3); });
+  it("does not invent a purchase cost when it is missing", () => { expect(batchUnitCost(null,10)).toBeNull(); });
   for (const days of [30,60,90]) it(`includes day ${days} and excludes day ${days+1}, retaining expired batches`, () => {
     expect(batchExpiryAlerts([{ id:"m", name:"Medicine", medicine_batches:[batch("expired",2,-1),batch("edge",5,days),batch("later",7,days+1)] }], days).map(a=>a.batch_number)).toEqual(["expired","edge"]);
   });

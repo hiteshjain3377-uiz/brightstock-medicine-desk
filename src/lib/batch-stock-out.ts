@@ -6,6 +6,9 @@ import { resolveOrderStaffToken } from "./order-staff-session";
 import { batchesFromRow, batchTotal, type MedicineBatch } from "./medicine-batches";
 
 export interface BatchRemoval { item_id: string; batch_id: string; quantity: number }
+export function batchUnitCost(cost: number | null | undefined, unitsPerPack: number | null | undefined): number | null {
+  return cost == null ? null : Number(cost) / Math.max(1, Number(unitsPerPack) || 1);
+}
 export function removeBatchQuantity(batches: MedicineBatch[], id: string, quantity: number) {
   const batch = batches.find(b => b.id === id);
   if (!batch || !Number.isInteger(quantity) || quantity <= 0 || quantity > batch.qty) throw new Error("Quantity must be a whole number within the remaining batch stock.");
@@ -36,8 +39,9 @@ export async function stockOutBatches(storeId: string, removals: BatchRemoval[],
   }
   for (const { r, item, batch, next } of plans) {
     const stock = batchTotal(next);
+    const unitCost = batchUnitCost((item as any).cost_price, (item as any).units_per_pack);
     const { error } = await supabase.from("medico_catalog_items").update({ medicine_batches: next, stock, is_available: stock > 0 && item.is_available } as never).eq("store_id", storeId).eq("id", item.id);
     if (error) throw error;
-    await supabase.from("medico_inventory_stock_outs").insert({ id: crypto.randomUUID(), store_id: storeId, catalog_item_id: item.id, item_name: item.name, quantity: r.quantity, reason, note: note || null, performed_by: "Store Admin", stock_before: item.stock, stock_after: stock, unit_price: item.price, unit_cost: (item as any).cost_price ?? null, batch_id: r.batch_id, batch_number: batch?.batch_number, expiry_date: batch?.expiry_date, supplier_name: supplier || null, return_type: reason === "Return" ? "supplier" : null, refund_amount: reason === "Return" ? r.quantity * Number((item as any).cost_price || 0) : null, refund_status: reason === "Return" ? "Credit note" : null, created_at: new Date().toISOString() } as never);
+    await supabase.from("medico_inventory_stock_outs").insert({ id: crypto.randomUUID(), store_id: storeId, catalog_item_id: item.id, item_name: item.name, quantity: r.quantity, reason, note: note || null, performed_by: "Store Admin", stock_before: item.stock, stock_after: stock, unit_price: batchUnitCost(item.price, (item as any).units_per_pack), unit_cost: unitCost, batch_id: r.batch_id, batch_number: batch?.batch_number, expiry_date: batch?.expiry_date, supplier_name: supplier || null, return_type: reason === "Return" ? "supplier" : null, refund_amount: reason === "Return" && unitCost != null ? r.quantity * unitCost : null, refund_status: reason === "Return" ? "Credit note" : null, created_at: new Date().toISOString() } as never);
   }
 }

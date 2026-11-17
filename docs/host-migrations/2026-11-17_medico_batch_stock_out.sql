@@ -51,12 +51,12 @@ BEGIN
    SELECT jsonb_agg(CASE WHEN value->>'id' = r->>'batch_id' THEN jsonb_set(value,'{qty}',to_jsonb(remaining-q)) ELSE value END ORDER BY ord)
    INTO next_batches FROM jsonb_array_elements(batches) WITH ORDINALITY x(value,ord);
    new_stock := item.stock - q;
-   cost := item.cost_price;
+   cost := item.cost_price / GREATEST(COALESCE(item.units_per_pack,1),1);
    UPDATE public.medico_catalog_items SET medicine_batches = next_batches, stock = new_stock,
      is_available = CASE WHEN new_stock = 0 THEN false ELSE is_available END
    WHERE id = item.id AND store_id = _store_id;
    INSERT INTO public.medico_inventory_stock_outs(store_id,catalog_item_id,item_name,quantity,reason,note,performed_by,stock_before,stock_after,unit_price,unit_cost,batch_id,batch_number,expiry_date,return_type,supplier_name,refund_amount,refund_status)
-   VALUES (_store_id,item.id,item.name,q,_reason,NULLIF(trim(_note),''),_actor,item.stock,new_stock,item.price,cost,r->>'batch_id',batch->>'batch_number',NULLIF(batch->>'expiry_date','')::date,
+   VALUES (_store_id,item.id,item.name,q,_reason,NULLIF(trim(_note),''),_actor,item.stock,new_stock,item.price/GREATEST(COALESCE(item.units_per_pack,1),1),cost,r->>'batch_id',batch->>'batch_number',NULLIF(batch->>'expiry_date','')::date,
      CASE WHEN _reason='Return' THEN 'supplier' END,CASE WHEN _reason='Return' THEN _supplier END,
      CASE WHEN _reason='Return' AND cost IS NOT NULL THEN round(q*cost,2) END,CASE WHEN _reason='Return' THEN 'Credit note' END);
  END LOOP;

@@ -21,7 +21,7 @@ export function MedicinePackOptionsFields({ options, baseUnit, packUnit, onChang
         <Button type="button" size="sm" variant="outline" onClick={() => onChange([...options, { units: "", price: "", label: "" }])}><Plus className="h-4 w-4 mr-1" /> Add size</Button>
       </div>
       {options.map((o, i) => (
-        <div key={i} className="grid grid-cols-[6rem_6rem_1fr_auto] gap-2 items-center">
+        <div key={i} className="grid grid-cols-2 sm:grid-cols-[6rem_6rem_minmax(0,1fr)_auto] gap-2 items-center">
           <Input type="number" min="2" step="1" value={o.units} onChange={e => upd(i, { units: e.target.value.replace(/[^\d]/g, "") })} placeholder={unitLabel(base, 2)} aria-label={`${unitLabel(base, 2)} in pack size ${i + 1}`} />
           <Input type="number" min="0" step="any" value={o.price} onChange={e => upd(i, { price: e.target.value })} placeholder="MRP ₹" aria-label={`MRP for pack size ${i + 1}`} />
           <Input value={o.label} onChange={e => upd(i, { label: e.target.value })} placeholder={o.units ? `${packUnit || "Pack"} of ${o.units}` : "Name (optional)"} aria-label={`Name for pack size ${i + 1}`} />

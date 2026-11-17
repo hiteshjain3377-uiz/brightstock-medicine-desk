@@ -25,7 +25,7 @@ export function MedicineBatchesFields({ batches, baseUnit, onChange }: Props) {
       {batches.map((b, i) => {
         const d = daysUntilExpiry(b.expiry_date);
         return (
-          <div key={b.id} className="grid grid-cols-[1fr_1fr_6rem_auto] gap-2 items-center">
+          <div key={b.id} className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem_auto] gap-2 items-center">
             <Input value={b.batch_number} onChange={e => upd(b.id, { batch_number: e.target.value })} placeholder="Batch no." aria-label={`Batch number ${i + 1}`} />
             <Input type="date" value={b.expiry_date ?? ""} onChange={e => upd(b.id, { expiry_date: e.target.value || null })} aria-label={`Batch expiry ${i + 1}`} />
             <Input type="number" min="0" step="1" value={b.qty || ""} onChange={e => upd(b.id, { qty: Math.floor(Number(e.target.value.replace(/[^\d]/g, "")) || 0) })} placeholder={unitLabel(unit, 2)} aria-label={`Batch quantity ${i + 1} in ${unitLabel(unit, 2)}`} />

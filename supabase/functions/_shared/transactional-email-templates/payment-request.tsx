@@ -142,7 +142,7 @@ export const template = {
   displayName: 'Store Registration – Payment Request',
   previewData: {
     ownerName: 'Rahul',
-    storeName: 'Spice Garden Cafe',
+    storeName: 'City Care Pharmacy',
     planLabel: 'Starter — 3 Months · Store Registration',
     amount: 1788,
     currencySymbol: '₹',

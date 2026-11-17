@@ -55,7 +55,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
 
         <Section style={featureBox}>
           <Text style={featureTitle}>Here's what you can do next:</Text>
-          <Text style={featureItem}>• Set up your digital menu and categories</Text>
+          <Text style={featureItem}>• Set up your medicine inventory and categories</Text>
           <Text style={featureItem}>• Configure tables and QR codes</Text>
           <Text style={featureItem}>• Add staff counters and start billing</Text>
           <Text style={featureItem}>• Track orders and analytics in real time</Text>
@@ -123,7 +123,7 @@ export const template = {
   displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',
-    storeName: 'Spice Garden Cafe',
+    storeName: 'City Care Pharmacy',
     loginUrl: 'https://medico.bisionn.in/admin/login',
     accessCode: 'SPI-A1B2C3',
     password: 'SPI-A1B2C3',

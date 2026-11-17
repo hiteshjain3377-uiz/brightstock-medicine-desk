@@ -28,15 +28,18 @@ export async function stockOutBatches(storeId: string, removals: BatchRemoval[],
     return;
   }
   // Demo-only simulation: no real authorization or outbound requests.
-  const debitNote = `DN-${new Date().toISOString().slice(0,10).replaceAll("-","")}-${crypto.randomUUID().slice(0,8)}`;
+  const debitNote = `DN-${new Date().toISOString().slice(0,10).replace(/-/g,"")}-${crypto.randomUUID().slice(0,8)}`;
   const plans = [];
+  const plannedItems = new Map<string, any>();
   for (const r of removals) {
-    const { data: item } = await supabase.from("medico_catalog_items").select("*").eq("store_id", storeId).eq("id", r.item_id).single();
+    const { data: saved } = await supabase.from("medico_catalog_items").select("*").eq("store_id", storeId).eq("id", r.item_id).single();
+    const item = plannedItems.get(r.item_id) || saved;
     if (!item) throw new Error("Medicine not found.");
     const batches = batchesFromRow(item);
     const batch = batches.find(b => b.id === r.batch_id);
     const next = removeBatchQuantity(batches, r.batch_id, r.quantity);
     plans.push({ r, item: { ...item }, batch, next });
+    plannedItems.set(r.item_id, { ...item, medicine_batches: next, stock: batchTotal(next) });
   }
   for (const { r, item, batch, next } of plans) {
     const stock = batchTotal(next);

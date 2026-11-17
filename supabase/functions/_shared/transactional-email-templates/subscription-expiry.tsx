@@ -21,7 +21,7 @@ const SITE_URL = 'https://medico.bisionn.in'
 const LOGO_URL =
   'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 const BISIONN_LOGO_URL =
-  'https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/30695e25-a0f7-4e55-b469-a8de31f9b60f/bisionn-email-footer.png'
 
 const ACCENT = '#01a0a6'
 const WARNING = '#01a0a6'

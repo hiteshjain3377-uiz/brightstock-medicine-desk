@@ -1,4 +1,5 @@
 # Selected-batch stock-out decimal fix
+- [ ] Sweep decimal-stock handling in medicine entry, stock-outs, admin/counter POS, substitutes, expiry alerts, returns, reports, integrations, offline adapters, and MEDIco install SQL; leave settled records, unrelated product migrations, permissions and settings unchanged.
 - [x] Fixed numeric stock parsing in batch adjustments and FEFO; disposable PostgreSQL tests reproduce 175.000 stock, remove 3 to retain 172, sell 2 to retain 170, and reject fractional units without rounding. Existing rollback/audit/expired-sale checks and 17 frontend regressions pass; build OK.
 - [ ] Apply the correction on the connected operational host and verify live stock-out; direct SQL access to that separate host is unavailable.
 

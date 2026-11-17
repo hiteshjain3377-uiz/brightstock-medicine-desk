@@ -4220,20 +4220,23 @@ BEGIN
       SELECT value FROM jsonb_array_elements(_batches)
       ORDER BY (value->>'expiry_date' IS NULL OR value->>'expiry_date' = ''), value->>'expiry_date'
     LOOP
+      IF COALESCE((_b->>'qty')::numeric,0) <> trunc(COALESCE((_b->>'qty')::numeric,0)) THEN
+        RAISE EXCEPTION 'Medicine batch stock must contain whole base units';
+      END IF;
       _take := 0;
-      IF _left > 0 AND COALESCE((_b->>'qty')::int, 0) > 0
+      IF _left > 0 AND COALESCE((_b->>'qty')::numeric, 0)::int > 0
          AND (_b->>'expiry_date' IS NULL OR _b->>'expiry_date' = '' OR (_b->>'expiry_date')::date >= CURRENT_DATE) THEN
-        _take := LEAST((_b->>'qty')::int, _left);
+        _take := LEAST((_b->>'qty')::numeric::int, _left);
         _left := _left - _take;
         _alloc := _alloc || jsonb_build_object('batch_id', _b->>'id', 'batch_number', _b->>'batch_number', 'expiry_date', _b->>'expiry_date', 'qty', _take);
       END IF;
-      _next := _next || jsonb_set(_b, '{qty}', to_jsonb(COALESCE((_b->>'qty')::int, 0) - _take));
+      _next := _next || jsonb_set(_b, '{qty}', to_jsonb(COALESCE((_b->>'qty')::numeric, 0)::int - _take));
     END LOOP;
 
     UPDATE public.medico_catalog_items
     SET medicine_batches = _next,
         expiry_date = (SELECT min((value->>'expiry_date')::date) FROM jsonb_array_elements(_next)
-                       WHERE COALESCE((value->>'qty')::int, 0) > 0 AND COALESCE(value->>'expiry_date', '') <> '')
+                       WHERE COALESCE((value->>'qty')::numeric, 0) > 0 AND COALESCE(value->>'expiry_date', '') <> '')
     WHERE id = NEW.catalog_item_id;
 
     UPDATE public.medico_order_items SET batch_allocations = _alloc WHERE id = NEW.id;

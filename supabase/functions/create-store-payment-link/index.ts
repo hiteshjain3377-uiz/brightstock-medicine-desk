@@ -4,6 +4,7 @@
 // the user back to the app where finalize-store-payment creates the store.
 
 import { createHostClient } from "../_shared/host-client.ts";
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -190,16 +191,9 @@ Deno.serve(async (req) => {
       // breakdown before paying, then the standard Razorpay popup opens.
       const MEDIcoPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
 
-      const emailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SERVICE_ROLE}`,
-          "apikey": SERVICE_ROLE,
-        },
-        body: JSON.stringify({
-          templateName: "payment-request",
-          recipientEmail: storeEmail.trim().toLowerCase(),
+      let emailErr: string | null = null;
+      try {
+        await sendTemplateEmail("payment-request", storeEmail.trim().toLowerCase(), {
           idempotencyKey: `payment-request-${pendingId}`,
           templateData: {
             ownerName: ownerName || null,
@@ -207,14 +201,16 @@ Deno.serve(async (req) => {
             planLabel,
             amount,
             currencySymbol: currency === "INR" ? "₹" : currency,
-            paymentUrl: MEDIcoPaymentUrl,
+            paymentUrl: SALEzyPaymentUrl,
             expiresInHours: 24,
           },
-        }),
-      });
-      if (!emailRes.ok) {
-        const errText = await emailRes.text();
-        console.error("payment-request email failed:", emailRes.status, errText);
+        });
+      } catch (sendErr) {
+        emailErr = (sendErr as any)?.code || String(sendErr);
+      }
+      if (emailErr) {
+        const errText = emailErr;
+        console.error("payment-request email failed:", errText);
         await supabase
           .from("medico_pending_store_payments")
           .update({ status: "email_failed" })

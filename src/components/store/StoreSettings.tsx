@@ -1,3 +1,4 @@
+import { RoundOffSettingCard } from "./RoundOffSettingCard";
 import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { drugLicenseSchema, normalizeDrugLicense, withStoreDrugLicense } from "@/lib/drug-license";
 import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
@@ -2106,6 +2107,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         {/* Tab 3: Modules */}
         <TabsContent value="modules">
       <div className="grid gap-6 md:grid-cols-2">
+
+        <RoundOffSettingCard storeId={storeId} />
 
         {/* Cash Counters */}
         <Card className="md:col-span-2">

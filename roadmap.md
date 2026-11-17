@@ -1,3 +1,8 @@
+# Razorpay credentials update
+- [x] Securely replace both existing Razorpay credentials; all five payment functions use the shared environment values.
+- [ ] Redeploy affected functions and verify provider order creation and payment-verification regressions.
+- [ ] Verify a completed payment and subscription/add-on activation; requires a user-completed Razorpay checkout, without initiating a charge during diagnostics.
+
 # Inventory expiry options and category selection
 - [x] Added 15-day Near Expiry alongside 30/60/90; regression verifies expired/day-15 inclusion and day-16/empty-stock exclusion.
 - [x] Removed category confirmation from all medicine state updates; custom packing/stock remain intact and untouched drafts retain presets. All 33 focused tests pass and browser verifies repeated extra-medicine category changes preserve a 15-unit strip and quantity 7 without prompts; build OK. Live-store access remains unavailable as tracked below; no schema or saving changes.

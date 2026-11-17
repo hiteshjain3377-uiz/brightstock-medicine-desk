@@ -1,4 +1,5 @@
 # POS clinical reference
+- Render all medicine drafts through MedicineStockFields with independent batches and pack sizes; shared controls prevent additional-item forms from losing pharmacy options.
 - Keep clinical references in versioned lazy assets, not store rows; substitutes follow explicit dataset links through current-store stock and shared variant-date checks with pharmacist acknowledgement, so reference facts never imply verified equivalence.
 - Restore medicine-search focus after successful POS additions and dialog teardown; ignore closed hidden dialogs so barcode entry never steals the default focus.
 - Route plain typing from non-editing POS controls to search via a scoped, cleaned-up key listener; explicit inputs, open dialogs, IME and modifier shortcuts retain their keys to protect billing entry.- Mount the POS camera dialog once outside the repeated cart layouts, with unique region IDs and serialized camera teardown; this keeps mobile previews and pending permission requests from creating competing streams.

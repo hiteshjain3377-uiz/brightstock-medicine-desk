@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export function MedicinePackagingFields({ value, price, priceInput, editing, onChange }: Props) {
+  const fieldId = useId();
   const p = formToPackaging(value);
   const samePack = value.base_unit && value.base_unit === value.pack_unit;
   const showBox = ["Strip", "Packet"].includes(value.pack_unit);
@@ -58,12 +60,12 @@ export function MedicinePackagingFields({ value, price, priceInput, editing, onC
         </Select>
       </div>
       {!samePack && <div className="space-y-1.5">
-        <Label htmlFor="units-per-pack" className="text-xs">{unitLabel(base, 2)} per {pack} *</Label>
-        <Input id="units-per-pack" type="number" min="1" step="1" value={value.units_per_pack} onChange={e => onChange({ units_per_pack: e.target.value.replace(/[^\d]/g, "") })} placeholder="e.g. 10" />
+        <Label htmlFor={`${fieldId}-units-per-pack`} className="text-xs">{unitLabel(base, 2)} per {pack} *</Label>
+        <Input id={`${fieldId}-units-per-pack`} type="number" min="1" step="1" value={value.units_per_pack} onChange={e => onChange({ units_per_pack: e.target.value.replace(/[^\d]/g, "") })} placeholder="e.g. 10" />
       </div>}
       {showBox && <div className="space-y-1.5">
-        <Label htmlFor="packs-per-box" className="text-xs">{unitLabel(pack, 2)} per Box (optional)</Label>
-        <Input id="packs-per-box" type="number" min="1" step="1" value={value.packs_per_box} onChange={e => onChange({ packs_per_box: e.target.value.replace(/[^\d]/g, "") })} placeholder="e.g. 10" />
+        <Label htmlFor={`${fieldId}-packs-per-box`} className="text-xs">{unitLabel(pack, 2)} per Box (optional)</Label>
+        <Input id={`${fieldId}-packs-per-box`} type="number" min="1" step="1" value={value.packs_per_box} onChange={e => onChange({ packs_per_box: e.target.value.replace(/[^\d]/g, "") })} placeholder="e.g. 10" />
       </div>}
       <div className="space-y-1.5">
         <Label className="text-xs">Content Size (optional)</Label>

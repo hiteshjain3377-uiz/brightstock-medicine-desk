@@ -18,10 +18,18 @@ function MultipleMedicines() {
     <MedicineStockFields value={value} onChange={patch => setValues(list => list.map((v, i) => i === index ? { ...v, ...patch } : v))} />
     <output aria-label="Stored units">{packagingBaseUnits(value)}</output>
     <output aria-label="Pack sizes">{JSON.stringify(value.pack_options)}</output>
+    <output aria-label="Minimum units">{value.minimum_stock ?? "default"}</output>
   </section>)}</>;
 }
 
 describe("independent packing and stock for multiple medicines", () => {
+  it("keeps a minimum of five on medicine two independent from medicine one", () => {
+    render(<MultipleMedicines />);
+    const second = within(screen.getByRole("region", { name: "Medicine 2" }));
+    fireEvent.change(second.getByRole("spinbutton", { name: "Minimum stock", exact: true }), { target: { value: "5" } });
+    expect(second.getByLabelText("Minimum units")).toHaveTextContent(/^5$/);
+    expect(within(screen.getByRole("region", { name: "Medicine 1" })).getByLabelText("Minimum units")).toHaveTextContent(/^default$/);
+  });
   it("converts the second medicine's 3 strips of 10 to 30 units without changing the first", () => {
     render(<MultipleMedicines />);
     const second = within(screen.getByRole("region", { name: "Medicine 2" }));

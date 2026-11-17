@@ -7,3 +7,6 @@ project_id = "vmpjhumoadmwzgsdkivl"
     verify_jwt = false
   [functions.preview-transactional-email]
     verify_jwt = false
+
+[functions.medico-store-emails]
+verify_jwt = false

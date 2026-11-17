@@ -1,3 +1,4 @@
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -98,19 +99,16 @@ Deno.serve(async (req) => {
     let sent = 0;
     const errors: string[] = [];
     for (const [email, group] of groups.entries()) {
-      const { error: sendErr } = await cloud.functions.invoke(
-        "send-transactional-email",
-        {
-          body: {
-            templateName: "access-code-recovery",
-            recipientEmail: email,
-            templateData: {
+      let sendErr: { message?: string } | null = null;
+      try {
+        await sendTemplateEmail("access-code-recovery", email, {
+          idempotencyKey: `access-code-recovery-${email}-${new Date().toISOString().slice(0, 13)}`,
+          templateData: {
               ownerName: group.ownerName,
               stores: group.stores,
             },
-          },
-        },
-      );
+        });
+      } catch (e) { sendErr = { message: (e as any)?.code || String(e) }; }
       if (sendErr) {
         errors.push(`${email}: ${sendErr.message || "send failed"}`);
       } else {

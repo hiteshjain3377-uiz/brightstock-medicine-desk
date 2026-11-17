@@ -1,3 +1,7 @@
+# Medicine Excel tools
+- [ ] Align export, blank template and bulk upload with current medicine fields, packing conversions, optional MFG/minimums and required batch/expiry; retain existing store-scoped saving.
+- [ ] Run rule regressions and verify workbook download/upload/readback in the browser; real-store checks remain blocked by separate operational-host access.
+
 # Uploaded round-off update
 - [x] Add saved default-off final-total rounding, shared POS/customer billing, signed receipt adjustments and shared Help/assistant guidance without replacing pharmacy calculations. Local preferences use the existing device settings adapter.
 - [x] Apply service-only MEDIco Cloud preference storage and deploy password-verified saving; deployed service rejects invalid store IDs with 400.

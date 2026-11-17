@@ -117,7 +117,7 @@ const PaymentRequestEmail = ({
         <Section style={brandFooter}>
           <hr style={brandFooterDivider} />
           <Img
-            src="https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png"
+            src="https://medico.bisionn.in/__l5e/assets-v1/30695e25-a0f7-4e55-b469-a8de31f9b60f/bisionn-email-footer.png"
             alt="Bisionn"
             width="120"
             style={brandFooterLogo}

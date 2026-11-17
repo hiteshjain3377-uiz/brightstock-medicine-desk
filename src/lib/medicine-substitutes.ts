@@ -1,5 +1,6 @@
 import { medicineReferenceKey, type MedicineReference } from "./medicine-reference";
 import { effectiveVariantDates } from "./variant-entry";
+import { batchesFromRow, sellableBatchUnits } from "./medicine-batches";
 
 export interface MedicineStockItem {
   id: string;
@@ -13,6 +14,7 @@ export interface MedicineStockItem {
   batch_number?: string | null;
   manufacture_date?: string | null;
   expiry_date?: string | null;
+  medicine_batches?: unknown;
 }
 export interface MedicineStockVariant {
   id: string;
@@ -36,7 +38,10 @@ export function knownExpired(date: string | null | undefined, today: string): bo
   return !!date && /^\d{4}-\d{2}-\d{2}/.test(date) && date.slice(0, 10) < today;
 }
 export function remainingMedicineStock(item: MedicineStockItem, variant: MedicineStockVariant | undefined, cart: MedicineCartQuantity[]): number {
-  const parentRemaining = item.stock == null ? Infinity : Number(item.stock) - cart.filter(row => row.itemId === item.id).reduce((n, row) => n + row.quantity, 0);
+  const batches = batchesFromRow(item);
+  const sellable = variant ? (knownExpired(effectiveVariantDates(variant, item).expiry_date, localMedicineDay()) ? 0 : item.stock ?? Infinity)
+    : batches.length ? Math.min(Number(item.stock ?? Infinity), sellableBatchUnits(batches)) : knownExpired(item.expiry_date, localMedicineDay()) ? 0 : item.stock ?? Infinity;
+  const parentRemaining = Number(sellable) - cart.filter(row => row.itemId === item.id).reduce((n, row) => n + row.quantity, 0);
   const variantRemaining = !variant || variant.stock == null ? Infinity : Number(variant.stock) - cart.filter(row => row.itemId === item.id && row.variantId === variant.id).reduce((n, row) => n + row.quantity, 0);
   return Math.max(0, Math.min(parentRemaining, variantRemaining));
 }
@@ -51,7 +56,7 @@ export function stockedMedicineChoices(items: MedicineStockItem[], variants: Med
       return [{ item, variant, remaining }];
     });
     const remaining = remainingMedicineStock(item, undefined, cart);
-    return knownExpired(item.expiry_date, today) || remaining < 1 ? [] : [{ item, remaining }];
+    return (batchesFromRow(item).length ? remaining < 1 : knownExpired(item.expiry_date, today) || remaining < 1) ? [] : [{ item, remaining }];
   });
 }
 export function findStockedSubstitutes(original: MedicineReference, items: MedicineStockItem[], variants: MedicineStockVariant[], cart: MedicineCartQuantity[], storeId: string, today = localMedicineDay()): StockedSubstitute[] {

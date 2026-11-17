@@ -12,12 +12,14 @@ export const emptyBatch = (): MedicineBatch => ({ id: newId(), batch_number: "",
 export function batchesFromRow(row: Record<string, any> | null | undefined): MedicineBatch[] {
   const raw = row?.medicine_batches;
   const list = Array.isArray(raw) ? raw : typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : [];
-  return (Array.isArray(list) ? list : []).filter(b => b && typeof b === "object").map((b: any) => ({
+  const batches = (Array.isArray(list) ? list : []).filter(b => b && typeof b === "object").map((b: any) => ({
     id: String(b.id || newId()),
     batch_number: String(b.batch_number ?? "").trim(),
     expiry_date: b.expiry_date ? String(b.expiry_date).slice(0, 10) : null,
     qty: Math.max(0, Math.floor(Number(b.qty) || 0)),
   }));
+  if (batches.length || !row?.expiry_date) return batches;
+  return [{ id: `item:${row.id}`, batch_number: String(row.batch_number || "").trim(), expiry_date: String(row.expiry_date).slice(0, 10), qty: Math.max(0, Math.floor(Number(row.stock) || 0)) }];
 }
 
 /** Batches worth saving: a batch number, an expiry date or some stock. */
@@ -53,7 +55,8 @@ export function allocateFefo(list: MedicineBatch[], units: number, allowExpired 
     if (!allowExpired && d !== null && d < 0) continue;
     const take = Math.min(b.qty, left);
     if (take <= 0) continue;
-    const row = next.find(x => x.id === b.id)!;
+    const row = next.find(x => x.id === b.id);
+    if (!row) continue;
     row.qty -= take; left -= take;
     allocations.push({ batch_id: b.id, batch_number: b.batch_number, expiry_date: b.expiry_date, qty: take });
   }
@@ -64,15 +67,15 @@ export function allocateFefo(list: MedicineBatch[], units: number, allowExpired 
 export const sellableBatchUnits = (list: MedicineBatch[]) =>
   list.reduce((s, b) => { const d = daysUntilExpiry(b.expiry_date); return d !== null && d < 0 ? s : s + b.qty; }, 0);
 
-export interface BatchAlert { itemId: string; name: string; batch_number: string; expiry_date: string; qty: number; days: number }
+export interface BatchAlert { itemId: string; batchId: string; name: string; batch_number: string; expiry_date: string; qty: number; days: number }
 
 /** Stocked batches expiring within `days` (default 90) or already expired, soonest first. */
-export function batchExpiryAlerts(items: { id: string; name: string; medicine_batches?: unknown }[], days = BATCH_EXPIRY_ALERT_DAYS): BatchAlert[] {
+export function batchExpiryAlerts(items: { id: string; name: string; medicine_batches?: unknown; stock?: number | null; batch_number?: string | null; expiry_date?: string | null }[], days = BATCH_EXPIRY_ALERT_DAYS): BatchAlert[] {
   const out: BatchAlert[] = [];
   for (const it of items) for (const b of batchesFromRow(it as any)) {
     const d = daysUntilExpiry(b.expiry_date);
-    if (d === null || b.qty <= 0 || d > days) continue;
-    out.push({ itemId: it.id, name: it.name, batch_number: b.batch_number || "—", expiry_date: b.expiry_date!, qty: b.qty, days: d });
+    if (d === null || !b.expiry_date || b.qty <= 0 || d > days) continue;
+    out.push({ itemId: it.id, batchId: b.id, name: it.name, batch_number: b.batch_number || "—", expiry_date: b.expiry_date, qty: b.qty, days: d });
   }
   return out.sort((a, b) => a.days - b.days);
 }

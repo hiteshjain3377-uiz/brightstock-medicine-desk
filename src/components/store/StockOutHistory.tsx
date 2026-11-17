@@ -35,6 +35,9 @@ interface Row {
   supplier_name?: string | null;
   refund_received_at?: string | null;
   pending?: boolean;
+  batch_number?: string | null;
+  expiry_date?: string | null;
+  debit_note_number?: string | null;
 }
 
 const PRESETS = [
@@ -90,7 +93,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
       .lt("created_at", range.end)
       .order("created_at", { ascending: false })
       .limit(2000);
-    let { data, error } = await run(`${baseCols}, unit_cost, return_type, refund_amount, refund_status, refund_mode, supplier_name, refund_received_at`);
+    let { data, error } = await run(`${baseCols}, batch_number, expiry_date, debit_note_number, unit_cost, return_type, refund_amount, refund_status, refund_mode, supplier_name, refund_received_at`);
     if (error && /column/i.test(String(error.message))) ({ data, error } = await run(baseCols));
     setSetupMissing(!!error && /does not exist|schema cache|relation/i.test(String(error.message)));
 
@@ -148,6 +151,9 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
       "Date": fmtDate(r.created_at),
       "Time": fmtTime(r.created_at),
       "Item": r.item_name,
+      "Batch": r.batch_number || "",
+      "Expiry": r.expiry_date || "",
+      "Debit Note": r.debit_note_number || "",
       "Quantity": r.quantity,
       "Reason": r.reason,
       "Note": r.note || "",
@@ -219,7 +225,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b last:border-0 py-2 text-sm">
                 <span>{fmtDate(r.created_at)} · {r.item_name} x{r.quantity}{r.supplier_name ? ` · ${r.supplier_name}` : ""}</span>
                 <span className="flex items-center gap-2"><span className="font-semibold">{cs}{(Number(r.refund_amount) || 0).toFixed(2)}</span>
-                  <Button size="sm" variant="outline" onClick={() => markReceived(r)}>Mark received</Button></span>
+                  {!r.batch_number && <Button size="sm" variant="outline" onClick={() => markReceived(r)}>Mark received</Button>}</span>
               </div>
             ))}
           </CardContent>
@@ -292,6 +298,8 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
                       <TableCell className="whitespace-nowrap">{fmtTime(r.created_at)}</TableCell>
                       <TableCell className="font-medium">
                         {r.item_name}
+                        {r.batch_number && <span className="block text-xs text-muted-foreground">Batch {r.batch_number} · {r.expiry_date}</span>}
+                        {r.debit_note_number && <span className="block text-xs text-muted-foreground">{r.debit_note_number}</span>}
                         {r.pending && <Badge variant="outline" className="ml-2 text-[10px]">Not synced</Badge>}
                       </TableCell>
                       <TableCell className="text-right font-semibold">{r.quantity}</TableCell>

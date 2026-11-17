@@ -27,6 +27,8 @@ import {
 import { cn } from "@/lib/utils";
 import { StockOutDialog, type StockOutTarget } from "./StockOutDialog";
 import { StockOutHistory } from "./StockOutHistory";
+import { BatchStockOutDialog } from "./BatchStockOutDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
 import { SlowMovingStock } from "./SlowMovingStock";
 import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatExpiryDate, daysUntilExpiry } from "@/lib/inventory-expiry";
@@ -36,7 +38,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
 import { MedicineStockFields } from "./MedicineStockFields";
 import { type PackOptionDraft } from "./MedicinePackOptionsFields";
-import { batchesFromRow, batchPayload, batchTotal, cleanBatches, batchExpiryAlerts, BATCH_EXPIRY_ALERT_DAYS, type MedicineBatch } from "@/lib/medicine-batches";
+import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
 import { medicineDetails } from "@/lib/medicine-inventory";
@@ -51,7 +53,6 @@ import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantSt
 import { saveItemVariants } from "@/lib/variant-persistence";
 import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
 import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates, type VariantDraft, type VariantDates } from "@/lib/variant-entry";
-import { getVariantExpiryEntries } from "@/lib/variant-expiry";
 import { validateNewMedicineDates } from "@/lib/medicine-entry-validation";
 
 interface InventoryItem {
@@ -70,6 +71,7 @@ interface InventoryItem {
   manufacture_date?: string | null;
   packaging?: Record<string, any> | null;
   medicine_batches?: unknown;
+  batch_number?: string | null;
   created_at?: string | null;
   manufacturer?: string | null;
   rack_location?: string | null;
@@ -162,6 +164,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [generating, setGenerating] = useState<BlockKey | null>(null);
 
   // Stock out / expiry
+  const [batchTargets, setBatchTargets] = useState<BatchAlert[]>([]);
+  const [selectedBatches, setSelectedBatches] = useState<string[]>([]);
+  const [expiryWindow, setExpiryWindow] = useState(90);
   const [stockOutTarget, setStockOutTarget] = useState<StockOutTarget | null>(null);
   const [invTab, setInvTab] = useState("inventory");
   const [historyKey, setHistoryKey] = useState(0);
@@ -197,7 +202,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       cq(ck(storeId, "inv:categories"), () => supabase.from("medico_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("medico_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date, created_at").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("medico_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date, created_at, batch_number").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
       cq(ck(storeId, "inv:item_names"), () => supabase.from("medico_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -426,7 +431,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
-      ...(cleanBatches(f.batches).length || f.had_batches ? batchPayload(f.batches) : {}),
+      ...(f.batches.length > 1 ? batchPayload(f.batches) : f.batch_number.trim() && f.expiry_date ? {
+        medicine_batches: [{ id: f.batches[0]?.id || crypto.randomUUID(), batch_number: f.batch_number.trim(), expiry_date: f.expiry_date, qty: stockNum }],
+      } : f.had_batches ? batchPayload(f.batches) : {}),
       ...(packed && (f.pack_options.length || f.had_pack_options)
         ? packOptionsPayload(f.pack_options.map(o => ({ units: Number(o.units), price: Number(o.price), label: o.label }))) : {}),
     };
@@ -508,6 +515,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         e.form = { ...e.form, stock: e.form.stock_qty === "" ? "" : String(packagingBaseUnits(e.form)) };
       }
       const f = e.form;
+      if (editItem && f.batches.length > 1 && (Number(f.stock) !== batchTotal(f.batches) || f.batch_number !== editItem.batch_number || f.expiry_date !== editItem.expiry_date)) {
+        toast({ title: "This medicine has historical batches", description: "Use batch stock-out to reduce stock; add new stock as a separate medicine batch to preserve its history.", variant: "destructive" }); return;
+      }
       if (e.rows.length) {
         const err = !f.name.trim() || !f.category_id ? "Please fill Name and Category" : validateVariantRows(e.rows);
         if (err) { toast({ title: `${e.label}: ${err}`, variant: "destructive" }); return; }
@@ -954,12 +964,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const inStock = items.filter(i => i.stock === null || i.stock > lowStockThreshold).length;
   const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
   const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
-  const nearExpiryItems = getVariantExpiryEntries(items, canUseVariants ? variantsByItem : {}, nearDays);
-  const batchAlerts = batchExpiryAlerts(items);
-  const openStockOut = (item: InventoryItem) => setStockOutTarget({
+  const batchAlerts = batchExpiryAlerts(items, expiryWindow);
+  const openStockOut = (item: InventoryItem) => {
+    const alerts = batchExpiryAlerts([item], 100000);
+    if (alerts.length) { setBatchTargets(alerts); return; }
+    setStockOutTarget({
     id: item.id, name: item.name, stock: item.stock, price: Number(item.price) || 0,
     is_available: item.is_available, expired: expiryState(item.expiry_date, nearDays) === "expired",
-  });
+    });
+  };
 
   return (
     <div className="space-y-6" aria-busy={isUploading}>
@@ -1026,8 +1039,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </TabsTrigger>}
           <TabsTrigger value="near-expiry" className="gap-1.5">
             Near Expiry
-            {nearExpiryItems.length + batchAlerts.length > 0 && (
-              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{nearExpiryItems.length + batchAlerts.length}</Badge>
+            {batchAlerts.length > 0 && (
+              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{batchAlerts.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
@@ -1318,17 +1331,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         <TabsContent value="near-expiry" className="mt-0 space-y-6">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Batches Expiring Within {BATCH_EXPIRY_ALERT_DAYS} Days</CardTitle>
-              <CardDescription>Stocked batches that expire within {BATCH_EXPIRY_ALERT_DAYS} days or have already expired. Billing sells the earliest-expiring batch first and skips expired batches.</CardDescription>
+              <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Batches Expiring Within {expiryWindow} Days</CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Tabs value={String(expiryWindow)} onValueChange={v => { setExpiryWindow(Number(v)); setSelectedBatches([]); }}><TabsList aria-label="Batch expiry window">{[30, 60, 90].map(days => <TabsTrigger key={days} value={String(days)}>{days} days</TabsTrigger>)}</TabsList></Tabs>
+                <Button variant="outline" size="sm" disabled={!selectedBatches.length} onClick={() => setBatchTargets(batchAlerts.filter(a => selectedBatches.includes(`${a.itemId}:${a.batchId}`)))}><PackageMinus className="w-4 h-4 mr-1" /> Stock Out Selected ({selectedBatches.length})</Button>
+              </div>
             </CardHeader>
             <CardContent>
               {batchAlerts.length === 0 ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">No batches expire within {BATCH_EXPIRY_ALERT_DAYS} days. Add batches from Edit Medicine.</div>
+                <div className="py-6 text-center text-sm text-muted-foreground">No stocked batches expire within {expiryWindow} days.</div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader><TableRow>
-                      <TableHead>Medicine Name</TableHead><TableHead>Batch</TableHead><TableHead>Qty</TableHead><TableHead>Expiry Date</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
+                      <TableHead><Checkbox aria-label="Select all expiry batches" checked={batchAlerts.length > 0 && batchAlerts.every(a => selectedBatches.includes(`${a.itemId}:${a.batchId}`))} onCheckedChange={checked => setSelectedBatches(checked ? batchAlerts.map(a => `${a.itemId}:${a.batchId}`) : [])} /></TableHead><TableHead>Medicine Name</TableHead><TableHead>Batch</TableHead><TableHead>Qty</TableHead><TableHead>Expiry Date</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
                     </TableRow></TableHeader>
                     <TableBody>
                       {batchAlerts.map((a, i) => {
@@ -1336,12 +1352,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         const qty = parent && hasPackaging(parent.packaging) ? formatStock(a.qty, packagingFromRow(parent.packaging)) : String(a.qty);
                         return (
                           <TableRow key={`${a.itemId}-${a.batch_number}-${i}`}>
+                            <TableCell><Checkbox aria-label={`Select ${a.name} batch ${a.batch_number}`} checked={selectedBatches.includes(`${a.itemId}:${a.batchId}`)} onCheckedChange={checked => setSelectedBatches(keys => checked ? [...keys, `${a.itemId}:${a.batchId}`] : keys.filter(key => key !== `${a.itemId}:${a.batchId}`))} /></TableCell>
                             <TableCell className="font-medium">{a.name}</TableCell>
                             <TableCell>{a.batch_number}</TableCell>
                             <TableCell>{qty}</TableCell>
                             <TableCell className="whitespace-nowrap">{formatExpiryDate(a.expiry_date)}</TableCell>
                             <TableCell><Badge variant={a.days < 0 ? "destructive" : "outline"} className={cn("text-xs", a.days >= 0 && a.days <= 30 && "bg-orange-500/10 text-orange-600 border-orange-500/30")}>{expiryLabel(a.expiry_date)}</Badge></TableCell>
-                            <TableCell className="text-right"><Button size="sm" variant="ghost" onClick={() => { if (parent) void openEdit(parent); }}><Edit2 className="w-4 h-4 mr-1" /> Edit</Button></TableCell>
+                            <TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => setBatchTargets([a])}><PackageMinus className="w-4 h-4 mr-1" /> Stock Out</Button></TableCell>
                           </TableRow>
                         );
                       })}
@@ -1351,65 +1368,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               )}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Near Expiry Items</CardTitle>
-              <CardDescription>
-                Items expiring within {nearDays} day{nearDays === 1 ? "" : "s"}, and items already expired. They stay in inventory and billing until you stock them out.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {nearExpiryItems.length === 0 ? (
-                <div className="py-10 text-center text-sm text-muted-foreground">No items are near expiry. Add an expiry date to items from Edit Item.</div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Medicine Name</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Stock</TableHead>
-                        <TableHead>Expiry Date</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {nearExpiryItems.map(item => {
-                        const st = expiryState(item.expiry_date, nearDays);
-                        return (
-                          <TableRow key={item.id}>
-                            <TableCell className="font-medium">{item.name}{item.variantName && <span className="block text-xs text-muted-foreground">{item.variantName}</span>}</TableCell>
-                            <TableCell><Badge variant="secondary" className="text-xs">{item.category_name}</Badge></TableCell>
-                            <TableCell>{item.stock ?? "—"}</TableCell>
-                            <TableCell className="whitespace-nowrap">{formatExpiryDate(item.expiry_date)}</TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={st === "expired" ? "destructive" : "outline"}
-                                className={cn("text-xs", st === "near" && "bg-orange-500/10 text-orange-600 border-orange-500/30")}
-                              >
-                                {expiryLabel(item.expiry_date)}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                {!item.variantName && <Button size="sm" variant="outline" disabled={(item.stock ?? 0) <= 0} onClick={() => { const parent = items.find(i => i.id === item.itemId); if (parent) openStockOut(parent); }}>
-                                  <PackageMinus className="w-4 h-4 mr-1" /> Stock Out
-                                </Button>}
-                                <Button size="sm" variant="ghost" onClick={() => { const parent = items.find(i => i.id === item.itemId); if (parent) void openEdit(parent); }}>
-                                  <Edit2 className="w-4 h-4 mr-1" /> Edit
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+
         </TabsContent>
 
         <TabsContent value="slow-moving" className="mt-0">
@@ -1425,6 +1384,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </TabsContent>
       </Tabs>
 
+      <BatchStockOutDialog storeId={storeId} batches={batchTargets} onClose={() => setBatchTargets([])} onDone={() => { setSelectedBatches([]); setHistoryKey(k => k + 1); void fetchData(); }} />
       <StockOutDialog
         storeId={storeId}
         item={stockOutTarget}
@@ -1509,7 +1469,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </div>
 
                 <div className="contents">
-                  {(editItem || !formData.batches.length) && <div className="space-y-1.5">
+                  {<div className="space-y-1.5">
                     <Label htmlFor="medicine-batch-number" className="text-xs">Batch Number{!editItem && " *"}</Label>
                     <Input id="medicine-batch-number" required={!editItem} value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
                   </div>}
@@ -1517,7 +1477,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Label htmlFor="medicine-mfg-date" className="text-xs">MFG Date (optional)</Label>
                     <Input id="medicine-mfg-date" type="date" value={formData.manufacture_date} onChange={e => setFormData(f => ({ ...f, manufacture_date: e.target.value }))} />
                   </div>
-                  {(editItem || !formData.batches.length) && <div className="space-y-1.5">
+                  {<div className="space-y-1.5">
                     <Label htmlFor="medicine-expiry-date" className="text-xs">Expiry Date{!editItem && " *"}</Label>
                     <Input id="medicine-expiry-date" required={!editItem} type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
                   </div>}
@@ -1558,9 +1518,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="contents">
-                      {!ex.batches.length && <div className="space-y-1.5"><Label htmlFor={`batch-${ex.form_key}`} className="text-xs">Batch Number *</Label><Input id={`batch-${ex.form_key}`} required value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="No." /></div>}
+                      {<div className="space-y-1.5"><Label htmlFor={`batch-${ex.form_key}`} className="text-xs">Batch Number *</Label><Input id={`batch-${ex.form_key}`} required value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="No." /></div>}
                       <div className="space-y-1.5"><Label htmlFor={`mfg-${ex.form_key}`} className="text-xs">MFG Date (optional)</Label><Input id={`mfg-${ex.form_key}`} type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
-                      {!ex.batches.length && <div className="space-y-1.5"><Label htmlFor={`expiry-${ex.form_key}`} className="text-xs">Expiry Date *</Label><Input id={`expiry-${ex.form_key}`} required type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>}
+                      {<div className="space-y-1.5"><Label htmlFor={`expiry-${ex.form_key}`} className="text-xs">Expiry Date *</Label><Input id={`expiry-${ex.form_key}`} required type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>}
                     </div>
                   </div>
                 );

@@ -1,3 +1,9 @@
+# Expiry actions and simplified medicine entry
+- [x] Removed separate batch forms for all medicines; required batch/expiry fields create single saved batches, legacy batches remain protected, and alerts have 30/60/90-day filters.
+- [x] Added selected-batch partial returns/write-offs/damage adjustments, verified admin function, immutable history, supplier debit-note numbers, base-unit purchase-cost loss and expired-stock POS guards. Optional clearance pricing was not added.
+- [x] Passed 61 regressions and disposable PostgreSQL tests for atomic rollback, scoped stock limits, immutable history, service-only access and FEFO/expired-sale blocking. Populated demo partial damage and selected supplier return read back quantities, loss and debit-note history; phone has no page overflow and no page errors.
+- [ ] Apply `2026-11-17_medico_batch_stock_out.sql` on the separate connected operational host and verify authorized live-store stock-out/checkout. This Cloud has no MEDIco operational table; host SQL access is unavailable. Local-store verified batch writes are disabled rather than sent to Cloud; manager delegation is unavailable because current sign-in supports admin/counter only.
+
 # Add Medicine required fields
 - [x] Hide variants on all new-medicine forms, require independent batch numbers and expiry dates (or complete batch rows), keep MFG optional, and rename Add another medicine. Existing variant editing remains intact.
 - [x] All 16 field/stock/batch regressions pass; dashboard checks show no new-entry variants, independently block missing batch/expiry on medicine two, and save both medicines without MFG dates. Build OK; real-store writes remain subject to the existing connected-service access blockers.

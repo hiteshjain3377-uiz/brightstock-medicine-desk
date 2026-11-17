@@ -230,12 +230,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     const extras: Record<string, Record<string, any>> = {};
     const batchRows: Record<string, unknown> = {};
     const exportExtras: Record<string, Record<string, any>> = {};
-    for (const column of ["content_size_value", "content_size_unit", "pack_options", "barcode", "hsn_code", "gst_rate", "sku", "purchase_unit"]) {
+    await Promise.all(["content_size_value", "content_size_unit", "pack_options", "barcode", "hsn_code", "gst_rate", "sku", "purchase_unit"].map(async column => {
       try {
         const { data, error } = await (supabase.from("medico_catalog_items") as any).select(`id, ${column}`).eq("store_id", storeId).not("stock", "is", null);
         if (!error) (data || []).forEach((r: any) => { exportExtras[r.id] = { ...exportExtras[r.id], ...r }; });
       } catch { /* Optional columns on older connected hosts. */ }
-    }
+    }));
     const minimumRows: Record<string, any> = {};
     try {
       const { data: ex, error: exErr } = await (supabase.from("medico_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);

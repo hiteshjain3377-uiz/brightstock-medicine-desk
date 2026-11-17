@@ -1,3 +1,7 @@
+# Multiple-medicine entry
+- [ ] Give every additional medicine the same packing, stock, batch/expiry, pack-size and default-category choices; keep each medicine's entries independent.
+- [ ] Run regression tests and verify multi-medicine save/readback and phone layout.
+
 # Uploaded Customers toolbar UI
 - [x] Match the reference toolbar: customer entry actions left, Reminder Messages and Refresh right, horizontally scrollable on narrow screens; preserve MEDIco colours and actions.
 - [x] Verified all five desktop buttons align at 36px height, phone scrolling reaches right-side actions with no page overflow, download and customer/reminder dialogs work; 10 regression tests pass and build OK.

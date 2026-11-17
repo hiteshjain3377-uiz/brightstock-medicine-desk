@@ -33,10 +33,9 @@ import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatE
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { MedicineUnitSelect } from "./MedicineUnitSelect";
-import { MedicinePackagingFields, formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
-import { MedicineBatchesFields } from "./MedicineBatchesFields";
-import { MedicinePackOptionsFields, type PackOptionDraft } from "./MedicinePackOptionsFields";
+import { formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
+import { MedicineStockFields } from "./MedicineStockFields";
+import { type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { batchesFromRow, batchPayload, batchTotal, cleanBatches, batchExpiryAlerts, BATCH_EXPIRY_ALERT_DAYS, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
@@ -405,7 +404,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const buildPayload = (f: ItemForm): Record<string, unknown> => {
     const packed = !!f.base_unit;
-    const stockNum = packed && f.stock_qty !== "" ? packagingBaseUnits(f) : parseFloat(f.stock);
+    const stockNum = f.stock_qty !== "" ? packagingBaseUnits(f) : parseFloat(f.stock);
     const vegFlag = f.item_type === "veg" ? true : f.item_type === "nonveg" ? false : null;
     return {
       store_id: storeId,
@@ -457,10 +456,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     return { id: (editId ?? res.data?.id) as string | undefined, error: res.error };
   };
 
-  const changeMainCategory = (id: string) => {
+  const changeMedicineCategory = (key: BlockKey, id: string) => {
     const name = medicineCategoryChoices(categories).find(c => c.id === id)?.name;
     const preset = presetForCategory(name);
-    setFormData(f => {
+    const applyCategory = (f: ItemForm): ItemForm => {
       const next = { ...f, category_id: id };
       const apply = !f.packaging_touched || !f.base_unit || window.confirm("Apply new category defaults for the packing fields?");
       if (!apply) return next;
@@ -468,7 +467,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       return { ...next, base_unit: pr.base_unit, pack_unit: pr.pack_unit, units_per_pack: String(pr.units_per_pack), allow_loose_sale: pr.allow_loose_sale,
         content_size_unit: pr.content_size_unit ?? "", packs_per_box: "", packaging_touched: false,
         stock_mode: (pr.units_per_pack > 1 ? "pack" : "loose") as StockEntryMode };
-    });
+    };
+    if (key === "main") setFormData(applyCategory);
+    else setExtraItems(list => list.map((f, i) => i === key ? applyCategory(f) : f));
   };
 
   const updatePackaging = (patch: Partial<ItemForm>) => {
@@ -500,7 +501,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       } });
     }
     for (const e of entries) {
-      if (e.form.base_unit || (e.form.form_key === "main" && e.form.stock_qty !== "")) {
+      if (e.form.base_unit || e.form.stock_qty !== "") {
         const per = Math.floor(Number(e.form.units_per_pack));
         if (!per || per < 1) { toast({ title: `${e.label}: units per pack must be a whole number of at least 1`, variant: "destructive" }); return; }
         e.form = { ...e.form, stock: e.form.stock_qty === "" ? "" : String(packagingBaseUnits(e.form)) };
@@ -1449,7 +1450,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <div className="space-y-1.5">
                     <Label className="text-xs">Category *</Label>
                     {!isCreatingCategory ? (
-                      <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : changeMainCategory(v)}>
+                      <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : changeMedicineCategory("main", v)}>
                         <SelectTrigger aria-label="Medicine category"><SelectValue placeholder="Category" /></SelectTrigger>
                         <SelectContent>
                           {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -1477,25 +1478,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <Input id="medicine-rack" value={formData.rack_location} onChange={e => setFormData(f => ({ ...f, rack_location: e.target.value }))} placeholder="e.g. A-12" />
                 </div>
 
-                <MedicineBatchesFields
-                  batches={formData.batches}
-                  baseUnit={formData.base_unit || formData.purchase_unit || "Unit"}
-                  onChange={next => setFormData(f => { const t = String(batchTotal(next)); return { ...f, batches: next, ...(next.length ? { stock: t, stock_qty: t, stock_mode: "loose" as StockEntryMode } : {}) }; })}
-                />
-
-                {formData.base_unit && <MedicinePackOptionsFields
-                  options={formData.pack_options}
-                  baseUnit={formData.base_unit}
-                  packUnit={formData.pack_unit}
-                  onChange={next => setFormData(f => ({ ...f, pack_options: next }))}
-                />}
-
-                <MedicinePackagingFields
+                <MedicineStockFields
                   value={formData}
-                  price={formData.price}
                   editing={!!editItem}
                   onChange={updatePackaging}
-                  priceInput={<Input type="number" min="0" step="any" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="Price" aria-label="MRP" />}
                 />
 
                 <div className="contents">
@@ -1542,7 +1528,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               {!editItem && extraItems.map((ex, i) => {
                 const upd = (patch: Partial<ItemForm>) => setExtraItems(list => list.map((x, j) => j === i ? { ...x, ...patch } : x));
                 return (
-                  <div key={ex.form_key} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
+                  <div key={ex.form_key} role="group" aria-label={`Additional medicine ${i + 2}`} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
                     <div className="col-span-full flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
                       <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove item ${i + 2}`} onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts(all => { const next = { ...all }; delete next[ex.form_key]; return next; }); }}>
@@ -1551,21 +1537,17 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     </div>
                     <div className="contents">
                       <MedicineNameInput value={ex.name} savedNames={allItemNames} label={`Medicine Name ${i + 2}`} onChange={name => upd({ name })} onSelect={name => { void fillPreviousMedicine(i, name); }} />
-                      <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
-                        <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
+                      <Select value={ex.category_id || "__shared__"} onValueChange={v => v === "__shared__" ? upd({ category_id: "" }) : changeMedicineCategory(i, v)}>
+                        <SelectTrigger aria-label={`Medicine category ${i + 2}`}><SelectValue placeholder="Category (shared)" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__shared__">Category (shared)</SelectItem>
-                          {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                          {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5"><Label htmlFor={`manufacturer-${ex.form_key}`} className="text-xs">Manufacturer</Label><Input id={`manufacturer-${ex.form_key}`} value={ex.manufacturer} onChange={e => upd({ manufacturer: e.target.value })} placeholder="Manufacturer" /></div>
                     <div className="space-y-1.5"><Label htmlFor={`rack-${ex.form_key}`} className="text-xs">Rack / Location</Label><Input id={`rack-${ex.form_key}`} value={ex.rack_location} onChange={e => upd({ rack_location: e.target.value })} placeholder="e.g. A-12" /></div>
-                    <div className="contents">
-                      <div className="space-y-1.5"><Label className="text-xs">Stock</Label><Input type="number" min="0" step="any" value={ex.stock} onChange={e => upd({ stock: e.target.value })} placeholder="Shared" /></div>
-                      <div className="space-y-1.5"><Label className="text-xs">Unit</Label><MedicineUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
-                      <div className="space-y-1.5"><Label className="text-xs">Selling Price/MRP ({cs})</Label><Input type="number" min="0" step="any" value={ex.price} onChange={e => upd({ price: e.target.value })} placeholder="Shared" /></div>
-                    </div>
+                    <MedicineStockFields value={ex} onChange={patch => upd({ ...patch, packaging_touched: true })} />
                     <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
                       <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>

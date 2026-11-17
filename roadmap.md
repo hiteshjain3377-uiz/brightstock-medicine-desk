@@ -1,3 +1,7 @@
+# Selected-batch stock-out decimal fix
+- [ ] Fix numeric stock parsing in batch adjustments and FEFO; test decimal-backed whole units and reject fractional units without rounding.
+- [ ] Apply the correction on the connected operational host and verify live stock-out; direct SQL access to that separate host is unavailable.
+
 # Expiry actions and simplified medicine entry
 - [x] Removed separate batch forms for all medicines; required batch/expiry fields create single saved batches, legacy batches remain protected, and alerts have 30/60/90-day filters.
 - [x] Added selected-batch partial returns/write-offs/damage adjustments, verified admin function, immutable history, supplier debit-note numbers, base-unit purchase-cost loss and expired-stock POS guards. Optional clearance pricing was not added.

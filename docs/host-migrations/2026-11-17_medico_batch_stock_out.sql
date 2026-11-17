@@ -48,7 +48,13 @@ BEGIN
    END IF;
    SELECT value INTO batch FROM jsonb_array_elements(batches) WHERE value->>'id' = r->>'batch_id';
    IF batch IS NULL THEN RAISE EXCEPTION 'Batch no longer exists. Refresh stock'; END IF;
-   remaining := COALESCE((batch->>'qty')::integer,0);
+   -- Stock columns are numeric(…,3): JSON can contain 175.000, not just 175.
+   -- Validate before converting so genuine fractional tablets are never rounded.
+   IF COALESCE((batch->>'qty')::numeric,0) <> trunc(COALESCE((batch->>'qty')::numeric,0))
+      OR COALESCE(item.stock,0) <> trunc(COALESCE(item.stock,0)) THEN
+     RAISE EXCEPTION 'Medicine batch stock must contain whole base units';
+   END IF;
+   remaining := COALESCE((batch->>'qty')::numeric,0)::integer;
    IF q <= 0 OR q > remaining OR q > COALESCE(item.stock,0) THEN RAISE EXCEPTION 'Quantity exceeds remaining batch stock. Refresh and retry'; END IF;
    SELECT jsonb_agg(CASE WHEN value->>'id' = r->>'batch_id' THEN jsonb_set(value,'{qty}',to_jsonb(remaining-q)) ELSE value END ORDER BY ord)
    INTO next_batches FROM jsonb_array_elements(batches) WITH ORDINALITY x(value,ord);
@@ -93,13 +99,16 @@ BEGIN
    IF batches IS NOT NULL AND jsonb_array_length(batches)>0 THEN
      left_units := units;
      FOR b IN SELECT value FROM jsonb_array_elements(batches) ORDER BY NULLIF(value->>'expiry_date','') NULLS LAST,value->>'id' LOOP
+       IF COALESCE((b->>'qty')::numeric,0) <> trunc(COALESCE((b->>'qty')::numeric,0)) THEN
+         RAISE EXCEPTION 'Medicine batch stock must contain whole base units';
+       END IF;
        take := 0;
        IF left_units>0 AND (NULLIF(b->>'expiry_date','') IS NULL OR (b->>'expiry_date')::date >= CURRENT_DATE) THEN
-         take := LEAST(GREATEST(COALESCE((b->>'qty')::integer,0),0),left_units);
+         take := LEAST(GREATEST(COALESCE((b->>'qty')::numeric,0)::integer,0),left_units);
          left_units := left_units-take;
        END IF;
        IF take>0 THEN allocations := allocations || jsonb_build_object('batch_id',b->>'id','batch_number',b->>'batch_number','expiry_date',b->>'expiry_date','qty',take); END IF;
-       next_batches := next_batches || jsonb_set(b,'{qty}',to_jsonb(COALESCE((b->>'qty')::integer,0)-take));
+       next_batches := next_batches || jsonb_set(b,'{qty}',to_jsonb(COALESCE((b->>'qty')::numeric,0)::integer-take));
      END LOOP;
      IF left_units>0 THEN RAISE EXCEPTION 'Insufficient unexpired batch stock'; END IF;
      UPDATE public.medico_catalog_items SET medicine_batches=next_batches WHERE id=item.id;

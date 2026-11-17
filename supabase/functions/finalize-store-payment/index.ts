@@ -271,7 +271,7 @@ Deno.serve(async (req) => {
       emailTasks.push(sendTemplateEmail(templateName, storeEmail, { idempotencyKey, templateData }));
     };
 
-    const loginUrl = `${(sd.callbackOrigin || "https://SALEzy.bisionn.in").replace(/\/$/, "")}/admin/login`;
+    const loginUrl = `${(sd.callbackOrigin || "https://medico.bisionn.in").replace(/\/$/, "")}/admin/login`;
 
     // Congratulations / Welcome email
     sendEmail("welcome", `welcome-${newStore.id}`, {

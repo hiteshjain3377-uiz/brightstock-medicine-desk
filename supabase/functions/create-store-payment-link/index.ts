@@ -4,6 +4,7 @@
 // the user back to the app where finalize-store-payment creates the store.
 
 import { createHostClient } from "../_shared/host-client.ts";
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Pending rows live alongside SALEzy stores in the shared backend.
+    // Pending rows live alongside MEDIco stores in the shared backend.
     // SUPABASE_URL remains the local function endpoint for email dispatch.
     const supabase = createHostClient();
 
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
     const pendingId = pending.id as string;
     const origin = (callbackOrigin && typeof callbackOrigin === "string")
       ? callbackOrigin.replace(/\/$/, "")
-      : "https://SALEzy.bisionn.in";
+      : "https://medico.bisionn.in";
     const callbackUrl = `${origin}/store-signup/payment-callback?pending_id=${pendingId}`;
 
     // 2. Create Razorpay Payment Link
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
           checkout: {
             name: "Bisionn",
             description: (description || "Store Registration").slice(0, 255),
-            image: "https://SALEzy.bisionn.in/bisionn-logo.jpeg",
+            image: "https://medico.bisionn.in/bisionn-logo.jpeg",
             theme: { color: "#ffffff" },
             prefill: {
               name: ownerName || "",
@@ -174,7 +175,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 3. Send our own SALEzy-branded payment request email (don't rely on Razorpay's template)
+    // 3. Send our own MEDIco-branded payment request email (don't rely on Razorpay's template)
     try {
       const storeName =
         (signupData as any)?.storeName ||
@@ -183,23 +184,16 @@ Deno.serve(async (req) => {
         null;
       const planLabel =
         (description && String(description)) ||
-        `${(signupData as any)?.selectedPlan?.name || "SALEzy"} — Store Registration`;
+        `${(signupData as any)?.selectedPlan?.name || "MEDIco"} — Store Registration`;
 
-      // The email points customers to the SALEzy-branded checkout page —
+      // The email points customers to the MEDIco-branded checkout page —
       // NOT the raw Razorpay short URL — so they see plan features + price
       // breakdown before paying, then the standard Razorpay popup opens.
-      const SALEzyPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
+      const MEDIcoPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
 
-      const emailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SERVICE_ROLE}`,
-          "apikey": SERVICE_ROLE,
-        },
-        body: JSON.stringify({
-          templateName: "payment-request",
-          recipientEmail: storeEmail.trim().toLowerCase(),
+      let emailErr: string | null = null;
+      try {
+        await sendTemplateEmail("payment-request", storeEmail.trim().toLowerCase(), {
           idempotencyKey: `payment-request-${pendingId}`,
           templateData: {
             ownerName: ownerName || null,
@@ -207,14 +201,16 @@ Deno.serve(async (req) => {
             planLabel,
             amount,
             currencySymbol: currency === "INR" ? "₹" : currency,
-            paymentUrl: SALEzyPaymentUrl,
+            paymentUrl: MEDIcoPaymentUrl,
             expiresInHours: 24,
           },
-        }),
-      });
-      if (!emailRes.ok) {
-        const errText = await emailRes.text();
-        console.error("payment-request email failed:", emailRes.status, errText);
+        });
+      } catch (sendErr) {
+        emailErr = (sendErr as any)?.code || String(sendErr);
+      }
+      if (emailErr) {
+        const errText = emailErr;
+        console.error("payment-request email failed:", errText);
         await supabase
           .from("medico_pending_store_payments")
           .update({ status: "email_failed" })

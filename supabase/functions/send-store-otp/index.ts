@@ -35,7 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
-    // Business OTP rows live in the shared SALEzy data backend; email queue
+    // Business OTP rows live in the shared MEDIco data backend; email queue
     // tables/RPCs live in this Lovable Cloud backend.
     const hostSupabase = createClient(getHostUrl(), getHostServiceRoleKey(), {
       auth: { persistSession: false },
@@ -133,7 +133,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const greetingName = ownerName?.trim() ? escapeHtml(ownerName.trim()) : "there";
 
-    const subject = "Verify your email — SALEzy Store Registration";
+    const subject = "Verify your email — MEDIco Pharmacy Registration";
     const html = `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -148,7 +148,7 @@ const handler = async (req: Request): Promise<Response> => {
           <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
             <tr>
               <td align="center" style="padding:32px 40px 8px 40px;">
-                <img src="https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
+                <img src="https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png" alt="MEDIco" width="160" style="display:block;height:auto;margin:0 auto;" />
               </td>
             </tr>
             <tr>
@@ -158,14 +158,14 @@ const handler = async (req: Request): Promise<Response> => {
             </tr>
             <tr>
               <td style="padding:16px 40px 0 40px;">
-                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3a3a3a;">Welcome to <strong>SALEzy by Bisionn</strong>!</p>
+                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3a3a3a;">Welcome to <strong>MEDIco by Bisionn</strong>!</p>
                 <p style="margin:0;font-size:15px;line-height:1.6;color:#3a3a3a;">To complete your store registration, please verify your email address using the code below:</p>
               </td>
             </tr>
             <tr>
               <td align="center" style="padding:28px 40px;">
-                <div style="display:inline-block;padding:20px 32px;background:#edf5ff;border:2px dashed #003a77;border-radius:12px;">
-                  <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#003a77;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
+                <div style="display:inline-block;padding:20px 32px;background:#e3f8f9;border:2px dashed #01a0a6;border-radius:12px;">
+                  <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#01a0a6;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
                 </div>
               </td>
             </tr>
@@ -177,8 +177,8 @@ const handler = async (req: Request): Promise<Response> => {
             </tr>
             <tr>
               <td style="padding:32px 40px 16px 40px;">
-                <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The SALEzy Team</p>
-                <p style="margin:0;font-size:13px;color:#888888;">salezy.bisionn.in</p>
+                <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The MEDIco Team</p>
+                <p style="margin:0;font-size:13px;color:#888888;">medico.bisionn.in</p>
               </td>
             </tr>
             <tr>
@@ -191,8 +191,8 @@ const handler = async (req: Request): Promise<Response> => {
                   </tr>
                   <tr>
                     <td align="center">
-                      <img src="https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
-                      <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 SALEzy. All rights reserved.</p>
+                      <img src="https://medico.bisionn.in/__l5e/assets-v1/30695e25-a0f7-4e55-b469-a8de31f9b60f/bisionn-email-footer.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
+                      <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 MEDIco. All rights reserved.</p>
                       <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU CAPITAL</a>
                     </td>
                   </tr>
@@ -208,7 +208,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const text = `Hi ${ownerName?.trim() || "there"},
 
-Welcome to SALEzy by Bisionn!
+Welcome to MEDIco by Bisionn!
 
 To complete your store registration, please verify your email address using the code below:
 
@@ -218,8 +218,8 @@ This code expires in 10 minutes.
 
 If you did not request this, please ignore this email.
 
-— The SALEzy Team
-salezy.bisionn.in`;
+— The MEDIco Team
+medico.bisionn.in`;
 
     const normalizedEmail = email.trim().toLowerCase();
     const generateToken = () => {
@@ -277,8 +277,8 @@ salezy.bisionn.in`;
       await sendLovableEmail(
         {
           to: normalizedEmail,
-          from: "SALEzy <noreply@notify.salezy.bisionn.in>",
-          sender_domain: "notify.salezy.bisionn.in",
+          from: "MEDIco <noreply@notify.medico.bisionn.in>",
+          sender_domain: "notify.medico.bisionn.in",
           subject,
           html,
           text,

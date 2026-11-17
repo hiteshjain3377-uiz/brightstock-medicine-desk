@@ -1,3 +1,4 @@
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -46,18 +47,10 @@ Deno.serve(async (req) => {
       const url = Deno.env.get("SUPABASE_URL")!;
       const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const results = await Promise.allSettled(RECIPIENTS.map(async (email) => {
-        const r = await fetch(`${url}/functions/v1/send-transactional-email`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${svc}` },
-          body: JSON.stringify({
-            templateName: "head-admin-otp",
-            recipientEmail: email,
-            idempotencyKey: `head-admin-otp-${token.slice(0, 16)}-${email}`,
-            templateData: { otp, expiresInMinutes: 10 },
-          }),
+        await sendTemplateEmail("head-admin-otp", email, {
+          idempotencyKey: `head-admin-otp-${token.slice(0, 16)}-${email}`,
+          templateData: { otp, expiresInMinutes: 10 },
         });
-        await r.text();
-        if (!r.ok) throw new Error(String(r.status));
       }));
       const sent = results.filter((r) => r.status === "fulfilled").length;
       if (sent === 0) return json({ ok: false, error: "send_failed" }, 502);

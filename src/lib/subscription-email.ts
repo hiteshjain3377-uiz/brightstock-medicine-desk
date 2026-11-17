@@ -61,31 +61,17 @@ export const sendSubscriptionConfirmationEmail = (
   const invoiceNumber = `MFB-${subscriptionId.slice(0, 8).toUpperCase()}`;
 
   void edgeClient.functions
-    .invoke("send-transactional-email", {
+    .invoke("medico-store-emails", {
       body: {
-        templateName: "subscription-confirmation",
-        recipientEmail: recipientEmail.trim().toLowerCase(),
-        idempotencyKey: `sub-confirm-${subscriptionId}`,
-        templateData: {
-          ownerName,
-          storeName,
-          storeEmail: recipientEmail,
-          planLabel,
-          tierLabel,
-          durationMonths,
+        kind: "subscription",
+        subscriptionId,
+        origin: typeof window !== "undefined" ? window.location.origin : undefined,
+        details: {
+          planLabel, tierLabel, durationMonths,
           startDate: format(startDt, "dd MMM yyyy"),
           endDate: endDt ? format(endDt, "dd MMM yyyy") : "",
-          amount,
-          subtotal,
-          gstAmount,
-          gstPercent,
-          currencySymbol,
-          paymentMethod,
-          upiTransactionId,
-          invoiceNumber,
+          subtotal, gstAmount, gstPercent, currencySymbol, paymentMethod, upiTransactionId,
           invoiceDate: format(createdDt, "dd MMM yyyy"),
-          isFreeTrial,
-          loginUrl,
         },
       },
     })

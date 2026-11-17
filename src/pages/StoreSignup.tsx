@@ -610,19 +610,8 @@ const StoreSignup = () => {
       void syncStoreById("head-admin", newStore.id);
 
       // The store event sends both congratulations and the subscription e-bill.
-      await edgeClient.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "welcome",
-          recipientEmail: storeEmail.trim().toLowerCase(),
-          idempotencyKey: `welcome-${newStore.id}`,
-          templateData: {
-            name: ownerName.trim(),
-            storeName: storeName.trim(),
-            loginUrl: `${window.location.origin}/admin/login`,
-            accessCode,
-            password,
-          },
-        },
+      await edgeClient.functions.invoke("medico-store-emails", {
+        body: { kind: "welcome", storeId: newStore.id, origin: window.location.origin },
       }).then(({ data, error }) => {
         if (error || data?.success === false) {
           console.error("Store creation emails failed:", error || data);

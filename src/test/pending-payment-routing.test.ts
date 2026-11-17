@@ -62,7 +62,7 @@ describe("Signup pending payments on the shared store backend", () => {
     expect(host.from).toHaveBeenCalledWith("medico_pending_store_payments");
     expect(writes).toContainEqual(expect.objectContaining({ amount: 3, status: "pending" }));
     expect(writes).toContainEqual(expect.objectContaining({ razorpay_payment_link_id: "plink_test" }));
-    expect(fetchMock.mock.calls[1][0]).toBe("https://functions.example.test/functions/v1/send-transactional-email");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it.each([["checkout", checkoutSource], ["finalization", finalizeSource]])("reads the shared pending row during %s", async (_label, source) => {

@@ -28,6 +28,7 @@ export async function stockOutBatches(storeId: string, removals: BatchRemoval[],
     return;
   }
   // Demo-only simulation: no real authorization or outbound requests.
+  const debitNote = `DN-${new Date().toISOString().slice(0,10).replaceAll("-","")}-${crypto.randomUUID().slice(0,8)}`;
   const plans = [];
   for (const r of removals) {
     const { data: item } = await supabase.from("medico_catalog_items").select("*").eq("store_id", storeId).eq("id", r.item_id).single();

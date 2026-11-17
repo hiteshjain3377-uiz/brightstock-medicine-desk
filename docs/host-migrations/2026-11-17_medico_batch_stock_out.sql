@@ -3,7 +3,8 @@
 ALTER TABLE public.medico_inventory_stock_outs
  ADD COLUMN IF NOT EXISTS batch_id text,
  ADD COLUMN IF NOT EXISTS batch_number text,
- ADD COLUMN IF NOT EXISTS expiry_date date;
+ ADD COLUMN IF NOT EXISTS expiry_date date,
+ ADD COLUMN IF NOT EXISTS debit_note_number text;
 
 CREATE OR REPLACE FUNCTION public.medico_protect_batch_adjustments()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
@@ -28,6 +29,7 @@ CREATE OR REPLACE FUNCTION public.medico_stock_out_batches(
 DECLARE
  r jsonb; item public.medico_catalog_items%ROWTYPE; batches jsonb; batch jsonb;
  next_batches jsonb; q integer; remaining integer; new_stock integer; cost numeric;
+ debit_note text := 'DN-' || to_char(CURRENT_DATE,'YYYYMMDD') || '-' || substr(gen_random_uuid()::text,1,8);
 BEGIN
  IF jsonb_typeof(_removals) <> 'array' OR jsonb_array_length(_removals) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Select 1 to 100 batches'; END IF;
  IF _reason NOT IN ('Return','Expired','Damaged','Lost / Stolen','Other') THEN RAISE EXCEPTION 'A valid reason is required'; END IF;
@@ -55,10 +57,10 @@ BEGIN
    UPDATE public.medico_catalog_items SET medicine_batches = next_batches, stock = new_stock,
      is_available = CASE WHEN new_stock = 0 THEN false ELSE is_available END
    WHERE id = item.id AND store_id = _store_id;
-   INSERT INTO public.medico_inventory_stock_outs(store_id,catalog_item_id,item_name,quantity,reason,note,performed_by,stock_before,stock_after,unit_price,unit_cost,batch_id,batch_number,expiry_date,return_type,supplier_name,refund_amount,refund_status)
+   INSERT INTO public.medico_inventory_stock_outs(store_id,catalog_item_id,item_name,quantity,reason,note,performed_by,stock_before,stock_after,unit_price,unit_cost,batch_id,batch_number,expiry_date,return_type,supplier_name,refund_amount,refund_status,debit_note_number)
    VALUES (_store_id,item.id,item.name,q,_reason,NULLIF(trim(_note),''),_actor,item.stock,new_stock,item.price/GREATEST(COALESCE(item.units_per_pack,1),1),cost,r->>'batch_id',batch->>'batch_number',NULLIF(batch->>'expiry_date','')::date,
      CASE WHEN _reason='Return' THEN 'supplier' END,CASE WHEN _reason='Return' THEN _supplier END,
-     CASE WHEN _reason='Return' AND cost IS NOT NULL THEN round(q*cost,2) END,CASE WHEN _reason='Return' THEN 'Credit note' END);
+     CASE WHEN _reason='Return' AND cost IS NOT NULL THEN round(q*cost,2) END,CASE WHEN _reason='Return' THEN 'Pending' END,CASE WHEN _reason='Return' THEN debit_note END);
  END LOOP;
 END $$;
 REVOKE ALL ON FUNCTION public.medico_stock_out_batches(uuid,jsonb,text,text,text,text) FROM PUBLIC,anon,authenticated;

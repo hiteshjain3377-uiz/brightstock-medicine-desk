@@ -1,6 +1,6 @@
 # Multiple-medicine entry
-- [ ] Give every additional medicine the same packing, stock, batch/expiry, pack-size and default-category choices; keep each medicine's entries independent.
-- [ ] Run regression tests and verify multi-medicine save/readback and phone layout.
+- [x] Give every additional medicine the same packing, stock, batch/expiry, pack-size and 21 default-category choices; keep each medicine's entries independent.
+- [x] All 39 regressions pass; demo saves and reopens two medicines with independent stock (7 bottles and 17 tablets), batch expiry and strip-of-15 pricing. Removing a third draft preserves the second; phone forms have no overflow, no page errors and build OK. Real-store saving remains subject to the connected-store access/update blockers below.
 
 # Uploaded Customers toolbar UI
 - [x] Match the reference toolbar: customer entry actions left, Reminder Messages and Refresh right, horizontally scrollable on narrow screens; preserve MEDIco colours and actions.

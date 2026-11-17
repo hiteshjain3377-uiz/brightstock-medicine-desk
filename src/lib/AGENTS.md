@@ -5,3 +5,6 @@
 
 # Final total rounding
 - Keep optional rounding in shared money/order helpers and protected store preference storage; apply after pharmacy taxes and discounts and derive receipt adjustments from saved totals so old bills do not change.
+
+# Medicine spreadsheets
+- Keep medicine Excel export, templates and imports in medicine-excel using whole-base-unit packing and required batch/expiry validation; reuse guarded store-scoped catalog saves so imports cannot silently lose pharmacy fields.

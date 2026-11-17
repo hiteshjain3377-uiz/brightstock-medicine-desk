@@ -49,4 +49,3 @@
 - Medicine batches/pack sizes are catalog-row JSON; stock is the base-unit batch total, host trigger deducts FEFO.
 - Pharmacy reports page scoped Local/demo-aware reads; last valid sale or creation dates determine inactivity, so partial history never implies dead stock.
 
-- Keep medicine Excel export, templates and imports in the shared medicine-excel helper using whole-base-unit packing and required batch/expiry validation; reuse guarded store-scoped catalog saves so imports cannot silently lose pharmacy fields.

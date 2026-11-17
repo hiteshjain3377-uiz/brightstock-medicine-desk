@@ -201,7 +201,7 @@ Deno.serve(async (req) => {
             planLabel,
             amount,
             currencySymbol: currency === "INR" ? "₹" : currency,
-            paymentUrl: SALEzyPaymentUrl,
+            paymentUrl: MEDIcoPaymentUrl,
             expiresInHours: 24,
           },
         });

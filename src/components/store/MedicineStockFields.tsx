@@ -21,14 +21,14 @@ interface Props {
 /** Identical controls for every medicine draft; batches and packing never inherit another draft's data. */
 export function MedicineStockFields({ value, editing = false, onChange }: Props) {
   return <>
-    <MedicineBatchesFields
+    {editing && value.batches.length > 1 && <MedicineBatchesFields
       batches={value.batches}
       baseUnit={value.base_unit || value.purchase_unit || "Unit"}
       onChange={batches => {
         const total = String(batchTotal(batches));
         onChange({ batches, ...(batches.length ? { stock: total, stock_qty: total, stock_mode: "loose" } : {}) });
       }}
-    />
+    />}
     {value.base_unit && <MedicinePackOptionsFields
       options={value.pack_options}
       baseUnit={value.base_unit}

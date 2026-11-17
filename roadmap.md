@@ -1,3 +1,8 @@
+# Expiry actions and simplified medicine entry
+- [ ] Remove separate batch entry on new medicines, derive stock alerts from required batch/expiry fields, and add 30/60/90-day filters.
+- [ ] Add selected-batch partial returns/write-offs/damage adjustments, admin verification, permanent history, purchase-cost loss and expired-stock POS blocking.
+- [ ] Verify populated browser flows and regression tests; provide connected-host SQL if host tables are unavailable here.
+
 # Add Medicine required fields
 - [x] Hide variants on all new-medicine forms, require independent batch numbers and expiry dates (or complete batch rows), keep MFG optional, and rename Add another medicine. Existing variant editing remains intact.
 - [x] All 16 field/stock/batch regressions pass; dashboard checks show no new-entry variants, independently block missing batch/expiry on medicine two, and save both medicines without MFG dates. Build OK; real-store writes remain subject to the existing connected-service access blockers.

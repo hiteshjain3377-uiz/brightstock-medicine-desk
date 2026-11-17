@@ -76,7 +76,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               <div class="body">
                 <p class="greeting">
                   Dear <strong>${employeeName}</strong>,<br/><br/>
-                  Welcome to <strong>SALEzy by Bisionn</strong>! Your store <strong>"${details?.storeName || ''}"</strong> is now live and ready to go. Below are your login credentials — please keep them safe.
+                  Welcome to <strong>MEDIco by Bisionn</strong>! Your store <strong>"${details?.storeName || ''}"</strong> is now live and ready to go. Below are your login credentials — please keep them safe.
                 </p>
 
                 <div class="info-card">
@@ -113,7 +113,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 </p>
               </div>
               <div class="footer">
-                <p><strong>SALEzy by Bisionn</strong> — Store Management Platform</p>
+                <p><strong>MEDIco by Bisionn</strong> — Store Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -164,7 +164,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               <div class="body">
                 <p class="greeting">
                   Dear <strong>${employeeName}</strong>,<br/><br/>
-                  Thank you for subscribing to <strong>SALEzy by Bisionn</strong>. Your subscription for <strong>"${details?.storeName || ''}"</strong> has been confirmed and is now active.
+                  Thank you for subscribing to <strong>MEDIco by Bisionn</strong>. Your subscription for <strong>"${details?.storeName || ''}"</strong> has been confirmed and is now active.
                 </p>
 
                 <div class="plan-card">
@@ -194,7 +194,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 ${invoiceHtml ? `<div style="margin-top: 16px;">${invoiceHtml}</div>` : ''}
               </div>
               <div class="footer">
-                <p><strong>SALEzy by Bisionn</strong> — Store Management Platform</p>
+                <p><strong>MEDIco by Bisionn</strong> — Store Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -222,14 +222,14 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             <div class="email-card">
               <p class="email-intro">
                 Dear <strong>${employeeName}</strong>,<br/>
-                Please find your subscription invoice attached below. This is an auto-generated e-bill from SALEzy by Bisionn.
+                Please find your subscription invoice attached below. This is an auto-generated e-bill from MEDIco by Bisionn.
               </p>
               <div class="invoice-wrapper">
                 ${invoiceHtml || ""}
               </div>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-              <p style="font-size: 11px; color: #9ca3af;">This email was sent by SALEzy by Bisionn — Store Management Platform</p>
+              <p style="font-size: 11px; color: #9ca3af;">This email was sent by MEDIco by Bisionn — Pharmacy Management Software</p>
               <p style="font-size: 10px; color: #9ca3af;">For queries, contact support@bisionn.in</p>
             </div>
           </div>
@@ -306,16 +306,16 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Missing required fields: to, subject, employeeName, type");
     }
 
-    const logoHeader = '<div style="text-align:center;padding:24px;background:#ffffff;"><img src="https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" /></div>';
+    const logoHeader = '<div style="text-align:center;padding:24px;background:#ffffff;"><img src="https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png" alt="MEDIco" width="160" style="display:block;height:auto;margin:0 auto;" /></div>';
     const emailContent = getEmailHtml(type, employeeName, details, invoiceHtml);
-    const footer = '<div style="text-align:center;padding:24px;background:#ffffff;"><hr style="border:none;border-top:1px solid #e5e7eb;margin:0 0 24px;" /><img src="https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png" alt="Bisionn" width="150" style="display:block;height:auto;margin:0 auto 12px;" /><p style="font-size:12px;color:#6b7280;">© 2025 SALEzy. All rights reserved.</p><a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#111827;text-decoration:none;">POWERED BY BLEU CAPITAL</a></div>';
+    const footer = '<div style="text-align:center;padding:24px;background:#ffffff;"><hr style="border:none;border-top:1px solid #e5e7eb;margin:0 0 24px;" /><img src="https://medico.bisionn.in/__l5e/assets-v1/30695e25-a0f7-4e55-b469-a8de31f9b60f/bisionn-email-footer.png" alt="Bisionn" width="150" style="display:block;height:auto;margin:0 auto 12px;" /><p style="font-size:12px;color:#6b7280;">© 2025 MEDIco. All rights reserved.</p><a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#111827;text-decoration:none;">POWERED BY BLEU CAPITAL</a></div>';
     const brandedContent = emailContent.includes('</body>') ? emailContent.replace('</body>', `${footer}</body>`) : `${emailContent}${footer}`;
     const html = brandedContent.includes('<body>')
       ? brandedContent.replace('<body>', `<body>${logoHeader}`)
       : `${logoHeader}${brandedContent}`;
 
     const emailResponse = await resend.emails.send({
-      from: "SALEzy by Bisionn <onboarding@resend.dev>",
+      from: "MEDIco by Bisionn <onboarding@resend.dev>",
       to: [to],
       subject: subject,
       html: html,

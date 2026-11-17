@@ -15,10 +15,10 @@ const corsHeaders = {
 }
 
 // Configuration
-const SITE_NAME = "SALEzy"
-const SENDER_DOMAIN = "notify.salezy.bisionn.in"
-const ROOT_DOMAIN = "salezy.bisionn.in"
-const FROM_DOMAIN = "salezy.bisionn.in"
+const SITE_NAME = "MEDIco"
+const SENDER_DOMAIN = "notify.medico.bisionn.in"
+const ROOT_DOMAIN = "medico.bisionn.in"
+const FROM_DOMAIN = "medico.bisionn.in"
 const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // Template mapping for preview mode

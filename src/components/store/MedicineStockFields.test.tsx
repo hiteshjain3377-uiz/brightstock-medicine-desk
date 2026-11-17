@@ -26,7 +26,7 @@ describe("independent packing and stock for multiple medicines", () => {
   it("keeps a minimum of five on medicine two independent from medicine one", () => {
     render(<MultipleMedicines />);
     const second = within(screen.getByRole("region", { name: "Medicine 2" }));
-    fireEvent.change(second.getByRole("spinbutton", { name: "Minimum stock", exact: true }), { target: { value: "5" } });
+    fireEvent.change(second.getByRole("spinbutton", { name: /^Minimum stock$/ }), { target: { value: "5" } });
     expect(second.getByLabelText("Minimum units")).toHaveTextContent(/^5$/);
     expect(within(screen.getByRole("region", { name: "Medicine 1" })).getByLabelText("Minimum units")).toHaveTextContent(/^default$/);
   });

@@ -1,3 +1,7 @@
+# Inventory expiry options and category selection
+- [ ] Add a 15-day Near Expiry filter alongside 30/60/90 days and test its boundary.
+- [ ] Remove repeated category confirmation for all medicine drafts while preserving manually entered packing and stock; verify multiple-medicine selection.
+
 # Medicine low-stock alerts
 - [x] Replace Variant Alerts with Low Stock; add independent medicine minimums and base/pack/box unit selection with a global fallback, sellable-stock comparisons and zero-stock availability protection.
 - [x] Tested calculations and populated demo add/edit/alert flows: 3 strips against minimum 5, saved minimum readback, zero-stock warning and phone layout without page overflow. Supplied additive connected-host SQL.

@@ -55,6 +55,7 @@ import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type Var
 import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates, type VariantDraft, type VariantDates } from "@/lib/variant-entry";
 import { medicineStockStatus, minimumStockError, canEnableMedicine, type MinimumStockUnit } from "@/lib/medicine-low-stock";
 import { validateNewMedicineDates } from "@/lib/medicine-entry-validation";
+import { medicineExcelWorkbook, medicineExcelExportRow, parseMedicineExcelRow } from "@/lib/medicine-excel";
 
 interface InventoryItem {
   id: string;
@@ -226,8 +227,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
     const pending = await getUnsyncedRows(storeId, "catalog_items");
     // Optional read: hosts awaiting the medicine-fields update simply show "—".
-    const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
+    const extras: Record<string, Record<string, any>> = {};
     const batchRows: Record<string, unknown> = {};
+    const exportExtras: Record<string, Record<string, any>> = {};
+    await Promise.all(["content_size_value", "content_size_unit", "pack_options", "barcode", "hsn_code", "gst_rate", "sku", "purchase_unit"].map(async column => {
+      try {
+        const { data, error } = await (supabase.from("medico_catalog_items") as any).select(`id, ${column}`).eq("store_id", storeId).not("stock", "is", null);
+        if (!error) (data || []).forEach((r: any) => { exportExtras[r.id] = { ...exportExtras[r.id], ...r }; });
+      } catch { /* Optional columns on older connected hosts. */ }
+    }));
     const minimumRows: Record<string, any> = {};
     try {
       const { data: ex, error: exErr } = await (supabase.from("medico_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
@@ -244,6 +252,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       if (!error) (minima || []).forEach((r: any) => { minimumRows[r.id] = r; });
     } catch { /* optional additive host columns */ }
     const enriched = (catalogItems || []).map(item => ({
+      ...exportExtras[item.id],
       ...minimumRows[item.id],
       ...item,
       ...(pending.find(r => r.id === item.id) || {}),
@@ -254,7 +263,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       category_name: categoryMap[item.category_id] || "Uncategorized",
       manufacturer: (pending.find(r => r.id === item.id) as any)?.manufacturer ?? extras[item.id]?.manufacturer ?? null,
       rack_location: (pending.find(r => r.id === item.id) as any)?.rack_location ?? extras[item.id]?.rack_location ?? null,
-      packaging: { ...(extras[item.id] || {}), ...((pending.find(r => r.id === item.id) as any) || {}) },
+      packaging: { ...(exportExtras[item.id] || {}), ...(extras[item.id] || {}), ...((pending.find(r => r.id === item.id) as any) || {}) },
       medicine_batches: (pending.find(r => r.id === item.id) as any)?.medicine_batches ?? batchRows[item.id] ?? null,
     }));
     setItems(enriched);
@@ -762,73 +771,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "No items to export", description: "Add inventory items first", variant: "destructive" });
       return;
     }
-    const exportData = items.map(item => ({
-      "Category": item.category_name || categories.find(c => c.id === item.category_id)?.name || "",
-      "Item Name": item.name,
-      "Description": item.description || "",
-      "Price": item.price,
-      "Stock": item.stock !== null ? item.stock : "N/A",
-      "Type (Veg/Non-Veg)": item.is_vegetarian ? "Veg" : "Non-Veg",
-      "Bestseller (Yes/No)": item.is_bestseller ? "Yes" : "No",
-      "Available": item.is_available ? "Yes" : "No",
-    }));
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Inventory Items");
-    ws['!cols'] = [
-      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 },
-      { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 30 },
-    ];
-    XLSX.writeFile(wb, "inventory_items_export.xlsx");
-    toast({ title: "Inventory exported!", description: `${exportData.length} items exported to Excel` });
+    const exportData = items.map(item => medicineExcelExportRow(item, item.category_name || categories.find(c => c.id === item.category_id)?.name || ""));
+    XLSX.writeFile(medicineExcelWorkbook(exportData), "medico_medicines_export.xlsx");
+    toast({ title: "Inventory exported!", description: `${exportData.length} medicines exported to Excel` });
   };
 
   const downloadExcelTemplate = () => {
-    const templateData = [
-      {
-        "Category": "Beverages",
-        "Item Name": "Example Coffee",
-        "Description": "A freshly brewed coffee",
-        "Price": 150,
-        "Stock": 50,
-        "Type (Veg/Non-Veg)": "Veg",
-        "Bestseller (Yes/No)": "No",
-      },
-      {
-        "Category": "",
-        "Item Name": "Cold Coffee",
-        "Description": "Chilled coffee with ice cream",
-        "Price": 180,
-        "Stock": 30,
-        "Type (Veg/Non-Veg)": "Veg",
-        "Bestseller (Yes/No)": "Yes",
-      },
-      {
-        "Category": "Snacks",
-        "Item Name": "Chicken Burger",
-        "Description": "Juicy chicken patty with fresh veggies",
-        "Price": 220,
-        "Stock": 25,
-        "Type (Veg/Non-Veg)": "Non-Veg",
-        "Bestseller (Yes/No)": "No",
-      },
-    ];
-
-    const ws = XLSX.utils.json_to_sheet(templateData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Inventory Template");
-    ws['!cols'] = [
-      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 },
-      { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 30 },
-    ];
-    XLSX.writeFile(wb, "inventory_template.xlsx");
-    toast({ title: "Template downloaded!", description: "Fill in your inventory items and upload" });
+    XLSX.writeFile(medicineExcelWorkbook(), "medico_medicines_template.xlsx");
+    toast({ title: "Template downloaded!", description: "Medicine fields and available options are included" });
   };
 
   const downloadErrorReport = (errors: { row: number; itemName: string; errors: string[] }[]) => {
     const errorData = errors.map(e => ({
       "Row #": e.row,
-      "Item Name": e.itemName || "(empty)",
+      "Medicine Name": e.itemName || "(empty)",
       "Errors": e.errors.join("; ")
     }));
     const ws = XLSX.utils.json_to_sheet(errorData);
@@ -854,52 +810,16 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         return;
       }
 
-      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; stock: number; isVegetarian: boolean; isBestseller: boolean; }[] = [];
+      const validRows: ReturnType<typeof parseMedicineExcelRow>[] = [];
       const errorRows: { row: number; itemName: string; errors: string[] }[] = [];
-      let lastCategoryName = "";
-
-      (jsonData as any[]).forEach((row, index) => {
-        const rowNumber = index + 2;
-        const rowErrors: string[] = [];
-
-        let categoryName = row["Category"]?.toString().trim();
-        const itemName = row["Item Name"]?.toString().trim();
-        const description = row["Description"]?.toString().trim() || null;
-        const priceRaw = row["Price"];
-        const stockRaw = row["Stock"];
-        const typeValue = row["Type (Veg/Non-Veg)"]?.toString().trim().toLowerCase();
-        const bestsellerVal = row["Bestseller (Yes/No)"]?.toString().trim().toLowerCase();
-
-        if (!categoryName && lastCategoryName) categoryName = lastCategoryName;
-        if (categoryName) lastCategoryName = categoryName;
-
-        if (!categoryName) rowErrors.push("Missing Category");
-        if (!itemName) rowErrors.push("Missing Item Name");
-        if (priceRaw === undefined || priceRaw === null || priceRaw === "") {
-          rowErrors.push("Missing Price");
-        } else if (isNaN(parseFloat(priceRaw)) || parseFloat(priceRaw) < 0) {
-          rowErrors.push("Invalid Price");
-        }
-        if (stockRaw === undefined || stockRaw === null || stockRaw === "") {
-          rowErrors.push("Missing Stock");
-        } else if (isNaN(parseInt(stockRaw)) || parseInt(stockRaw) < 0) {
-          rowErrors.push("Invalid Stock (must be a non-negative number)");
-        }
-
-        if (rowErrors.length > 0) {
-          errorRows.push({ row: rowNumber, itemName: itemName || "", errors: rowErrors });
-        } else {
-          validRows.push({
-            row,
-            categoryName: categoryName!,
-            itemName: itemName!,
-            description,
-            price: parseFloat(priceRaw),
-            stock: parseInt(stockRaw),
-            isVegetarian: typeValue === "veg" || typeValue === "vegetarian",
-            isBestseller: bestsellerVal === "yes" || bestsellerVal === "y",
-          });
-        }
+      const seenBarcodes = new Set<string>();
+      (jsonData as Record<string, unknown>[]).forEach((row, index) => {
+        const parsed = parseMedicineExcelRow(row);
+        const barcode = parsed.payload.barcode?.toUpperCase();
+        if (barcode && seenBarcodes.has(barcode)) parsed.errors.push("Duplicate barcode in upload");
+        if (barcode) seenBarcodes.add(barcode);
+        if (parsed.errors.length) errorRows.push({ row: index + 2, itemName: parsed.itemName, errors: parsed.errors });
+        else validRows.push(parsed);
       });
 
       if (errorRows.length > 0) {
@@ -916,7 +836,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const localCategories = [...categories];
       const categoryByName = new Map(localCategories.map(c => [c.name.trim().toLowerCase(), c]));
 
-      for (const validRow of validRows) {
+      const saveErrors: { row: number; itemName: string; errors: string[] }[] = [];
+      for (const [index, validRow] of validRows.entries()) {
         const categoryKey = validRow.categoryName.toLowerCase();
         let category = categoryByName.get(categoryKey);
 
@@ -924,32 +845,24 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           const { data: newCat, error: catError } = await supabase.from("medico_catalog_categories")
             .insert({ store_id: storeId, name: validRow.categoryName, display_order: localCategories.length })
             .select().single();
-          if (catError) continue;
+          if (catError) { saveErrors.push({ row: index + 2, itemName: validRow.itemName, errors: [catError.message] }); continue; }
           category = newCat as Category;
           localCategories.push(category);
           categoryByName.set(categoryKey, category);
           categoriesCreated++;
         }
 
-        const { error: itemError } = await supabase.from("medico_catalog_items").insert({
-          store_id: storeId,
-          category_id: category.id,
-          name: validRow.itemName,
-          description: validRow.description,
-          price: validRow.price,
-          stock: validRow.stock,
-          is_veg: validRow.isVegetarian,
-          is_vegetarian: validRow.isVegetarian,
-          is_bestseller: validRow.isBestseller,
-          is_available: validRow.stock > 0,
-        });
+        const { error: itemError } = await saveCatalogRow({ ...validRow.payload, store_id: storeId, category_id: category.id });
         if (!itemError) itemsAdded++;
+        else saveErrors.push({ row: index + 2, itemName: validRow.itemName, errors: [itemError.message] });
       }
 
       setCategories(localCategories);
+      if (saveErrors.length) downloadErrorReport(saveErrors);
       toast({
-        title: "Upload successful!",
-        description: `Added ${itemsAdded} items${categoriesCreated > 0 ? ` and ${categoriesCreated} new categories` : ""}`
+        title: saveErrors.length ? "Upload partially completed" : "Upload successful!",
+        description: `Added ${itemsAdded} medicines${categoriesCreated > 0 ? ` and ${categoriesCreated} new categories` : ""}${saveErrors.length ? `. ${saveErrors.length} failed; error report downloaded. Re-upload only failed rows.` : ""}`,
+        ...(saveErrors.length ? { variant: "destructive" as const } : {}),
       });
       fetchData();
     } catch (error) {

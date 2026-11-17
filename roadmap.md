@@ -1,3 +1,8 @@
+# Medicine Excel tools
+- [x] Align export, blank template and bulk upload with current medicine fields, packing conversions, optional MFG/minimums and required batch/expiry; retain existing guarded store-scoped saving and report failed rows without hiding discarded fields.
+- [x] All 47 spreadsheet/packing/minimum/date tests pass. Browser downloads a blank pharmacy template with option guidance, uploads two independent medicines, exports packing/content/batch details and shows 7 strips against the saved 8-strip low-stock minimum; no page errors, latest build OK.
+- [ ] Verify authorized real-store imports on the separate operational host; access is unavailable and populated new fields require the existing host updates. No database migration or real stock change was made.
+
 # Uploaded round-off update
 - [x] Add saved default-off final-total rounding, shared POS/customer billing, signed receipt adjustments and shared Help/assistant guidance without replacing pharmacy calculations. Local preferences use the existing device settings adapter.
 - [x] Apply service-only MEDIco Cloud preference storage and deploy password-verified saving; deployed service rejects invalid store IDs with 400.

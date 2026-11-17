@@ -32,7 +32,7 @@ export async function stockOutBatches(storeId: string, removals: BatchRemoval[],
     const batches = batchesFromRow(item);
     const batch = batches.find(b => b.id === r.batch_id);
     const next = removeBatchQuantity(batches, r.batch_id, r.quantity);
-    plans.push({ r, item, batch, next });
+    plans.push({ r, item: { ...item }, batch, next });
   }
   for (const { r, item, batch, next } of plans) {
     const stock = batchTotal(next);

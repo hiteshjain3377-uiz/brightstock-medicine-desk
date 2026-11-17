@@ -38,7 +38,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
 import { MedicineStockFields } from "./MedicineStockFields";
 import { type PackOptionDraft } from "./MedicinePackOptionsFields";
-import { batchesFromRow, batchPayload, batchTotal, cleanBatches, batchExpiryAlerts, BATCH_EXPIRY_ALERT_DAYS, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
+import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
 import { medicineDetails } from "@/lib/medicine-inventory";
@@ -1041,8 +1041,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </TabsTrigger>}
           <TabsTrigger value="near-expiry" className="gap-1.5">
             Near Expiry
-            {nearExpiryItems.length + batchAlerts.length > 0 && (
-              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{nearExpiryItems.length + batchAlerts.length}</Badge>
+            {batchAlerts.length > 0 && (
+              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{batchAlerts.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>

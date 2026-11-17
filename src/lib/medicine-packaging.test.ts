@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { presetForCategory, toBaseUnits, formatStock, packagingPreview, packagingFromRow, linePrice, baseUnitsForSale, rescaleStock } from "./medicine-packaging";
+import { applyMedicineCategory, presetForCategory, toBaseUnits, formatStock, packagingPreview, packagingFromRow, linePrice, baseUnitsForSale, rescaleStock } from "./medicine-packaging";
 
 const tab = { base_unit: "Tablet", pack_unit: "Strip", units_per_pack: 10, packs_per_box: 10, content_size_value: null, content_size_unit: null, allow_loose_sale: true };
 
 describe("medicine packaging", () => {
+  it("preserves custom packing and stock when changing another medicine's category", () => {
+    const draft = { category_id: "tablet", packaging_touched: true, base_unit: "Tablet", pack_unit: "Strip", units_per_pack: "15", stock_mode: "pack", stock_qty: "7", price: "45" };
+    expect(applyMedicineCategory(draft, "patch", "Patch")).toEqual({ ...draft, category_id: "patch" });
+    expect(draft.category_id).toBe("tablet");
+  });
+  it("still supplies category defaults for untouched medicine packing", () => {
+    const draft = { category_id: "", packaging_touched: false, base_unit: "", stock_qty: "" };
+    expect(applyMedicineCategory(draft, "tablet", "Tablet")).toMatchObject({ category_id: "tablet", base_unit: "Tablet", pack_unit: "Strip", units_per_pack: "10", stock_mode: "pack", stock_qty: "" });
+  });
   it("tablet preset is a strip of 10 with loose sale", () => {
     expect(presetForCategory("Tablet")).toMatchObject({ base_unit: "Tablet", pack_unit: "Strip", units_per_pack: 10, allow_loose_sale: true });
   });

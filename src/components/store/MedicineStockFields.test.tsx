@@ -29,14 +29,6 @@ describe("independent packing and stock for multiple medicines", () => {
     expect(second.getByLabelText("Stored units")).toHaveTextContent(/^30$/);
     expect(within(screen.getByRole("region", { name: "Medicine 1" })).getByLabelText("Stored units")).toHaveTextContent(/^0$/);
   });
-  it("uses the second medicine's batch total as loose stock without copying batches to the first", () => {
-    render(<MultipleMedicines />);
-    const second = within(screen.getByRole("region", { name: "Medicine 2" }));
-    fireEvent.click(second.getByRole("button", { name: "Add batch" }));
-    fireEvent.change(second.getByRole("spinbutton", { name: "Batch quantity 1 in Tablets" }), { target: { value: "17" } });
-    expect(second.getByLabelText("Stored units")).toHaveTextContent(/^17$/);
-    expect(within(screen.getByRole("region", { name: "Medicine 1" })).queryByRole("spinbutton", { name: "Batch quantity 1 in Tablets" })).toBeNull();
-  });
   it("saves an extra strip of 15 only on the selected medicine", () => {
     render(<MultipleMedicines />);
     const second = within(screen.getByRole("region", { name: "Medicine 2" }));

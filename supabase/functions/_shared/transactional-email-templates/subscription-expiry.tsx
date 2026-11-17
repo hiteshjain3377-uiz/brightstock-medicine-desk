@@ -16,17 +16,17 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://salezy.bisionn.in'
+const SITE_NAME = 'MEDIco by Bisionn'
+const SITE_URL = 'https://medico.bisionn.in'
 const LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png'
 const BISIONN_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
 
-const ACCENT = '#003a77'
-const WARNING = '#003a77'
-const URGENT = '#003a77'
-const SOFT_BG = '#bfd7fa'
+const ACCENT = '#01a0a6'
+const WARNING = '#01a0a6'
+const URGENT = '#01a0a6'
+const SOFT_BG = '#e3f8f9'
 
 interface SubscriptionExpiryProps {
   ownerName?: string
@@ -176,9 +176,9 @@ const SubscriptionExpiryEmail = ({
               width="120"
               style={footerLogo}
             />
-            <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
+            <Text style={copyText}>© 2025 MEDIco. All rights reserved.</Text>
             <Link href="http://bleuaiofficial.in/" style={poweredBy}>
-              POWERED BY BLEU CAPITAL
+              POWERED BY BLEU
             </Link>
           </Section>
         </Container>
@@ -200,7 +200,7 @@ export const template = {
   displayName: 'Subscription Expiring / Expired Alert',
   previewData: {
     ownerName: 'Rahul Sharma',
-    storeName: 'SALEzy Mart',
+    storeName: 'Café Aurora',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
     endDate: '30 Apr 2026',

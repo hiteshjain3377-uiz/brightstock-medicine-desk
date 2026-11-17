@@ -4,7 +4,7 @@ import * as React from 'npm:react@18.3.1'
 import { Hr, Img, Link, Section, Text } from 'npm:@react-email/components@0.0.22'
 
 const FOOTER_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png'
+  'https://medico.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
 
 export const BrandFooter = () => (
   <Section style={footerSection}>
@@ -15,9 +15,9 @@ export const BrandFooter = () => (
       width="120"
       style={footerLogo}
     />
-    <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
+    <Text style={copyText}>© 2025 MEDIco. All rights reserved.</Text>
     <Link href="http://bleuaiofficial.in/" style={poweredBy}>
-      POWERED BY BLEU CAPITAL
+      POWERED BY BLEU
     </Link>
   </Section>
 )

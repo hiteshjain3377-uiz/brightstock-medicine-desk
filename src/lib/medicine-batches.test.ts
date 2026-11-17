@@ -1,11 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { allocateFefo, batchExpiryAlerts, batchPayload, type MedicineBatch } from "./medicine-batches";
+import { allocateFefo, batchesFromRow, batchExpiryAlerts, batchPayload, type MedicineBatch } from "./medicine-batches";
 import { packagingFromRow, packOptionsFromRow, resolveSellChoice, sellChoices } from "./medicine-packaging";
 
 const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const b = (id: string, exp: string | null, qty: number): MedicineBatch => ({ id, batch_number: id, expiry_date: exp, qty });
 
 describe("medicine batches", () => {
+  it("preserves 175.000 whole units from required fields and saved batch JSON", () => {
+    const row = { id: "m", batch_number: "B", expiry_date: day(20), stock: "175.000" };
+    expect(batchesFromRow(row)[0]?.qty).toBe(175);
+    const saved = batchesFromRow({ medicine_batches: [{ id: "b", batch_number: "B", expiry_date: day(20), qty: "175.000" }] });
+    expect(allocateFefo(saved, 3).batches[0]?.qty).toBe(172);
+    expect(batchExpiryAlerts([{ ...row, name: "Medicine", stock: 175 }], 30)[0]?.qty).toBe(175);
+  });
   it("sells the earliest-expiring batch first and skips expired batches", () => {
     const r = allocateFefo([b("late", day(300), 50), b("old", day(-2), 20), b("soon", day(30), 8)], 12);
     expect(r.allocations.map(a => [a.batch_id, a.qty])).toEqual([["soon", 8], ["late", 4]]);

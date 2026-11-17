@@ -68,13 +68,13 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
   const isReturn = reason === "Return";
   useEffect(() => {
     if (!isReturn) return;
-    const qn = parseInt(qty);
+    const qn = Number(qty);
     if (Number.isFinite(qn) && qn > 0) setRefundAmount(String(((unitCost ?? item?.price ?? 0) * qn).toFixed(2)));
   }, [isReturn, qty, unitCost, item]);
 
   const current = Math.max(item?.stock ?? 0, 0);
-  const q = parseInt(qty);
-  const qtyValid = Number.isFinite(q) && q > 0 && q <= current;
+  const q = Number(qty);
+  const qtyValid = Number.isInteger(q) && q > 0 && q <= current;
   const noteNeeded = reason === "Other" && !note.trim();
   const canSave = !!item && qtyValid && !!reason && !noteNeeded && !saving;
 

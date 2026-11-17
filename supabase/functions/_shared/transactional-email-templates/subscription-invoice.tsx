@@ -11,6 +11,7 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { BrandFooter } from '../email-templates/_footer.tsx'
 
 const SITE_NAME = 'MEDIco by Bisionn'
 
@@ -52,6 +53,7 @@ const SubscriptionInvoiceEmail = ({
         <Text style={footer}>
           For any queries, contact support@bisionn.in.
         </Text>
+        <BrandFooter />
       </Container>
     </Body>
   </Html>

@@ -2,7 +2,7 @@ import { normalizeDrugLicense } from "@/lib/drug-license";
 import { upiQrDataUrl } from "@/lib/qr";
 import { forwardRef } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
-import { displayTaxableValue, getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
+import { displayRoundOff, displayTaxableValue, getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface ReceiptItem {
   name: string;
@@ -209,6 +209,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
           const discountTotal = discountLines.reduce((s, l) => s + l.amount, 0);
           const preDiscountTotal = subtotal + packingCharge;
           const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - discountTotal), gstAmount, total);
+          const rounding = displayRoundOff(Math.max(0, preDiscountTotal - discountTotal), gstAmount, total);
           const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
           const gstSplit = gstPercent > 0 ? splitGst(gstAmount, gstPercent) : null;
           return (
@@ -265,6 +266,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                 </>
               )}
 
+              {rounding !== 0 && <div className="flex justify-between"><span>Round-off:</span><span>{rounding > 0 ? "+" : "-"}{currencySymbol}{Math.abs(rounding).toFixed(2)}</span></div>}
               <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
                 <span>GRAND TOTAL:</span>
                 <span>{currencySymbol}{total.toFixed(2)}</span>

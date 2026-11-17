@@ -1,3 +1,9 @@
+# Uploaded round-off update
+- [x] Add saved default-off final-total rounding, shared POS/customer billing, signed receipt adjustments and shared Help/assistant guidance without replacing pharmacy calculations. Local preferences use the existing device settings adapter.
+- [x] Apply service-only MEDIco Cloud preference storage and deploy password-verified saving; deployed service rejects invalid store IDs with 400.
+- [x] All 80 rounding/persistence/GST/order/membership/packing/report regressions pass; demo save/reopen, ₹29.50 → ₹30.00 payment/receipt and Bills readback after disabling rounding verified with no page errors; latest build OK.
+- [ ] Verify authorized real-store save and checkout, cross-device and public customer checkout: separate operational-store access is unavailable. Phone-specific new-setting navigation was not completed; no phone verification claimed. Imported historical GST-mode inference remains ambiguous when inclusive and exclusive amounts round to the same number; saved grand totals are unchanged.
+
 # Razorpay credentials update
 - [x] Securely replace both existing Razorpay credentials; all five payment functions use the shared environment values.
 - [x] Redeployed all five affected functions; Razorpay accepted the new credentials and created an unpaid INR order with the exact requested amount. All 7 verification/pending-routing regressions pass; build OK. No charge initiated.

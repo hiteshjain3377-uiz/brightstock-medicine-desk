@@ -1,3 +1,5 @@
+import { readStoreRoundOff } from "@/lib/store-round-off";
+import { roundOffTotal, roundOffAdjustment } from "@/lib/round-off";
 import { meetsMembershipMinimum, type MembershipMinimums } from "@/lib/membership-minimum";
 import { readMembershipMinimums } from "@/lib/membership-plan-service";
 import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
@@ -171,6 +173,16 @@ const DigitalCatalog = () => {
   const tableFromUrl = searchParams.get("table");
 
   const [store, setStore] = useState<Store | null>(null);
+  const [roundOffEnabled, setRoundOffEnabled] = useState(false);
+  const [roundOffReady, setRoundOffReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setRoundOffEnabled(false); setRoundOffReady(false);
+    if (store?.id) readStoreRoundOff(store.id).then(value => {
+      if (active) { setRoundOffEnabled(value); setRoundOffReady(true); }
+    }).catch(() => { if (active) toast.error("Billing settings unavailable. Reconnect and reload."); });
+    return () => { active = false; };
+  }, [store?.id]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
@@ -947,7 +959,8 @@ const DigitalCatalog = () => {
   };
 
   // Final total: round only the final value to the nearest rupee.
-  const getDiscountedTotal = () => r2(getNetTaxable() + getGstAmount());
+  const getActualTotal = () => r2(getNetTaxable() + getGstAmount());
+  const getDiscountedTotal = () => roundOffTotal(getActualTotal(), roundOffEnabled);
 
   const applyPromoCode = async () => {
     const code = promoCodeInput.trim().toUpperCase();
@@ -1021,6 +1034,7 @@ const DigitalCatalog = () => {
   };
 
   const submitOrder = async () => {
+    if (!roundOffReady) { toast.error("Billing settings are not ready. Please reconnect and reload."); return; }
     if (orderType === "dine_in" && !customerTableNumber) {
       toast.error("Please select your table");
       return;
@@ -2628,7 +2642,7 @@ const DigitalCatalog = () => {
                     : isDefault ? { color: '#FFFFFF' }
                     : {}
                   }
-                 >Grand Total</span>
+                 >Grand Total{roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 ? " (rounded)" : ""}</span>
                 <span className={`text-sm font-semibold ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : ''}`}
                   style={
                     isComic ? { fontFamily: "'Bangers', cursive", fontSize: '18px' }

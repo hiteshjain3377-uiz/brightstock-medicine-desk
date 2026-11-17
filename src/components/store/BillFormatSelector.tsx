@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, FileText, Receipt } from "lucide-react";
-import { displayTaxableValue, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
+import { displayRoundOff, displayTaxableValue, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { filterFormatsByKotBillMode } from "@/lib/kot-bill-mode";
 
 const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
@@ -333,6 +333,7 @@ function renderReceiptBody(
           const discountTotal = discountLines.reduce((s, l) => s + l.amount, 0);
           const preDiscountTotal = receipt.subtotal + receipt.packingCharge;
           const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - discountTotal), receipt.gstAmount, receipt.total);
+          const rounding = displayRoundOff(Math.max(0, preDiscountTotal - discountTotal), receipt.gstAmount, receipt.total);
           const gstHtml = receipt.gstAmount > 0 ? (() => { const g = splitGst(receipt.gstAmount, receipt.gstPercent); return `<tr><td style="padding:3px 12px;">CGST (${fmtPct(g.cgstPercent)}%)</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${g.cgstAmount.toFixed(2)}</td></tr><tr><td style="padding:3px 12px;">SGST (${fmtPct(g.sgstPercent)}%)</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${g.sgstAmount.toFixed(2)}</td></tr>`; })() : "";
           return `
         <div style="display:flex;justify-content:flex-end;">
@@ -342,6 +343,7 @@ function renderReceiptBody(
             ${discountLines.map(line => `<tr style="color:green;"><td style="padding:3px 12px;overflow-wrap:anywhere;">${line.label}</td><td style="text-align:right;padding:3px 0;white-space:nowrap;">-${currencySymbol}${line.amount.toFixed(2)}</td></tr>`).join("")}
             ${discountTotal > 0 || receipt.gstAmount > 0 ? `<tr style="font-weight:600;border-top:1px dashed #ccc;"><td style="padding:3px 12px;">Taxable Value</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${taxableValue.toFixed(2)}</td></tr>` : ""}
             ${gstHtml}
+            ${rounding !== 0 ? `<tr><td>Round-off</td><td style="text-align:right;">${rounding > 0 ? "+" : "-"}${currencySymbol}${Math.abs(rounding).toFixed(2)}</td></tr>` : ""}
             <tr style="border-top:2px solid #000;font-weight:bold;font-size:14px;">
               <td style="padding:6px 12px;">GRAND TOTAL</td>
               <td style="text-align:right;padding:6px 0;">${currencySymbol}${receipt.total.toFixed(2)}</td>
@@ -416,6 +418,7 @@ function renderReceiptBody(
             const discountTotal = discountLines.reduce((s, l) => s + l.amount, 0);
             const preDiscountTotal = receipt.subtotal + receipt.packingCharge;
             const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - discountTotal), receipt.gstAmount, receipt.total);
+            const rounding = displayRoundOff(Math.max(0, preDiscountTotal - discountTotal), receipt.gstAmount, receipt.total);
             const gstHtml = receipt.gstAmount > 0 ? (() => { const g = splitGst(receipt.gstAmount, receipt.gstPercent); return `<div style="display:flex;justify-content:space-between;"><span>CGST (${fmtPct(g.cgstPercent)}%):</span><span>${currencySymbol}${g.cgstAmount.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;"><span>SGST (${fmtPct(g.sgstPercent)}%):</span><span>${currencySymbol}${g.sgstAmount.toFixed(2)}</span></div>`; })() : "";
             return `
             <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>${currencySymbol}${receipt.subtotal.toFixed(2)}</span></div>
@@ -423,6 +426,7 @@ function renderReceiptBody(
             ${discountLines.map(line => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;"><span style="overflow-wrap:anywhere;">${line.label}:</span><span style="white-space:nowrap;">-${currencySymbol}${line.amount.toFixed(2)}</span></div>`).join("")}
             ${discountTotal > 0 || receipt.gstAmount > 0 ? `<div style="display:flex;justify-content:space-between;font-weight:bold;"><span>Taxable Value:</span><span>${currencySymbol}${taxableValue.toFixed(2)}</span></div>` : ""}
             ${gstHtml}
+            ${rounding !== 0 ? `<div style="display:flex;justify-content:space-between;"><span>Round-off:</span><span>${rounding > 0 ? "+" : "-"}${currencySymbol}${Math.abs(rounding).toFixed(2)}</span></div>` : ""}
             <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:11px;border-top:1px solid #000;padding-top:2px;margin-top:2px;">
               <span>GRAND TOTAL:</span><span>${currencySymbol}${receipt.total.toFixed(2)}</span>
             </div>`;

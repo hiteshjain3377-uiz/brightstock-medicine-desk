@@ -1,3 +1,5 @@
+import { readStoreRoundOff } from "@/lib/store-round-off";
+import { roundOffTotal, roundOffAdjustment } from "@/lib/round-off";
 import { openWhatsAppShare } from "@/lib/whatsapp-share";
 import { meetsMembershipMinimum, type MembershipMinimums } from "@/lib/membership-minimum";
 import { readMembershipMinimums } from "@/lib/membership-plan-service";
@@ -272,6 +274,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (cart.length === 0) return;
     return blockAppRefresh();
   }, [cart.length]);
+  const [roundOffEnabled, setRoundOffEnabled] = useState(false);
+  const [roundOffReady, setRoundOffReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setRoundOffEnabled(false); setRoundOffReady(false);
+    readStoreRoundOff(storeId).then(value => {
+      if (active) { setRoundOffEnabled(value); setRoundOffReady(true); }
+    }).catch(() => { if (active) toast({ title: "Billing settings unavailable", description: "Connect and reopen POS before billing.", variant: "destructive" }); });
+    return () => { active = false; };
+  }, [storeId]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
   const [defaultPricesIncludeGst, setDefaultPricesIncludeGst] = useState(false);
   const [billGstOverride, setBillGstOverride] = useState<boolean | null>(null);
@@ -1339,8 +1351,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // Net taxable value (excluding GST).
   const getNetTaxable = () => billGstPricing(getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).netTaxable;
 
-  // Final total: keep two decimal precision, no rupee rounding.
-  const getTotal = () => billGstPricing(getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).total;
+  // Round only the final payable amount, after the unchanged pharmacy GST calculation.
+  const getActualTotal = () => billGstPricing(getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).total;
+  const getTotal = () => roundOffTotal(getActualTotal(), roundOffEnabled);
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();
@@ -1431,6 +1444,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handleCheckout = async () => {
+    if (!roundOffReady) { toast({ title: "Billing settings are not ready", description: "Connect and reopen POS before billing.", variant: "destructive" }); return; }
     const unavailable = cart.find(line => line.catalogItem && remainingMedicineStock(line.catalogItem, line.variant, stockRows(cart.filter(other => other.id !== line.id))) < cartLineUnits(line));
     if (unavailable) { toast({ title: "Medicine unavailable", description: "Expired batches cannot be sold. Check the remaining unexpired stock before billing.", variant: "destructive" }); return; }
     if (customerGstError) {
@@ -1815,8 +1829,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Authoritative total = recomputed from the already-rounded snapshot parts.
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
-    const recomputedTotal = round2(
-      Math.max(0, snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward) + (pricesIncludeGst ? 0 : snapGst)
+    const recomputedTotal = roundOffTotal(
+      Math.max(0, snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward) + (pricesIncludeGst ? 0 : snapGst), roundOffEnabled
     );
     const liveTotal = getTotal();
     if (!moneyEquals(recomputedTotal, liveTotal)) {
@@ -2529,8 +2543,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </>
               );
             })() : null}
+            {roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 && <div className="flex justify-between text-muted-foreground"><span>Round-off</span><span>{roundOffAdjustment(getActualTotal(), roundOffEnabled) > 0 ? "+" : "-"}{cs}{Math.abs(roundOffAdjustment(getActualTotal(), roundOffEnabled)).toFixed(2)}</span></div>}
             <div className="flex justify-between font-bold text-lg pt-2 border-t">
-              <span>Grand Total</span>
+              <span>Grand Total{roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 ? " (rounded)" : ""}</span>
               <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
             </div>
           </div>
@@ -3387,8 +3402,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </>
                 );
               })() : null}
+              {roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 && <div className="flex justify-between text-sm text-muted-foreground"><span>Round-off</span><span>{roundOffAdjustment(getActualTotal(), roundOffEnabled) > 0 ? "+" : "-"}{cs}{Math.abs(roundOffAdjustment(getActualTotal(), roundOffEnabled)).toFixed(2)}</span></div>}
               <div className="flex justify-between font-bold pt-2 border-t">
-                <span>Grand Total</span>
+                <span>Grand Total{roundOffAdjustment(getActualTotal(), roundOffEnabled) !== 0 ? " (rounded)" : ""}</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
               {(() => {

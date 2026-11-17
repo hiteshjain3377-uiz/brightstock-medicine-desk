@@ -229,11 +229,22 @@ export function splitGst(totalGstAmount: unknown, totalGstPercent: unknown) {
 
 /** Resolve displayed taxable value from the saved bill, never today's GST settings. */
 export function displayTaxableValue(afterDiscount: unknown, gstAmount: unknown, total: unknown, itemTax: unknown = 0): number {
-  const base = round2(safeNum(afterDiscount));
+  const base = Math.max(0, round2(safeNum(afterDiscount)));
   const gst = round2(safeNum(gstAmount));
-  const extra = round2(safeNum(itemTax));
   const t = round2(safeNum(total));
+  const extra = round2(safeNum(itemTax));
   if (gst <= 0 || t <= 0) return base;
   const inclusive = Math.abs(t - (base + extra)) <= 0.02 && Math.abs(t - (base + gst + extra)) > 0.02;
-  return inclusive ? Math.max(0, round2(base - gst)) : base;
+  // Rounded totals still contain the original GST; never carve rounding out of tax.
+  const roundedInclusive = Number.isInteger(t) && Math.round(base + extra) === t && Math.round(base + gst + extra) !== t;
+  return inclusive || roundedInclusive ? Math.max(0, round2(base - gst)) : base;
+}
+
+/** Saved totals are authoritative; do not consult the current store switch. */
+export function displayRoundOff(afterDiscount: unknown, gst: unknown, total: unknown, itemTax: unknown = 0): number {
+  const t = round2(safeNum(total));
+  const taxable = displayTaxableValue(afterDiscount, gst, t, itemTax);
+  const actual = round2(taxable + safeNum(gst) + safeNum(itemTax));
+  const adjustment = round2(t - actual);
+  return Number.isInteger(t) && Math.round(actual) === t && Math.abs(adjustment) <= 0.5 ? adjustment : 0;
 }

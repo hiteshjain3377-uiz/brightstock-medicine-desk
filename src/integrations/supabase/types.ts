@@ -1189,6 +1189,24 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_store_round_off_settings: {
+        Row: {
+          enabled: boolean
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       membership_plans: {
         Row: {
           birthday_discount_percentage: number
@@ -3130,6 +3148,10 @@ export type Database = {
           min_order_value: number
           tier: string
         }[]
+      }
+      medico_get_store_round_off: {
+        Args: { _store_id: string }
+        Returns: boolean
       }
       move_to_dlq: {
         Args: {

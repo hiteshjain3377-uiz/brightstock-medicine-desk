@@ -12,6 +12,15 @@ export interface SettingsModuleKnowledge {
 /** Shared factual guidance for the assistant and Help & Info. */
 export const settingsModuleKnowledge: SettingsModuleKnowledge[] = [
   {
+    id: "round-off", title: "Grand Total Round-off",
+    keywords: ["round off", "round-off", "rounding", "rounded total", "whole number", "decimal total"],
+    purpose: "Optionally round the final payable bill amount to the nearest whole currency unit.",
+    setup: ["Open Settings → Modules → Grand Total Round-off and change the switch. It saves immediately and starts off."],
+    usage: ["On: ₹556.50 becomes ₹557.00; ₹556.49 becomes ₹556.00. Off: decimals are retained.", "Reopen billing after changing the setting. Taxes and discounts are calculated before rounding."],
+    benefits: ["Use whole-number payments without changing medicine prices or GST."],
+    notes: ["Existing bills retain their saved totals. Receipts show any saved round-off adjustment.", "Connected stores require connectivity to save; Local and demo preferences stay isolated.", "Billing waits for a successful preference read or this store's offline cache."],
+  },
+  {
     id: "customer-reminders", title: "Customer Reminder Messages",
     keywords: ["remind", "reminder", "remind again", "reminder message", "reminder template", "customer reminder", "whatsapp reminder", "send reminder"],
     purpose: "Send individual WhatsApp reminders from Customers using existing read-only messages.",

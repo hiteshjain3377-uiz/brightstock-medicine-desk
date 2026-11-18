@@ -1,3 +1,7 @@
+# Batch restocking and traceability — approval first
+- [x] Review the seven reference images and current batch, stock-out, packing, billing and offline safeguards.
+- [ ] Present the compatible implementation plan for approval; do not change application features or operational data before approval.
+
 # Medicine Excel tools
 - [x] Align export, blank template and bulk upload with current medicine fields, packing conversions, optional MFG/minimums and required batch/expiry; retain existing guarded store-scoped saving and report failed rows without hiding discarded fields.
 - [x] All 47 spreadsheet/packing/minimum/date tests pass. Browser downloads a blank pharmacy template with option guidance, uploads two independent medicines, exports packing/content/batch details and shows 7 strips against the saved 8-strip low-stock minimum; no page errors, latest build OK.

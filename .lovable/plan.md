@@ -7,7 +7,7 @@ Build all seven images, especially 5–7: multiple batches per medicine, **Add S
 
 ## 1. Recommended approach for your current system
 
-Existing batches, FEFO, stock-out and thresholds will be extended, not replaced.
+Extend existing batches, FEFO, stock-out and thresholds.
 
 Use the screenshots’ three logical parts without replacing existing tables:
 
@@ -33,7 +33,7 @@ Prefill the medicine and packing:
 | Purchase Rate | Optional; clearly labelled with its pricing unit |
 | Supplier | Optional name; no separate supplier-management module |
 
-Display converted base quantity and price basis before saving.
+Preview base quantity and price basis.
 
 ### Batch matching and conflicts
 
@@ -106,6 +106,6 @@ Operational medicine tables reside on your separate connected host, not the mana
 
 Test same-batch merging and price/date conflicts; 2 strips of 10 = 20 tablets; independent multiple-medicine entry; concurrent counters; duplicate retries; FEFO and batch-priced split lines; sealed-pack limits; GST/discount/membership/round-off totals; partial stock-out and immutable zero-quantity history; original-batch returns and corrections; 15/30/60/90-day alerts; low-stock units and availability; reviewed duplicate consolidation; desktop/phone flows; Local/demo isolation; offline reconciliation; authorization and transaction rollback.
 
-Verify Add Medicine → Add Stock → checkout → receipt → Bills → stock/history readback with real input. Keep unsupported live-host checks explicitly outstanding.
+Verify medicine creation, restocking, checkout, receipts and history readback; disclose unverified live-host checks.
 
 **Approval requested:** implement this plan; confirm actual duplicate consolidation separately.

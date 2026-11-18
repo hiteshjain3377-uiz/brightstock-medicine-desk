@@ -1,0 +1,10 @@
+import { expect, it } from "vitest";
+import { priceMedicineCart } from "./medicine-cart-batches";
+const item = { id: "m", price: 50, base_unit: "Tablet", pack_unit: "Strip", units_per_pack: 10, allow_loose_sale: true, medicine_batches: [{ id: "a", batch_number: "A", expiry_date: "2099-01-01", qty: 10, mrp: 50, price_units: 10 }, { id: "b", batch_number: "B", expiry_date: "2099-02-01", qty: 20, mrp: 60, price_units: 10 }] };
+const line = { id: "line", catalogItem: item, quantity: 12, sellMode: "loose", modifiers: [], totalPrice: 60 };
+it("splits 12 loose tablets into 10 at 5 and 2 at 6", () => expect(priceMedicineCart([line]).map(l => [l.quantity, l.totalPrice, l.batchSnapshot?.id])).toEqual([[10, 50, "a"], [2, 12, "b"]]));
+it("keeps an explicit bargain price across batch splits", () => expect(priceMedicineCart([{ ...line, bargainUnitPrice: 4 }]).map(l => l.totalPrice)).toEqual([40, 8]));
+it("does not allocate the same batch units to another cart line", () => expect(priceMedicineCart([line, { ...line, id: "other", quantity: 2 }]).map(l => l.batchSnapshot?.id)).toEqual(["a", "b", "b"]));
+it("splits two sealed strips across compatible batches", () => expect(priceMedicineCart([{ ...line, quantity: 2, sellMode: "pack" }]).map(l => [l.quantity, l.totalPrice])).toEqual([[1, 50], [1, 60]]));
+it("flags a sealed strip shortfall instead of combining five-tablet remnants", () => expect(priceMedicineCart([{ ...line, quantity: 1, sellMode: "pack", catalogItem: { ...item, medicine_batches: item.medicine_batches.map(b => ({ ...b, qty: 5 })) } }])[0]?.batchShortfall).toBe(true));
+it("reallocation is stable for already split lines", () => { const once = priceMedicineCart([line]); expect(priceMedicineCart(once)).toEqual(once); });

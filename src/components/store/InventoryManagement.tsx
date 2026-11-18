@@ -1,6 +1,6 @@
 import { getUnsyncedRows, updateRow } from "@/lib/offline/writes";
 import { cq, ck } from "@/lib/offline/cached-query";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Package, Search, Filter, Plus, Edit2, Trash2, AlertTriangle,
+  ChevronDown, ChevronRight, Package, Search, Filter, Plus, Edit2, Trash2, AlertTriangle,
   TrendingUp, PackageX, PackageCheck, RefreshCw, Save, X,
   Download, Upload, Bell, Settings, Leaf, Star, Sparkles, PackageMinus, CalendarClock, Info
 } from "lucide-react";
@@ -28,6 +28,9 @@ import { cn } from "@/lib/utils";
 import { StockOutDialog, type StockOutTarget } from "./StockOutDialog";
 import { StockOutHistory } from "./StockOutHistory";
 import { BatchStockOutDialog } from "./BatchStockOutDialog";
+import { AddMedicineStockDialog } from "./AddMedicineStockDialog";
+import { MedicineBatchRows } from "./MedicineBatchRows";
+import { MedicineStockMovements } from "./MedicineStockMovements";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
 import { SlowMovingStock } from "./SlowMovingStock";
@@ -174,6 +177,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [batchTargets, setBatchTargets] = useState<BatchAlert[]>([]);
   const [selectedBatches, setSelectedBatches] = useState<string[]>([]);
   const [expiryWindow, setExpiryWindow] = useState(90);
+  const [restockItem, setRestockItem] = useState<InventoryItem | null>(null);
+  const [expandedBatches, setExpandedBatches] = useState<string[]>([]);
   const [stockOutTarget, setStockOutTarget] = useState<StockOutTarget | null>(null);
   const [invTab, setInvTab] = useState("inventory");
   const [historyKey, setHistoryKey] = useState(0);
@@ -465,7 +470,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       minimum_stock_unit: f.minimum_stock_unit,
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
       ...(f.batches.length > 1 ? batchPayload(f.batches) : f.batch_number.trim() && f.expiry_date ? {
-        medicine_batches: [{ id: f.batches[0]?.id || crypto.randomUUID(), batch_number: f.batch_number.trim(), expiry_date: f.expiry_date, qty: stockNum }],
+        medicine_batches: [{ ...f.batches[0], id: f.batches[0]?.id || crypto.randomUUID(), batch_number: f.batch_number.trim().toUpperCase(), expiry_date: f.expiry_date, manufacture_date: f.manufacture_date || null, qty: stockNum, mrp: Number(f.price), price_units: Number(f.units_per_pack) || 1, status: "active" }],
       } : f.had_batches ? batchPayload(f.batches) : {}),
       ...(packed && (f.pack_options.length || f.had_pack_options)
         ? packOptionsPayload(f.pack_options.map(o => ({ units: Number(o.units), price: Number(o.price), label: o.label }))) : {}),
@@ -473,6 +478,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const saveCatalogRow = async (payload: Record<string, unknown>, editId?: string) => {
+    if (editId) {
+      // Stock changes are commands, never an absolute replacement from a stale detail form.
+      for (const key of ["stock", "medicine_batches", "batch_number", "expiry_date", "manufacture_date", "is_available"]) delete payload[key];
+    }
     const run = () => editId
       ? supabase.from("medico_catalog_items").update(payload as never).eq("id", editId).select("id").maybeSingle()
       : supabase.from("medico_catalog_items").insert(payload as never).select("id").maybeSingle();
@@ -544,8 +553,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const f = e.form;
       const minimumError = minimumStockError(f.minimum_stock);
       if (minimumError) { toast({ title: `${e.label}: ${minimumError}`, variant: "destructive" }); return; }
-      if (editItem && f.batches.length > 1 && (Number(f.stock) !== batchTotal(f.batches) || f.batch_number !== editItem.batch_number || f.expiry_date !== editItem.expiry_date)) {
-        toast({ title: "This medicine has historical batches", description: "Use batch stock-out to reduce stock; add new stock as a separate medicine batch to preserve its history.", variant: "destructive" }); return;
+      if (editItem && f.batches.length > 0 && (Number(f.stock) !== batchTotal(f.batches) || f.batch_number !== editItem.batch_number || f.expiry_date !== editItem.expiry_date)) {
+        toast({ title: "This medicine has historical batches", description: "Use Add Stock to receive a batch or Stock Out to reduce it. Medicine edits cannot replace saved stock or batch history.", variant: "destructive" }); return;
       }
       if (e.rows.length) {
         const err = !f.name.trim() || !f.category_id ? "Please fill Name and Category" : validateVariantRows(e.rows);
@@ -979,6 +988,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
+          <TabsTrigger value="stock-movements">Stock Movements</TabsTrigger>
           <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
@@ -1095,10 +1105,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </TableHeader>
                 <TableBody>
                   {filtered.map(item => (
-                    <TableRow key={item.id}>
+                    <Fragment key={item.id}><TableRow>
                       <TableCell>
                         <div>
-                          <p className="font-medium">{item.name}</p>
+                          <div className="flex items-center gap-1"><Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" aria-label={`Batches for ${item.name}`} aria-expanded={expandedBatches.includes(item.id)} onClick={() => setExpandedBatches(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}>{expandedBatches.includes(item.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button><p className="font-medium">{item.name}</p></div>
                           {variantsByItem[item.id]?.length ? (
                             <>
                               <VariantChips variants={variantsByItem[item.id]} threshold={lowStockThreshold} />
@@ -1120,37 +1130,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <TableCell className="text-sm whitespace-nowrap">{(item as any).rack_location || "—"}</TableCell>
                       <TableCell className="font-medium">{cs}{item.price}</TableCell>
                       <TableCell>
-                        {editingStock?.id === item.id ? (
-                          <div className="flex items-center gap-1">
-                            <Input
-                              type="number"
-                              className="w-20 h-8 text-sm"
-                              value={editingStock.value}
-                              onChange={e => setEditingStock({ id: item.id, value: e.target.value })}
-                              onKeyDown={e => e.key === "Enter" && handleStockUpdate(item.id, editingStock.value)}
-                              autoFocus
-                            />
-                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleStockUpdate(item.id, editingStock.value)}>
-                              <Save className="w-3 h-3" />
-                            </Button>
-                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingStock(null)}>
-                              <X className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setEditingStock({ id: item.id, value: item.stock?.toString() || "" })}
-                            className={cn(
-                              "px-2 py-1 rounded text-sm font-medium cursor-pointer hover:opacity-80 transition",
-                              item.stock === null ? "bg-muted text-muted-foreground" :
-                              item.stock <= 0 ? "bg-primary/10 text-primary" :
-                              stockStatus(item).state === "low" ? "bg-yellow-500/10 text-yellow-700" :
-                              "bg-green-500/10 text-green-700"
-                            )}
-                          >
-                            <span title={item.stock === null ? undefined : `${item.stock} total units`}>{item.stock === null ? "∞ Unlimited" : hasPackaging(item.packaging) ? formatStock(item.stock, packagingFromRow(item.packaging)) : item.stock}</span>
-                          </button>
-                        )}
+                        <Badge variant={stockStatus(item).state === "out" ? "outline" : "secondary"} title={`${item.stock} physical base units`}>
+                          {stockStatus(item).stock == null ? "∞ Unlimited" : formatStock(stockStatus(item).stock, packagingFromRow(item.packaging))}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-center">
                         <Switch
@@ -1162,6 +1144,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <Button size="icon" variant="ghost" className="h-8 w-8" title="Add Stock" aria-label={`Add Stock for ${item.name}`} onClick={() => setRestockItem(item)}><Plus className="h-4 w-4" /></Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" title="Stock out" disabled={(item.stock ?? 0) <= 0} onClick={() => openStockOut(item)}>
                             <PackageMinus className="w-4 h-4" />
                           </Button>
@@ -1173,7 +1156,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                           </Button>
                         </div>
                       </TableCell>
-                    </TableRow>
+                    </TableRow>{expandedBatches.includes(item.id) && <TableRow><TableCell colSpan={8} className="bg-muted/30"><MedicineBatchRows item={item} currency={cs} onAdd={() => setRestockItem(item)} /></TableCell></TableRow>}</Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -1194,7 +1177,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Table><TableHeader><TableRow><TableHead>Medicine Name</TableHead><TableHead>Sellable stock</TableHead><TableHead>Minimum stock</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
               <TableBody>{items.filter(i => stockStatus(i).state !== "in" && i.name.toLowerCase().includes(searchQuery.toLowerCase())).map(item => {
                 const status = stockStatus(item);
-                return <TableRow key={item.id}><TableCell className="font-medium">{item.name}</TableCell><TableCell>{status.stockLabel}</TableCell><TableCell>{status.minimumLabel}{status.inherited && <span className="block text-xs text-muted-foreground">Default threshold</span>}</TableCell><TableCell><Badge variant={status.state === "out" ? "destructive" : "secondary"}>{status.state === "out" ? "Out of stock" : "Low stock"}</Badge></TableCell><TableCell><Button variant="outline" size="sm" onClick={() => void openEdit(item)}><Edit2 className="h-4 w-4 mr-1" /> Edit Medicine</Button></TableCell></TableRow>;
+                return <TableRow key={item.id}><TableCell className="font-medium">{item.name}</TableCell><TableCell>{status.stockLabel}</TableCell><TableCell>{status.minimumLabel}{status.inherited && <span className="block text-xs text-muted-foreground">Default threshold</span>}</TableCell><TableCell><Badge variant={status.state === "out" ? "destructive" : "secondary"}>{status.state === "out" ? "Out of stock" : "Low stock"}</Badge></TableCell><TableCell><Button variant="outline" size="sm" className="mr-2" onClick={() => setRestockItem(item)}><Plus className="h-4 w-4 mr-1" />Add Stock</Button><Button variant="outline" size="sm" onClick={() => void openEdit(item)}><Edit2 className="h-4 w-4 mr-1" /> Edit Medicine</Button></TableCell></TableRow>;
               })}</TableBody>
             </Table>
             {!items.some(i => stockStatus(i).state !== "in" && i.name.toLowerCase().includes(searchQuery.toLowerCase())) && <p className="py-8 text-center text-muted-foreground">No low-stock or out-of-stock medicines</p>}
@@ -1252,11 +1235,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <CustomerReturnsTab storeId={storeId} onChanged={fetchData} />
         </TabsContent>
 
+        <TabsContent value="stock-movements" className="mt-0"><MedicineStockMovements storeId={storeId} refreshKey={historyKey} /></TabsContent>
+
         <TabsContent value="stock-out-history" className="mt-0">
           <StockOutHistory storeId={storeId} refreshKey={historyKey} />
         </TabsContent>
       </Tabs>
 
+      {restockItem && <AddMedicineStockDialog key={restockItem.id} storeId={storeId} item={restockItem} onClose={() => setRestockItem(null)} onDone={() => { setHistoryKey(k => k + 1); void fetchData(); }} />}
       <BatchStockOutDialog storeId={storeId} batches={batchTargets} onClose={() => setBatchTargets([])} onDone={() => { setSelectedBatches([]); setHistoryKey(k => k + 1); void fetchData(); }} />
       <StockOutDialog
         storeId={storeId}

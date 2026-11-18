@@ -1,0 +1,17 @@
+import { useEffect, useState } from "react";
+import { readStockMovements, type StockMovement } from "@/lib/medicine-stock-service";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableHead, TableHeader, TableRow, TableBody, TableCell } from "@/components/ui/table";
+import { RefreshCw } from "lucide-react";
+export function MedicineStockMovements({ storeId, refreshKey }: { storeId: string; refreshKey: number }) {
+  const [rows, setRows] = useState<StockMovement[]>([]); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState(""); const [type, setType] = useState("all"); const [from, setFrom] = useState(""); const [to, setTo] = useState("");
+  async function load() { setBusy(true); setError(""); setRows([]); try { setRows(await readStockMovements(storeId)); } catch (e) { setError(e instanceof Error ? e.message : "History could not be loaded."); } finally { setBusy(false); } }
+  useEffect(() => { void load(); }, [storeId, refreshKey]);
+  const visible = rows.filter(r => (type === "all" || r.movement_type === type) && `${r.item_name} ${r.batch_number}`.toLowerCase().includes(search.toLowerCase()) && (!from || r.created_at.slice(0, 10) >= from) && (!to || r.created_at.slice(0, 10) <= to));
+  return <section className="space-y-4"><h3 className="text-lg font-semibold">Stock Movements</h3><div className="flex flex-wrap gap-2"><Input className="sm:max-w-xs" aria-label="Search stock movements" placeholder="Search medicine or batch…" value={search} onChange={e => setSearch(e.target.value)} /><Input className="w-40" aria-label="Movements from date" type="date" value={from} onChange={e => setFrom(e.target.value)} /><Input className="w-40" aria-label="Movements to date" type="date" value={to} onChange={e => setTo(e.target.value)} /><Select value={type} onValueChange={setType}><SelectTrigger className="w-40" aria-label="Movement type"><SelectValue /></SelectTrigger><SelectContent>{["all", "opening", "purchase", "sale", "return", "stock-out", "adjustment"].map(v => <SelectItem value={v} key={v}>{v === "all" ? "All movements" : v}</SelectItem>)}</SelectContent></Select><Button size="icon" variant="outline" aria-label="Refresh movements" disabled={busy} onClick={() => void load()}><RefreshCw className="h-4 w-4" /></Button></div>
+    {error ? <p role="alert" className="text-destructive">{error}</p> : busy ? <p className="text-muted-foreground">Loading history…</p> : <div className="overflow-x-auto"><Table><TableHeader><TableRow>{["Date", "Medicine", "Batch", "Type", "Quantity", "Before → After", "Supplier / Reason", "By"].map(v => <TableHead key={v}>{v}</TableHead>)}</TableRow></TableHeader><TableBody>{visible.map(r => <TableRow key={r.id}><TableCell className="whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</TableCell><TableCell>{r.item_name}</TableCell><TableCell>{r.batch_number}</TableCell><TableCell>{r.movement_type}</TableCell><TableCell>{r.quantity}</TableCell><TableCell>{r.stock_before} → {r.stock_after}</TableCell><TableCell>{r.supplier || r.reason || "—"}</TableCell><TableCell>{r.performed_by}</TableCell></TableRow>)}</TableBody></Table>{visible.length === 0 && <p className="text-muted-foreground text-center py-8">No recorded movements in this range</p>}</div>}
+  </section>;
+}

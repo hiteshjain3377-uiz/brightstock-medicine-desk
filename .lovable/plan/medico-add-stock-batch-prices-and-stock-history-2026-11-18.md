@@ -1,6 +1,7 @@
 # MEDIco: Add Stock, Batch Prices and Stock History
 
 ## Goal
+
 Build all seven images, especially 5–7: multiple batches per medicine, **Add Stock**, batch stock-out and batch-priced billing. Preserve existing data, calculations and safeguards.
 
 **No implementation before approval; actual duplicate consolidation needs separate confirmation.**
@@ -23,15 +24,17 @@ Add a **+ action with an “Add Stock” tooltip** beside Stock Out, Edit and De
 
 Prefill the medicine and packing:
 
-| Field | Behaviour |
-|---|---|
-| Batch Number | Required; trim outside spaces and uppercase for matching |
-| Expiry Date | Required |
-| MFG Date | Optional; cannot be later than expiry |
+
+| Field             | Behaviour                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------- |
+| Batch Number      | Required; trim outside spaces and uppercase for matching                                        |
+| Expiry Date       | Required                                                                                        |
+| MFG Date          | Optional; cannot be later than expiry                                                           |
 | Quantity and unit | Required positive whole quantity; supported pack/box/base-unit choices use existing conversions |
-| MRP | Required; clearly labelled per selected pack/base unit |
-| Purchase Rate | Optional; clearly labelled with its pricing unit |
-| Supplier | Optional name; no separate supplier-management module |
+| MRP               | Required; clearly labelled per selected pack/base unit                                          |
+| Purchase Rate     | Optional; clearly labelled with its pricing unit                                                |
+| Supplier          | Optional name; no separate supplier-management module                                           |
+
 
 Preview base quantity and price basis.
 
@@ -91,18 +94,7 @@ Deduct only selected batches, retain zero-quantity records, and append actor/tim
 
 **Offline Cloud billing:** preserve queues and completed totals; save exact batch allocations/movement IDs. Conflicting expired, depleted or repriced batches require reconciliation, never silent repricing, discarded bills or double deduction. Live restocking/consolidation requires connectivity; resolve pending queues before activation.
 
-## 7. Delivery and Rollout
-
-1. Build shared batch normalization, prices, allocation and movement helpers on existing packing conversions.
-2. Supply an additive MEDIco-only operational-host SQL update with immutable movements, batch/order snapshots, scoped transactions, grants/RLS and retry protection. Server-verified authorization remains mandatory.
-3. Preserve legacy IDs and quantities. Mark prices copied from current medicine defaults as legacy fallback, not verified historical MRP. Keep old catalog fields for compatibility.
-4. Update every stock writer and guard activation on host capability; never silently discard unsupported metadata or use unaudited writes. Prevent double deduction by the old trigger.
-5. Build Inventory restocking/batch/history views, shared Admin/counter POS and receipts, then reviewed duplicate consolidation.
-6. Deliver incremental SQL, updated full-install SQL, backup/preflight checks and rollout instructions. Menufy, CRM and SALEzy remain untouched.
-
-Operational medicine tables reside on your separate connected host, not the managed email database. Install the SQL there before real-store activation. Live verification requires authorized host access; demo results are not proof of live billing.
-
-## 8. Acceptance Checks
+## 7. Acceptance Checks
 
 Test same-batch merging and price/date conflicts; 2 strips of 10 = 20 tablets; independent multiple-medicine entry; concurrent counters; duplicate retries; FEFO and batch-priced split lines; sealed-pack limits; GST/discount/membership/round-off totals; partial stock-out and immutable zero-quantity history; original-batch returns and corrections; 15/30/60/90-day alerts; low-stock units and availability; reviewed duplicate consolidation; desktop/phone flows; Local/demo isolation; offline reconciliation; authorization and transaction rollback.
 

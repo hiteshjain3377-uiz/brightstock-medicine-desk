@@ -1,4 +1,4 @@
-import { batchesFromRow } from "./medicine-batches";
+import { batchesFromRow, isActiveBatch } from "./medicine-batches";
 import { daysUntilExpiry } from "./inventory-expiry";
 import { packagingFromRow, toBaseUnits, unitLabel, type StockEntryMode } from "./medicine-packaging";
 
@@ -18,7 +18,7 @@ export function sellableMedicineStock(row: Record<string, any>): number | null {
   return Math.min(Math.max(0, Number(row.stock) || 0), batches.reduce((sum, batch) => {
     const source = raw.find((b: any) => String(b.id) === batch.id);
     const expired = (daysUntilExpiry(batch.expiry_date) ?? 0) < 0;
-    return expired || source?.quarantined === true || source?.is_quarantined === true ? sum : sum + batch.qty;
+    return expired || !isActiveBatch(batch) || source?.quarantined === true || source?.is_quarantined === true ? sum : sum + batch.qty;
   }, 0));
 }
 export function medicineStockStatus(row: Record<string, any>, fallback: StockDefault) {

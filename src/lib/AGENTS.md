@@ -8,3 +8,6 @@
 
 # Medicine spreadsheets
 - Keep medicine Excel export, templates and imports in medicine-excel using whole-base-unit packing and required batch/expiry validation; reuse guarded store-scoped catalog saves so imports cannot silently lose pharmacy fields.
+
+# Batch restocking
+- Receive stock through medicine-stock-service with stable request IDs, server-scoped atomic receipts or device-local transactions; preserving batch metadata and separate conflict lots prevents stale edits and MRP changes from corrupting stock history.

@@ -1,3 +1,6 @@
+import { commitBatchBill } from "@/lib/medicine-batch-checkout";
+import { priceMedicineCart } from "@/lib/medicine-cart-batches";
+import { type MedicineBatch } from "@/lib/medicine-batches";
 import { readStoreRoundOff } from "@/lib/store-round-off";
 import { roundOffTotal, roundOffAdjustment } from "@/lib/round-off";
 import { openWhatsAppShare } from "@/lib/whatsapp-share";
@@ -131,6 +134,9 @@ interface CartItem {
   bargainUnitPrice?: number;
   /** Strip/pack vs loose units for medicines with packing details (base item only). */
   sellMode?: SellMode;
+  batchSnapshot?: MedicineBatch;
+  batchRegularPrice?: number;
+  batchShortfall?: boolean;
 }
 
 /** Packing for a cart line; variants and unpacked medicines sell 1 unit per quantity. */
@@ -151,6 +157,7 @@ const stockRows = (cart: CartItem[]) => cart.filter(row => row.catalogItem).map(
 /** Regular (list) unit price of a cart line, including modifiers. */
 const regularUnitPrice = (item: CartItem) => {
   if (item.isMembership) return item.totalPrice / Math.max(1, item.quantity);
+  if (item.batchRegularPrice != null) return item.batchRegularPrice;
   const pk = linePacking(item);
   const base = item.variant ? item.variant.price : pk ? lineChoice(item)!.price : (item.catalogItem?.price || 0);
   const mods = (item.modifiers || []).reduce((s, m) => s + (Number(m.price) || 0), 0);
@@ -269,7 +276,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     medicineSearchRef.current?.focus({ preventScroll: true });
   });
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCartState] = useState<CartItem[]>([]);
+  const setCart = (update: CartItem[] | ((previous: CartItem[]) => CartItem[])) => {
+    setCartState(previous => priceMedicineCart(typeof update === "function" ? update(previous) : update) as CartItem[]);
+  };
   useLayoutEffect(() => {
     if (cart.length === 0) return;
     return blockAppRefresh();
@@ -1444,6 +1454,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handleCheckout = async () => {
+    if (cart.some(line => line.batchShortfall)) { toast({ title: "Insufficient compatible batch stock", description: "Choose loose units or reduce the quantity; sealed packs cannot combine different batches.", variant: "destructive" }); return; }
     if (!roundOffReady) { toast({ title: "Billing settings are not ready", description: "Connect and reopen POS before billing.", variant: "destructive" }); return; }
     const unavailable = cart.find(line => line.catalogItem && remainingMedicineStock(line.catalogItem, line.variant, stockRows(cart.filter(other => other.id !== line.id))) < cartLineUnits(line));
     if (unavailable) { toast({ title: "Medicine unavailable", description: "Expired batches cannot be sold. Check the remaining unexpired stock before billing.", variant: "destructive" }); return; }
@@ -1564,7 +1575,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
-    const orderResult = await insertRow(storeId, "orders", {
+    const usesBatchPricing = cart.some(line => line.batchSnapshot);
+    const orderPayload = {
         id: newId(),
         created_at: new Date().toISOString(),
         store_id: storeId,
@@ -1603,7 +1615,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         previous_dues_cleared: previousDuesCleared,
         amount_paid: amountPaid,
         wallet_paid_amount: walletPaidAmount,
-      } as any, `Bill ${orderNumber}`);
+      } as any;
+    const orderResult = usesBatchPricing ? { data: orderPayload, error: null, queued: false } : await insertRow(storeId, "orders", orderPayload, `Bill ${orderNumber}`);
     const order = orderResult.data;
     if (orderResult.error || !order) {
       toast({ title: "Error creating order", description: orderResult.error || "Order could not be saved", variant: "destructive" });
@@ -1616,7 +1629,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // so admin POS never appears in per-counter analytics.
     // Bargain Price: remember what the bill would have been at regular prices
     // (best-effort — ignored if the column hasn't been migrated yet).
-    if (cart.some(c => c.bargainUnitPrice != null)) {
+    if (!usesBatchPricing && cart.some(c => c.bargainUnitPrice != null)) {
       const regularSubtotal = round2(cart.reduce((s, c) => s + regularUnitPrice(c) * c.quantity, 0));
       const originalTotal = round2(getTotal() + (regularSubtotal - getSubtotal()));
       try {
@@ -1626,7 +1639,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
 
-    if (hideCounterSelector) {
+    if (!usesBatchPricing && hideCounterSelector) {
       try {
         await updateRow(storeId, "order_status", order.id, { is_counter_origin: true });
       } catch (e) {
@@ -1649,11 +1662,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             : item.catalogItem!.name,
       quantity: item.quantity,
       ...(linePacking(item) && cartLineUnits(item) !== item.quantity ? { stock_units: cartLineUnits(item), sell_unit: item.sellMode ?? "pack" } : {}),
-      unit_price: item.isMembership
+      unit_price: item.batchSnapshot ? effectiveUnitPrice(item) : item.isMembership
         ? item.totalPrice
         : item.bargainUnitPrice != null
           ? item.bargainUnitPrice
           : item.variant ? item.variant.price : lineChoice(item) ? lineChoice(item)!.price : item.catalogItem!.price,
+      ...(item.batchSnapshot ? { batch_allocations: [{ batch_id: item.batchSnapshot.id, batch_number: item.batchSnapshot.batch_number, expiry_date: item.batchSnapshot.expiry_date, qty: cartLineUnits(item), mrp: item.batchSnapshot.mrp, price_units: item.batchSnapshot.price_units }] } : {}),
       total_price: item.totalPrice,
       // Exact GST % and amount charged on this line, so returns can reverse it precisely.
       gst_rate: round2(getLineGstPercent(item)),
@@ -1665,13 +1679,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         : {}),
     }));
     
-    let { error: itemsError } = await insertRows(storeId, "order_items", orderItems, `Items for ${orderNumber}`);
-    if (itemsError && /gst_rate|tax_amount/i.test(String(itemsError))) {
+    let itemsError: string | null = null;
+    if (usesBatchPricing) {
+      try { await commitBatchBill(storeId, orderPayload, orderItems, hideCounterSelector ? selectedCounter : null); }
+      catch (e) { itemsError = e instanceof Error ? e.message : "Batch checkout could not be confirmed."; }
+    } else { ({ error: itemsError } = await insertRows(storeId, "order_items", orderItems, `Items for ${orderNumber}`)); }
+    if (!usesBatchPricing && itemsError && /gst_rate|tax_amount/i.test(String(itemsError))) {
       // Line-tax columns not migrated yet — save without them.
       const noTax = orderItems.map(({ gst_rate, tax_amount, ...rest }: any) => rest);
       ({ error: itemsError } = await insertRows(storeId, "order_items", noTax));
     }
-    if (itemsError && /original_unit_price/i.test(String(itemsError))) {
+    if (!usesBatchPricing && itemsError && /original_unit_price/i.test(String(itemsError))) {
       // Column not migrated yet — save without the regular-price reference.
       const stripped = orderItems.map(({ original_unit_price, gst_rate, tax_amount, ...rest }: any) => rest);
       ({ error: itemsError } = await insertRows(storeId, "order_items", stripped));
@@ -2241,6 +2259,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-sm break-words">
                       {item.isMembership ? item.customName : item.catalogItem?.name}
+                      {item.batchSnapshot && <span className="block text-xs text-muted-foreground">Batch {item.batchSnapshot.batch_number} · Exp {item.batchSnapshot.expiry_date}</span>}
                       {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                     </h4>
                     {(() => { const pk = linePacking(item); if (!pk) return null; const mode = item.sellMode ?? "pack";

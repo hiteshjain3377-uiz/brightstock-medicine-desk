@@ -1677,7 +1677,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       ...(item.bargainUnitPrice != null
         ? { original_unit_price: round2(regularUnitPrice(item)) }
         : {}),
-    }));
+    })).map((line, index) => ({ ...line, item_name: `${line.item_name}${cart[index]?.batchSnapshot ? ` · Batch ${cart[index].batchSnapshot?.batch_number} · Exp ${cart[index].batchSnapshot?.expiry_date}` : ""}` }));
     
     let itemsError: string | null = null;
     if (usesBatchPricing) {
@@ -1873,10 +1873,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       snapshot: {
 
         items: cart.map(item => ({
-          name: item.isMembership ? (item.customName || "Membership") : item.catalogItem!.name,
+          name: item.isMembership ? (item.customName || "Membership") : `${item.catalogItem?.name}${item.batchSnapshot ? ` · Batch ${item.batchSnapshot.batch_number} · Exp ${item.batchSnapshot.expiry_date}` : ""}`,
           variant: item.variant?.name,
           quantity: item.quantity,
-          unitPrice: round2(item.isMembership ? item.totalPrice : (item.bargainUnitPrice ?? (item.variant ? item.variant.price : item.catalogItem!.price))),
+          unitPrice: round2(item.isMembership ? item.totalPrice : effectiveUnitPrice(item)),
           totalPrice: round2(item.totalPrice),
         })),
         subtotal: snapSubtotal,

@@ -1,6 +1,10 @@
 # Batch restocking and traceability — approval first
 - [x] Review the seven reference images and current batch, stock-out, packing, billing and offline safeguards.
-- [ ] Present the compatible implementation plan for approval; do not change application features or operational data before approval.
+- [x] Plan approved; implemented Add Stock, expandable batches, unit/MRP conflicts, duplicate review, batch-priced cart/receipts and staged host receipt/checkout/audit definitions. Demo three-batch cash receipt verified at 867.30; focused regression and disposable transaction tests passed.
+- [ ] Activate and verify on the separate operational host: required movement/transaction update is not installed; no live stock/bill change was made.
+- [ ] Complete original-batch returns/edit deltas, offline batch command reconciliation, server FEFO/pack revalidation, inbound integration writer alignment and full Local mixed billing before production rollout; host transaction installation/validation is the current dependency. Current batch return restocking and offline batch-priced checkout fail safely rather than corrupting stock.
+- [ ] Execute duplicate consolidation/report aliasing only after explicit confirmation of actual records; review UI makes no changes.
+- [ ] Amend full-install SQL only after the remaining transaction paths and deployment checks are complete; current staged update is not a complete replacement installer.
 
 # Medicine Excel tools
 - [x] Align export, blank template and bulk upload with current medicine fields, packing conversions, optional MFG/minimums and required batch/expiry; retain existing guarded store-scoped saving and report failed rows without hiding discarded fields.

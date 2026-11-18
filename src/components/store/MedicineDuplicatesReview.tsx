@@ -1,0 +1,9 @@
+import { duplicateMedicineGroups } from "@/lib/medicine-identity";
+import { batchesFromRow } from "@/lib/medicine-batches";
+import { Button } from "@/components/ui/button";
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import { Plus } from "lucide-react";
+export function MedicineDuplicatesReview({ items, onAdd }: { items: Record<string, any>[]; onAdd: (item: Record<string, any>) => void }) {
+  const groups = duplicateMedicineGroups(items);
+  return <section className="space-y-4"><h3 className="text-lg font-semibold">Duplicate Medicine Review</h3><p className="text-sm text-muted-foreground">No medicines have been combined. Review product details and batches before requesting consolidation.</p>{groups.length === 0 ? <p className="text-muted-foreground">No exact product matches found.</p> : groups.map((group, index) => <div key={index} className="border-y border-border overflow-x-auto"><Table><TableHeader><TableRow>{["Medicine", "Manufacturer", "Rack", "Price", "Stock", "Batches", "Action"].map(v => <TableHead key={v}>{v}</TableHead>)}</TableRow></TableHeader><TableBody>{group.map(item => <TableRow key={item.id}><TableCell>{item.name}<span className="block text-xs text-muted-foreground">{item.id}</span></TableCell><TableCell>{item.manufacturer || "—"}</TableCell><TableCell>{item.rack_location || "—"}</TableCell><TableCell>{item.price}</TableCell><TableCell>{item.stock}</TableCell><TableCell>{batchesFromRow(item).map(b => `${b.batch_number} (${b.qty})`).join(", ") || "—"}</TableCell><TableCell><Button size="sm" variant="outline" onClick={() => onAdd(item)}><Plus className="h-4 w-4 mr-1" />Add Stock</Button></TableCell></TableRow>)}</TableBody></Table></div>)}</section>;
+}

@@ -62,7 +62,7 @@ export function parseMedicineExcelRow(row: Row) {
   const purchase_unit = text(row["Purchase Unit"]);
   if (purchase_unit && !MEDICINE_UNITS.some(u => u.value === purchase_unit)) errors.push("Purchase Unit must be pcs, pair, pack or others");
   let pack_options: ReturnType<typeof packOptionsFromRow> = [];
-  let medicine_batches = [{ id: crypto.randomUUID(), batch_number, expiry_date, qty: stock }];
+  let medicine_batches = [{ id: crypto.randomUUID(), batch_number: batch_number.toUpperCase(), expiry_date, qty: stock, mrp: price, price_units: units_per_pack, manufacture_date: manufacture_date || null, status: "active" }];
   for (const [key, kind] of [["Extra Pack Sizes (JSON)", "packs"], ["Saved Batches (JSON)", "batches"]]) {
     if (!text(row[key])) continue;
     try {

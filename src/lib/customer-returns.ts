@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { revertStampForRejectedOrder } from "@/lib/stamp-revert";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { batchesFromRow } from "./medicine-batches";
 
 export const RETURN_REASONS = [
   "Wrong size / colour",
@@ -53,6 +54,12 @@ export interface ReturnInput {
 }
 
 export async function saveCustomerReturn(input: ReturnInput) {
+  // Never refund first and then discover that an unverified batch cannot be restocked.
+  for (const line of input.lines.filter(l => l.restocked && l.catalog_item_id)) {
+    const { data: medicine, error } = await (supabase as any).from("medico_catalog_items").select("*").eq("store_id", input.storeId).eq("id", line.catalog_item_id).maybeSingle();
+    if (error || !medicine) throw new Error("Could not verify the medicine before this return.");
+    if (batchesFromRow(medicine).length) throw new Error("Batch medicines cannot be restored to arbitrary stock. Turn off Restock to record the refund; original-batch return verification is required before receiving these units.");
+  }
   const groupId = crypto.randomUUID();
   const cn = `CN-${Date.now().toString().slice(-8)}`;
   const totalRefund = input.lines.reduce((s, l) => s + (Number(l.refund_amount) || 0), 0);

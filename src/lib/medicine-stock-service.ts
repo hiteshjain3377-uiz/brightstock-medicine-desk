@@ -15,6 +15,11 @@ export interface StockMovement {
 }
 const demoHistory = new Map<string, StockMovement[]>();
 function demoMovements(storeId: string): StockMovement[] { return [...(demoHistory.get(storeId) ?? [])]; }
+export function recordDemoStockMovement(movement: StockMovement) {
+  if (!isDemoMode()) return;
+  const rows = demoMovements(movement.store_id);
+  if (!rows.some(r => r.id === movement.id)) demoHistory.set(movement.store_id, [...rows, movement]);
+}
 export async function receiveMedicineStock(storeId: string, itemId: string, receipt: StockReceipt) {
   if (isDemoMode()) {
     const saved = demoMovements(storeId);

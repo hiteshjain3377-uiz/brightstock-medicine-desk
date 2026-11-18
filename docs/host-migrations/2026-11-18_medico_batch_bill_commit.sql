@@ -42,9 +42,6 @@ BEGIN
    END LOOP;
    IF total_taken<>COALESCE((l->>'stock_units')::numeric,(l->>'quantity')::numeric) OR total_taken>item.stock THEN RAISE EXCEPTION 'Line base quantities do not reconcile'; END IF;
    UPDATE medico_catalog_items SET medicine_batches=batches,stock=stock-total_taken,is_available=CASE WHEN stock-total_taken<=0 THEN false ELSE is_available END WHERE id=item.id AND store_id=_store_id;
-  ELSE
-   -- Do not mix legacy tracked stock into the new transaction until its allocation is supported.
-   IF NULLIF(l->>'catalog_item_id','') IS NOT NULL THEN RAISE EXCEPTION 'Place legacy or variant stock on a separate bill'; END IF;
   END IF;
   line_row:=jsonb_populate_record(NULL::medico_order_items,l||jsonb_build_object('status','pending','kot_printed',false,'created_at',now()));
   INSERT INTO medico_order_items SELECT (line_row).*;
@@ -62,7 +59,7 @@ DECLARE
  allocations jsonb := '[]'::jsonb; units integer := COALESCE(NEW.stock_units,NEW.quantity);
  left_units integer; take integer; variant_expiry date;
 BEGIN
- IF EXISTS(SELECT 1 FROM medico_orders WHERE id=NEW.order_id AND batch_commit) THEN
+ IF NEW.batch_allocations IS NOT NULL AND EXISTS(SELECT 1 FROM medico_orders WHERE id=NEW.order_id AND batch_commit) THEN
    IF NOT EXISTS(SELECT 1 FROM medico_stock_movements WHERE source_id=NEW.id::text AND movement_type='sale') AND NEW.catalog_item_id IS NOT NULL THEN RAISE EXCEPTION 'Batch deduction evidence missing'; END IF;
    RETURN NEW;
  END IF;
@@ -89,7 +86,7 @@ BEGIN
          RAISE EXCEPTION 'Medicine batch stock must contain whole base units';
        END IF;
        take := 0;
-       IF left_units>0 AND (NULLIF(b->>'expiry_date','') IS NULL OR (b->>'expiry_date')::date >= CURRENT_DATE) THEN
+       IF left_units>0 AND COALESCE(b->>'status','active')='active' AND NOT COALESCE((b->>'quarantined')::boolean,false) AND NOT COALESCE((b->>'is_quarantined')::boolean,false) AND (NULLIF(b->>'expiry_date','') IS NULL OR (b->>'expiry_date')::date >= CURRENT_DATE) THEN
          take := LEAST(GREATEST(COALESCE((b->>'qty')::numeric,0)::integer,0),left_units);
          left_units := left_units-take;
        END IF;
@@ -104,3 +101,16 @@ BEGIN
  UPDATE public.medico_catalog_items SET stock=stock-units,is_available=CASE WHEN stock-units<=0 THEN false ELSE is_available END WHERE id=item.id AND stock IS NOT NULL;
  RETURN NEW;
 END $$;
+
+-- The marker is not client authorization. Only a privileged transaction may set it.
+CREATE OR REPLACE FUNCTION public.medico_protect_batch_commit_marker()
+RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$
+BEGIN
+ IF NEW.batch_commit AND (TG_OP='INSERT' OR NEW.batch_commit IS DISTINCT FROM OLD.batch_commit)
+    AND current_user NOT IN ('postgres','service_role') AND COALESCE(auth.role(),'')<>'service_role' THEN
+   RAISE EXCEPTION 'Batch checkout marker requires verified server access';
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE OR REPLACE TRIGGER medico_protect_batch_commit_marker BEFORE INSERT OR UPDATE ON medico_orders
+FOR EACH ROW EXECUTE FUNCTION public.medico_protect_batch_commit_marker();

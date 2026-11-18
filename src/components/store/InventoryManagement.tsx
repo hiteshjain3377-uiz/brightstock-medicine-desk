@@ -30,6 +30,8 @@ import { StockOutHistory } from "./StockOutHistory";
 import { BatchStockOutDialog } from "./BatchStockOutDialog";
 import { AddMedicineStockDialog } from "./AddMedicineStockDialog";
 import { MedicineBatchRows } from "./MedicineBatchRows";
+import { MedicineDuplicatesReview } from "./MedicineDuplicatesReview";
+import { isActiveBatch } from "@/lib/medicine-batches";
 import { MedicineStockMovements } from "./MedicineStockMovements";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
@@ -989,6 +991,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
           <TabsTrigger value="stock-movements">Stock Movements</TabsTrigger>
+          <TabsTrigger value="duplicate-review">Duplicate Review</TabsTrigger>
           <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
@@ -1128,7 +1131,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </TableCell>
                       <TableCell className="text-sm">{(item as any).manufacturer || "—"}</TableCell>
                       <TableCell className="text-sm whitespace-nowrap">{(item as any).rack_location || "—"}</TableCell>
-                      <TableCell className="font-medium">{cs}{item.price}</TableCell>
+                      <TableCell className="font-medium">{(() => { const prices = batchesFromRow(item).filter(b => b.qty > 0 && isActiveBatch(b) && (daysUntilExpiry(b.expiry_date) ?? 0) >= 0).map(b => (b.mrp ?? item.price) / Math.max(1, b.price_units ?? item.packaging?.units_per_pack ?? 1) * (item.packaging?.units_per_pack ?? 1)); return prices.length ? `${cs}${Math.min(...prices).toFixed(2)}${Math.min(...prices) !== Math.max(...prices) ? ` – ${cs}${Math.max(...prices).toFixed(2)}` : ""}` : `${cs}${item.price}`; })()}</TableCell>
                       <TableCell>
                         <Badge variant={stockStatus(item).state === "out" ? "outline" : "secondary"} title={`${item.stock} physical base units`}>
                           {stockStatus(item).stock == null ? "∞ Unlimited" : formatStock(stockStatus(item).stock, packagingFromRow(item.packaging))}
@@ -1235,6 +1238,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <CustomerReturnsTab storeId={storeId} onChanged={fetchData} />
         </TabsContent>
 
+        <TabsContent value="duplicate-review" className="mt-0"><MedicineDuplicatesReview items={items} onAdd={item => setRestockItem(item as InventoryItem)} /></TabsContent>
         <TabsContent value="stock-movements" className="mt-0"><MedicineStockMovements storeId={storeId} refreshKey={historyKey} /></TabsContent>
 
         <TabsContent value="stock-out-history" className="mt-0">

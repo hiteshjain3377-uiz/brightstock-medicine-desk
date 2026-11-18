@@ -1,0 +1,10 @@
+import { it, expect } from "vitest";
+import { validateSavedBatchAllocation } from "./medicine-batch-allocation";
+const item = { price: 50, units_per_pack: 10, medicine_batches: [{ id: "b", batch_number: "B", expiry_date: "2099-01-01", qty: 20, mrp: 50, price_units: 10 }] };
+const allocation = { batch_id: "b", qty: 10, mrp: 50, price_units: 10 };
+it("accepts exact original-batch whole units", () => expect(validateSavedBatchAllocation(item, allocation)).toBeNull());
+it("rejects stock already consumed by another counter", () => expect(validateSavedBatchAllocation(item, { ...allocation, qty: 21 })).toBeTruthy());
+it("rejects fractional tablets without rounding", () => expect(validateSavedBatchAllocation(item, { ...allocation, qty: 1.5 })).toBeTruthy());
+it("requires new confirmation when the MRP changed", () => expect(validateSavedBatchAllocation(item, { ...allocation, mrp: 60 })).toBeTruthy());
+it("rejects expired allocations", () => expect(validateSavedBatchAllocation({ ...item, medicine_batches: [{ ...item.medicine_batches[0], expiry_date: "2020-01-01" }] }, allocation)).toBeTruthy());
+it("rejects quarantined allocations", () => expect(validateSavedBatchAllocation({ ...item, medicine_batches: [{ ...item.medicine_batches[0], status: "quarantined" }] }, allocation)).toBeTruthy());

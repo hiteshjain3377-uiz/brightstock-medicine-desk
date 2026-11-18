@@ -29,7 +29,7 @@ export function priceMedicineCart<T extends BatchCartLine>(lines: T[]): (T & Bat
       const batchPrice = alt?.price ?? (line.sellMode?.startsWith("alt:") ? choice.price : (b.mrp ?? item.price) / Math.max(1, b.price_units ?? item.units_per_pack ?? 1) * choice.units);
       const regular = round2(batchPrice + line.modifiers.reduce((sum, m) => sum + m.price, 0));
       const id = line.batchSnapshot?.id === b.id ? line.id : `${line.id.split("::batch:")[0]}::batch:${b.id}`;
-      result.push({ ...line, id, quantity: take, batchSnapshot: { ...b }, batchRegularPrice: regular, batchShortfall: false, totalPrice: round2(take * (line.bargainUnitPrice ?? regular)) });
+      result.push({ ...line, id, quantity: take, batchSnapshot: { ...b, mrp: b.mrp ?? item.price, price_units: b.price_units ?? item.units_per_pack ?? 1 }, batchRegularPrice: regular, batchShortfall: false, totalPrice: round2(take * (line.bargainUnitPrice ?? regular)) });
       remaining.set(key, available - take * choice.units); left -= take; if (!left) break;
     }
     if (left) result.push({ ...line, id: `${line.id}::shortfall`, quantity: left, batchShortfall: true, totalPrice: round2(left * (line.bargainUnitPrice ?? line.batchRegularPrice ?? choice.price)) });

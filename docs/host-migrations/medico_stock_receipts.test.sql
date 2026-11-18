@@ -1,6 +1,6 @@
 -- Run only in a disposable test database after 2026-11-18_medico_stock_receipts.sql.
-INSERT INTO public.medico_catalog_items(id,store_id,name,price,units_per_pack,stock,medicine_batches)
-VALUES('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','Medicine',50,10,10,
+INSERT INTO public.medico_catalog_items(id,store_id,category_id,name,price,units_per_pack,stock,medicine_batches)
+VALUES('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Medicine',50,10,10,
 '[{"id":"original","batch_number":"A1","expiry_date":"2099-05-01","qty":10,"mrp":50,"price_units":10}]');
 DO $$ DECLARE r jsonb := '{"request_id":"33333333-3333-4333-8333-333333333333","batch_number":" a1 ","expiry_date":"2099-05-01","quantity":20,"mrp":50,"price_units":10}'; s numeric; n integer;
 BEGIN

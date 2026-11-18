@@ -236,6 +236,11 @@ export const EditOrderDialog = ({
   const handleSave = async () => {
     if (!order || !hasChanges) return;
     setSaving(true);
+    const { data: batchBill, error: batchReadError } = await supabase.from("medico_orders").select("* ").eq("store_id", storeId).eq("id", order.id).maybeSingle();
+    if (batchReadError || (batchBill as any)?.batch_commit) {
+      toast({ title: "Batch bill quantities are protected", description: "Use a new bill for additional medicines and the return workflow for reversals; an ordinary edit cannot replace batch allocations.", variant: "destructive" });
+      setSaving(false); return;
+    }
 
     // Re-check payment lock
     const { data: latest, error: chkErr } = await supabase

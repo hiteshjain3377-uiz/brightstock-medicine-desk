@@ -5,6 +5,8 @@ import { getStorageModeSync } from "./storage-mode";
 import { supabase } from "./supabase";
 import { ensureLocalStore } from "@/data/indexeddb/db";
 import { batchesFromRow, batchPayload } from "./medicine-batches";
+import { recordDemoStockMovement } from "./medicine-stock-service";
+import { validateSavedBatchAllocation } from "./medicine-batch-allocation";
 
 export async function commitBatchBill(storeId: string, order: Record<string, any>, lines: Record<string, any>[], counterName?: string | null) {
   if (isDemoMode()) {
@@ -17,12 +19,14 @@ export async function commitBatchBill(storeId: string, order: Record<string, any
       const batches = batchesFromRow(item);
       for (const a of line.batch_allocations) {
         const b = batches.find(b => b.id === a.batch_id);
-        if (!b || b.qty < a.qty) throw new Error("Batch stock changed; review this bill.");
+        const error = validateSavedBatchAllocation({ ...item, medicine_batches: batches }, a);
+        if (error || !b) throw new Error(error || "Batch is missing.");
+        recordDemoStockMovement({ id: `${line.id}:${b.id}`, store_id: storeId, catalog_item_id: item.id, item_name: item.name, batch_id: b.id, batch_number: b.batch_number, movement_type: "sale", quantity: -a.qty, stock_before: item.stock, stock_after: item.stock - a.qty, mrp: b.mrp, performed_by: "Demo Admin", created_at: new Date().toISOString() });
         b.qty -= a.qty;
       }
       plans.set(line.catalog_item_id, { ...item, ...batchPayload(batches) });
     }
-    await supabase.from("medico_orders").insert(order as never);
+    await supabase.from("medico_orders").insert({ ...order, batch_commit: true } as never);
     await supabase.from("medico_order_items").insert(lines as never);
     for (const [id, item] of plans) await supabase.from("medico_catalog_items").update({ medicine_batches: item.medicine_batches, stock: item.stock } as never).eq("store_id", storeId).eq("id", id);
     return;
@@ -37,10 +41,10 @@ export async function commitBatchBill(storeId: string, order: Record<string, any
         const item = await tx.objectStore("catalog_items").get(line.catalog_item_id) as Record<string, any> | undefined;
         if (!item || item.store_id !== storeId) throw new Error("Medicine missing on this device.");
         const batches = batchesFromRow(item); let taken = 0;
-        for (const a of line.batch_allocations) { const b = batches.find(b => b.id === a.batch_id); if (!b || b.qty < a.qty) throw new Error("Batch stock changed; review this bill."); b.qty -= a.qty; taken += a.qty; await tx.objectStore("inventory_movements").put({ id: `${line.id}:${b.id}`, store_id: storeId, catalog_item_id: item.id, item_name: item.name, batch_id: b.id, batch_number: b.batch_number, movement_type: "sale", quantity: -a.qty, stock_before: item.stock, stock_after: item.stock - taken, performed_by: "Local Admin", created_at: new Date().toISOString() }); }
+        for (const a of line.batch_allocations) { const b = batches.find(b => b.id === a.batch_id); const error = validateSavedBatchAllocation({ ...item, medicine_batches: batches }, a); if (error || !b) throw new Error(error || "Batch missing."); b.qty -= a.qty; taken += a.qty; await tx.objectStore("inventory_movements").put({ id: `${line.id}:${b.id}`, store_id: storeId, catalog_item_id: item.id, item_name: item.name, batch_id: b.id, batch_number: b.batch_number, movement_type: "sale", quantity: -a.qty, stock_before: item.stock, stock_after: item.stock - taken, performed_by: "Local Admin", created_at: new Date().toISOString() }); }
         await tx.objectStore("catalog_items").put({ ...item, ...batchPayload(batches) }); await tx.objectStore("order_items").put(line);
       }
-      await tx.objectStore("orders").put(order); await tx.done;
+      await tx.objectStore("orders").put({ ...order, batch_commit: true }); await tx.done;
     } catch (e) { try { tx.abort(); } catch { /* already aborted */ } await tx.done.catch(() => {}); throw e; }
     return;
   }

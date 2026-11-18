@@ -4,6 +4,7 @@ import { isDemoMode } from "./demo-supabase";
 import { getStorageModeSync } from "./storage-mode";
 import { resolveOrderStaffToken } from "./order-staff-session";
 import { batchesFromRow, batchTotal, type MedicineBatch } from "./medicine-batches";
+import { recordDemoStockMovement } from "./medicine-stock-service";
 
 export interface BatchRemoval { item_id: string; batch_id: string; quantity: number }
 export function batchUnitCost(cost: number | null | undefined, unitsPerPack: number | null | undefined): number | null {
@@ -43,9 +44,10 @@ export async function stockOutBatches(storeId: string, removals: BatchRemoval[],
   }
   for (const { r, item, batch, next } of plans) {
     const stock = batchTotal(next);
-    const unitCost = batchUnitCost((item as any).cost_price, (item as any).units_per_pack);
+    const unitCost = batchUnitCost(batch?.purchase_rate ?? (item as any).cost_price, batch?.price_units ?? (item as any).units_per_pack);
     const { error } = await supabase.from("medico_catalog_items").update({ medicine_batches: next, stock, is_available: stock > 0 && item.is_available } as never).eq("store_id", storeId).eq("id", item.id);
     if (error) throw error;
+    recordDemoStockMovement({ id: crypto.randomUUID(), store_id: storeId, catalog_item_id: item.id, item_name: item.name, batch_id: r.batch_id, batch_number: batch?.batch_number || "", movement_type: "stock-out", quantity: -r.quantity, stock_before: item.stock, stock_after: stock, reason, performed_by: "Demo Admin", created_at: new Date().toISOString() });
     await supabase.from("medico_inventory_stock_outs").insert({ id: crypto.randomUUID(), store_id: storeId, catalog_item_id: item.id, item_name: item.name, quantity: r.quantity, reason, note: note || null, performed_by: "Store Admin", stock_before: item.stock, stock_after: stock, unit_price: batchUnitCost(item.price, (item as any).units_per_pack), unit_cost: unitCost, batch_id: r.batch_id, batch_number: batch?.batch_number, expiry_date: batch?.expiry_date, supplier_name: supplier || null, return_type: reason === "Return" ? "supplier" : null, refund_amount: reason === "Return" && unitCost != null ? r.quantity * unitCost : null, refund_status: reason === "Return" ? "Pending" : null, debit_note_number: reason === "Return" ? debitNote : null, created_at: new Date().toISOString() } as never);
   }
 }

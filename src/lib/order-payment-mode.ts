@@ -7,12 +7,14 @@ export const ORDER_PAYMENT_MODES = ["cash", "upi", "card"] as const;
 export type OrderPaymentMode = typeof ORDER_PAYMENT_MODES[number];
 export interface PaymentModeOrder {
   id: string;
+  payment_breakdown?: unknown;
   payment_method: string | null;
   payment_status: string;
   status: string;
 }
 export function canChangeOrderPaymentMode(order: PaymentModeOrder): boolean {
-  return ORDER_PAYMENT_MODES.includes(order.payment_method?.toLowerCase() as OrderPaymentMode)
+  // A split bill keeps its Cash/UPI/Card amounts; relabelling it would invalidate them.
+  return !order.payment_breakdown && ORDER_PAYMENT_MODES.includes(order.payment_method?.toLowerCase() as OrderPaymentMode)
     && ["paid", "partial", "completed"].includes(order.payment_status)
     && !["deleted", "rejected", "cancelled"].includes(order.status);
 }

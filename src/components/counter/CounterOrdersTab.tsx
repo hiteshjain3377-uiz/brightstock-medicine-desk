@@ -4,6 +4,7 @@ import { cq, ck } from "@/lib/offline/cached-query";
 import { updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { isOnlineNow, useConnectivity } from "@/lib/offline/connectivity";
 import { useState, useEffect, useMemo } from "react";
+import { receiptPaymentLabel } from "@/lib/receipt-payment-label";
 import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-returns";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, ShoppingBag, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
@@ -296,7 +297,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       customerGstNumber: order.customer_gst_number,
       orderNumber: order.order_number,
       orderTotal: order.total_amount,
-      paymentMethod: order.payment_method || undefined,
+      paymentMethod: (order as any).payment_breakdown ? receiptPaymentLabel(order as any, cs) : (order.payment_method || undefined),
       items: (items || []).map((i: any) => ({ name: i.item_name, quantity: i.quantity, totalPrice: i.total_price })),
       logoUrl: storeSettings.logo_url || null,
       storeAddress: storeSettings.address || null,
@@ -463,7 +464,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
         stampRewardDiscount: Number(order.stamp_reward_discount || 0),
         stampRewardLabel: order.stamp_reward_label || null,
         total: Number(order.total_amount || 0),
-        paymentMethod: order.payment_method || "cash",
+        paymentMethod: (order as any).payment_breakdown ? receiptPaymentLabel(order as any, cs) : (order.payment_method || "cash"),
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         customerGstNumber: order.customer_gst_number,

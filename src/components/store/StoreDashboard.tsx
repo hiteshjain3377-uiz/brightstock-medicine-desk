@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { orderPaymentAllocation } from "@/lib/split-payment";
 import { 
   ShoppingBag, TrendingUp, Clock, 
   AlertTriangle, Utensils, Truck, Coffee,
@@ -170,7 +171,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
 
     const todaySales = todayOrders.reduce((s, o) => s + (o.total_amount || 0), 0);
     const yestSales = yesterdayOrders.reduce((s, o) => s + (o.total_amount || 0), 0);
-    const cash = todayOrders.filter(o => o.payment_method === "cash").reduce((s, o) => s + (o.total_amount || 0), 0);
+    const cash = todayOrders.reduce((s, o: any) => s + orderPaymentAllocation(o).cash, 0);
 
     // No sample data — show real zeros when store has no orders
 

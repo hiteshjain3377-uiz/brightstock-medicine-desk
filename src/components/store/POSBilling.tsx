@@ -16,6 +16,9 @@ import { useConnectivity, isOnlineNow } from "@/lib/offline/connectivity";
 import { insertRow, insertRows, updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { newId, getDeviceTag } from "@/lib/offline/db";
 import { upiQrDataUrl } from "@/lib/qr";
+import { SplitPaymentFields } from "./SplitPaymentFields";
+import { emptySplitDraft, validateSplitPayment, separatePriorDues, formatPaymentAllocation } from "@/lib/split-payment";
+import { requireSplitPaymentSupport } from "@/lib/split-payment-service";
 import { syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { CachedDataNote } from "@/components/offline/CachedDataNote";
 import { getStorageModeSync } from "@/lib/storage-mode";
@@ -29,7 +32,7 @@ import { shouldRedirectPosTyping } from "@/lib/pos-search-keyboard";
 import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { blockAppRefresh } from "@/lib/app-update";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent, Split } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
@@ -400,6 +403,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duesKey, canUseCustomerContact]);
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
+  const [splitDraft, setSplitDraft] = useState(emptySplitDraft);
   const [promoCode, setPromoCode] = useState("");
   const [couponBrowserOpen, setCouponBrowserOpen] = useState(false);
   const [showPromoSuggestions, setShowPromoSuggestions] = useState(false);
@@ -470,8 +474,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
-  const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet">("cash"); // payment mode for the non-due portion when marking partial due
-  const [walletRemainderMethod, setWalletRemainderMethod] = useState<"cash" | "upi" | "card" | "due">("cash");
+  const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet" | "split">("cash"); // payment mode for the non-due portion when marking partial due
+  const [walletRemainderMethod, setWalletRemainderMethod] = useState<"cash" | "upi" | "card" | "due" | "split">("cash");
   const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
@@ -796,7 +800,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCustomerStamps(0);
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput(""); setMarkDueInput("");
+      setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft());
       setWalletBalance(0);
       setWalletCustomerId(null);
       setWalletApplyInput("");
@@ -826,7 +830,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const bal = Number((data as any)?.balance ?? 0) || 0;
       setPreviousDueBalance(bal);
       setClearDuesAmount(0);
-      setClearDuesInput(""); setMarkDueInput("");
+      setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft());
     } catch {
       setPreviousDueBalance(0);
     }
@@ -1453,6 +1457,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return { maxWallet, walletAmount, dueAmount, amountPaid, otherAmount };
   };
 
+  // Amount to be split between Cash/UPI/Card: whatever is collected now,
+  // after wallet and any part of this bill put on khata.
+  const splitPayable = () => {
+    if (paymentMethod === "wallet") return getWalletSplitPlan().otherAmount;
+    const total = getTotal();
+    const cleared = duesReady ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance)) : 0;
+    const requested = round2(Math.max(0, parseFloat(markDueInput) || 0));
+    const due = paymentMethod === "due" ? round2(Math.min(requested > 0 ? requested : total, total)) : 0;
+    return round2(Math.max(0, total + cleared - due));
+  };
+  const isSplitSelected = () => {
+    if (paymentMethod === "split") return true;
+    if (paymentMethod === "wallet") return walletRemainderMethod === "split" && getWalletSplitPlan().otherAmount > 0;
+    if (paymentMethod === "due") return partialPayMethod === "split" && splitPayable() > 0;
+    return false;
+  };
+
   const handleCheckout = async () => {
     if (cart.some(line => line.batchShortfall)) { toast({ title: "Insufficient compatible batch stock", description: "Choose loose units or reduce the quantity; sealed packs cannot combine different batches.", variant: "destructive" }); return; }
     if (!roundOffReady) { toast({ title: "Billing settings are not ready", description: "Connect and reopen POS before billing.", variant: "destructive" }); return; }
@@ -1471,7 +1492,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     checkoutInFlightRef.current = true;
     setIsProcessing(true);
     try {
+      if (isSplitSelected()) { validateSplitPayment(splitPayable(), splitDraft); await requireSplitPaymentSupport(storeId); }
       await runCheckout();
+    } catch (e) {
+      toast({ title: "Payment not recorded", description: e instanceof Error ? e.message : "Check the payment amounts.", variant: "destructive" });
     } finally {
       checkoutInFlightRef.current = false;
       setIsProcessing(false);
@@ -1550,6 +1574,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           : (hasWalletAddon && phoneForDues.length === 10
               ? 0
               : 0));
+    // Split tender: the bill share is saved on the order, the old-dues share on the dues audit row.
+    const splitCollection = isSplitSelected() ? validateSplitPayment(round2(amountPaid - walletPaidAmount), splitDraft) : null;
+    const separatedSplit = splitCollection ? separatePriorDues(splitCollection, round2(Math.max(0, grandTotalNow - dueAmount - Math.min(walletPaidAmount, grandTotalNow)))) : null;
     const paymentStatus = dueAmount > 0
       ? (amountPaid > 0 ? "partial" : "due")
       : "paid";
@@ -1591,7 +1618,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
-        payment_method: paymentMethod === "wallet"
+        ...(separatedSplit ? { payment_breakdown: separatedSplit.bill } : {}),
+        payment_method: separatedSplit ? "split" : paymentMethod === "wallet"
           ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? walletRemainderMethod : "wallet")
           : (paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod),
         payment_status: paymentStatus,
@@ -1736,6 +1764,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           customer_name: customerName || null,
           actor_counter: selectedCounter || null,
           action,
+          ...(separatedSplit && previousDuesCleared > 0 ? { payment_breakdown: separatedSplit.previousDues } : {}),
           bill_total: grandTotalNow,
           previous_due_balance: previousDueBalance,
           previous_dues_cleared: previousDuesCleared,
@@ -1893,7 +1922,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         stampRewardDiscount: snapStampReward,
         stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
-        paymentMethod: paymentMethod === "wallet"
+        paymentMethod: splitCollection
+          ? formatPaymentAllocation(splitCollection, cs) + (walletPaidAmount > 0 ? ` + Wallet ${cs}${walletPaidAmount.toFixed(2)}` : "")
+          : paymentMethod === "wallet"
           ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? `wallet + ${walletRemainderMethod}` : "wallet")
           : paymentMethod,
         customerName: customerName || undefined,
@@ -1938,7 +1969,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCustomerStamps(0);
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput(""); setMarkDueInput(""); setWalletApplyInput("");
+      setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft()); setWalletApplyInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();
@@ -2033,7 +2064,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPromoCode("");
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput(""); setMarkDueInput(""); setWalletApplyInput("");
+      setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft()); setWalletApplyInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();
@@ -2695,7 +2726,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               return (
                 <div 
                   key={item.id}
-                  ref={el => (itemRefs.current[idx] = el)}
+                  ref={el => { itemRefs.current[idx] = el; }}
                   tabIndex={isFocused ? 0 : -1}
                   role="gridcell"
                   aria-selected={isFocused}
@@ -3076,7 +3107,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <div>
               <Label className="mb-2 block">Payment Method</Label>
               <div
-                className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}
+                className="grid grid-cols-3 gap-2"
                 onKeyDown={(e) => {
                   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                   const btns = Array.from(
@@ -3092,6 +3123,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
+                  { value: "split", label: "Split Payment", icon: Split },
                   { value: "due", label: "Mark Due", icon: Clock },
                   ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
                 ].map((method, mi) => {
@@ -3129,6 +3161,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   );
                 })}
               </div>
+              {isSplitSelected() && (
+                <div className="mt-3">
+                  <SplitPaymentFields total={splitPayable()} value={splitDraft} onChange={setSplitDraft} currencySymbol={cs} disabled={isProcessing} />
+                </div>
+              )}
               {paymentMethod === "due" && (() => {
                 const total = getTotal();
                 const rawInput = parseFloat(markDueInput);
@@ -3185,11 +3222,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         <Label className="text-xs text-amber-800 dark:text-amber-300">
                           Payment method for {cs}{payNow.toFixed(2)}
                         </Label>
-                        <div className={`grid ${hasWalletAddon ? "grid-cols-4" : "grid-cols-3"} gap-1.5`}>
+                        <div className={`grid ${hasWalletAddon ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-2 sm:grid-cols-4"} gap-1.5`}>
                           {([
                             { value: "cash", label: "Cash" },
                             { value: "upi", label: "UPI" },
                             { value: "card", label: "Card" },
+                            { value: "split", label: "Split" },
                             ...(hasWalletAddon ? [{ value: "wallet" as const, label: "Wallet" }] : []),
                           ] as const).map((m) => (
                             <Button
@@ -3275,11 +3313,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           <Label className="text-xs text-amber-800 dark:text-amber-300">
                             Remaining {cs}{otherAmount.toFixed(2)} pay by
                           </Label>
-                          <div className="grid grid-cols-4 gap-1.5">
+                          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                             {([
                               { value: "cash", label: "Cash" },
                               { value: "upi", label: "UPI" },
                               { value: "card", label: "Card" },
+                              { value: "split", label: "Split" },
                               { value: "due", label: "Due" },
                             ] as const).map((m) => (
                               <Button
@@ -3329,14 +3368,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <Button
                     size="sm"
                     variant={clearDuesAmount === 0 && clearDuesInput === "" ? "default" : "outline"}
-                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); setMarkDueInput(""); }}
+                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft()); }}
                   >
                     Skip
                   </Button>
                   <Button
                     size="sm"
                     variant={clearDuesAmount === previousDueBalance ? "default" : "outline"}
-                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); setMarkDueInput(""); }}
+                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); setMarkDueInput(""); setSplitDraft(emptySplitDraft()); }}
                   >
                     Clear All
                   </Button>
@@ -3467,11 +3506,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </div>
 
             {/* UPI QR Code with exact amount */}
-            {storeSettings?.upi_id && (paymentMethod === "upi" || (paymentMethod === "wallet" && walletRemainderMethod === "upi" && getWalletSplitPlan().otherAmount > 0)) && (
+            {storeSettings?.upi_id && (paymentMethod === "upi" || (isSplitSelected() && Number(splitDraft.upi) > 0) || (paymentMethod === "wallet" && walletRemainderMethod === "upi" && getWalletSplitPlan().otherAmount > 0)) && (
               <div className="bg-white p-4 rounded-lg text-center border">
-                <p className="text-sm font-medium mb-2">Scan to pay {cs}{(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}</p>
+                <p className="text-sm font-medium mb-2">Scan to pay {cs}{(isSplitSelected() ? Number(splitDraft.upi) : paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}</p>
                 <img
-                  src={upiQrDataUrl({ upiId: storeSettings.upi_id, payeeName: storeSettings.upi_name || storeSettings.name, amount: paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal() }, 200)}
+                  src={upiQrDataUrl({ upiId: storeSettings.upi_id, payeeName: storeSettings.upi_name || storeSettings.name, amount: isSplitSelected() ? Number(splitDraft.upi) : paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal() }, 200)}
                   alt="UPI QR Code"
                   className="w-48 h-48 mx-auto"
                 />
@@ -3488,7 +3527,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const walletPlan = getWalletSplitPlan();
               const walletRaw = parseFloat(walletApplyInput);
               const walletInvalid = paymentMethod === "wallet" && (!isNaN(walletRaw) && (walletRaw < 0 || walletRaw > walletPlan.maxWallet));
-              const dueInvalid = dueExceeds || dueNegative || walletInvalid;
+              let splitInvalid = false;
+              if (isSplitSelected()) { try { validateSplitPayment(splitPayable(), splitDraft); } catch { splitInvalid = true; } }
+              const dueInvalid = dueExceeds || dueNegative || walletInvalid || splitInvalid;
               return (
                 <Button
                   data-pos-field

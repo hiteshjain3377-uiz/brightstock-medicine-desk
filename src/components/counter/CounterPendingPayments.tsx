@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked, MessageCircle } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked, MessageCircle, Split } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,8 @@ import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "@/components/store/WalletRechargeDialog";
 import { MarkAsDueDialog } from "@/components/store/MarkAsDueDialog";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { SplitPaymentDialog } from "@/components/store/SplitPaymentDialog";
+import { receiptPaymentLabel } from "@/lib/receipt-payment-label";
 
 interface CounterPendingPaymentsProps {
   storeId: string;
@@ -34,11 +36,12 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const [walletBusy, setWalletBusy] = useState<string | null>(null);
   const [rechargeOrder, setRechargeOrder] = useState<any>(null);
   const [dueOrder, setDueOrder] = useState<any>(null);
+  const [splitOrder, setSplitOrder] = useState<any>(null);
 
   const walletActive = walletEnabled;
 
   const rememberPayment = (order: any, method: string) => {
-    setPaidOrders(prev => [{ ...order, payment_method: method, payment_status: "paid" }, ...prev.filter(o => o.id !== order.id)]);
+    setPaidOrders(prev => [{ ...order, payment_method: method, payment_status: "paid", payment_label: order.payment_breakdown ? receiptPaymentLabel(order, cs) : method }, ...prev.filter(o => o.id !== order.id)]);
     setPendingOrders(prev => prev.filter(o => o.id !== order.id));
     void fetchPendingPayments();
   };
@@ -67,7 +70,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         customerGstNumber: fullOrder.customer_gst_number,
         orderNumber: fullOrder.order_number,
         orderTotal: Number(fullOrder.total_amount),
-        paymentMethod: fullOrder.payment_method || order.payment_method,
+        paymentMethod: (fullOrder as any).payment_breakdown ? receiptPaymentLabel(fullOrder as any, cs) : (fullOrder.payment_method || order.payment_method),
         items: (items || []).map(item => ({ name: item.item_name, quantity: item.quantity, totalPrice: item.total_price })),
         logoUrl: storeInfo.logo_url || null,
         storeAddress: storeInfo.address || null,
@@ -215,7 +218,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
             <Card key={order.id}>
               <CardContent className="p-3 flex flex-wrap items-center gap-3">
                 <span className="font-bold text-sm">{order.order_number}</span>
-                <Badge variant="outline" className="capitalize">{order.payment_method}</Badge>
+                <Badge variant="outline" className={`max-w-full break-words whitespace-normal ${order.payment_label && order.payment_label !== order.payment_method ? "" : "capitalize"}`}>{order.payment_label || order.payment_method}</Badge>
                 <span className="font-bold">{cs}{Number(order.total_amount || 0).toFixed(2)}</span>
                 {storeInfo?.whatsapp_bill_enabled && hasWhatsAppAddon && (order.customer_phone ? (
                   <Button size="sm" disabled={sharingOrder !== null} onClick={() => handleSendWhatsApp(order)}>
@@ -285,6 +288,9 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
                 <Button size="sm" variant="outline" onClick={() => handlePayment(order.id, "card")}>
                   <CreditCard className="w-3 h-3 mr-1" /> Card
                 </Button>
+                <Button size="sm" variant="outline" onClick={() => setSplitOrder(order)}>
+                  <Split className="w-3 h-3 mr-1" /> Split Payment
+                </Button>
                 {walletActive && (
                   <Button
                     size="sm"
@@ -332,6 +338,14 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         currencySymbol={cs}
         counterName={counterName}
         onSuccess={() => { setRechargeOrder(null); fetchPendingPayments(); }}
+      />
+      <SplitPaymentDialog
+        order={splitOrder}
+        storeId={storeId}
+        counterName={counterName}
+        currencySymbol={cs}
+        onClose={() => setSplitOrder(null)}
+        onSuccess={(saved) => { toast({ title: "Split payment recorded" }); rememberPayment(saved, "split"); }}
       />
       <MarkAsDueDialog
         open={!!dueOrder}

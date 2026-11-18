@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { orderPaymentAllocation } from "@/lib/split-payment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -91,7 +92,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
       const [{ data: ord }, { data: due }, { data: rep }] = await Promise.all([
         (supabase as any)
           .from("medico_orders")
-          .select("id,total_amount,amount_paid,due_amount,payment_method,payment_status,created_at,status").neq("status", "deleted")
+          .select("*").neq("status", "deleted")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
           .in("payment_status", ["paid", "partial", "due"])
@@ -128,19 +129,12 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const kpis = useMemo(() => {
     const k = { totalRevenue: 0, totalOrders: orders.length, cash: 0, upi: 0, card: 0, wallet: 0, avgTicket: 0 };
     orders.forEach((o: any) => {
-      const status = (o.payment_status || "").toLowerCase();
       const total = Number(o.total_amount || 0);
-      const paid = Number(o.amount_paid || 0);
       // Sales = full bill for paid/partial/due
       k.totalRevenue += total;
-      // Payment-method split = amount actually collected
-      const collected = status === "paid" ? total : status === "partial" ? paid : 0;
-      switch (o.payment_method?.toLowerCase()) {
-        case "cash": k.cash += collected; break;
-        case "upi": k.upi += collected; break;
-        case "card": k.card += collected; break;
-        case "wallet": k.wallet += collected; break;
-      }
+      // Payment-method split = amount actually collected (split bills per method)
+      const parts = orderPaymentAllocation(o);
+      k.cash += parts.cash; k.upi += parts.upi; k.card += parts.card; k.wallet += parts.wallet;
     });
     k.avgTicket = k.totalOrders > 0 ? k.totalRevenue / k.totalOrders : 0;
     return k;

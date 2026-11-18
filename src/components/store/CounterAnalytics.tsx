@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { orderPaymentAllocation, duesPaymentAllocation } from "@/lib/split-payment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -113,7 +114,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     // belongs in counter analytics.
     const { data: rawOrders } = await (supabase as any)
       .from("medico_orders")
-      .select("id, total_amount, amount_paid, due_amount, wallet_paid_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin").neq("status", "deleted")
+      .select("*").neq("status", "deleted")
       .eq("store_id", storeId)
       .gte("created_at", startIso)
       .lt("created_at", endIso)
@@ -153,7 +154,6 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       const status = (o.payment_status || "").toLowerCase();
       const dueAmt = Number(o.due_amount || 0);
       const total = Number(o.total_amount || 0);
-      const paid = Number(o.amount_paid || 0);
 
       // Total Sales = full bill amount for paid/partial/due orders.
       // Orders count includes due orders.
@@ -163,31 +163,25 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       }
 
       // Payment method breakdown uses amount actually collected at counter.
-      const collected = status === "paid" ? total : status === "partial" ? paid : 0;
-      if (collected > 0) {
-        let walletPart = Math.min(Number(o.wallet_paid_amount || 0), collected);
-        let otherPart = Math.max(0, collected - walletPart);
-        const method = (o.payment_method || "").toLowerCase();
-        // Fallback: method=wallet but no wallet_paid_amount split recorded.
-        if (method === "wallet" && otherPart > 0) {
-          walletPart += otherPart;
-          otherPart = 0;
-        }
-        if (walletPart > 0) { row.wallet += walletPart; row.walletCount++; }
-        if (otherPart > 0) {
-          switch (method) {
-            case "cash": row.cash += otherPart; row.cashCount++; break;
-            case "upi": row.upi += otherPart; row.upiCount++; break;
-            case "card": row.card += otherPart; row.cardCount++; break;
-          }
-        }
-      }
+      // Split bills appear once under every method they used.
+      const parts = orderPaymentAllocation(o);
+      if (parts.wallet > 0) { row.wallet += parts.wallet; row.walletCount++; }
+      if (parts.cash > 0) { row.cash += parts.cash; row.cashCount++; }
+      if (parts.upi > 0) { row.upi += parts.upi; row.upiCount++; }
+      if (parts.card > 0) { row.card += parts.card; row.cardCount++; }
 
       if (dueAmt > 0) {
         row.duesTotal += dueAmt;
         row.duesCount += 1;
       }
     });
+    const { data: splitDues } = await (supabase as any).from("medico_dues_audit_log").select("*").eq("store_id", storeId).gte("created_at", startIso).lt("created_at", endIso).gt("previous_dues_cleared", 0);
+    for (const repayment of (splitDues || []) as any[]) {
+      if (!repayment.actor_counter || !repayment.payment_breakdown) continue;
+      const row = ensure(repayment.actor_counter);
+      const parts = duesPaymentAllocation(repayment);
+      row.cash += parts.cash; row.upi += parts.upi; row.card += parts.card;
+    }
     const perfArr = Object.values(perfMap).map(p => ({
       ...p,
       avgOrderValue: p.totalOrders > 0 ? p.totalSales / p.totalOrders : 0,

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { orderPaymentAllocation } from "@/lib/split-payment";
 import {
   Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle, Receipt, Pencil
 } from "lucide-react";
@@ -194,7 +195,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { data: orders } = await cq<any[]>(ck(storeId, "cash_register:sales", `${counterName}|${day}`), () =>
       (supabase as any)
         .from("medico_orders")
-        .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount").neq("status", "deleted")
+        .select("*").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", bdStart)
         .lt("created_at", bdEnd)
@@ -209,26 +210,12 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       // partial, or fully on khata). Payment-method KPIs still use only what
       // was actually collected at the counter.
       const bill = Number(o.total_amount || 0);
-      const paidAmt = o.payment_status === "paid"
-        ? bill
-        : o.payment_status === "due"
-          ? 0
-          : Number(o.amount_paid || 0);
-      const method = String(o.payment_method || "").toLowerCase();
-      let walletPart = Math.min(Number(o.wallet_paid_amount || 0), paidAmt);
-      let otherPart = Math.max(0, paidAmt - walletPart);
-      if (method === "wallet" && otherPart > 0) {
-        walletPart += otherPart;
-        otherPart = 0;
-      }
-      if (walletPart > 0) { s.walletSales += walletPart; s.walletOrderCount++; }
-      if (otherPart > 0) {
-        switch (method) {
-          case "cash": s.cashSales += otherPart; s.cashOrderCount++; break;
-          case "upi": s.upiSales += otherPart; s.upiOrderCount++; break;
-          case "card": s.cardSales += otherPart; s.cardOrderCount++; break;
-        }
-      }
+      // Split bills appear once under every method they used.
+      const parts = orderPaymentAllocation(o);
+      if (parts.wallet > 0) { s.walletSales += parts.wallet; s.walletOrderCount++; }
+      if (parts.cash > 0) { s.cashSales += parts.cash; s.cashOrderCount++; }
+      if (parts.upi > 0) { s.upiSales += parts.upi; s.upiOrderCount++; }
+      if (parts.card > 0) { s.cardSales += parts.card; s.cardOrderCount++; }
       s.totalSales += bill;
       s.totalOrders++;
 

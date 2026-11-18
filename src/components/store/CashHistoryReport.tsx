@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { orderPaymentAllocation, duesPaymentAllocation } from "@/lib/split-payment";
 import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
 import { 
   Calendar, Download, FileSpreadsheet, TrendingUp, TrendingDown, Minus
@@ -132,7 +133,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     if (openRows.length > 0) {
       let oQuery = (supabase as any)
         .from("medico_orders")
-        .select("total_amount, amount_paid, payment_method, payment_status, counter_name, created_at").neq("status", "deleted")
+        .select("*").neq("status", "deleted")
         .eq("store_id", storeId)
         .in("payment_status", ["paid", "partial"])
         .in("status", ["accepted", "completed", "preparing", "ready", "served"])
@@ -147,13 +148,24 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         const d = getCurrentBusinessDate(resetTime, new Date(o.created_at));
         const key = `${d}__${o.counter_name || ''}`;
         if (!agg[key]) agg[key] = { cash: 0, upi: 0, card: 0 };
-        const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
-        switch ((o.payment_method || '').toLowerCase()) {
-          case 'cash': agg[key].cash += amt; break;
-          case 'upi': agg[key].upi += amt; break;
-          case 'card': agg[key].card += amt; break;
-        }
+        const parts = orderPaymentAllocation(o);
+        agg[key].cash += parts.cash;
+        agg[key].upi += parts.upi;
+        agg[key].card += parts.card;
       });
+
+      // Old dues repaid with a split checkout carry their own Cash/UPI/Card portions.
+      let duesQuery = (supabase as any).from("medico_dues_audit_log").select("*").eq("store_id", storeId).gte("created_at", fromIso).lt("created_at", toIso).gt("previous_dues_cleared", 0);
+      if (counterName) duesQuery = duesQuery.eq("actor_counter", counterName);
+      const { data: splitDues } = await duesQuery;
+      for (const repayment of (splitDues || []) as any[]) {
+        if (!repayment.payment_breakdown) continue;
+        const date = getCurrentBusinessDate(resetTime, new Date(repayment.created_at));
+        const key = `${date}__${repayment.actor_counter || ''}`;
+        if (!agg[key]) agg[key] = { cash: 0, upi: 0, card: 0 };
+        const parts = duesPaymentAllocation(repayment);
+        agg[key].cash += parts.cash; agg[key].upi += parts.upi; agg[key].card += parts.card;
+      }
 
       openRows.forEach(r => {
         const key = `${r.date}__${r.counter_name || ''}`;

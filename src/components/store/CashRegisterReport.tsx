@@ -28,6 +28,10 @@ import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { MarkAsDueDialog } from "./MarkAsDueDialog";
+import { SplitPaymentDialog } from "./SplitPaymentDialog";
+import { duesPaymentAllocation } from "@/lib/split-payment";
+import { receiptPaymentLabel } from "@/lib/receipt-payment-label";
+import { Split } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -175,6 +179,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const [processingPayment, setProcessingPayment] = useState<string | null>(null);
   const [paidOrders, setPaidOrders] = useState<Map<string, { order: PendingOrder; paymentMethod: string }>>(new Map());
   const [rechargeOrder, setRechargeOrder] = useState<PendingOrder | null>(null);
+  const [splitOrder, setSplitOrder] = useState<PendingOrder | null>(null);
   const [dueOrder, setDueOrder] = useState<PendingOrder | null>(null);
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -351,6 +356,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       membershipBronze: 0, membershipSilver: 0, membershipGold: 0, membershipTotal: 0,
       membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0,
     };
+
+    // Old dues repaid with a split checkout: their Cash/UPI/Card portions live on
+    // the dues audit rows, separate from the bill allocation, so they count once.
+    const { data: splitDues } = await (supabase as any).from("medico_dues_audit_log").select("*").eq("store_id", storeId).gt("previous_dues_cleared", 0).gte("created_at", bdStart2).lt("created_at", bdEnd2);
+    for (const repayment of (splitDues || []) as any[]) {
+      if (!repayment.payment_breakdown) continue;
+      const { cash, upi, card } = duesPaymentAllocation(repayment);
+      calcSummary.cashSales += cash; calcSummary.upiSales += upi; calcSummary.cardSales += card;
+      const counter = repayment.actor_counter ? perCounter.get(repayment.actor_counter) : null;
+      if (counter) { counter.cashSales += cash; counter.upiSales += upi; counter.cardSales += card; }
+    }
 
     // Dues aggregation: any order in window with due_amount > 0
     const { data: dueOrders } = await supabase
@@ -1192,6 +1208,9 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                         <Button size="sm" variant="outline" className="bg-purple-500/10 border-purple-500/30 hover:bg-purple-500/20" onClick={() => markAsPaid(order.id, "card")} disabled={processingPayment === order.id}>
                           <CreditCard className="w-3 h-3 mr-1" />Card
                         </Button>
+                        <Button size="sm" variant="outline" className="bg-primary/10 border-primary/30 hover:bg-primary/20" onClick={() => setSplitOrder(order)} disabled={processingPayment === order.id}>
+                          <Split className="w-3 h-3 mr-1" />Split Payment
+                        </Button>
                         {walletActive && (
                           <Button size="sm" variant="outline" className="bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20" onClick={() => markAsPaid(order.id, "wallet")} disabled={processingPayment === order.id || !order.customer_phone} title={!order.customer_phone ? "Customer phone required" : "Pay from wallet"}>
                             <Coins className="w-3 h-3 mr-1" />Wallet
@@ -1883,6 +1902,19 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         currencySymbol={cs}
         counterName={null}
         onSuccess={() => { setRechargeOrder(null); fetchPendingOrders(); }}
+      />
+      <SplitPaymentDialog
+        order={splitOrder}
+        storeId={storeId}
+        currencySymbol={cs}
+        onClose={() => setSplitOrder(null)}
+        onSuccess={(saved) => {
+          const pending = pendingOrders.find(o => o.id === saved.id);
+          setPaidOrders(prev => new Map(prev).set(saved.id, { order: pending || saved, paymentMethod: receiptPaymentLabel(saved, cs) }));
+          toast({ title: "Split payment recorded" });
+          fetchPendingOrders();
+          fetchReport();
+        }}
       />
       <MarkAsDueDialog
         open={!!dueOrder}

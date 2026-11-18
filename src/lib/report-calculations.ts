@@ -1,3 +1,5 @@
+import { orderPaymentAllocation, type PaymentAllocation } from "./split-payment";
+
 export interface ReportLine {
   total_price?: number | string | null;
 }
@@ -42,7 +44,9 @@ interface CashReportOrder {
   payment_status?: string;
   amount_paid?: number | string | null;
   wallet_paid_amount?: number | string | null;
+  previous_dues_cleared?: number | string | null;
   payment_method?: string | null;
+  payment_breakdown?: PaymentAllocation | null;
   tax_amount?: number | null;
   discount_amount?: number | null;
   order_type?: string;
@@ -62,9 +66,6 @@ export function summarizeCashRegisterSales(orders: CashReportOrder[]) {
   const perCounter = new Map<string, CounterSalesSummary>();
   orders.forEach(order => {
     const bill = Number(order.total_amount || 0);
-    const paidAmt = order.payment_status === "paid"
-      ? bill
-      : order.payment_status === "due" ? 0 : Number(order.amount_paid || 0);
     // Deleted bills retain only the refund owed, never sales or method counts.
     if (order.status === "deleted") {
       const paymentStatus = (order.payment_status || "").toLowerCase();
@@ -74,25 +75,16 @@ export function summarizeCashRegisterSales(orders: CashReportOrder[]) {
       return;
     }
     summary.totalOrders++;
-    let walletPart = Math.min(Number(order.wallet_paid_amount || 0), paidAmt);
-    let otherPart = Math.max(0, paidAmt - walletPart);
-    if ((order.payment_method || "").toLowerCase() === "wallet" && otherPart > 0) {
-      walletPart += otherPart;
-      otherPart = 0;
-    }
+    // Split bills count once overall but appear under every method they used.
+    const parts = orderPaymentAllocation(order);
     summary.totalSales += bill;
     summary.taxCollected += order.tax_amount || 0;
     summary.discountsGiven += order.discount_amount || 0;
-    if (walletPart > 0) { summary.walletSales += walletPart; summary.walletOrderCount++; }
-    if (otherPart > 0) {
-      switch (order.payment_method?.toLowerCase()) {
-        case "cash": summary.cashSales += otherPart; summary.cashOrderCount++; break;
-        case "upi": summary.upiSales += otherPart; summary.upiOrderCount++; break;
-        case "card": summary.cardSales += otherPart; summary.cardOrderCount++; break;
-        case "wallet": break;
-        default: summary.otherSales += otherPart;
-      }
-    }
+    if (parts.wallet > 0) { summary.walletSales += parts.wallet; summary.walletOrderCount++; }
+    if (parts.cash > 0) { summary.cashSales += parts.cash; summary.cashOrderCount++; }
+    if (parts.upi > 0) { summary.upiSales += parts.upi; summary.upiOrderCount++; }
+    if (parts.card > 0) { summary.cardSales += parts.card; summary.cardOrderCount++; }
+    summary.otherSales += parts.other;
     switch (order.order_type) {
       case "dine_in": summary.dineInSales += bill; break;
       case "takeaway": summary.takeawaySales += bill; break;
@@ -107,15 +99,10 @@ export function summarizeCashRegisterSales(orders: CashReportOrder[]) {
     if (!counter) return;
     counter.totalSales += bill;
     counter.totalOrders++;
-    if (walletPart > 0) { counter.walletSales += walletPart; counter.walletOrderCount++; }
-    if (otherPart > 0) {
-      switch (order.payment_method?.toLowerCase()) {
-        case "cash": counter.cashSales += otherPart; counter.cashOrderCount++; break;
-        case "upi": counter.upiSales += otherPart; counter.upiOrderCount++; break;
-        case "card": counter.cardSales += otherPart; counter.cardOrderCount++; break;
-        case "wallet": break;
-      }
-    }
+    if (parts.wallet > 0) { counter.walletSales += parts.wallet; counter.walletOrderCount++; }
+    if (parts.cash > 0) { counter.cashSales += parts.cash; counter.cashOrderCount++; }
+    if (parts.upi > 0) { counter.upiSales += parts.upi; counter.upiOrderCount++; }
+    if (parts.card > 0) { counter.cardSales += parts.card; counter.cardOrderCount++; }
   });
   return { summary, perCounter };
 }

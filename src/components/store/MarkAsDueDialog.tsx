@@ -5,8 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { Loader2, BookMarked, Wallet, Smartphone, CreditCard, Coins } from "lucide-react";
+import { Loader2, BookMarked, Wallet, Smartphone, CreditCard, Coins, Split } from "lucide-react";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
+import { SplitPaymentFields } from "./SplitPaymentFields";
+import { emptySplitDraft, validateSplitPayment } from "@/lib/split-payment";
+import { settleSplitDue, requireSplitPaymentSupport } from "@/lib/split-payment-service";
 
 interface MarkAsDueOrder {
   id: string;
@@ -26,7 +29,7 @@ interface Props {
   onSuccess?: () => void;
 }
 
-type PayMethod = "cash" | "upi" | "card" | "wallet";
+type PayMethod = "cash" | "upi" | "card" | "wallet" | "split";
 
 export const MarkAsDueDialog = ({
   open,
@@ -42,6 +45,7 @@ export const MarkAsDueDialog = ({
   const [phone, setPhone] = useState("");
   const [dueInput, setDueInput] = useState("");
   const [payMethod, setPayMethod] = useState<PayMethod>("cash");
+  const [splitDraft, setSplitDraft] = useState(emptySplitDraft);
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -52,7 +56,7 @@ export const MarkAsDueDialog = ({
       setName(order.customer_name || "");
       setPhone(String(order.customer_phone || "").replace(/\D/g, "").slice(-10));
       setDueInput(total.toFixed(2));
-      setPayMethod("cash");
+      setPayMethod("cash"); setSplitDraft(emptySplitDraft());
     }
   }, [open, order, total]);
 
@@ -94,6 +98,14 @@ export const MarkAsDueDialog = ({
     }
     setBusy(true);
     try {
+      const parts = isPartial && payMethod === "split" ? validateSplitPayment(payNow, splitDraft) : null;
+      if (parts) {
+        await requireSplitPaymentSupport(storeId);
+        if (await settleSplitDue(storeId, order.id, total, dueAmt, parts, name, phone, counterName || null)) {
+          toast({ title: "Partial due recorded", description: `${currencySymbol}${dueAmt.toFixed(2)} on khata` });
+          onSuccess?.(); onOpenChange(false); return;
+        }
+      }
       // 1) Wallet deduct if partial paid via wallet
       if (isPartial && payMethod === "wallet") {
         const res: any = await applySALEzyWalletTransaction({
@@ -128,10 +140,12 @@ export const MarkAsDueDialog = ({
 
       // 3) Update order
       const updatePayload: any = {
+        ...(parts ? { payment_breakdown: parts } : {}),
         payment_status: isFullDue ? "due" : "partial",
         payment_method: isFullDue ? "due" : payMethod,
         due_amount: dueAmt,
         amount_paid: payNow,
+        wallet_paid_amount: isPartial && payMethod === "wallet" ? payNow : 0,
         customer_name: name,
         customer_phone: phone,
       };
@@ -140,7 +154,8 @@ export const MarkAsDueDialog = ({
       const { error: updErr } = await (supabase as any)
         .from("medico_orders")
         .update(updatePayload)
-        .eq("id", order.id);
+        .eq("id", order.id)
+        .eq("store_id", storeId);
       if (updErr) throw updErr;
 
       // 4) Audit log (best-effort)
@@ -183,6 +198,7 @@ export const MarkAsDueDialog = ({
     { value: "cash", label: "Cash", icon: Wallet, cls: "bg-green-500/10 border-green-500/30 text-green-700" },
     { value: "upi", label: "UPI", icon: Smartphone, cls: "bg-blue-500/10 border-blue-500/30 text-blue-700" },
     { value: "card", label: "Card", icon: CreditCard, cls: "bg-purple-500/10 border-purple-500/30 text-purple-700" },
+    { value: "split", label: "Split Payment", icon: Split, cls: "bg-primary/10 border-primary/30 text-primary" },
     ...(walletEnabled ? [{ value: "wallet" as PayMethod, label: "Wallet", icon: Coins, cls: "bg-amber-500/10 border-amber-500/30 text-amber-700" }] : []),
   ];
 
@@ -251,6 +267,7 @@ export const MarkAsDueDialog = ({
                   );
                 })}
               </div>
+              {payMethod === "split" && <SplitPaymentFields total={payNow} value={splitDraft} onChange={setSplitDraft} currencySymbol={currencySymbol} disabled={busy} />}
               {payMethod === "wallet" && !phone10 && (
                 <p className="text-[11px] text-red-600">Wallet payment needs a 10-digit phone.</p>
               )}

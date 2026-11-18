@@ -69,3 +69,5 @@ running the files in this folder top-to-bottom.
 
 ## MEDIco (current)
 Run only `medico_full_install.sql` in the shared project's SQL Editor. It contains every SALEzy-era change plus all pharmacy updates, renamed to `medico_` tables/functions and `medico-` storage folders; it never touches `salezy_`, `menufy_` or `crm_` items.
+
+Then run `2026-11-18_medico_split_payments.sql` (adds the Cash/UPI/Card split-payment breakdown and the guarded partial-due split collection). Until it is applied, Split Payment shows a setup message and records nothing; the single-method payments keep working.

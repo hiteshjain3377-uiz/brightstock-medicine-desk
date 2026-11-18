@@ -1,7 +1,7 @@
 # MEDIco: Add Stock, Batch Prices and Stock History
 
 ## Goal
-Build the functionality in all seven images, especially images 5–7: one medicine with multiple batches, a dedicated **Add Stock** action, batch-wise stock-out, and billing based on the batch actually sold. Preserve existing medicines, bills, packing, pharmacy calculations and access safeguards.
+Build all seven images, especially 5–7: multiple batches per medicine, **Add Stock**, batch stock-out and batch-priced billing. Preserve existing data, calculations and safeguards.
 
 **No implementation before approval; actual duplicate consolidation needs separate confirmation.**
 
@@ -108,4 +108,4 @@ Test same-batch merging and price/date conflicts; 2 strips of 10 = 20 tablets; i
 
 Verify Add Medicine → Add Stock → checkout → receipt → Bills → stock/history readback with real input. Keep unsupported live-host checks explicitly outstanding.
 
-**Approval requested:** implement this staged, compatible plan. Consolidating actual existing duplicate medicines still requires explicit confirmation of the selected records.
+**Approval requested:** implement this plan; confirm actual duplicate consolidation separately.

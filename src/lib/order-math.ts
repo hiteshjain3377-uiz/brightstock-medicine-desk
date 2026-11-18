@@ -236,7 +236,7 @@ export function displayTaxableValue(afterDiscount: unknown, gstAmount: unknown, 
   if (gst <= 0 || t <= 0) return base;
   const inclusive = Math.abs(t - (base + extra)) <= 0.02 && Math.abs(t - (base + gst + extra)) > 0.02;
   // Rounded totals still contain the original GST; never carve rounding out of tax.
-  const roundedInclusive = Number.isInteger(t) && Math.round(base + extra) === t && Math.round(base + gst + extra) !== t;
+  const roundedInclusive = Number.isInteger(t) && roundsToWhole(base + extra, t) && !roundsToWhole(base + gst + extra, t);
   return inclusive || roundedInclusive ? Math.max(0, round2(base - gst)) : base;
 }
 
@@ -246,5 +246,11 @@ export function displayRoundOff(afterDiscount: unknown, gst: unknown, total: unk
   const taxable = displayTaxableValue(afterDiscount, gst, t, itemTax);
   const actual = round2(taxable + safeNum(gst) + safeNum(itemTax));
   const adjustment = round2(t - actual);
-  return Number.isInteger(t) && Math.round(actual) === t && Math.abs(adjustment) <= 0.5 ? adjustment : 0;
+  return Number.isInteger(t) && roundsToWhole(actual, t) && Math.abs(adjustment) < 1 ? adjustment : 0;
+}
+
+/** Bills rounded up (current rule) or to the nearest rupee (older saved bills). */
+function roundsToWhole(amount: number, total: number): boolean {
+  const a = round2(amount);
+  return Math.ceil(a) === total || Math.round(a) === total;
 }

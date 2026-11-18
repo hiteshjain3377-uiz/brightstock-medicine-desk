@@ -5,7 +5,12 @@ import { displayTaxableValue, displayRoundOff } from "./order-math";
 describe("optional final-total rounding", () => {
   it("keeps the actual screenshot total when off", () => expect(roundOffTotal(556.50, false)).toBe(556.50));
   it("rounds fifty paise up when on", () => expect(roundOffTotal(556.50, true)).toBe(557));
-  it("rounds below fifty paise down when on", () => expect(roundOffTotal(556.49, true)).toBe(556));
+  it("rounds below fifty paise up to the next rupee when on", () => {
+    expect(roundOffTotal(556.49, true)).toBe(557);
+    expect(roundOffTotal(556.01, true)).toBe(557);
+    expect(roundOffAdjustment(556.10, true)).toBe(0.90);
+  });
+  it("reads saved rounded-up totals", () => expect(displayRoundOff(530, 26.10, 557)).toBe(0.90));
   it("preserves whole and zero totals", () => { expect(roundOffTotal(556, true)).toBe(556); expect(roundOffTotal(0, true)).toBe(0); });
   it("retains GST-inclusive taxable value after rounding", () => {
     expect(displayTaxableValue(118.50, 18.08, 119)).toBe(100.42);

@@ -38,7 +38,7 @@ export function RoundOffSettingCard({ storeId }: { storeId: string }) {
     <CardContent>
       {error && <p role="alert" className="text-sm text-destructive mb-3">Round-off settings could not be loaded. Reopen Settings to retry.</p>}
       <div className="flex items-center justify-between gap-4 border rounded-lg p-4">
-        <div className="min-w-0 space-y-1"><Label htmlFor={id}>Round off grand total</Label><p className="text-sm text-muted-foreground">On: ₹556.50 → ₹557.00. Off: ₹556.50.</p></div>
+        <div className="min-w-0 space-y-1"><Label htmlFor={id}>Round off grand total</Label><p className="text-sm text-muted-foreground">On: always rounds up, ₹556.10 → ₹557.00. Off: ₹556.10.</p></div>
         <Switch id={id} className="shrink-0" checked={enabled} disabled={busy || error} onCheckedChange={save} />
       </div>
       <p role="status" className="text-xs text-muted-foreground mt-2">{busy ? "Loading / saving…" : error ? "Not loaded" : enabled ? "Saved · Round-off on" : "Saved · Round-off off"}</p>

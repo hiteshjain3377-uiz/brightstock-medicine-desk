@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Store, Plus, Copy, Check, LogOut, MoreVertical, Trash2, Mail, User, Search, X, Users, Play, Pause,
   Phone, Building, Eye, Edit, Filter, Menu, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
-  AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, Image
+  AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, ImageIcon
 } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { getTicketKpis } from "@/components/superadmin/ticket-kpi";
@@ -108,7 +108,7 @@ const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "tickets", label: "Support Tickets", icon: Ticket },
   { key: "queries", label: "Leads / Queries", icon: MessageSquare },
   { key: "softwares", label: "Softwares", icon: AppWindow },
-  { key: "banners", label: "Hero Banners", icon: Image },
+  { key: "banners", label: "Hero Banners", icon: ImageIcon },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 

@@ -6,6 +6,7 @@ import {
   Bot, Blocks, Download, Bike, Stamp, Crown
 } from "lucide-react";
 import { settingsModuleKnowledge } from "./settings-module-knowledge";
+import { pharmacyGuideSections } from "./pharmacy-guide-sections";
 
 
 
@@ -23,7 +24,7 @@ export interface GuideSection {
   tips?: string[];
 }
 
-export const guideSections: GuideSection[] = [
+const legacyGuideSections: GuideSection[] = [
   ...settingsModuleKnowledge.map((module): GuideSection => ({
     id: module.id,
     title: module.title,
@@ -841,7 +842,7 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: "order ticket-printing",
-    title: "Order Ticket / Receipt Printing",
+    title: "Receipt Printing",
     icon: Printer,
     description: "Everything about Operations Order Tickets (Order Ticket), tokens, bill formats and the Order Ticket + Bill combo flow.",
     subGuides: [
@@ -1470,7 +1471,7 @@ export const guideSections: GuideSection[] = [
           "A prepaid balance attached to each customer's phone number.",
           "Customers recharge any amount once, then pay from it on every visit.",
           "You get cash upfront, customer gets faster checkout and a shareable balance link.",
-          "Perfect for offices, tiffin plans, meal subscriptions, and loyal regulars.",
+          "Perfect for offices, regular monthly medicine buyers, senior citizens and loyal families.",
           "Sold as a paid add-on — separate from your main subscription plan."
         ]
       },
@@ -1530,7 +1531,7 @@ export const guideSections: GuideSection[] = [
           "Office accounts pre-load ₹5,000 once and spend over the month.",
           "Run cashback promos: 'Recharge ₹1,000, get ₹1,100' to drive bigger top-ups.",
           "Faster billing — no payment step for wallet-paying customers.",
-          "Upfront cash flow — you're paid before the meal, not after.",
+          "Upfront cash flow — you're paid upfront, not after.",
           "Customer feels invested — comes back to use their balance.",
           "Better than dues: no follow-ups, no collection calls, no bad debt."
         ]
@@ -1614,10 +1615,19 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Start with one plan (e.g. ₹999 / 6 months / 10% off) — add tiers later.",
-      "Pitch membership at billing time when the customer just had a great meal.",
+      "Pitch membership at billing time when the customer just had a a good visit.",
       "Show the savings on the receipt: 'You saved ₹X this visit as a Gold Member'.",
       "Auto-renewal reminders via WhatsApp drive 30–40% renewal rates.",
       "Member badge at POS also speeds up service — staff knows to prioritize."
     ]
   }
+];
+
+// Guides for features hidden from the admin dashboard or replaced by pharmacy guides.
+const HIDDEN_GUIDE_IDS = new Set(["qrcodes", "catalog-access-control", "external-platforms", "online-platform-orders"]);
+const pharmacyIds = new Set(pharmacyGuideSections.map((g) => g.id));
+
+export const guideSections: GuideSection[] = [
+  ...pharmacyGuideSections,
+  ...legacyGuideSections.filter((g) => !pharmacyIds.has(g.id) && !HIDDEN_GUIDE_IDS.has(g.id)),
 ];

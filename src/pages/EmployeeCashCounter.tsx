@@ -280,7 +280,7 @@ const EmployeeCashCounter = () => {
     { value: "history", label: "History", icon: Calendar },
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
-    { value: "orders", label: "Orders", icon: ListOrdered },
+    { value: "orders", label: "Bills", icon: ListOrdered },
     { value: "customers", label: "Customers", icon: Users },
     ...(isPro ? [{ value: "analytics", label: "Analytics", icon: BarChart3 }] : []),
   ];
@@ -364,7 +364,7 @@ const EmployeeCashCounter = () => {
           <div className="p-4 space-y-4">
             <div>
               <h2 className="text-xl font-bold">Pending Payments</h2>
-              <p className="text-sm text-muted-foreground">Orders awaiting payment completion</p>
+              <p className="text-sm text-muted-foreground">Bills awaiting payment completion</p>
             </div>
             <CounterPendingPayments storeId={storeId} counterName={decodedCounterName} />
           </div>
@@ -374,7 +374,7 @@ const EmployeeCashCounter = () => {
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <h2 className="text-xl font-bold">POS Billing</h2>
-                <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+                <p className="text-sm text-muted-foreground">Create and manage bills from the counter</p>
               </div>
               <POSKeyboardShortcutsHelp />
             </div>

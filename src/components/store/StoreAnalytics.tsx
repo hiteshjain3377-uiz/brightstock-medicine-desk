@@ -196,7 +196,7 @@ const CustomTooltip = ({
         
         {/* Orders */}
         <div className="flex justify-between items-center pt-1 border-t border-border/50">
-          <span className="text-muted-foreground">Orders:</span>
+          <span className="text-muted-foreground">Bills:</span>
           <span className="font-bold">{ordersValue}</span>
         </div>
         {totalOrders > 0 && (
@@ -217,7 +217,7 @@ const CustomTooltip = ({
         {/* Avg Order Value */}
         {type !== 'category' && ordersValue > 0 && (
           <div className="flex justify-between items-center pt-1 border-t border-border/50">
-            <span className="text-muted-foreground">Avg Order:</span>
+            <span className="text-muted-foreground">Avg Bill:</span>
             <span className="font-medium">{cs}{avgOrderValue.toFixed(0)}</span>
           </div>
         )}
@@ -567,7 +567,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
 
       setSalesChannels([
         { name: "Offline (POS)", value: offlineSales },
-        { name: "Online Orders", value: onlineSales }
+        { name: "Online Bills", value: onlineSales }
       ]);
 
       // Set online vs offline comparison data
@@ -807,7 +807,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     // Weekly Trend Sheet
     const weeklyTrendData = [
       ["Weekly Trend (Last 12 Weeks)"],
-      ["Week", "Revenue", "Orders", "Avg Order Value"],
+      ["Week", "Revenue", "Bills", "Avg Bill Value"],
       ...weeklyTrend.map(week => [week.period, week.revenue, week.orders, Math.round(week.avgOrderValue)])
     ];
     const wsWeekly = XLSX.utils.aoa_to_sheet(weeklyTrendData);
@@ -816,7 +816,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     // Monthly Trend Sheet
     const monthlyTrendData = [
       ["Monthly Trend (Last 12 Months)"],
-      ["Month", "Revenue", "Orders", "Avg Order Value"],
+      ["Month", "Revenue", "Bills", "Avg Bill Value"],
       ...monthlyTrend.map(month => [month.period, month.revenue, month.orders, Math.round(month.avgOrderValue)])
     ];
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
@@ -1381,15 +1381,15 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
                                 <span className="text-primary font-medium">{percent}%</span>
                               </div>
                               <div className="flex justify-between items-center pt-1 border-t border-border/50">
-                                <span className="text-muted-foreground">Orders:</span>
+                                <span className="text-muted-foreground">Bills:</span>
                                 <span className="font-bold">{data.orders}</span>
                               </div>
                               <div className="flex justify-between items-center text-xs">
-                                <span className="text-muted-foreground">% of Online Orders:</span>
+                                <span className="text-muted-foreground">% of Online Bills:</span>
                                 <span className="font-medium">{orderPercent}%</span>
                               </div>
                               <div className="flex justify-between items-center pt-1 border-t border-border/50">
-                                <span className="text-muted-foreground">Avg Order:</span>
+                                <span className="text-muted-foreground">Avg Bill:</span>
                                 <span className="font-medium">{cs}{data.orders > 0 ? (data.revenue / data.orders).toFixed(0) : 0}</span>
                               </div>
                             </div>
@@ -1403,7 +1403,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
                   <Globe className="w-12 h-12 mb-2 opacity-20" />
-                  <p>No online platform orders</p>
+                  <p>No online platform bills</p>
                   <p className="text-xs">Integrate Amazon/Flipkart to see platform breakdown</p>
                 </div>
               )}

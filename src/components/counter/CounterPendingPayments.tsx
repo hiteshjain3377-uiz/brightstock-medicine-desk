@@ -204,7 +204,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <Clock className="w-12 h-12 text-muted-foreground/40 mb-3" />
         <p className="text-lg font-medium text-muted-foreground">No pending payments</p>
-        <p className="text-sm text-muted-foreground/70">All orders have been paid</p>
+        <p className="text-sm text-muted-foreground/70">All bills have been paid</p>
       </div>
     );
   }

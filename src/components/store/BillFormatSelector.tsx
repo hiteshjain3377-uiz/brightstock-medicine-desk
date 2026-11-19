@@ -163,7 +163,7 @@ function buildKotFragment(width: "58mm" | "80mm", store: PrintData["store"], rec
         <div style="font-size:32px;font-weight:bold;line-height:1">${token}</div>
       </div>
       <div style="font-size:10px;margin-bottom:2px">
-        <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${receipt.orderNumber}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Bill:</span><span style="font-weight:bold">${receipt.orderNumber}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${dateStr}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${receipt.orderType.replace("_", " ")}</span></div>
         ${receipt.tableNumber ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${receipt.tableNumber}</span></div>` : ""}
@@ -172,7 +172,7 @@ function buildKotFragment(width: "58mm" | "80mm", store: PrintData["store"], rec
         <span style="width:28px">QTY</span><span style="flex:1">ITEM</span>
       </div>
       <div style="padding:2px 0;font-size:11px">${itemsHtml}</div>
-      ${receipt.orderNote ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${receipt.orderNote}</div>` : ""}
+      ${receipt.orderNote ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Bill Note:${receipt.orderNote}</div>` : ""}
       <div style="border-top:1px dashed #000;text-align:center;padding-top:4px;margin-top:2px;font-size:9px">--- END OF Order Ticket ---</div>
     </div>`;
 }

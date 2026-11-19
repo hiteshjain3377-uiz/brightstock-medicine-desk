@@ -354,7 +354,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       });
     
     if (error) {
-      toast({ title: "Error accepting order", variant: "destructive" });
+      toast({ title: "Error accepting bill", variant: "destructive" });
       return;
     }
 
@@ -381,7 +381,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     setOrders(orders.map(o => o.id === order.id ? { ...o, status: "accepted", payment_status: "pending" } : o));
-    toast({ title: "Order accepted - Payment pending" });
+    toast({ title: "Bill accepted - Payment pending" });
   };
 
   const updateOrderStatus = async (orderId: string, newStatus: string) => {
@@ -399,7 +399,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const { error } = await updateRow(storeId, "order_status", orderId, updates);
     
     if (error) {
-      toast({ title: "Error updating order", variant: "destructive" });
+      toast({ title: "Error updating bill", variant: "destructive" });
       return;
     }
     
@@ -471,7 +471,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       });
     }
 
-    toast({ title: `Order ${newStatus}` });
+    toast({ title: `Bill ${newStatus}` });
   };
 
   const viewOrderDetails = async (order: Order) => {
@@ -571,7 +571,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <div style="font-size:30px;font-weight:bold;line-height:1">${token || "—"}</div>
       </div>
       <div style="font-size:10px;margin-bottom:2px">
-        <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Bill:</span><span style="font-weight:bold">${order.order_number}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date(order.created_at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
       </div>
@@ -592,7 +592,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           </div>`;
         }).join("")}
       </div>
-      ${order.special_instructions ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${order.special_instructions}</div>` : ""}
+      ${order.special_instructions ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Bill Note:${order.special_instructions}</div>` : ""}
       <div style="border-top:1px dashed #000;text-align:center;padding-top:3px;margin-top:2px;font-size:9px">--- END OF Order Ticket ---</div>
     </div>`;
     document.body.appendChild(slip);
@@ -918,7 +918,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
-            placeholder="Search by order number, customer..."
+            placeholder="Search by bill number, customer..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -938,7 +938,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           </Select>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
-              <SelectValue placeholder="Order Type" />
+              <SelectValue placeholder="Bill Type" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
@@ -1042,7 +1042,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       <div className={statusFilter === "deleted" ? "hidden" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"}>
         {filteredOrders.length === 0 ? (
           <div className="col-span-full text-center py-12 text-muted-foreground">
-            No orders found
+            No bills found
           </div>
         ) : (
           filteredOrders.map(order => (
@@ -1095,7 +1095,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         variant="outline"
                         onClick={() => setEditOrder(order)}
                         className="h-7 px-2 text-xs border-primary text-primary hover:bg-primary/10 animate-pulse"
-                        title="Edit Order (add items / increase quantity)"
+                        title="Edit Bill (add items / increase quantity)"
                       >
                         <Pencil className="w-3 h-3 mr-1" />
                         Edit
@@ -1227,8 +1227,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     variant="outline"
                     className="text-destructive border-destructive/40 hover:bg-destructive/10"
                     disabled={!isOnline || Boolean((order as any).pending_sync)}
-                    aria-label={`Delete order ${order.order_number}`}
-                    title="Delete order"
+                    aria-label={`Delete bill ${order.order_number}`}
+                    title="Delete bill"
                     onClick={() => setDeleteOrder(order)}
                   >
                     <DeleteIcon className="h-4 w-4" />
@@ -1277,7 +1277,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <DialogContent className="max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between gap-3 pr-8">
-              <span className="truncate">Order {selectedOrder?.order_number}</span>
+              <span className="truncate">Bill {selectedOrder?.order_number}</span>
               <Badge className={`${getStatusColor(selectedOrder?.status || "")} shrink-0`}>
                 {selectedOrder?.status?.toUpperCase()}
               </Badge>

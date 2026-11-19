@@ -289,13 +289,13 @@ export const ManualPlatformOrder = ({
         })),
       });
 
-      toast({ title: `${platform} order created successfully`, description: `Order #${orderNumber}` });
+      toast({ title: `${platform} bill created successfully`, description: `Bill #${orderNumber}` });
       resetForm();
       onOpenChange(false);
       onOrderCreated();
     } catch (error: any) {
       console.error("Error creating order:", error);
-      toast({ title: "Error creating order", description: error.message, variant: "destructive" });
+      toast({ title: "Error creating bill", description: error.message, variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -308,7 +308,7 @@ export const ManualPlatformOrder = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Phone className="w-5 h-5" />
-            Enter Phone Order
+            Enter Phone Bill
           </DialogTitle>
         </DialogHeader>
 
@@ -336,9 +336,9 @@ export const ManualPlatformOrder = ({
               </div>
             </div>
 
-            {/* Platform Order ID (optional) */}
+            {/* Platform Bill ID (optional) */}
             <div className="space-y-2">
-              <Label htmlFor="platformOrderId">Platform Order ID (optional)</Label>
+              <Label htmlFor="platformOrderId">Platform Bill ID (optional)</Label>
               <Input
                 id="platformOrderId"
                 placeholder="e.g., ZMT-12345"
@@ -349,7 +349,7 @@ export const ManualPlatformOrder = ({
 
             {/* Order Type */}
             <div className="space-y-2">
-              <Label>Order Type</Label>
+              <Label>Bill Type</Label>
               <Select value={orderType} onValueChange={setOrderType}>
                 <SelectTrigger>
                   <SelectValue />
@@ -424,7 +424,7 @@ export const ManualPlatformOrder = ({
             {/* Order Summary */}
             {orderItems.length > 0 && (
               <div className="bg-muted/50 rounded-lg p-3 space-y-2">
-                <h4 className="font-medium text-sm">Order Summary</h4>
+                <h4 className="font-medium text-sm">Bill Summary</h4>
                 <div className="space-y-1">
                   {orderItems.map((item) => (
                     <div key={item.catalogItemId} className="flex items-center justify-between text-sm">
@@ -565,7 +565,7 @@ export const ManualPlatformOrder = ({
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isLoading || orderItems.length === 0}>
-            {isLoading ? "Creating..." : `Create Order (${cs}${totalAmount})`}
+            {isLoading ? "Creating..." : `Create Bill (${cs}${totalAmount})`}
           </Button>
         </DialogFooter>
       </DialogContent>

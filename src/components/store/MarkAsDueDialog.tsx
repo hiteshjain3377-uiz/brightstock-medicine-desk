@@ -89,7 +89,7 @@ export const MarkAsDueDialog = ({
       return;
     }
     if (!total || total <= 0) {
-      toast({ title: "Invalid order total", variant: "destructive" });
+      toast({ title: "Invalid bill total", variant: "destructive" });
       return;
     }
     if (dueAmt <= 0) {
@@ -118,7 +118,7 @@ export const MarkAsDueDialog = ({
           counterName: counterName || undefined,
           orderId: order.id,
           orderNumber: order.order_number || null,
-          note: "Partial payment for due order",
+          note: "Partial payment for due bill",
         });
         if (res?.status && res.status !== "ok") {
           throw new Error(res.status === "insufficient_balance" ? "Insufficient wallet balance" : res.status);
@@ -210,7 +210,7 @@ export const MarkAsDueDialog = ({
             <BookMarked className="w-4 h-4 text-red-600" /> Mark as Due
           </DialogTitle>
           <DialogDescription>
-            {order.order_number ? `Order ${order.order_number} · ` : ""}Bill {currencySymbol}{total.toFixed(2)}
+            {order.order_number ? `Bill ${order.order_number} · ` : ""}Amount {currencySymbol}{total.toFixed(2)}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

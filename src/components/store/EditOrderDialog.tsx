@@ -249,13 +249,13 @@ export const EditOrderDialog = ({
       .eq("id", order.id)
       .single();
     if (chkErr) {
-      toast({ title: "Could not verify order", description: chkErr.message, variant: "destructive" });
+      toast({ title: "Could not verify bill", description: chkErr.message, variant: "destructive" });
       setSaving(false);
       return;
     }
     if (latest.payment_method || latest.payment_status === "paid" || latest.status === "completed" || latest.status === "rejected") {
       toast({
-        title: "This order has already been settled",
+        title: "This bill has already been settled",
         description: "Changes cannot be saved.",
         variant: "destructive",
       });
@@ -340,7 +340,7 @@ export const EditOrderDialog = ({
     // Print Additional Order Ticket for delta items only
     printAdditionalKOT();
 
-    toast({ title: "Order updated", description: `Added items sent to operations as Additional Order Ticket.` });
+    toast({ title: "Bill updated", description: `Added items sent to operations as Additional Order Ticket.` });
     setSaving(false);
     onClose();
     onSaved();
@@ -371,7 +371,7 @@ body{font-family:'Courier New',monospace;font-size:11px;width:58mm;background:#f
   <div style="font-size:9px;margin-top:2px;font-weight:bold">ADD-ON ITEMS ONLY</div>
 </div>
 <div style="font-size:10px;margin-bottom:2px">
-  <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
+  <div style="display:flex;justify-content:space-between"><span>Bill:</span><span style="font-weight:bold">${order.order_number}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
 </div>

@@ -356,7 +356,7 @@ const AdminDashboard = () => {
             <div data-admin-page-header className="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <h2 className="text-xl font-bold">POS Billing</h2>
-                <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+                <p className="text-sm text-muted-foreground">Create and manage bills from the counter</p>
               </div>
               <POSKeyboardShortcutsHelp />
             </div>

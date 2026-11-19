@@ -71,7 +71,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
 
         <div style={{ fontSize: "10px", marginBottom: "2px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>Order:</span>
+            <span>Bill:</span>
             <span style={{ fontWeight: "bold" }}>{kot.orderNumber}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>

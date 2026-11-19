@@ -39,7 +39,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
     const q = orderQuery.trim();
     if (!q) return;
     const { data: o } = await (supabase as any).from("medico_orders").select("*").neq("status", "deleted").eq("store_id", storeId).ilike("order_number", `%${q}%`).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (!o) { toast({ title: "Order not found", variant: "destructive" }); return; }
+    if (!o) { toast({ title: "Bill not found", variant: "destructive" }); return; }
     const { data: items } = await (supabase as any).from("medico_order_items").select("*").eq("order_id", o.id);
     const { data: prev } = await (supabase as any).from("medico_customer_returns").select("catalog_item_id, item_name, quantity").eq("order_id", o.id);
     const returned = new Map<string, number>();
@@ -137,19 +137,19 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New Customer Return</DialogTitle>
-          <DialogDescription>Find the original order (optional), pick the items and choose how to refund.</DialogDescription>
+          <DialogDescription>Find the original bill (optional), pick the items and choose how to refund.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Original order number (optional)</Label>
+            <Label>Original bill number (optional)</Label>
             <div className="flex gap-2">
-              <Input value={orderQuery} onChange={(e) => setOrderQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && findOrder()} placeholder="Type or scan order number" autoFocus />
+              <Input value={orderQuery} onChange={(e) => setOrderQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && findOrder()} placeholder="Type or scan bill number" autoFocus />
               <Button variant="outline" onClick={findOrder}><Search className="w-4 h-4 mr-1" />Find</Button>
             </div>
             {order && (
               <div className="rounded-md border p-2 space-y-1">
-                <p className="text-xs text-muted-foreground">Order {order.order_number} · {new Date(order.created_at).toLocaleDateString("en-IN")}</p>
+                <p className="text-xs text-muted-foreground">Bill {order.order_number} · {new Date(order.created_at).toLocaleDateString("en-IN")}</p>
                 {orderItems.map((i) => (
                   <button key={i.id} type="button" disabled={i.left <= 0} onClick={() => addFromOrder(i)} className="w-full flex justify-between text-sm px-2 py-1 rounded hover:bg-muted disabled:opacity-50">
                     <span>{i.item_name} × {i.quantity}</span>

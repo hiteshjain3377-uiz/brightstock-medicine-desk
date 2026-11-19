@@ -1657,7 +1657,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 onChange={(e) => handleChange("gst_percentage", parseFloat(e.target.value) || 0)}
                 placeholder="5"
               />
-              <p className="text-xs text-muted-foreground">Applied to all orders and shown on bills</p>
+              <p className="text-xs text-muted-foreground">Applied to all bills and shown on bills</p>
             </div>
 
             <div className="space-y-2">
@@ -1688,7 +1688,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 onChange={(e) => handleChange("takeaway_packing_charge", parseFloat(e.target.value) || 0)}
                 placeholder="20"
               />
-              <p className="text-xs text-muted-foreground">Added to takeaway orders</p>
+              <p className="text-xs text-muted-foreground">Added to takeaway bills</p>
             </div>
 
 
@@ -1757,7 +1757,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Receipt className="w-5 h-5" />
               Default Bill Format
             </CardTitle>
-            <CardDescription>Choose the default print format for order receipts</CardDescription>
+            <CardDescription>Choose the default print format for bill receipts</CardDescription>
           </CardHeader>
           <CardContent>
             <RadioGroup
@@ -2162,12 +2162,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Receipt className="w-5 h-5" />
               Order Receipt Pop-up
             </CardTitle>
-            <CardDescription>Show or skip the receipt window after placing an order from POS</CardDescription>
+            <CardDescription>Show or skip the receipt window after placing a bill from POS</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Show receipt after order</Label>
+                <Label className="font-medium">Show receipt after bill</Label>
                 <p className="text-sm text-muted-foreground">
                   When off, the Order Receipt window won't appear. Orders are still saved and show in Orders, reports and records as usual.
                 </p>
@@ -2421,7 +2421,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Link2 className="w-5 h-5" />
               Shared External Links
             </CardTitle>
-            <CardDescription>Share password-protected links for Inventory, Orders, and Customers with your staff</CardDescription>
+            <CardDescription>Share password-protected links for Inventory, Bills, and Customers with your staff</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <SharedLinkBlock
@@ -2435,7 +2435,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             />
             <SharedLinkBlock
               icon={<ClipboardList className="w-4 h-4 text-primary" />}
-              label="Order Management Link"
+              label="Bill Management Link"
               passwordField="orders_link_password"
               password={settings.orders_link_password}
               onChange={handleChange}

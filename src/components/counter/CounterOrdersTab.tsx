@@ -210,12 +210,12 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
     const { error } = await updateRow(storeId, "order_status", order.id, { status: "accepted" });
 
     if (error) {
-      toast({ title: "Error accepting order", variant: "destructive" });
+      toast({ title: "Error accepting bill", variant: "destructive" });
       return;
     }
 
     setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: "accepted" } : o));
-    if (!isOnlineNow()) { toast({ title: "Order accepted offline" }); return; }
+    if (!isOnlineNow()) { toast({ title: "Bill accepted offline" }); return; }
 
     // Award the loyalty stamp now that the order has been accepted.
     const { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampConfig } =
@@ -241,7 +241,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       }
     }
 
-    toast({ title: `Order ${order.order_number} accepted` });
+    toast({ title: `Bill ${order.order_number} accepted` });
   };
 
   const handleRejectOrder = async (order: Order) => {
@@ -251,12 +251,12 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
     const { error } = await updateRow(storeId, "order_status", order.id, { status: "rejected" });
 
     if (error) {
-      toast({ title: "Error rejecting order", variant: "destructive" });
+      toast({ title: "Error rejecting bill", variant: "destructive" });
       return;
     }
 
     setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: "rejected" } : o));
-    if (!isOnlineNow()) { toast({ title: "Order rejected offline" }); return; }
+    if (!isOnlineNow()) { toast({ title: "Bill rejected offline" }); return; }
 
     // Revoke the loyalty stamp awarded when the customer placed the order.
     const { revertStampForRejectedOrder, shouldRevertStampOnTransition } =
@@ -276,7 +276,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       });
     }
 
-    toast({ title: `Order ${order.order_number} rejected` });
+    toast({ title: `Bill ${order.order_number} rejected` });
   };
 
   const handleSendWhatsApp = async (order: Order) => {
@@ -429,7 +429,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       toast({
         title: "Missing operations token",
         description:
-          "This order has no token number; the Order Ticket will print with '—' as the token.",
+          "This bill has no token number; the Order Ticket will print with '—' as the token.",
         variant: "destructive",
       });
     }
@@ -578,8 +578,8 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Orders</h2>
-          <p className="text-muted-foreground">Track and manage all incoming orders</p>
+          <h2 className="text-2xl font-bold">Bills</h2>
+          <p className="text-muted-foreground">Track and manage all incoming bills</p>
         </div>
         <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
           <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
@@ -592,7 +592,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search by order number, customer..."
+            placeholder="Search by bill number, customer..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -612,7 +612,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
           </Select>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
-              <SelectValue placeholder="Order Type" />
+              <SelectValue placeholder="Bill Type" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
@@ -705,7 +705,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
       {/* Orders Grid */}
       {filteredOrders.length === 0 && !isLoading ? (
         <div className="text-center py-12 text-muted-foreground">
-          <p>No orders found</p>
+          <p>No bills found</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -786,7 +786,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                 <div className="grid grid-cols-[minmax(0,1fr)_auto_2.5rem] gap-2">
                   <Button size="sm" variant="outline" className="min-w-0 h-9" onClick={() => viewOrderDetails(order)}><Eye className="w-4 h-4 mr-1" />View</Button>
                   <Button size="sm" variant="outline" className="min-w-0 h-9" onClick={() => handleFormatPrint(order)}><FileText className="w-4 h-4 mr-1" />Bill</Button>
-                  <Button size="icon" variant="outline" className="h-9 w-10 text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive" aria-label={`Request deletion of order ${order.order_number}`} title="Request order deletion" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="outline" className="h-9 w-10 text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive" aria-label={`Request deletion of bill ${order.order_number}`} title="Request bill deletion" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-4 w-4" /></Button>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
 
@@ -843,7 +843,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
         <DialogContent className="max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between gap-3 pr-8">
-              <span className="truncate">Order {selectedOrder?.order_number}</span>
+              <span className="truncate">Bill {selectedOrder?.order_number}</span>
               {selectedOrder && getStatusBadge(selectedOrder.status)}
             </DialogTitle>
           </DialogHeader>

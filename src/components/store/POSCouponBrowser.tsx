@@ -31,7 +31,7 @@ export function POSCouponBrowser({ coupons, subtotal, currency, appliedCode, ope
       <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] flex flex-col rounded-lg p-4 sm:p-6">
         <DialogHeader className="pr-6 text-left">
           <DialogTitle className="flex items-center gap-2"><TicketPercent className="h-5 w-5 text-primary" />Available coupons</DialogTitle>
-          <DialogDescription>Order subtotal: {currency}{subtotal.toFixed(2)}</DialogDescription>
+          <DialogDescription>Bill subtotal: {currency}{subtotal.toFixed(2)}</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 overflow-y-auto space-y-3">
           {active.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No active coupons for this store.</p>}
@@ -51,7 +51,7 @@ export function POSCouponBrowser({ coupons, subtotal, currency, appliedCode, ope
                   </Button>
                 </div>
                 {coupon.description && <p className="text-sm text-muted-foreground break-words">{coupon.description}</p>}
-                <p className="text-xs text-muted-foreground">{Number(coupon.min_order_value) > 0 ? `Minimum order ${currency}${Number(coupon.min_order_value).toFixed(2)}` : "No minimum order"}</p>
+                <p className="text-xs text-muted-foreground">{Number(coupon.min_order_value) > 0 ? `Minimum bill ${currency}${Number(coupon.min_order_value).toFixed(2)}` : "No minimum bill"}</p>
                 {!eligible && <p className="text-xs text-muted-foreground">Add {currency}{remaining.toFixed(2)} more to use this coupon</p>}
               </div>
             );

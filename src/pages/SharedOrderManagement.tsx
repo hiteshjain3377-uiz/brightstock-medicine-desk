@@ -131,7 +131,7 @@ const SharedOrderManagement = () => {
                 <Lock className="w-8 h-8 text-primary" />
               </div>
               <h2 className="text-xl font-bold">{storeName}</h2>
-              <p className="text-sm text-muted-foreground mt-1">Order Management</p>
+              <p className="text-sm text-muted-foreground mt-1">Bill Management</p>
               <p className="text-sm text-muted-foreground mt-3">Enter the password to continue</p>
             </div>
 
@@ -156,7 +156,7 @@ const SharedOrderManagement = () => {
               </div>
               <Button className="w-full" onClick={handlePasswordSubmit}>
                 <Lock className="w-4 h-4 mr-2" />
-                Unlock Orders
+                Unlock Bills
               </Button>
             </div>
           </CardContent>
@@ -175,7 +175,7 @@ const SharedOrderManagement = () => {
             </div>
             <div>
               <h1 className="font-bold text-lg">{storeName}</h1>
-              <p className="text-xs text-muted-foreground">Order Management</p>
+              <p className="text-xs text-muted-foreground">Bill Management</p>
             </div>
           </div>
           <img src={SOFTWARE_LOGO_URL} alt="MEDIco" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />

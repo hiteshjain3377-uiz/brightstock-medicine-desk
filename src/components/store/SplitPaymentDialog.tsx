@@ -30,7 +30,7 @@ export function SplitPaymentDialog({ order, storeId, counterName = null, currenc
   };
   return <Dialog open={!!order} onOpenChange={open => { if (!open && !busy) onClose(); }}>
     <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
-      <DialogHeader><DialogTitle>Split Payment</DialogTitle><DialogDescription>{order?.order_number ? `Order ${order.order_number}` : "Collect this bill with Cash, UPI and Card"}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Split Payment</DialogTitle><DialogDescription>{order?.order_number ? `Bill ${order.order_number}` : "Collect this bill with Cash, UPI and Card"}</DialogDescription></DialogHeader>
       <SplitPaymentFields total={total} value={draft} onChange={setDraft} currencySymbol={currencySymbol} disabled={busy} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter className="gap-2"><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={submit} disabled={!valid || busy}>{busy ? "Recording…" : "Confirm Payment"}</Button></DialogFooter>

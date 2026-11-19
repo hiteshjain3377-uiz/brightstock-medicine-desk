@@ -381,7 +381,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
               <BarChart3 className="w-4 h-4 text-primary" />
               Hourly Distribution
             </CardTitle>
-            <CardDescription className="text-xs">Today's order flow by hour</CardDescription>
+            <CardDescription className="text-xs">Today's bill flow by hour</CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
             <div className="h-[220px]">
@@ -391,7 +391,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
                   <XAxis dataKey="hour" tick={{ fontSize: 10 }} className="fill-muted-foreground" interval={1} />
                   <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="orders" name="orders" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="orders" name="bills" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -403,7 +403,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <PieChartIcon className="w-4 h-4 text-primary" />
-              Order Types
+              Bill Types
             </CardTitle>
             <CardDescription className="text-xs">Today's distribution</CardDescription>
           </CardHeader>
@@ -417,14 +417,14 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
                         <Cell key={i} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number, name: string) => [`${value} orders`, name]} contentStyle={{ borderRadius: '0.5rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--card))' }} />
+                    <Tooltip formatter={(value: number, name: string) => [`${value} bills`, name]} contentStyle={{ borderRadius: '0.5rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--card))' }} />
                     <Legend iconType="circle" iconSize={8} formatter={(value: string) => <span className="text-xs text-muted-foreground">{value}</span>} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
             ) : (
               <div className="h-[220px] flex items-center justify-center">
-                <p className="text-sm text-muted-foreground">No orders yet today</p>
+                <p className="text-sm text-muted-foreground">No bills yet today</p>
               </div>
             )}
           </CardContent>
@@ -436,7 +436,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
         <Card>
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Recent Orders</CardTitle>
+              <CardTitle className="text-sm font-semibold">Recent Bills</CardTitle>
               <Badge variant="outline" className="text-xs">{recentOrders.length} latest</Badge>
             </div>
           </CardHeader>
@@ -464,7 +464,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
                 ))
               ) : (
                 <div className="h-[180px] flex items-center justify-center">
-                  <p className="text-sm text-muted-foreground">No orders yet</p>
+                  <p className="text-sm text-muted-foreground">No bills yet</p>
                 </div>
               )}
             </div>

@@ -787,7 +787,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Customers</h2>
-          <p className="text-sm text-muted-foreground">Customer data from orders</p>
+          <p className="text-sm text-muted-foreground">Customer data from bills</p>
         </div>
       </div>
 
@@ -989,7 +989,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 <TableRow>
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Phone Number</TableHead>
-                  <TableHead className="text-center">Orders</TableHead>
+                  <TableHead className="text-center">Bills</TableHead>
                   <TableHead className="text-center">Dues</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
@@ -1361,7 +1361,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Changing the phone updates it across orders, dues, stamps, memberships and wallet.
+                  Changing the phone updates it across bills, dues, stamps, memberships and wallet.
                 </p>
               </div>
               <div className="space-y-2">

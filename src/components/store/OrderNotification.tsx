@@ -109,7 +109,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
     setIsVisible(true);
     playSound(800, 1000);
     sendBrowserNotification(
-      `🛒 New Order #${order.order_number}`,
+      `🛒 New Bill #${order.order_number}`,
       `${order.order_type.replace("_", " ")} — ${cs}${order.total_amount.toLocaleString()}${order.customer_name ? ` from ${order.customer_name}` : ""}`
     );
     setTimeout(() => {
@@ -220,7 +220,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-semibold text-sm">New Order!</h4>
+                    <h4 className="font-semibold text-sm">New Bill!</h4>
                     <button onClick={(e) => { e.stopPropagation(); dismissNotification(notif.data.id); }} className="text-muted-foreground hover:text-foreground p-1 rounded">
                       <X className="w-4 h-4" />
                     </button>
@@ -243,7 +243,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
               </div>
               <div className="mt-3 pt-2 border-t border-border">
                 <p className="text-xs text-center text-muted-foreground">
-                  Click to view order details
+                  Click to view bill details
                 </p>
               </div>
             </>

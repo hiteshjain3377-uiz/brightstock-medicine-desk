@@ -432,7 +432,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-sm lg:text-base font-bold mt-1 leading-tight whitespace-nowrap">{cs}{summary.totalSales.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.totalOrders} orders</p>
+          <p className="text-xs text-muted-foreground">{summary.totalOrders} bills</p>
         </CardContent></Card>
         <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <Wallet className="w-4 h-4 mx-auto text-green-600" />
@@ -486,19 +486,19 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <CardHeader><CardTitle className="text-base">Payment Method Breakdown</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/10">
-              <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-green-600" /><div><p className="text-sm font-medium">Cash</p><p className="text-xs text-muted-foreground">{summary.cashOrderCount} orders</p></div></div>
+              <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-green-600" /><div><p className="text-sm font-medium">Cash</p><p className="text-xs text-muted-foreground">{summary.cashOrderCount} bills</p></div></div>
               <span className="font-bold">{cs}{summary.cashSales.toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-blue-500/10">
-              <div className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-blue-600" /><div><p className="text-sm font-medium">UPI</p><p className="text-xs text-muted-foreground">{summary.upiOrderCount} orders</p></div></div>
+              <div className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-blue-600" /><div><p className="text-sm font-medium">UPI</p><p className="text-xs text-muted-foreground">{summary.upiOrderCount} bills</p></div></div>
               <span className="font-bold">{cs}{summary.upiSales.toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-purple-500/10">
-              <div className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-purple-600" /><div><p className="text-sm font-medium">Card</p><p className="text-xs text-muted-foreground">{summary.cardOrderCount} orders</p></div></div>
+              <div className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-purple-600" /><div><p className="text-sm font-medium">Card</p><p className="text-xs text-muted-foreground">{summary.cardOrderCount} bills</p></div></div>
               <span className="font-bold">{cs}{summary.cardSales.toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10">
-              <div className="flex items-center gap-2"><Coins className="w-4 h-4 text-amber-600" /><div><p className="text-sm font-medium">Wallet</p><p className="text-xs text-muted-foreground">{summary.walletOrderCount} orders</p></div></div>
+              <div className="flex items-center gap-2"><Coins className="w-4 h-4 text-amber-600" /><div><p className="text-sm font-medium">Wallet</p><p className="text-xs text-muted-foreground">{summary.walletOrderCount} bills</p></div></div>
               <span className="font-bold">{cs}{summary.walletSales.toLocaleString()}</span>
             </div>
           </CardContent>

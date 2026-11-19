@@ -60,7 +60,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
   const fmt = (n: number) => `${cs}${n.toFixed(2)}`;
 
   const exportXlsx = () => {
-    const ws = XLSX.utils.json_to_sheet(filtered.map((r) => ({ Date: new Date(r.created_at).toLocaleString("en-IN"), "Credit Note": r.credit_note_number, Order: r.order_number || "", Item: r.item_name, Qty: r.quantity, Condition: r.restocked ? "Back in stock" : "Thrown away", Reason: r.reason, Refund: r.refund_amount, "Refund Mode": r.refund_mode, Customer: r.customer_name || "", Phone: r.customer_phone || "", By: r.performed_by || "", Note: r.note || "" })));
+    const ws = XLSX.utils.json_to_sheet(filtered.map((r) => ({ Date: new Date(r.created_at).toLocaleString("en-IN"), "Credit Note": r.credit_note_number, Bill: r.order_number || "", Item: r.item_name, Qty: r.quantity, Condition: r.restocked ? "Back in stock" : "Thrown away", Reason: r.reason, Refund: r.refund_amount, "Refund Mode": r.refund_mode, Customer: r.customer_name || "", Phone: r.customer_phone || "", By: r.performed_by || "", Note: r.note || "" })));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Customer Returns"); XLSX.writeFile(wb, "customer-returns.xlsx");
   };
 
@@ -72,7 +72,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
       <div class="c"><b style="font-size:16px">${storeName}</b><br/>CUSTOMER RETURN</div><hr/>
       <div class="r"><span>Credit Note</span><span>${r.credit_note_number || "-"}</span></div>
       <div class="r"><span>Date</span><span>${new Date(r.created_at).toLocaleString("en-IN")}</span></div>
-      ${r.order_number ? `<div class="r"><span>Order</span><span>${r.order_number}</span></div>` : ""}
+      ${r.order_number ? `<div class="r"><span>Bill</span><span>${r.order_number}</span></div>` : ""}
       ${r.customer_name || r.customer_phone ? `<div class="r"><span>Customer</span><span>${r.customer_name || ""} ${r.customer_phone || ""}</span></div>` : ""}<hr/>
       ${items.map((x) => `<div class="r"><span>${x.item_name} × ${x.quantity}</span><span>${fmt(Number(x.refund_amount))}</span></div><div style="font-size:11px">${x.reason} · ${x.restocked ? "Back in stock" : "Thrown away"}</div>`).join("")}<hr/>
       <div class="r"><b>Total refunded</b><b>${fmt(total)}</b></div>
@@ -102,7 +102,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
       </div>
 
       <Card><CardContent className="pt-4 grid grid-cols-1 md:grid-cols-5 gap-2">
-        <div className="relative md:col-span-2"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder="Item, order, phone, credit note…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <div className="relative md:col-span-2"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder="Item, bill, phone, credit note…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <Select value={preset} onValueChange={setPreset}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{PRESETS.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}</SelectContent></Select>
         <Select value={reason} onValueChange={setReason}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All reasons</SelectItem>{RETURN_REASONS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select>
         <div className="grid grid-cols-2 gap-2">
@@ -114,7 +114,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
 
       <Card><CardContent className="p-0 overflow-x-auto">
         <Table>
-          <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Item</TableHead><TableHead>Qty</TableHead><TableHead>Condition</TableHead><TableHead>Reason</TableHead><TableHead>Refund</TableHead><TableHead>Order</TableHead><TableHead>Customer</TableHead><TableHead className="text-right">Slip</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Item</TableHead><TableHead>Qty</TableHead><TableHead>Condition</TableHead><TableHead>Reason</TableHead><TableHead>Refund</TableHead><TableHead>Bill</TableHead><TableHead>Customer</TableHead><TableHead className="text-right">Slip</TableHead></TableRow></TableHeader>
           <TableBody>
             {loading ? <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
               : !filtered.length ? <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No customer returns in this period.</TableCell></TableRow>

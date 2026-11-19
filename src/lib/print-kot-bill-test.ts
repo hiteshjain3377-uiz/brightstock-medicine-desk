@@ -59,7 +59,7 @@ export function printKotBillTest(
         customerName: "Test Customer",
         tableNumber: "T1",
         tokenNumber: 101,
-        orderNote: "Printer test — no real order",
+        orderNote: "Printer test — no real bill",
       },
     },
     "₹",

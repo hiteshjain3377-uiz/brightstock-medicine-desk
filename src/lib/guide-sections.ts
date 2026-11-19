@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { settingsModuleKnowledge } from "./settings-module-knowledge";
 import { pharmacyGuideSections } from "./pharmacy-guide-sections";
+import { billify } from "./billify";
 
 
 
@@ -1627,7 +1628,16 @@ const legacyGuideSections: GuideSection[] = [
 const HIDDEN_GUIDE_IDS = new Set(["qrcodes", "catalog-access-control", "external-platforms", "online-platform-orders"]);
 const pharmacyIds = new Set(pharmacyGuideSections.map((g) => g.id));
 
-export const guideSections: GuideSection[] = [
+const rawGuideSections: GuideSection[] = [
   ...pharmacyGuideSections,
   ...legacyGuideSections.filter((g) => !pharmacyIds.has(g.id) && !HIDDEN_GUIDE_IDS.has(g.id)),
 ];
+
+// Customer-facing wording: "order" is shown as "bill" (ids are left untouched).
+export const guideSections: GuideSection[] = rawGuideSections.map((g) => ({
+  ...g,
+  title: billify(g.title),
+  description: billify(g.description),
+  subGuides: g.subGuides.map((s) => ({ tab: billify(s.tab), steps: s.steps.map(billify) })),
+  tips: g.tips?.map(billify),
+}));

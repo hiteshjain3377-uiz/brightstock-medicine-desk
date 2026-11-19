@@ -294,7 +294,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       "UPI Sales": record.upi_sales.toFixed(2),
       "Card Sales": record.card_sales.toFixed(2),
       "Dues (Khata)": record.dues_total.toFixed(2),
-      "Dues Orders": record.dues_count,
+      "Dues Bills": record.dues_count,
       "Cash Expenses": record.expenses_total.toFixed(2),
       "Expense Entries": record.expenses_count,
       "Expected Cash": (record.opening_balance + record.cash_sales - record.expenses_total).toFixed(2),
@@ -322,7 +322,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       "UPI Sales": totalUpiSales.toFixed(2),
       "Card Sales": totalCardSales.toFixed(2),
       "Dues (Khata)": totalDuesSum.toFixed(2),
-      "Dues Orders": totalDuesCnt,
+      "Dues Bills": totalDuesCnt,
       "Cash Expenses": totalExpensesSum.toFixed(2),
       "Expense Entries": totalExpensesCnt,
       "Expected Cash": "-",
@@ -537,7 +537,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                       <TableCell className="text-right text-red-600">
                         {record.dues_total > 0 ? `${cs}${record.dues_total.toLocaleString()}` : '-'}
                         {record.dues_count > 0 && (
-                          <span className="block text-[10px] text-muted-foreground">{record.dues_count} order{record.dues_count > 1 ? 's' : ''}</span>
+                          <span className="block text-[10px] text-muted-foreground">{record.dues_count} bill{record.dues_count > 1 ? 's' : ''}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-medium">

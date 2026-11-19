@@ -5,6 +5,13 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { findSettingsModuleKnowledge, settingsModuleAnswer } from "@/lib/settings-module-knowledge";
+import { billify } from "@/lib/billify";
+
+// Users now say "bills"; the knowledge base still keys on "orders".
+const toKnowledgeQuery = (text: string) =>
+  text
+    .replace(/\bbills\b/gi, (m) => (m[0] === "B" ? "Orders" : "orders"))
+    .replace(/\b(pending|recent|last|latest|today'?s?|cancel|platform|manage) bill\b/gi, (_m, w) => `${w} order`);
 
 type Msg = { role: "user" | "assistant"; content: string; followUps?: string[] };
 
@@ -1340,8 +1347,9 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
     setIsLoading(true);
 
     try {
-      const answer = await findAnswer(text, storeId, cs);
-      const followUps = getFollowUps(text);
+      const query = toKnowledgeQuery(text);
+      const answer = await findAnswer(query, storeId, cs);
+      const followUps = getFollowUps(query);
       setMessages((prev) => [...prev, { role: "assistant", content: answer, followUps }]);
     } catch {
       setMessages((prev) => [...prev, { role: "assistant", content: "❌ Something went wrong. Please try again." }]);
@@ -1374,13 +1382,13 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
             <h3 className="text-lg font-semibold text-foreground mb-1">How can I help you today?</h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-md">
-              Ask about store settings, printers, billing, orders and sales.
+              Ask about store settings, printers, billing, bills and sales.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => sendMessage(s)}
                   className="text-left text-sm px-4 py-3 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-foreground">
-                  {s}
+                  {billify(s)}
                 </button>
               ))}
             </div>
@@ -1399,7 +1407,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
                     ? "bg-primary text-primary-foreground rounded-br-md"
                     : "bg-muted text-foreground rounded-bl-md"
                 }`}>
-                  {m.role === "assistant" ? renderMarkdownBold(m.content) : m.content}
+                  {m.role === "assistant" ? renderMarkdownBold(billify(m.content)) : m.content}
                 </div>
                 {m.role === "user" && (
                   <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center shrink-0 mt-0.5">
@@ -1416,7 +1424,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
                       onClick={() => sendMessage(fu)}
                       className="text-xs px-3 py-1.5 rounded-full border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 transition-colors"
                     >
-                      {fu}
+                      {billify(fu)}
                     </button>
                   ))}
                 </div>

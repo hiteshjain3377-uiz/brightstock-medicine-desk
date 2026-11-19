@@ -506,7 +506,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     try {
       const minOrder = minOrderValue.trim() === "" ? 0 : parseFloat(minOrderValue);
       if (isNaN(minOrder) || minOrder < 0) {
-        toast.error("Min. order value must be a non-negative number");
+        toast.error("Min. bill value must be a non-negative number");
         setSavingStamp(false);
         return;
       }
@@ -599,7 +599,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                       <p className="text-sm text-muted-foreground mt-1">{promo.description}</p>
                     )}
                     {promo.min_order_value && (
-                      <p className="text-xs text-muted-foreground">Min order: {cs}{promo.min_order_value}</p>
+                      <p className="text-xs text-muted-foreground">Min bill: {cs}{promo.min_order_value}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
                       Used: {promo.used_count || 0} times
@@ -683,7 +683,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Min Order {cs} (optional)</label>
+                <label className="text-sm font-medium mb-1 block">Min Bill {cs} (optional)</label>
                 <Input
                   type="number"
                   placeholder="e.g., 500"
@@ -721,7 +721,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             Discount Milestones
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Automatic discounts based on order value (progress bar shown to customers)
+            Automatic discounts based on bill value (progress bar shown to customers)
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -842,7 +842,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
           </div>
 
           <div>
-            <Label className="text-sm font-medium mb-1 block">Min. order value ({cs}) — optional</Label>
+            <Label className="text-sm font-medium mb-1 block">Min. bill value ({cs}) — optional</Label>
             <Input
               type="text"
               inputMode="decimal"

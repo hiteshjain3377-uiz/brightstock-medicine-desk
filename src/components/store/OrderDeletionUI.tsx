@@ -41,18 +41,18 @@ export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, 
     setBusy(true);
     try {
       await deletionAction({ storeId, mode, counterName }, mode === "admin" ? "delete" : "request", { order_id: order.id, reason });
-      toast({ title: mode === "admin" ? "Order deleted" : "Deletion request sent to admin" });
+      toast({ title: mode === "admin" ? "Bill deleted" : "Deletion request sent to admin" });
       onDone(); onClose();
     } catch (e) { toast({ title: "Could not complete deletion", description: e instanceof Error ? e.message : "Please try again", variant: "destructive" }); }
     finally { setBusy(false); }
   };
   return <Dialog open={Boolean(order)} onOpenChange={o => { if (!o && !busy) onClose(); }}>
     <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
-      <DialogHeader><DialogTitle>{mode === "admin" ? "Delete order" : "Request order deletion"} #{order?.order_number}</DialogTitle>
-        <DialogDescription>{mode === "admin" ? "The original bill stays in Deleted Orders. Collected payments remain refunds owed; no refund is sent automatically." : "The order stays active until the store admin approves."}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{mode === "admin" ? "Delete bill" : "Request bill deletion"} #{order?.order_number}</DialogTitle>
+        <DialogDescription>{mode === "admin" ? "The original bill stays in Deleted Bills. Collected payments remain refunds owed; no refund is sent automatically." : "The bill stays active until the store admin approves."}</DialogDescription></DialogHeader>
       <p className="text-sm">Amount: <b>{currency}{Number(order?.total_amount || 0).toFixed(2)}</b></p>
       <Textarea aria-label="Deletion reason" placeholder="Reason for deleting (required)" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} />
-      <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={busy || !reason.trim()} onClick={submit}>{busy ? "Saving…" : mode === "admin" ? "Delete order" : "Send request"}</Button></DialogFooter>
+      <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={busy || !reason.trim()} onClick={submit}>{busy ? "Saving…" : mode === "admin" ? "Delete bill" : "Send request"}</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
 }
@@ -79,7 +79,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
       if (!isCurrent()) return;
       setRows(next); setError("");
       if (a.mode === "counter") for (const row of next.filter(r => r.status !== "pending" && !r.counter_seen)) {
-        toast({ title: row.status === "approved" ? `Deletion approved: #${row.order_number}` : `Deletion rejected: #${row.order_number}`, description: row.status === "approved" ? "The order has been removed." : "The order stays active." });
+        toast({ title: row.status === "approved" ? `Deletion approved: #${row.order_number}` : `Deletion rejected: #${row.order_number}`, description: row.status === "approved" ? "The bill has been removed." : "The bill stays active." });
         await deletionAction(a, "seen", { request_id: row.id });
       }
     }
@@ -117,15 +117,15 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const money = (value: number) => `${currency}${Number(value || 0).toFixed(2)}`;
   const date = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
   return <div className={compact ? "space-y-3" : "space-y-4"}>
-    {!compact && <div className="flex items-center gap-2"><h3 className="text-sm font-medium">Deleted Orders</h3><OrderDeletionNotice /></div>}
+    {!compact && <div className="flex items-center gap-2"><h3 className="text-sm font-medium">Deleted Bills</h3><OrderDeletionNotice /></div>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {loading ? <p role="status" className="p-4 text-sm text-muted-foreground">{compact ? "Loading deletion requests…" : "Loading deleted orders…"}</p> : error ? <Button variant="outline" className={compact ? "m-3" : ""} onClick={() => { setLoading(true); void reload(access); }}>Retry</Button> : compact ? <>
+    {loading ? <p role="status" className="p-4 text-sm text-muted-foreground">{compact ? "Loading deletion requests…" : "Loading deleted bills…"}</p> : error ? <Button variant="outline" className={compact ? "m-3" : ""} onClick={() => { setLoading(true); void reload(access); }}>Retry</Button> : compact ? <>
       <div className="max-h-80 overflow-y-auto">
         {!rows.some(r => r.status === "pending") && <p className="p-4 text-sm text-muted-foreground">No pending requests.</p>}
         {rows.filter(r => r.status === "pending").map(r => (
           <Button key={r.id} variant="ghost" className="w-full h-auto whitespace-normal rounded-none text-left justify-start p-3 border-b border-border hover:bg-muted text-sm font-normal" onClick={() => setSelected(r)}>
             <span className="space-y-0.5 min-w-0 break-words">
-              <span className="block"><b>{r.counter_name || r.requested_by}</b> has requested to delete Order #{r.order_number} worth {money(r.order_amount)}.</span>
+              <span className="block"><b>{r.counter_name || r.requested_by}</b> has requested to delete Bill #{r.order_number} worth {money(r.order_amount)}.</span>
               <span className="block text-xs text-muted-foreground">{date(r.created_at)} · Reason: {r.reason}</span>
             </span>
           </Button>
@@ -134,7 +134,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
     </> : <>
       <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="h-9 w-full sm:w-80 sm:max-w-xs" />
+        <Input aria-label="Search deletions" placeholder="Search bill, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="h-9 w-full sm:w-80 sm:max-w-xs" />
         {(["all", "approved", "pending", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}
         <Button variant="ghost" disabled={busy} onClick={() => { setLoading(true); void reload(access); }}>Refresh</Button>
         <Button size="sm" variant="outline" className="lg:ml-auto" disabled={exporting || !storeId} onClick={() => preparedCsv ? downloadDeletionCsv(preparedCsv.csv, preparedCsv.filename) : void prepareExport()}>
@@ -147,7 +147,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
         {list.map(r => <div key={r.id} className="border border-border rounded-md p-4 space-y-2 min-w-0">
           <div className="flex flex-wrap justify-between gap-2"><b>#{r.order_number}</b>{deletionBadge(r.status)}</div>
           <AuditLine label="Amount" value={money(r.order_amount)} />
-          <AuditLine label="Order date" value={date(r.order_created_at)} />
+          <AuditLine label="Bill date" value={date(r.order_created_at)} />
           <AuditLine label="Items" value={(r.order_snapshot?.items || []).map((item: any) => `${item.quantity} × ${item.item_name || item.name}${item.variant_label ? ` (${item.variant_label})` : ""}`).join(", ") || "—"} />
           <AuditLine label={r.source === "counter" ? "Requested by" : "Deleted by"} value={r.requested_by} />
           <AuditLine label="Date" value={date(r.created_at)} />
@@ -160,13 +160,13 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
     </>}
     <Dialog open={Boolean(selected)} onOpenChange={o => { if (!o && !busy) setSelected(null); }}>
       <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle className="flex flex-wrap items-center gap-2">Order #{selected?.order_number} {selected && deletionBadge(selected.status)}</DialogTitle><DialogDescription>{selected?.source === "counter" ? `Requested by ${selected?.counter_name || selected?.requested_by}` : `Deleted by ${selected?.requested_by}`}</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle className="flex flex-wrap items-center gap-2">Bill #{selected?.order_number} {selected && deletionBadge(selected.status)}</DialogTitle><DialogDescription>{selected?.source === "counter" ? `Requested by ${selected?.counter_name || selected?.requested_by}` : `Deleted by ${selected?.requested_by}`}</DialogDescription></DialogHeader>
         {selected && <div className="space-y-2">
-          <AuditLine label="Order date" value={date(selected.order_created_at)} />
+          <AuditLine label="Bill date" value={date(selected.order_created_at)} />
           <AuditLine label="Amount" value={money(selected.order_amount)} />
           <AuditLine label="Customer" value={selected.order_snapshot?.customer_name || "—"} />
           <AuditLine label="Payment" value={`${selected.order_snapshot?.payment_method || "—"} · ${selected.order_snapshot?.payment_status || "pending"}`} />
-          <AuditLine label="Order type" value={selected.order_snapshot?.order_type || "—"} />
+          <AuditLine label="Bill type" value={selected.order_snapshot?.order_type || "—"} />
           <AuditLine label="Requested / deleted by" value={selected.requested_by} />
           <AuditLine label="Request time" value={date(selected.created_at)} />
           <AuditLine label="Reason" value={selected.reason} />

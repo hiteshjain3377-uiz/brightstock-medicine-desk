@@ -487,7 +487,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           type: "deduct",
           amount: Number((orderData as any)?.total_amount || 0),
           paymentMethod: "wallet",
-          note: `Order ${(orderData as any)?.order_number || ""}`.trim(),
+          note: `Bill ${(orderData as any)?.order_number || ""}`.trim(),
           orderId,
           orderNumber: (orderData as any)?.order_number || null,
         });
@@ -831,10 +831,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     ];
 
     const salesSummary = [
-      { Metric: "Total Orders", Value: summary.totalOrders },
+      { Metric: "Total Bills", Value: summary.totalOrders },
       { Metric: "Total Sales", Value: Number(summary.totalSales.toFixed(2)) },
       { Metric: "Refund Owed", Value: Number(summary.refundTotal.toFixed(2)) },
-      { Metric: "Refund Orders", Value: summary.refundCount },
+      { Metric: "Refund Bills", Value: summary.refundCount },
       { Metric: "Tax Collected", Value: Number(summary.taxCollected.toFixed(2)) },
       { Metric: "Discounts Given", Value: Number(summary.discountsGiven.toFixed(2)) },
       { Metric: "Dine-In Sales", Value: Number(summary.dineInSales.toFixed(2)) },
@@ -851,7 +851,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     ];
 
     const dues = [
-      { Metric: "Dues Orders", Value: summary.duesCount },
+      { Metric: "Dues Bills", Value: summary.duesCount },
       { Metric: "Dues Total", Value: Number(summary.duesTotal.toFixed(2)) },
     ];
 
@@ -976,23 +976,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
           <div class="section">
             <div class="section-title">SALES SUMMARY</div>
-            <div class="row"><span>Total Orders:</span><span>${summary?.totalOrders || 0}</span></div>
+            <div class="row"><span>Total Bills:</span><span>${summary?.totalOrders || 0}</span></div>
             <div class="row"><span>Total Sales:</span><span>${cs}${summary?.totalSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>Refund Owed (${summary?.refundCount || 0} orders):</span><span>${cs}${summary?.refundTotal.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Refund Owed (${summary?.refundCount || 0} bills):</span><span>${cs}${summary?.refundTotal.toFixed(2) || '0.00'}</span></div>
             <div class="row"><span>Tax Collected:</span><span>${cs}${summary?.taxCollected.toFixed(2) || '0.00'}</span></div>
             <div class="row"><span>Discounts Given:</span><span>${cs}${summary?.discountsGiven.toFixed(2) || '0.00'}</span></div>
           </div>
 
           <div class="section">
             <div class="section-title">PAYMENT METHOD BREAKDOWN</div>
-            <div class="row"><span>Cash (${summary?.cashOrderCount || 0} orders):</span><span>${cs}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>UPI (${summary?.upiOrderCount || 0} orders):</span><span>${cs}${summary?.upiSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>Card (${summary?.cardOrderCount || 0} orders):</span><span>${cs}${summary?.cardSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Cash (${summary?.cashOrderCount || 0} bills):</span><span>${cs}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>UPI (${summary?.upiOrderCount || 0} bills):</span><span>${cs}${summary?.upiSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Card (${summary?.cardOrderCount || 0} bills):</span><span>${cs}${summary?.cardSales.toFixed(2) || '0.00'}</span></div>
           </div>
 
           <div class="section">
             <div class="section-title">DUES (KHATA)</div>
-            <div class="row"><span>Total Dues (${summary?.duesCount || 0} orders):</span><span>${cs}${summary?.duesTotal.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Total Dues (${summary?.duesCount || 0} bills):</span><span>${cs}${summary?.duesTotal.toFixed(2) || '0.00'}</span></div>
           </div>
 
           ${walletActive ? `
@@ -1365,7 +1365,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Sales by Order Type</CardTitle>
+                    <CardTitle className="text-lg">Sales by Bill Type</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 gap-3">

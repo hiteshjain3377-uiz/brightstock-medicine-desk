@@ -7,28 +7,28 @@ export function OrderDeletionNotice() {
   return (
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Order deletion disclaimer" title="Order deletion disclaimer">
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Bill deletion disclaimer" title="Bill deletion disclaimer">
               <Info className="h-4 w-4" />
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[85dvh] overflow-y-auto">
             <DialogHeader className="space-y-3 border-b pb-5 text-left">
-              <DialogTitle className="text-xl leading-snug">Order Deletion — Responsible Use</DialogTitle>
+              <DialogTitle className="text-xl leading-snug">Bill Deletion — Responsible Use</DialogTitle>
               <DialogDescription className="text-sm leading-relaxed">For genuine business corrections, not tax avoidance or concealment.</DialogDescription>
             </DialogHeader>
             <div className="space-y-5 text-sm leading-relaxed text-muted-foreground">
-              <p><span className="font-medium text-foreground">MEDIco</span>, a business management and billing software product of <span className="font-medium text-foreground">BISIONN</span>, provides order deletion functionality solely to correct genuine business mistakes, such as duplicate orders, incorrect entries, accidental order creation or billing miscalculations.</p>
+              <p><span className="font-medium text-foreground">MEDIco</span>, a business management and billing software product of <span className="font-medium text-foreground">BISIONN</span>, provides bill deletion functionality solely to correct genuine business mistakes, such as duplicate bills, incorrect entries, accidental bill creation or billing miscalculations.</p>
               <section className="space-y-2 border-l-2 border-destructive pl-4" aria-labelledby="deletion-prohibited-use">
                 <h3 id="deletion-prohibited-use" className="font-semibold text-destructive">Prohibited Use</h3>
                 <p>BISIONN strictly prohibits using this feature to evade GST or other taxes, conceal sales, falsify accounts, manipulate financial records or mislead tax authorities in India or any other country.</p>
               </section>
               <section className="space-y-2" aria-labelledby="deletion-accountability">
                 <h3 id="deletion-accountability" className="font-semibold text-foreground">Deletion History &amp; Accountability</h3>
-                <p>All deleted orders remain recorded in MEDIco&apos;s Deleted Orders history. Records include the original order details, amount, deletion reason, date and time, person initiating the deletion and administrator approval details, where applicable.</p>
+                <p>All deleted bills remain recorded in MEDIco&apos;s Deleted Bills history. Records include the original bill details, amount, deletion reason, date and time, person initiating the deletion and administrator approval details, where applicable.</p>
               </section>
               <section className="space-y-2" aria-labelledby="deletion-legal-compliance">
                 <h3 id="deletion-legal-compliance" className="font-semibold text-foreground">GST &amp; Legal Compliance</h3>
-                <p className="font-medium text-foreground">Deleting an order in MEDIco does not automatically cancel an issued tax invoice, reverse a GST liability or remove any statutory obligation.</p>
+                <p className="font-medium text-foreground">Deleting a bill in MEDIco does not automatically cancel an issued tax invoice, reverse a GST liability or remove any statutory obligation.</p>
                 <p>Any required invoice cancellation, amendment, credit note, debit note, refund documentation or tax filing adjustment must be handled separately in accordance with applicable laws and regulations.</p>
                 <h4 className="pt-1 font-medium text-foreground">Official Government References</h4>
                 <ul className="space-y-2">
@@ -50,7 +50,7 @@ export function OrderDeletionNotice() {
               <section className="space-y-2" aria-labelledby="deletion-user-responsibility">
                 <h3 id="deletion-user-responsibility" className="font-semibold text-foreground">User Responsibility</h3>
                 <p>You are responsible for ensuring that you and your employees use this feature lawfully and maintain accurate business, financial and tax records.</p>
-                <p>If you are unsure about the correct accounting or tax treatment of an order correction, cancellation or refund, consult a qualified Chartered Accountant (CA) or GST professional.</p>
+                <p>If you are unsure about the correct accounting or tax treatment of a bill correction, cancellation or refund, consult a qualified Chartered Accountant (CA) or GST professional.</p>
               </section>
             </div>
             <footer className="flex items-center gap-3 border-t pt-4 text-xs leading-relaxed text-muted-foreground">

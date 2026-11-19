@@ -251,18 +251,18 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       "Rank": i + 1,
       "Counter": c.counter_name,
       [`Total Sales (${cs})`]: c.totalSales.toFixed(2),
-      "Total Orders": c.totalOrders,
-      [`Avg Order Value (${cs})`]: c.avgOrderValue,
+      "Total Bills": c.totalOrders,
+      [`Avg Bill Value (${cs})`]: c.avgOrderValue,
       [`Cash (${cs})`]: c.cash.toFixed(2),
-      "Cash Orders": c.cashCount,
+      "Cash Bills": c.cashCount,
       [`UPI (${cs})`]: c.upi.toFixed(2),
-      "UPI Orders": c.upiCount,
+      "UPI Bills": c.upiCount,
       [`Card (${cs})`]: c.card.toFixed(2),
-      "Card Orders": c.cardCount,
+      "Card Bills": c.cardCount,
       [`Wallet (${cs})`]: c.wallet.toFixed(2),
-      "Wallet Orders": c.walletCount,
+      "Wallet Bills": c.walletCount,
       [`Dues (${cs})`]: c.duesTotal.toFixed(2),
-      "Dues Orders": c.duesCount,
+      "Dues Bills": c.duesCount,
     }));
     const totalSales = counterPerf.reduce((s, c) => s + c.totalSales, 0);
     const totalOrders = counterPerf.reduce((s, c) => s + c.totalOrders, 0);
@@ -270,18 +270,18 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       "Rank": "" as any,
       "Counter": "TOTAL",
       [`Total Sales (${cs})`]: totalSales.toFixed(2),
-      "Total Orders": totalOrders,
-      [`Avg Order Value (${cs})`]: totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0,
+      "Total Bills": totalOrders,
+      [`Avg Bill Value (${cs})`]: totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0,
       [`Cash (${cs})`]: counterPerf.reduce((s, c) => s + c.cash, 0).toFixed(2),
-      "Cash Orders": counterPerf.reduce((s, c) => s + c.cashCount, 0),
+      "Cash Bills": counterPerf.reduce((s, c) => s + c.cashCount, 0),
       [`UPI (${cs})`]: counterPerf.reduce((s, c) => s + c.upi, 0).toFixed(2),
-      "UPI Orders": counterPerf.reduce((s, c) => s + c.upiCount, 0),
+      "UPI Bills": counterPerf.reduce((s, c) => s + c.upiCount, 0),
       [`Card (${cs})`]: counterPerf.reduce((s, c) => s + c.card, 0).toFixed(2),
-      "Card Orders": counterPerf.reduce((s, c) => s + c.cardCount, 0),
+      "Card Bills": counterPerf.reduce((s, c) => s + c.cardCount, 0),
       [`Wallet (${cs})`]: counterPerf.reduce((s, c) => s + c.wallet, 0).toFixed(2),
-      "Wallet Orders": counterPerf.reduce((s, c) => s + c.walletCount, 0),
+      "Wallet Bills": counterPerf.reduce((s, c) => s + c.walletCount, 0),
       [`Dues (${cs})`]: counterPerf.reduce((s, c) => s + c.duesTotal, 0).toFixed(2),
-      "Dues Orders": counterPerf.reduce((s, c) => s + c.duesCount, 0),
+      "Dues Bills": counterPerf.reduce((s, c) => s + c.duesCount, 0),
     });
     const ws1 = XLSX.utils.json_to_sheet(perfRows);
     ws1["!cols"] = [{ wch: 6 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 20 }];
@@ -341,7 +341,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       <div className="text-center py-12 text-muted-foreground">
         <TrendingUp className="w-10 h-10 mx-auto mb-2 opacity-50" />
         <p>No counter data available for this period.</p>
-        <p className="text-sm mt-1">Orders need a counter assigned to appear here.</p>
+        <p className="text-sm mt-1">Bills need a counter assigned to appear here.</p>
       </div>
     );
   }
@@ -488,11 +488,11 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
                 </div>
                 <div>
                   <p className="text-lg font-bold">{cp.totalOrders}</p>
-                  <p className="text-xs text-muted-foreground">Orders</p>
+                  <p className="text-xs text-muted-foreground">Bills</p>
                 </div>
                 <div>
                   <p className="text-lg font-bold">{cs}{cp.avgOrderValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                  <p className="text-xs text-muted-foreground">Avg Order</p>
+                  <p className="text-xs text-muted-foreground">Avg Bill</p>
                 </div>
               </div>
               <div className="pt-2 border-t space-y-1.5">
@@ -541,7 +541,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
               <Tooltip
                 contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
                 formatter={(value: number, name: string) => [
-                  name === "orders" ? `${value} orders` : `${cs}${value.toLocaleString()}`,
+                  name === "orders" ? `${value} bills` : `${cs}${value.toLocaleString()}`,
                   name === "orders" ? "Orders" : "Sales"
                 ]}
               />

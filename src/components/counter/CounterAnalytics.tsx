@@ -178,7 +178,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
         <Card><CardContent className="pt-4 pb-3">
           <ShoppingBag className="w-4 h-4 text-muted-foreground" />
           <p className="text-2xl font-bold mt-2">{kpis.totalOrders}</p>
-          <p className="text-xs text-muted-foreground">Orders</p>
+          <p className="text-xs text-muted-foreground">Bills</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-3">
           <CurrencyIcon className="w-4 h-4 text-muted-foreground" />
@@ -227,7 +227,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
                 <BookMarked className="w-4 h-4 text-red-600" />
                 <div>
                   <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
-                  <p className="text-xs text-muted-foreground">{duesCount} orders marked as due in this period</p>
+                  <p className="text-xs text-muted-foreground">{duesCount} bills marked as due in this period</p>
                 </div>
               </div>
               <p className="text-2xl font-bold text-red-700">{money(totalDues)}</p>
@@ -265,14 +265,14 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           {loading ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : dailyBreakdown.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No orders in this period.</p>
+            <p className="text-sm text-muted-foreground">No bills in this period.</p>
           ) : (
             <div className="space-y-2">
               {dailyBreakdown.map((d) => (
                 <div key={d.date} className="flex items-center justify-between p-2 rounded border">
                   <div>
                     <p className="text-sm font-medium">{format(new Date(d.date), "dd MMM yyyy")}</p>
-                    <p className="text-xs text-muted-foreground">{d.orders} orders</p>
+                    <p className="text-xs text-muted-foreground">{d.orders} bills</p>
                   </div>
                   <p className="font-bold">{money(d.revenue)}</p>
                 </div>

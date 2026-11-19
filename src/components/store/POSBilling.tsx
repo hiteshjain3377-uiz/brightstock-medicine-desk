@@ -1412,7 +1412,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     if (!meetsPromoMinimum(foundPromo, getSubtotal())) {
       toast({ 
-        title: `Minimum order ${cs}${foundPromo.min_order_value} required`, 
+        title: `Minimum bill ${cs}${foundPromo.min_order_value} required`, 
         variant: "destructive" 
       });
       return;
@@ -1592,7 +1592,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (!duesCheck.ok) {
       console.error("Dues validator failed", duesCheck.errors, duesCheck.normalized);
       toast({
-        title: "Dues math error — order not placed",
+        title: "Dues math error — bill not placed",
         description: duesCheck.errors[0],
         variant: "destructive",
       });
@@ -1647,7 +1647,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const orderResult = usesBatchPricing ? { data: orderPayload, error: null, queued: false } : await insertRow(storeId, "orders", orderPayload, `Bill ${orderNumber}`);
     const order = orderResult.data;
     if (orderResult.error || !order) {
-      toast({ title: "Error creating order", description: orderResult.error || "Order could not be saved", variant: "destructive" });
+      toast({ title: "Error creating bill", description: orderResult.error || "Bill could not be saved", variant: "destructive" });
       setIsProcessing(false);
       return;
     }
@@ -1724,7 +1724,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     
     if (itemsError) {
-      toast({ title: "Error creating order items", description: itemsError, variant: "destructive" });
+      toast({ title: "Error creating bill items", description: itemsError, variant: "destructive" });
       setIsProcessing(false);
       return;
     }
@@ -1794,7 +1794,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           type: "deduct",
           amount: walletDeductAmount,
           paymentMethod: "wallet",
-          note: `Order ${orderNumber}`,
+          note: `Bill ${orderNumber}`,
           counterName: selectedCounter || null,
           orderId: order.id,
           orderNumber,
@@ -1938,7 +1938,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     });
 
     // Build a dues-aware confirmation line shown in both due and paid toasts.
-    const duesToastLines: string[] = [`Order #${orderNumber} • Bill ${cs}${snapTotal.toFixed(2)}`];
+    const duesToastLines: string[] = [`Bill #${orderNumber} • Amount ${cs}${snapTotal.toFixed(2)}`];
     if (previousDuesCleared > 0) duesToastLines.push(`Previous Dues Cleared: ${cs}${previousDuesCleared.toFixed(2)}`);
     if (dueAmount > 0) duesToastLines.push(`New Due: ${cs}${dueAmount.toFixed(2)}`);
     duesToastLines.push(`Amount Paid Now: ${cs}${amountPaid.toFixed(2)}`);
@@ -1947,7 +1947,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     if (paymentMethod === "due") {
       toast({
-        title: "Order marked as due",
+        title: "Bill marked as due",
         description: duesToastDescription,
       });
       setIsCheckoutOpen(false);
@@ -1977,7 +1977,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     toast({
-      title: orderResult.queued ? "Order saved offline" : "Order placed successfully!",
+      title: orderResult.queued ? "Bill saved offline" : "Bill placed successfully!",
       description: duesToastDescription,
     });
 
@@ -2280,7 +2280,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="text-center py-8 text-muted-foreground">
             <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
             <p>Cart is empty</p>
-            <p className="text-sm">Add items to start an order</p>
+            <p className="text-sm">Add items to start a bill</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -2451,7 +2451,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </span>
                 ) : (
                   <span className="text-muted-foreground">
-                    Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more order(s) for the reward
+                    Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more bill(s) for the reward
                   </span>
                 )}
               </div>
@@ -2602,7 +2602,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
           <Button className="w-full" size="lg" onClick={() => { setIsCheckoutOpen(true); setCartDrawerOpen(false); }}>
             <Plus className="w-4 h-4 mr-2" />
-            Add Order
+            Add Bill
           </Button>
         </div>
       )}
@@ -2623,7 +2623,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             onClick={() => setShowManualOrder(true)}
           >
             <Globe className="w-4 h-4 mr-2 shrink-0" />
-            Platform Phone Order
+            Platform Phone Bill
           </Button>
           <Button
             variant="outline"
@@ -2905,7 +2905,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
         <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Complete Order</DialogTitle>
+            <DialogTitle>Complete Bill</DialogTitle>
           </DialogHeader>
           <div
             ref={checkoutDialogRef}
@@ -3627,7 +3627,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 handleCheckout();
               }}
             >
-              Confirm &amp; Place Order
+              Confirm &amp; Place Bill
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -3640,7 +3640,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Receipt className="w-5 h-5" />
-              Order Receipt
+              Bill Receipt
             </DialogTitle>
           </DialogHeader>
           

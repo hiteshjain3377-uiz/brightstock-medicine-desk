@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sharedBackendClient } from "@/lib/shared-backend";
 import { isDemoMode } from "@/lib/demo-supabase";
-import demoBannerAsset from "@/assets/medico-share.jpg.asset.json";
 
 interface DashboardBanner {
   id: string;
@@ -33,9 +32,6 @@ const DashboardBannerCarousel = () => {
         rows = (data as any[]) || [];
       } catch {
         rows = [];
-      }
-      if (demo && rows.length === 0) {
-        rows = [{ id: "demo-banner", image_url: demoBannerAsset.url, display_order: 1000, is_active: true }];
       }
       setBanners(rows);
     };

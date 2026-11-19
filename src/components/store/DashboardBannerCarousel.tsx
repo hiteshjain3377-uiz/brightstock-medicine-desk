@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sharedBackendClient } from "@/lib/shared-backend";
+import { isDemoMode } from "@/lib/demo-supabase";
+import demoBannerAsset from "@/assets/medico-share.jpg.asset.json";
 
 interface DashboardBanner {
   id: string;
@@ -16,13 +19,25 @@ const DashboardBannerCarousel = () => {
 
   useEffect(() => {
     const fetchBanners = async () => {
-      const { data } = await supabase
-        .from("medico_hero_banners")
-        .select("*")
-        .eq("is_active", true)
-        .gte("display_order", 1000)
-        .order("display_order", { ascending: true });
-      setBanners((data as any[]) || []);
+      const demo = isDemoMode();
+      // Demo data is local and has no banners, so read the real ones directly.
+      const client = demo ? sharedBackendClient : supabase;
+      let rows: any[] = [];
+      try {
+        const { data } = await client
+          .from("medico_hero_banners")
+          .select("*")
+          .eq("is_active", true)
+          .gte("display_order", 1000)
+          .order("display_order", { ascending: true });
+        rows = (data as any[]) || [];
+      } catch {
+        rows = [];
+      }
+      if (demo && rows.length === 0) {
+        rows = [{ id: "demo-banner", image_url: demoBannerAsset.url, display_order: 1000, is_active: true }];
+      }
+      setBanners(rows);
     };
     fetchBanners();
   }, []);

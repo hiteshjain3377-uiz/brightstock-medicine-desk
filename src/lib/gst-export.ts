@@ -31,6 +31,15 @@ const paymentLabel = (o: any): string => {
   return method ? method.toUpperCase() : "-";
 };
 
+const billTypeLabel = (t: any): string => {
+  const v = String(t || "").trim().toLowerCase();
+  if (!v || v === "dine_in" || v === "dine-in" || v === "walk_in" || v === "walk-in") return "Walk-in";
+  if (v === "takeaway" || v === "take_away") return "Walk-in (Packed)";
+  if (v === "delivery") return "Delivery";
+  if (v === "pickup") return "Pickup";
+  return v.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 /**
  * Downloads every bill between two instants (the business-day window of the
  * selected dates) with the details needed to file a GST return.
@@ -71,10 +80,10 @@ export async function exportGstReturn(opts: {
       "Invoice / Order No": o.order_number || "",
       "Date": o.created_at ? format(new Date(o.created_at), "dd/MM/yyyy") : "",
       "Time": o.created_at ? format(new Date(o.created_at), "hh:mm a") : "",
-      "Customer Name": o.customer_name || "Walk-in",
+      "Customer Name": /^walk[\s_-]?in$/i.test(String(o.customer_name || "").trim()) ? "" : String(o.customer_name || "").trim(),
       "Customer Phone": o.customer_phone || "",
       "Customer GSTIN": o.customer_gst_number || "",
-      "Service Type": o.order_type || "",
+      "Bill Type": billTypeLabel(o.order_type),
       "Counter": o.counter_name || "",
       "Payment Mode": paymentLabel(o),
       "Payment Status": String(o.payment_status || "").toUpperCase(),
@@ -96,7 +105,7 @@ export async function exportGstReturn(opts: {
     "S.No": "" as any,
     "Invoice / Order No": "TOTAL",
     "Date": "", "Time": "", "Customer Name": "", "Customer Phone": "", "Customer GSTIN": "",
-    "Service Type": "", "Counter": "", "Payment Mode": "", "Payment Status": "",
+    "Bill Type": "", "Counter": "", "Payment Mode": "", "Payment Status": "",
     "Subtotal": sum("Subtotal"),
     "Discount": sum("Discount"),
     "Taxable Value": sum("Taxable Value"),

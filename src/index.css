@@ -430,6 +430,28 @@
   background: hsl(0 0% 40%);
 }
 
+/* Hide every visible scrollbar app-wide (scrolling still works) */
+html,
+body,
+*,
+.dark *,
+.scrollbar-thin,
+.dark .scrollbar-thin {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
+.dark *::-webkit-scrollbar,
+.scrollbar-thin::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
 /* Royal Floral Pattern for Elegant Theme */
 .elegant-floral-bg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.8' opacity='0.22'%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(0 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(45 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(90 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(135 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(180 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(225 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(270 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(315 60 60)'/%3E%3Cpath d='M60 42 Q45 32 35 42 Q25 52 35 57' /%3E%3Cpath d='M60 42 Q75 32 85 42 Q95 52 85 57' /%3E%3Cpath d='M60 78 Q45 88 35 78 Q25 68 35 63' /%3E%3Cpath d='M60 78 Q75 88 85 78 Q95 68 85 63' /%3E%3Cpath d='M8 8 Q20 4 24 16 Q28 28 16 24 Q4 20 8 8Z' /%3E%3Cpath d='M112 8 Q100 4 96 16 Q92 28 104 24 Q116 20 112 8Z' /%3E%3Cpath d='M8 112 Q20 116 24 104 Q28 92 16 96 Q4 100 8 112Z' /%3E%3Cpath d='M112 112 Q100 116 96 104 Q92 92 104 96 Q116 100 112 112Z' /%3E%3Cpath d='M30 60 Q20 50 10 60 Q20 70 30 60Z' /%3E%3Cpath d='M90 60 Q100 50 110 60 Q100 70 90 60Z' /%3E%3Cpath d='M60 30 Q50 20 60 10 Q70 20 60 30Z' /%3E%3Cpath d='M60 90 Q50 100 60 110 Q70 100 60 90Z' /%3E%3Cpath d='M24 16 C32 32 48 42 54 50' /%3E%3Cpath d='M96 16 C88 32 72 42 66 50' /%3E%3Cpath d='M24 104 C32 88 48 78 54 70' /%3E%3Cpath d='M96 104 C88 88 72 78 66 70' /%3E%3C/g%3E%3C/svg%3E");

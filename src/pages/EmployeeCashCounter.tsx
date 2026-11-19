@@ -32,11 +32,14 @@ import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { applyCounterManifest, COUNTER_ICON_URL } from "@/lib/counter-pwa";
 import { CounterInstallButton } from "@/components/counter/CounterInstallButton";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Menu, Bot } from "lucide-react";
+import { StoreAssistant } from "@/components/store/StoreAssistant";
+import { cn } from "@/lib/utils";
 import { getPermittedCounters } from "@/lib/plan-entitlements";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const { isPro, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId || null);
   const [counterAllowed, setCounterAllowed] = useState(false);
   const [checkingCounter, setCheckingCounter] = useState(true);
@@ -320,6 +323,24 @@ const EmployeeCashCounter = () => {
   return (
     <div className="min-h-screen flex w-full bg-background">
       <OrderNotification storeId={storeId} onNavigateToOrders={() => setActiveTab("orders")} />
+      <Sheet open={assistantOpen} onOpenChange={setAssistantOpen}>
+        <SheetTrigger asChild>
+          <button
+            className={cn(
+              "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
+              assistantOpen && "scale-0 opacity-0"
+            )}
+            aria-label="Open Assistant"
+          >
+            <Bot className="w-6 h-6" />
+          </button>
+        </SheetTrigger>
+        <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">
+          <div className="flex-1 overflow-hidden p-4">
+            <StoreAssistant storeId={storeId} />
+          </div>
+        </SheetContent>
+      </Sheet>
       <aside className="hidden lg:flex w-[220px] min-w-[220px] bg-card border-r border-border flex-col h-screen sticky top-0">
         {sidebarHeader}
         {navList()}

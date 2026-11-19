@@ -83,7 +83,7 @@ export function applyCounterManifest(identity: CounterAppIdentity): () => void {
     });
   }
   change('link[rel="apple-touch-icon"]', "link", "href", appleIcon.url, { rel: "apple-touch-icon" });
-  change('link[rel="icon"]', "link", "href", "/medico-favicon.svg", { rel: "icon", type: "image/svg+xml" });
+  change('link[rel="icon"]', "link", "href", "/subida-ff3b3e57.webp", { rel: "icon", type: "image/webp" });
   change('meta[name="apple-mobile-web-app-title"]', "meta", "content", "MEDIco Counter", { name: "apple-mobile-web-app-title" });
   change('meta[name="theme-color"]', "meta", "content", COUNTER_THEME, { name: "theme-color" });
   const originalTitle = document.querySelector("title")?.getAttribute("data-salezy-original") ?? document.title;

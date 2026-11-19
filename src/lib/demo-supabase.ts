@@ -94,7 +94,14 @@ function buildSeed(): Tables {
     item(categories[3].id, "Calamine Lotion", 90, true, 5),
   ];
 
-  items.forEach((medicine, index) => { medicine.barcode = `DEMO-MED-${String(index + 1).padStart(3, "0")}`; });
+  items.forEach((medicine, index) => {
+    medicine.barcode = `DEMO-MED-${String(index + 1).padStart(3, "0")}`;
+    medicine.sku = `MED-${String(index + 1).padStart(4, "0")}`;
+    medicine.hsn_code = "3004";
+    medicine.tax_mode = "exclusive";
+    medicine.gst_rate = 12;
+    medicine.purchase_unit = categories.find(c => c.id === medicine.category_id)?.name ?? null;
+  });
 
   // Strip/loose packing examples (stock is counted in the smallest unit).
   const pack = (n: string, p: Row) => { const row = items.find(i => i.name === n); if (row) Object.assign(row, p); };
@@ -485,7 +492,15 @@ function buildSeed(): Tables {
 // Fresh tables each module load. Refresh wipes state.
 const tables: Tables = buildSeed();
 
-function tableOf(name: string): Row[] {
+// The Unique Items screen reads the shared-backend catalog tables; serve them
+// from the same demo catalog so it is populated in demo mode.
+const DEMO_TABLE_ALIASES: Record<string, string> = {
+  salezy_catalog_items: "medico_catalog_items",
+  salezy_catalog_categories: "medico_catalog_categories",
+};
+
+function tableOf(rawName: string): Row[] {
+  const name = DEMO_TABLE_ALIASES[rawName] ?? rawName;
   if (!tables[name]) tables[name] = [];
   return tables[name];
 }

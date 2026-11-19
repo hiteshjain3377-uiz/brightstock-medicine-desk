@@ -31,6 +31,8 @@ export const REMINDER_PLACEHOLDERS = [
 
 export const BUILTIN_STAMP_TEMPLATE_ID = "builtin-stamps";
 
+const MISS_YOU_BODY = "Hi {customer_name} 💛,\n\nWe miss you at *{store_name}*! It's been a while since your last visit, and we'd love to see you again.\n\nWhenever you need medicines or health essentials, we're here for you. Take care and stay healthy! 🌿";
+
 export const DEFAULT_TEMPLATES: ReminderTemplate[] = [
   {
     id: BUILTIN_STAMP_TEMPLATE_ID, name: "Loyalty stamps reminder", is_default: true, links: [],
@@ -38,7 +40,7 @@ export const DEFAULT_TEMPLATES: ReminderTemplate[] = [
   },
   {
     id: "builtin-miss-you", name: "We miss you", is_default: false, links: [],
-    body: "Hi {customer_name} 💛,\n\nIt's been a while since your last visit to *{store_name}*. We'd love to serve you again!\n\n💊 View our pharmacy catalog:\n{menu_link}",
+    body: MISS_YOU_BODY,
   },
   {
     id: "builtin-dues", name: "Pending dues reminder", is_default: false, links: [],
@@ -78,10 +80,15 @@ const localKey = (storeId: string) => `medico-reminder-templates:${isDemoMode() 
 const TABLE = "medico_reminder_templates";
 
 function normalize(rows: any[]): ReminderTemplate[] {
-  return rows.map((r) => ({
-    id: String(r.id), name: r.name || "Untitled", body: r.body || "",
-    links: Array.isArray(r.links) ? r.links : [], is_default: !!r.is_default,
-  }));
+  return rows.map((r) => {
+    let body: string = r.body || "";
+    // Stores that saved the old "We miss you" text get the new simple message.
+    if (body.includes("View our pharmacy catalog")) body = MISS_YOU_BODY;
+    return {
+      id: String(r.id), name: r.name || "Untitled", body,
+      links: Array.isArray(r.links) ? r.links : [], is_default: !!r.is_default,
+    };
+  });
 }
 
 /** Reads store templates from the cloud table; falls back to this device, then built-ins. */

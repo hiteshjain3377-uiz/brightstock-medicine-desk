@@ -7,7 +7,8 @@ import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-ret
 import { useState, useEffect, useRef } from "react";
 import { receiptPaymentLabel } from "@/lib/receipt-payment-label";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
-import { Search, Filter, Clock, ShoppingBag, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
+import { Search, Filter, Clock, ShoppingBag, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText, FileSpreadsheet } from "lucide-react";
+import { exportGstReturn } from "@/lib/gst-export";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -275,6 +276,27 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   };
 
   const [returnsByOrder, setReturnsByOrder] = useState<Map<string, OrderReturnSummary>>(new Map());
+
+  const [gstExporting, setGstExporting] = useState(false);
+  const exportGstBills = async () => {
+    if (gstExporting) return;
+    setGstExporting(true);
+    try {
+      const start = dateFrom.toISOString();
+      const end = new Date(dateTo.getTime() + 1).toISOString();
+      const toLabelDate = new Date(Math.min(dateTo.getTime(), Date.now()));
+      const count = await exportGstReturn({
+        storeId, storeName: (storeSettings as any)?.name, fromIso: start, toIso: end,
+        fromLabel: format(dateFrom, "dd-MM-yyyy"), toLabel: format(toLabelDate, "dd-MM-yyyy"), currency: cs,
+      });
+      if (count === 0) toast({ title: "No bills found for the selected dates", variant: "destructive" });
+      else toast({ title: "GST bills exported", description: `${count} bills downloaded` });
+    } catch {
+      toast({ title: "Could not export bills", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setGstExporting(false);
+    }
+  };
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -880,6 +902,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <p className="text-muted-foreground">Track and manage all bills</p>
         </div>
         <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={exportGstBills} disabled={gstExporting}>
+            <FileSpreadsheet className="w-4 h-4 mr-2" />
+            {gstExporting ? "Exporting..." : "Export Bills"}
+          </Button>
           <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh

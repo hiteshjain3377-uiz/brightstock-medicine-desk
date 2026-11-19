@@ -10,31 +10,31 @@ const tabs = [
     value: "dashboard",
     icon: <LayoutDashboard className="h-4 w-4" />,
     label: "Dashboard",
-    image: "/images/dashboard-preview.webp",
+    image: "/subida-2d418417.webp",
   },
   {
     value: "analytics",
     icon: <BarChart3 className="h-4 w-4" />,
     label: "Analytics",
-    image: "/images/analytics-preview.webp",
+    image: "/subida-1fa38433.webp",
   },
   {
     value: "pos",
     icon: <Receipt className="h-4 w-4" />,
     label: "POS Billing",
-    image: "/images/pos-preview.webp",
+    image: "/subida-d73025f2.webp",
   },
   {
     value: "orders",
     icon: <ShoppingCart className="h-4 w-4" />,
     label: "Orders",
-    image: "/images/orders-preview.webp",
+    image: "/subida-e22141a4.webp",
   },
   {
     value: "inventory",
     icon: <Boxes className="h-4 w-4" />,
     label: "Inventory",
-    image: "/images/inventory-preview.webp",
+    image: "/subida-74b7450e.webp",
   },
 ];
 

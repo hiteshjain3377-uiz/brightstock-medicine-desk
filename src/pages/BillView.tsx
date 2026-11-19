@@ -2,8 +2,7 @@ import { withStoreDrugLicense } from "@/lib/drug-license";
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import bisionnWordmarkSrc from "@/assets/bisionn-logo.png";
-const bisionnWordmark = { url: bisionnWordmarkSrc };
+import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 import { displayRoundOff, displayTaxableValue, getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
@@ -407,15 +406,7 @@ const BillView = () => {
                   Thank you for your visit!
                 </div>
                 <div className="text-[11px] text-neutral-500 mt-0.5">We hope to see you again soon</div>
-                <a
-                  href="http://bleuaiofficial.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex flex-col items-center gap-1.5 text-neutral-600 hover:text-neutral-900 transition-colors"
-                >
-                  <img src={bisionnWordmark.url} alt="BISIONN" className="h-5 w-auto object-contain block" />
-                  <span className="text-[9px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
-                </a>
+                <div className="mt-4"><ProfileDigitalFooter /></div>
               </div>
             </div>
           </div>

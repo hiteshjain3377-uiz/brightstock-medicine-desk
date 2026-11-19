@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
 import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
-import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
 // Detect if a hex/rgb color is dark (returns true for dark backgrounds)
@@ -242,15 +242,7 @@ const LoyaltyCard = () => {
         )}
 
         <div className="flex justify-center pt-2">
-          <a
-            href="http://bleuaiofficial.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity text-neutral-600"
-          >
-            <img src={bisionnLogoDark} alt="BISIONN" className="h-5 w-auto object-contain" />
-            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
-          </a>
+          <ProfileDigitalFooter />
         </div>
       </main>
     </div>

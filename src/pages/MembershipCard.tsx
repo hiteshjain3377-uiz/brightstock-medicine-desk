@@ -7,7 +7,7 @@ import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
-import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 
 // Format birthday reward: if it's a bare number, append "% off" so customers
 // see the exact offer (e.g. "20" → "20% off"). Otherwise render as-is.
@@ -306,19 +306,7 @@ const MembershipCard = () => {
         </div>
 
         <div className="flex justify-center pt-2">
-          <a
-            href="http://bleuaiofficial.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity text-muted-foreground"
-          >
-            <img
-              src={bisionnLogoDark}
-              alt="BISIONN"
-              className="h-5 w-auto object-contain"
-            />
-            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
-          </a>
+          <ProfileDigitalFooter />
         </div>
       </main>
     </div>

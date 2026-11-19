@@ -6,7 +6,7 @@ import { decodeWalletId } from "@/lib/customer-wallet";
 import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
-import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 
 interface WalletTxn {
   id: string;
@@ -202,15 +202,7 @@ const CustomerWallet = () => {
         </p>
 
         <div className="flex justify-center pt-2 pb-6">
-          <a
-            href="http://bleuaiofficial.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity text-muted-foreground"
-          >
-            <img src={bisionnLogoDark} alt="BISIONN" className="h-5 w-auto object-contain" />
-            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
-          </a>
+          <ProfileDigitalFooter />
         </div>
       </div>
     </div>

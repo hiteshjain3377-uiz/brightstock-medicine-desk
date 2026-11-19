@@ -125,12 +125,12 @@ export async function exportGstReturn(opts: {
     { wch: 14 }, { wch: 12 }, { wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 },
     { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 12 },
   ];
-  XLSX.utils.book_append_sheet(wb, ws, "GST Bills");
+  XLSX.utils.book_append_sheet(wb, ws, "Bills");
   const wsInfo = XLSX.utils.json_to_sheet(info);
   wsInfo["!cols"] = [{ wch: 16 }, { wch: 60 }];
   XLSX.utils.book_append_sheet(wb, wsInfo, "Report Info");
 
   const safe = (s: string) => s.replace(/[^0-9A-Za-z]/g, "");
-  XLSX.writeFile(wb, `GST_Return_${safe(fromLabel)}${fromLabel === toLabel ? "" : `_to_${safe(toLabel)}`}.xlsx`);
+  XLSX.writeFile(wb, `Export_Bills_${safe(fromLabel)}${fromLabel === toLabel ? "" : `_to_${safe(toLabel)}`}.xlsx`);
   return orders.length;
 }

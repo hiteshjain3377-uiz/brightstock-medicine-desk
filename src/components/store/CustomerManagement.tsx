@@ -36,6 +36,13 @@ import { CustomerEntryActions } from "./CustomerEntryActions";
 import { ReminderTemplatesDialog } from "./ReminderTemplatesDialog";
 import { SendReminderDialog } from "./SendReminderDialog";
 import { DEFAULT_TEMPLATES, loadReminderTemplates, type ReminderTemplate } from "@/lib/reminder-templates";
+import { CustomerInsights, type VisitEntry } from "./CustomerInsights";
+
+const formatVisitDate = (iso: string) => new Date(iso).toLocaleDateString();
+const visitAgo = (iso: string) => {
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  return d <= 0 ? "today" : `${d}d ago`;
+};
 
 type Tier = "bronze" | "silver" | "gold";
 const TIER_STYLES: Record<Tier, string> = {
@@ -61,6 +68,8 @@ interface Customer {
   dues_balance?: number;
   wallet_balance?: number;
   wallet_customer_id?: string | null;
+  last_visit_at?: string | null;
+  first_visit_at?: string | null;
 }
 
 interface DueLedgerEntry {
@@ -94,6 +103,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [view, setView] = useState<"list" | "insights">("list");
+  const [visitLog, setVisitLog] = useState<VisitEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [storeName, setStoreName] = useState<string>("");
@@ -243,7 +254,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes, walletsRes] = await Promise.all([
         supabase
           .from("medico_orders")
-          .select("customer_name, customer_phone, total_amount, payment_status").neq("status", "deleted")
+          .select("customer_name, customer_phone, total_amount, payment_status, created_at").neq("status", "deleted")
           .eq("store_id", storeId)
           .or("customer_phone.neq.,customer_name.neq."),
         supabase
@@ -344,6 +355,19 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           });
         }
       });
+
+      // Visit history: last / first bill date per customer
+      const visits: VisitEntry[] = [];
+      (ordersRes.data || []).forEach((order: any) => {
+        const key = customerKeyForOrder(order.customer_phone, order.customer_name);
+        if (!key || !order.created_at) return;
+        visits.push({ key, at: order.created_at });
+        const c = customerMap.get(key);
+        if (!c) return;
+        if (!c.last_visit_at || order.created_at > c.last_visit_at) c.last_visit_at = order.created_at;
+        if (!c.first_visit_at || order.created_at < c.first_visit_at) c.first_visit_at = order.created_at;
+      });
+      setVisitLog(visits);
 
       // LINKup shared loyalty: stamps, wallet and membership across grouped branches
       const groupMap = new Map<string, Awaited<ReturnType<typeof getGroupLoyalty>>>();
@@ -787,10 +811,31 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Customers</h2>
-          <p className="text-sm text-muted-foreground">Customer data from bills</p>
+          <p className="text-sm text-muted-foreground">{view === "list" ? "Customer data from bills" : "Visit trends and customer activity"}</p>
         </div>
       </div>
 
+      <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1">
+        <Button size="sm" variant={view === "list" ? "default" : "ghost"} onClick={() => setView("list")}>
+          <Users className="w-4 h-4 mr-2" />Customer List
+        </Button>
+        <Button size="sm" variant={view === "insights" ? "default" : "ghost"} onClick={() => setView("insights")}>
+          <TrendingUp className="w-4 h-4 mr-2" />Customer Insights
+        </Button>
+      </div>
+
+      {view === "insights" && (
+        <>
+          <div className="flex justify-end">
+            <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
+              <MessageCircle className="w-4 h-4 mr-2" />Reminder Messages
+            </Button>
+          </div>
+          <CustomerInsights customers={customers} visits={visitLog} onRemind={(c) => { const full = customers.find((x) => x.phone === c.phone); if (full) openReminder(full); }} />
+        </>
+      )}
+
+      <div className={view === "list" ? "space-y-6" : "hidden"}>
       <div role="toolbar" aria-label="Customer actions" className="flex w-full min-w-0 items-center justify-between gap-2 overflow-x-auto pb-1">
         <CustomerEntryActions key={storeId} storeId={storeId} existingPhones={customers.map(customer => customer.phone)} onSaved={fetchCustomers} />
         <div className="flex shrink-0 items-center gap-2">
@@ -990,6 +1035,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Bills</TableHead>
+                  <TableHead className="text-center">Last Visit</TableHead>
                   <TableHead className="text-center">Dues</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
@@ -1032,6 +1078,16 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <div className="text-[10px] text-muted-foreground whitespace-nowrap">
                           {customer.returns_count} return{customer.returns_count === 1 ? "" : "s"}{(customer.refunded || 0) > 0 ? ` · ₹${customer.refunded!.toFixed(0)}` : ""}
                         </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {customer.last_visit_at ? (
+                        <div className="leading-tight">
+                          <div>{formatVisitDate(customer.last_visit_at)}</div>
+                          <div className="text-[10px] text-muted-foreground">{visitAgo(customer.last_visit_at)}</div>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
                     <TableCell className="text-center">
@@ -1337,6 +1393,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           )}
         </CardContent>
       </Card>
+      </div>
 
       <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
         <DialogContent>

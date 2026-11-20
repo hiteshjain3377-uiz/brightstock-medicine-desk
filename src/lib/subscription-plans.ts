@@ -161,7 +161,7 @@ export const ADDON_CATALOG: AddonDefinition[] = [
   {
     key: "virtual_wallet",
     name: "Virtual Wallet",
-    description: "Let customers prepay and pay from a digital wallet balance on every visit. Your counter can recharge a customer's wallet from POS and deduct from the balance on future purchases — and each customer gets their own shareable wallet link.",
+    description: "Let customers prepay into a digital wallet, recharge or deduct balances from POS, and track their balance with a shareable link.",
   },
 ];
 

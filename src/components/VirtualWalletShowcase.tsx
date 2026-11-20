@@ -191,7 +191,7 @@ const VirtualWalletShowcase = () => {
             A Digital Wallet Your Customers Recharge Once & Spend On Every Visit
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
-            Let customers prepay and pay from a digital wallet balance on every visit. Your counter can recharge a customer's wallet from POS and deduct from the balance on future purchases — and each customer gets their own shareable wallet link.
+            Let customers prepay into a digital wallet, recharge or deduct balances from POS, and track their balance with a shareable link.
           </p>
           <button
             type="button"

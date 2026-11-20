@@ -619,7 +619,7 @@ const AdminDashboard = () => {
               )}
               aria-label="Open Assistant"
             >
-              <Bot className="w-6 h-6" />
+              <img src="/subida-cabc1f53.png" alt="Assistant logo" className="w-8 h-8 max-w-full object-contain" />
             </button>
           </SheetTrigger>
           <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">

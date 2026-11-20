@@ -1399,7 +1399,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
               <div className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 {m.role === "assistant" && (
                   <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot className="w-4 h-4 text-primary" />
+                    <img src="/subida-f13803b2.png" alt="Assistant logo" className="w-4 h-4 max-w-full object-contain" />
                   </div>
                 )}
                 <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
@@ -1435,7 +1435,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
         {isLoading && (
           <div className="flex gap-3">
             <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Bot className="w-4 h-4 text-primary" />
+              <img src="/subida-f13803b2.png" alt="Assistant logo" className="w-4 h-4 max-w-full object-contain" />
             </div>
             <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">

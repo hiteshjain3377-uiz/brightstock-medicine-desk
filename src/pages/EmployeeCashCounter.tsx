@@ -332,7 +332,7 @@ const EmployeeCashCounter = () => {
             )}
             aria-label="Open Assistant"
           >
-            <img src="/subida-cabc1f53.png" alt="Assistant logo" className="w-8 h-8 max-w-full object-contain" />
+            <Bot className="w-6 h-6" />
           </button>
         </SheetTrigger>
         <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">

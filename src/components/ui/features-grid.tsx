@@ -46,7 +46,7 @@ export const FeaturesGrid = () => {
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
             Powerful Tools for Modern Pharmacies
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-sm md:text-base text-muted-foreground">
             Fast billing, barcode inventory, and smart analytics — 
             we handle the tech so you can focus on selling.
           </p>

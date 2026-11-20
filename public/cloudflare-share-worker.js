@@ -1,5 +1,5 @@
 // Cloudflare Worker: route your custom domain (e.g. medico.bisionn.in/*) to this Worker
-const BOTS = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|Embedly/i;
+const BOTS = /WhatsApp|facebookexternalhit|Facebot|Meta-ExternalAgent|Meta-ExternalFetcher|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|Embedly/i;
 
 const DEFAULT_SUPABASE_URL = "https://tgvnfnsrmbupoginoyqm.supabase.co";
 const DEFAULT_SUPABASE_KEY = "sb_publishable_eQpdslLjaHc59tsFEUThmA_8hTZtYeF";

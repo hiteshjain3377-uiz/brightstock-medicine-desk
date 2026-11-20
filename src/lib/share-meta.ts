@@ -44,7 +44,7 @@ export function applyStoreShareMeta({
   // Always strip any image preview tags so no image is sent in WhatsApp/social link previews
   document
     .querySelectorAll(
-      'meta[property^="og:image"], meta[name^="twitter:image"], meta[itemprop="image"], link[rel="image_src"]'
+      'meta[property^="og:image"], meta[name^="twitter:image"], meta[itemprop="image"], link[rel="image_src"], link[rel="apple-touch-icon"]'
     )
     .forEach((el) => el.remove());
 }

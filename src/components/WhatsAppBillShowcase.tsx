@@ -105,7 +105,7 @@ const WhatsAppBillShowcase = () => {
         <h2 className="mt-5 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900">
           Send Bills Instantly on WhatsApp
         </h2>
-        <p className="mt-4 text-base md:text-lg text-slate-500 max-w-2xl mx-auto">
+        <p className="mt-4 text-sm md:text-base text-slate-500 max-w-2xl mx-auto">
           Skip the paper. Share digital bills with customers in one tap — fast, eco-friendly, and always in their pocket.
         </p>
         <button

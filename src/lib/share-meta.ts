@@ -41,10 +41,17 @@ export function applyStoreShareMeta({
   setMetaTag("name", "twitter:description", cleanDesc);
   setMetaTag("name", "twitter:card", "summary");
 
-  // Always strip any image preview tags so no image is sent in WhatsApp/social link previews
+  // Remove any default image preview tags, then keep explicit empty declarations
+  // so no image is sent in WhatsApp/social link previews.
   document
     .querySelectorAll(
       'meta[property^="og:image"], meta[name^="twitter:image"], meta[itemprop="image"], link[rel="image_src"], link[rel="apple-touch-icon"]'
     )
     .forEach((el) => el.remove());
+  for (const [attr, key] of [["property", "og:image"], ["name", "twitter:image"]] as const) {
+    const el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    el.setAttribute("content", "");
+    document.head.appendChild(el);
+  }
 }

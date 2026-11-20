@@ -49,8 +49,15 @@ export default {
     if (!isShareRoute) return fetch(request);
 
     let name = "";
-    let logo = "";
     let title = "";
+
+    const defaultLabel = {
+      bill: "Your Bill",
+      "loyalty-card": "My Loyalty Card",
+      "loyality-card": "My Loyalty Card",
+      "membership-card": "My Membership Card",
+      wallet: "My Wallet",
+    }[route] || "";
 
     try {
       if (route === "bill" && parts.length >= 3) {
@@ -59,44 +66,41 @@ export default {
         const row =
           (await q(
             env,
-            `medico_bill_records?select=store_id,store_name,logo_url&store_slug=eq.${slug}&order_number=eq.${order}&order=created_at.desc&limit=1`
+            `medico_bill_records?select=store_id,store_name&store_slug=eq.${slug}&order_number=eq.${order}&order=created_at.desc&limit=1`
           )) ||
           (await q(
             env,
-            `menufy_bill_records?select=store_id,store_name,logo_url&store_slug=eq.${slug}&order_number=eq.${order}&order=created_at.desc&limit=1`
+            `menufy_bill_records?select=store_id,store_name&store_slug=eq.${slug}&order_number=eq.${order}&order=created_at.desc&limit=1`
           ));
 
         if (row) {
           name = row.store_name || "";
-          logo = row.logo_url || "";
-          if (!logo && row.store_id) {
+          if (!name && row.store_id) {
             const storeRow =
               (await q(
                 env,
-                `medico_stores?select=name,logo_url,catalog_logo_url&id=eq.${encodeURIComponent(row.store_id)}&limit=1`
+                `medico_stores?select=name&id=eq.${encodeURIComponent(row.store_id)}&limit=1`
               )) ||
               (await q(
                 env,
-                `menufy_stores?select=name,logo_url,menu_logo_url&id=eq.${encodeURIComponent(row.store_id)}&limit=1`
+                `menufy_stores?select=name&id=eq.${encodeURIComponent(row.store_id)}&limit=1`
               ));
             if (storeRow) {
-              name = name || storeRow.name || "";
-              logo = storeRow.logo_url || storeRow.catalog_logo_url || storeRow.menu_logo_url || "";
+              name = storeRow.name || "";
             }
           }
         } else {
           const storeBySlug =
             (await q(
               env,
-              `medico_stores?select=name,logo_url,catalog_logo_url&slug=eq.${slug}&limit=1`
+              `medico_stores?select=name&slug=eq.${slug}&limit=1`
             )) ||
             (await q(
               env,
-              `menufy_stores?select=name,logo_url,menu_logo_url&slug=eq.${slug}&limit=1`
+              `menufy_stores?select=name&slug=eq.${slug}&limit=1`
             ));
           if (storeBySlug) {
             name = storeBySlug.name || "";
-            logo = storeBySlug.logo_url || storeBySlug.catalog_logo_url || storeBySlug.menu_logo_url || "";
           }
         }
         title = name ? `${name} - Your Bill` : "Your Bill";
@@ -109,38 +113,27 @@ export default {
           storeId &&
           ((await q(
             env,
-            `medico_stores?select=name,logo_url,catalog_logo_url&id=eq.${encodeURIComponent(storeId)}&limit=1`
+            `medico_stores?select=name&id=eq.${encodeURIComponent(storeId)}&limit=1`
           )) ||
             (await q(
               env,
-              `menufy_stores?select=name,logo_url,menu_logo_url&id=eq.${encodeURIComponent(storeId)}&limit=1`
+              `menufy_stores?select=name&id=eq.${encodeURIComponent(storeId)}&limit=1`
             )));
-
-        const label = {
-          "loyalty-card": "My Loyalty Card",
-          "loyality-card": "My Loyalty Card",
-          "membership-card": "My Membership Card",
-          wallet: "My Wallet",
-        }[route];
 
         if (row) {
           name = row.name || "";
-          // Always share the store's own logo
-          logo = row.logo_url || row.catalog_logo_url || row.menu_logo_url || "";
-          title = name ? `${name} - ${label}` : label;
+          title = name ? `${name} - ${defaultLabel}` : defaultLabel;
         } else {
-          title = label;
+          title = defaultLabel;
         }
       }
     } catch {}
 
+    if (!title) title = defaultLabel;
     if (!title) return fetch(request);
 
-    // Never emit any default MenuFy/app image — only output og:image / twitter:image when the store has its own logo
-    const imageTags = logo
-      ? `<meta property="og:image" content="${esc(logo)}">\n<meta property="og:image:secure_url" content="${esc(logo)}">\n<meta property="og:image:alt" content="${esc(name || title)}">\n<meta name="twitter:image" content="${esc(logo)}">`
-      : "";
-
+    // Never emit any og:image or twitter:image tags on customer-facing links
+    // (WhatsApp bill, loyalty card, membership card, virtual wallet) so no preview image is sent.
     const html = `<!doctype html><html><head><meta charset="utf-8">
 <title>${esc(title)}</title>
 <meta property="og:type" content="website">
@@ -148,7 +141,6 @@ export default {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(name || title)}">
 <meta property="og:url" content="${esc(request.url)}">
-${imageTags}
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(name || title)}">

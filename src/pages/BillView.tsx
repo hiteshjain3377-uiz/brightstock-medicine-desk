@@ -118,7 +118,6 @@ const BillView = () => {
         applyStoreShareMeta({
           title: `${resolvedStoreName} - Your Bill`,
           description: resolvedStoreName,
-          logoUrl: resolvedLogo,
         });
         setStoreDrugLicense(storeData?.drug_license_number || null);
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);

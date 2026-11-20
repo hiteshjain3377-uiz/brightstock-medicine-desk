@@ -189,7 +189,6 @@ const MembershipCard = () => {
         applyStoreShareMeta({
           title: `${storeRes.data.name} - My Membership Card`,
           description: storeRes.data.name,
-          logoUrl: resolvedStoreLogo,
         });
         if (!memRes.data) {
           setError("No active membership found for this number.");

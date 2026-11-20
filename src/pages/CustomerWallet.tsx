@@ -73,7 +73,6 @@ const CustomerWallet = () => {
         applyStoreShareMeta({
           title: `${resolvedStoreName} - My Wallet`,
           description: resolvedStoreName,
-          logoUrl: resolvedStoreLogo,
         });
 
         if (!custRes.data) {

@@ -137,7 +137,6 @@ const LoyaltyCard = () => {
         applyStoreShareMeta({
           title: `${store.name} - My Loyalty Card`,
           description: store.name,
-          logoUrl: storeLogo,
         });
 
         setData({

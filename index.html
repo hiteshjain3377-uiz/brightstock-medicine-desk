@@ -71,7 +71,7 @@
   <meta name="twitter:description" content="MEDIco - Complete pharmacy management &amp; POS system. Works offline too!">
   <script>
     if (/^\/(bill|loyalty-card|loyality-card|membership-card|wallet)\//.test(location.pathname)) {
-      document.querySelectorAll('meta[property^="og:image"], meta[name="twitter:image"]').forEach((el) => el.remove());
+      document.querySelectorAll('meta[property^="og:image"], meta[name^="twitter:image"], meta[itemprop="image"], link[rel="image_src"], link[rel="apple-touch-icon"]').forEach((el) => el.remove());
     }
   </script>
 </head>

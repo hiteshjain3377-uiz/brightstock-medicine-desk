@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { orderPaymentAllocation } from "@/lib/split-payment";
 import { 
   ShoppingBag, TrendingUp, Clock, 
-  AlertTriangle, Utensils, Truck, Coffee,
+  AlertTriangle, Utensils, Truck, Coffee, Receipt,
   CreditCard, Wallet, ArrowUpRight, ArrowDownRight,
   Activity, BarChart3, PieChart as PieChartIcon
 } from "lucide-react";
@@ -224,7 +224,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
       case "dine_in": return <Utensils className="w-3.5 h-3.5" />;
       case "takeaway": return <Coffee className="w-3.5 h-3.5" />;
       case "delivery": return <Truck className="w-3.5 h-3.5" />;
-      default: return null;
+      default: return <Receipt className="w-3.5 h-3.5 text-primary" />;
     }
   };
 

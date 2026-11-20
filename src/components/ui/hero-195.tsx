@@ -79,10 +79,11 @@ export const Hero195 = () => {
           />
 
           {/* Heading */}
-          <h1 className="max-w-3xl text-[1.25rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
+          <h1 className="max-w-3xl px-2 sm:px-0 text-balance break-words text-[clamp(1rem,5.2vw,1.25rem)] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
             Pharmacy{" "}
             <br className="hidden sm:block" />
             Management{" "}
+            <br className="sm:hidden" />
             <span className="text-primary">Made Simple</span>
           </h1>
 

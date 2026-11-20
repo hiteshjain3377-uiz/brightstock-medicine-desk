@@ -87,7 +87,7 @@ const ADDONS: Addon[] = [
     name: "Virtual Wallet",
     tagline: "Prepaid customer wallets with cashback",
     intro:
-      "Let customers prepay any amount into a private digital wallet linked to their phone number. Future bills deduct automatically at the POS — generating upfront cash flow and giving customers a reason to keep coming back.",
+      "Let customers prepay and pay from a digital wallet balance on every visit. Your counter can recharge a customer's wallet from POS and deduct from the balance on future purchases — and each customer gets their own shareable wallet link.",
     Hero: VirtualWalletShowcase,
     useCases: [
       "Allow customers to top-up any amount into a private digital wallet",

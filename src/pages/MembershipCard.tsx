@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
 import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
+import { applyStoreShareMeta } from "@/lib/share-meta";
 
 // Format birthday reward: if it's a bare number, append "% off" so customers
 // see the exact offer (e.g. "20" → "20% off"). Otherwise render as-is.
@@ -174,7 +175,7 @@ const MembershipCard = () => {
       setCurrencyStoreId(storeId);
       try {
         const [storeRes, memRes] = await Promise.all([
-          supabase.from("medico_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("medico_stores").select("name, logo_url, catalog_logo_url").eq("id", storeId).maybeSingle(),
           getGroupLoyalty(storeId, phone)
             .then((g) => ({ data: g.membership }))
             .catch(() => ({ data: null as any })),
@@ -184,6 +185,12 @@ const MembershipCard = () => {
           setLoading(false);
           return;
         }
+        const resolvedStoreLogo = (storeRes.data as any).logo_url || (storeRes.data as any).catalog_logo_url || null;
+        applyStoreShareMeta({
+          title: `${storeRes.data.name} - My Membership Card`,
+          description: storeRes.data.name,
+          logoUrl: resolvedStoreLogo,
+        });
         if (!memRes.data) {
           setError("No active membership found for this number.");
           setLoading(false);
@@ -199,7 +206,7 @@ const MembershipCard = () => {
         const minimums = await readMembershipMinimums(storeId);
         setData({
           storeName: storeRes.data.name,
-          storeLogo: storeRes.data.logo_url,
+          storeLogo: resolvedStoreLogo,
           customerName: memRes.data.customer_name || "Valued Member",
           customerPhone: phone,
           tier: memRes.data.tier,

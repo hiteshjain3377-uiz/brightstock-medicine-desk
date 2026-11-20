@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 import { displayRoundOff, displayTaxableValue, getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
+import { applyStoreShareMeta } from "@/lib/share-meta";
 
 interface BillRecord {
   id: string;
@@ -106,9 +107,19 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await withStoreDrugLicense(supabase
           .from("medico_stores")
-          .select("currency_symbol, tagline, gst_percentage, gst_number")
+          .select("name, logo_url, catalog_logo_url, currency_symbol, tagline, gst_percentage, gst_number")
           .eq("id", parsed.store_id)
           .maybeSingle(), parsed.store_id);
+        const resolvedLogo = parsed.logo_url || (storeData as any)?.logo_url || (storeData as any)?.catalog_logo_url || null;
+        const resolvedStoreName = parsed.store_name || (storeData as any)?.name || "Store";
+        if (resolvedLogo && !parsed.logo_url) {
+          setBill({ ...(parsed as BillRecord), logo_url: resolvedLogo });
+        }
+        applyStoreShareMeta({
+          title: `${resolvedStoreName} - Your Bill`,
+          description: resolvedStoreName,
+          logoUrl: resolvedLogo,
+        });
         setStoreDrugLicense(storeData?.drug_license_number || null);
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);

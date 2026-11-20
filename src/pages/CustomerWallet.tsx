@@ -7,6 +7,7 @@ import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
 import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
+import { applyStoreShareMeta } from "@/lib/share-meta";
 
 interface WalletTxn {
   id: string;
@@ -53,7 +54,7 @@ const CustomerWallet = () => {
       const { storeId, customerId } = decoded;
       try {
         const [storeRes, custRes, txnRes] = await Promise.all([
-          supabase.from("medico_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("medico_stores").select("name, logo_url, catalog_logo_url").eq("id", storeId).maybeSingle(),
           supabase
             .from("medico_customers")
             .select("name, phone, wallet_balance")
@@ -67,6 +68,14 @@ const CustomerWallet = () => {
             .limit(50),
         ]);
 
+        const resolvedStoreName = storeRes.data?.name || "Store";
+        const resolvedStoreLogo = (storeRes.data as any)?.logo_url || (storeRes.data as any)?.catalog_logo_url || null;
+        applyStoreShareMeta({
+          title: `${resolvedStoreName} - My Wallet`,
+          description: resolvedStoreName,
+          logoUrl: resolvedStoreLogo,
+        });
+
         if (!custRes.data) {
           setError("Wallet not found.");
           setLoading(false);
@@ -79,8 +88,8 @@ const CustomerWallet = () => {
           : null;
 
         setData({
-          storeName: storeRes.data?.name || "Store",
-          storeLogo: storeRes.data?.logo_url || null,
+          storeName: resolvedStoreName,
+          storeLogo: resolvedStoreLogo,
           customerName: custRes.data.name || "Customer",
           customerPhone: (custRes.data as any).phone || null,
           balance: group ? group.wallet_balance : Number(custRes.data.wallet_balance || 0),

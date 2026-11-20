@@ -9,6 +9,7 @@ import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette"
 import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
 import { ProfileDigitalFooter } from "@/components/ProfileDigitalFooter";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import { applyStoreShareMeta } from "@/lib/share-meta";
 
 // Detect if a hex/rgb color is dark (returns true for dark backgrounds)
 const isColorDark = (color: string): boolean => {
@@ -132,9 +133,16 @@ const LoyaltyCard = () => {
           card: store.catalog_card_color,
         });
 
+        const storeLogo = store.logo_url || store.catalog_logo_url || null;
+        applyStoreShareMeta({
+          title: `${store.name} - My Loyalty Card`,
+          description: store.name,
+          logoUrl: storeLogo,
+        });
+
         setData({
           storeName: store.name,
-          storeLogo: store.catalog_logo_url || store.logo_url,
+          storeLogo,
           storeSlug: store.slug,
           customerName,
           customerPhone: phone,

@@ -30,9 +30,7 @@ import { StockOutHistory } from "./StockOutHistory";
 import { BatchStockOutDialog } from "./BatchStockOutDialog";
 import { AddMedicineStockDialog } from "./AddMedicineStockDialog";
 import { MedicineBatchRows } from "./MedicineBatchRows";
-import { MedicineDuplicatesReview } from "./MedicineDuplicatesReview";
 import { isActiveBatch } from "@/lib/medicine-batches";
-import { MedicineStockMovements } from "./MedicineStockMovements";
 import { DailyFreshStock } from "./DailyFreshStock";
 import { readDailyFreshStock, DAILY_FRESH_EVENT } from "@/lib/daily-fresh-stock";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -1001,8 +999,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
-          <TabsTrigger value="stock-movements">Stock Movements</TabsTrigger>
-          <TabsTrigger value="duplicate-review">Duplicate Review</TabsTrigger>
           <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
           {dailyFreshEnabled && <><TabsTrigger value="daily-stock">Daily Stock</TabsTrigger><TabsTrigger value="daily-close">Daily Close</TabsTrigger><TabsTrigger value="daily-report">Daily Report</TabsTrigger></>}
@@ -1250,8 +1246,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <CustomerReturnsTab storeId={storeId} onChanged={fetchData} />
         </TabsContent>
 
-        <TabsContent value="duplicate-review" className="mt-0"><MedicineDuplicatesReview items={items} onAdd={item => setRestockItem(item as InventoryItem)} /></TabsContent>
-        <TabsContent value="stock-movements" className="mt-0"><MedicineStockMovements storeId={storeId} refreshKey={historyKey} /></TabsContent>
 
         <TabsContent value="stock-out-history" className="mt-0">
           <StockOutHistory storeId={storeId} refreshKey={historyKey} />

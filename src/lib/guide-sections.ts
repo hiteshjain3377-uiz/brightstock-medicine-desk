@@ -8,6 +8,8 @@ import {
 import { settingsModuleKnowledge } from "./settings-module-knowledge";
 import { pharmacyGuideSections } from "./pharmacy-guide-sections";
 import { billify } from "./billify";
+import { Info as InventoryInfoIcon } from "lucide-react";
+import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS } from "./tab-info-content";
 
 
 
@@ -1628,8 +1630,26 @@ const legacyGuideSections: GuideSection[] = [
 const HIDDEN_GUIDE_IDS = new Set(["qrcodes", "catalog-access-control", "external-platforms", "online-platform-orders"]);
 const pharmacyIds = new Set(pharmacyGuideSections.map((g) => g.id));
 
+const inventorySubTabsGuide: GuideSection = {
+  id: "inventory-sub-tabs",
+  title: "Inventory Sub-Tabs",
+  icon: InventoryInfoIcon,
+  description: "What each sub-tab in Inventory Management is for. Tap the info button next to the tabs to see this inside the app.",
+  subGuides: Object.entries(INVENTORY_TAB_INFO).map(([key, info]) => ({
+    tab: info.title,
+    steps: [
+      info.purpose,
+      ...info.usedFor.map((s) => `Used for: ${s}`),
+      ...info.howItWorks,
+      ...(INVENTORY_TAB_PREVENTS[key] ?? []).map((s) => `Helps you avoid: ${s}`),
+    ],
+  })),
+  tips: ["Tap the info (i) button beside the sub-tabs for a quick explanation of the tab you are on."],
+};
+
 const rawGuideSections: GuideSection[] = [
   ...pharmacyGuideSections,
+  inventorySubTabsGuide,
   ...legacyGuideSections.filter((g) => !pharmacyIds.has(g.id) && !HIDDEN_GUIDE_IDS.has(g.id)),
 ];
 

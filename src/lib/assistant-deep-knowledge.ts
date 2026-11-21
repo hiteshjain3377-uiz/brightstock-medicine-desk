@@ -2,6 +2,19 @@
 // 100% deterministic: no AI, no external calls. Each entry is matched by the
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
+import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS } from "./tab-info-content";
+
+const inventoryTabAnswer = (key: string): string => {
+  const i = INVENTORY_TAB_INFO[key];
+  const avoid = INVENTORY_TAB_PREVENTS[key] ?? [];
+  return [
+    `**${i.title}**`,
+    i.purpose,
+    `**Used for:**\n${i.usedFor.map((s) => `• ${s}`).join("\n")}`,
+    `**How it works:**\n${i.howItWorks.map((s) => `• ${s}`).join("\n")}`,
+    avoid.length ? `**Helps you avoid:**\n${avoid.map((s) => `• ${s}`).join("\n")}` : "",
+  ].filter(Boolean).join("\n\n");
+};
 
 export interface DeepKnowledgeEntry {
   id: string;
@@ -12,6 +25,29 @@ export interface DeepKnowledgeEntry {
 }
 
 export const deepKnowledge: DeepKnowledgeEntry[] = [
+  {
+    id: "inventory-sub-tabs", title: "Inventory Sub-Tabs",
+    keywords: ["inventory tabs", "inventory sub tabs", "inventory sub-tabs", "sub tabs", "what are the inventory tabs", "info button", "tab info", "inventory tab meaning", "what is each tab for"],
+    suggestedQuestion: "What is each Inventory sub-tab for?",
+    answer: `**Inventory Sub-Tabs**\n\n${Object.values(INVENTORY_TAB_INFO).map((i) => `• **${i.title}** – ${i.purpose}`).join("\n")}\n\n💡 Tap the info (i) button beside the tabs for details on the tab you are viewing, or ask me about any tab by name.`,
+  },
+  ...([
+    ["inventory", ["inventory tab", "what is the inventory tab", "main inventory list"]],
+    ["low-stock", ["low stock tab", "low stock alerts", "what is low stock tab"]],
+    ["near-expiry", ["near expiry tab", "what is near expiry tab", "expiry window"]],
+    ["stock-out-history", ["stock out history", "stock out history tab", "stock removal record"]],
+    ["slow-moving", ["slow moving stock tab", "dead stock tab", "dead slow moving stock", "days without sales"]],
+    ["customer-returns", ["customer returns tab", "process a return tab", "returned items tab"]],
+    ["daily-stock", ["daily stock tab", "what is daily stock tab", "enroll item", "receive stock"]],
+    ["daily-close", ["daily close tab", "what is daily close", "end of day fresh stock"]],
+    ["daily-report", ["daily report tab", "what is daily report", "fresh stock report"]],
+  ] as [string, string[]][]).map(([key, keywords]): DeepKnowledgeEntry => ({
+    id: `inventory-tab-${key}`,
+    title: INVENTORY_TAB_INFO[key].title,
+    keywords,
+    suggestedQuestion: `What is the ${INVENTORY_TAB_INFO[key].title} tab?`,
+    answer: inventoryTabAnswer(key),
+  })),
   {
     id: "daily-fresh-stock", title: dailyFreshStockKnowledge.title,
     keywords: ["daily fresh stock", "daily stock", "daily close", "daily report", "carry forward", "physical count correction"],

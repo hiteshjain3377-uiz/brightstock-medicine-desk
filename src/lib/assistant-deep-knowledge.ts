@@ -1,0 +1,229 @@
+// Deep, hand-written knowledge base for the Bisionn Assistant.
+// 100% deterministic: no AI, no external calls. Each entry is matched by the
+// typo-tolerant KnowledgeBaseMatcher through its keywords.
+
+export interface DeepKnowledgeEntry {
+  id: string;
+  title: string;
+  keywords: string[];
+  suggestedQuestion: string;
+  answer: string;
+}
+
+export const deepKnowledge: DeepKnowledgeEntry[] = [
+  {
+    id: "about-software",
+    title: "About Xpndly",
+    keywords: [
+      "xpndly", "what is xpndly", "about xpndly", "about software", "what is this software", "what can this software do",
+      "what is bisionn", "about bisionn", "what is medico", "about medico", "features overview", "all features",
+      "software overview", "what does this app do", "tell me about the software", "full feature list",
+    ],
+    suggestedQuestion: "What is Xpndly and what can it do?",
+    answer: `**About Xpndly (MEDIco by Bisionn)**\n\nXpndly is an all-in-one pharmacy / retail management software: billing, inventory, customers, reports and growth tools in one place.\n\n**Core modules:**\n• **Dashboard & Analytics** – sales today, bills, average bill, top medicines and manufacturers\n• **POS / Billing** – search or barcode scan, strips & loose tablets, FEFO batch selling, GST, discounts\n• **Inventory** – add medicine, restock, near expiry, low stock, batch stock-out, dead stock, Excel import/export\n• **Bills** – reprint, share on WhatsApp, correct payment mode, deletion history\n• **Customers & Dues (Khata)** – customer profiles, pending dues, reminders\n• **Cash Register & Counters** – opening balance, cash in/out, closing reconciliation\n• **Promotions** – promo codes, milestones, combos, bargain price\n• **Add-ons** – WhatsApp Bill, Virtual Wallet, Loyalty Card / Stamps, Membership (Bronze/Silver/Gold)\n• **Settings** – store info, GST, printers, receipt options, shared links, logged-in devices, multi-store\n• **Help & Guide + this Assistant** – step-by-step guides and live store data\n\n**Plans:** Starter, Pro and Local (Desktop). Ask *"Show my subscription status"* for live pricing.\n\n💡 Ask me about any module by name, e.g. *"How does FEFO work?"* or *"How to restock?"*.`,
+  },
+  {
+    id: "getting-started",
+    title: "Getting Started Checklist",
+    keywords: [
+      "getting started", "get started", "start using", "first time", "new user", "new store setup", "onboarding",
+      "setup checklist", "where do i start", "how to begin", "beginner", "initial setup", "first steps", "setup my store",
+    ],
+    suggestedQuestion: "How do I get started with my new store?",
+    answer: `**Getting Started – Recommended Setup Order**\n\n1. **Settings → General** – enter store name, address, phone, logo and currency\n2. **Drug License Number** – add it in Settings → General so it prints on bills and slips\n3. **GST** – choose GST inclusive/exclusive pricing and optional round-off\n4. **Add medicines** – Inventory → Add Medicine (or bulk import via Excel). Fill batch number, expiry, price and packing\n5. **Set Minimum Stock** on fast-moving medicines for low-stock alerts\n6. **Printer** – connect a Bluetooth / RawBT printer and pick a bill format\n7. **Payments** – set your UPI ID so a payment QR can show on bills\n8. **Make a test bill** in POS to confirm everything prints correctly\n9. **Cash Register** – set today's opening balance\n10. **Staff** – share Shared Links instead of your admin password\n\n💡 Do steps 1–4 first; the rest can be done as you go.`,
+  },
+  {
+    id: "daily-workflow",
+    title: "Daily Pharmacy Workflow",
+    keywords: [
+      "daily routine", "daily workflow", "daily tasks", "opening routine", "closing routine", "end of day", "start of day",
+      "day end", "day close", "best practice", "best practices", "daily checklist", "morning checklist", "what to check daily",
+    ],
+    suggestedQuestion: "What should I do every day in the software?",
+    answer: `**Daily Workflow – Open to Close**\n\n**At opening:**\n• Open **Cash Register** and enter the opening balance\n• Check **Near Expiry** and **Low Stock** lists\n• Glance at the **Dashboard** for yesterday's trend\n\n**During the day:**\n• Bill through **POS** (search or scan barcode)\n• Collect pending dues from the **Dues / Khata** list\n• Receive supplier stock with **Add Stock** immediately so batches stay accurate\n\n**At closing:**\n• Count physical cash and enter **Actual Cash** in the Cash Register\n• Check any discrepancy shown and add a note\n• Review Dashboard: Sales Today, Bills, Average Bill\n\n**Weekly / monthly:**\n• Run **Dead / Slow-Moving Stock** (30/60/90 days) and plan returns or discounts\n• Remove expired batches using **Batch Stock Out**\n• Export reports to Excel for your accountant\n\n💡 Consistency is the secret: accurate batches and expiry dates make every report trustworthy.`,
+  },
+  {
+    id: "fefo-batches",
+    title: "FEFO & Batch Selling",
+    keywords: [
+      "fefo", "first expiry first out", "batch selling", "batch wise", "batch wise pricing", "which batch is sold",
+      "batch mrp", "different mrp", "multiple batches", "batch split", "expiry first", "oldest batch", "batch logic",
+      "how batches work", "batches explained",
+    ],
+    suggestedQuestion: "How does FEFO batch selling work?",
+    answer: `**FEFO – First-Expiry-First-Out**\n\nA medicine can hold several **batches**, each with its own batch number, expiry date, MRP and stock.\n\n**How POS picks stock:**\n• The batch expiring **soonest** is sold first\n• **Expired**, inactive or quarantined batches are **never** sold\n• If batches have **different MRPs**, the cart splits the line into one line per batch price automatically\n• The receipt records which batch each unit came from\n\n**How batches are created:**\n• Add Medicine → first batch with opening stock\n• Add Stock → same batch + expiry + MRP **merges**; a different MRP or expiry for the same batch asks you to confirm and stays **separate**\n\n**Why it matters:** less expiry wastage, correct pricing per batch and a full audit trail in Stock Movements.\n\n⚠️ Bills with batch-wise prices need an internet connection to save.`,
+  },
+  {
+    id: "strips-loose",
+    title: "Strips, Packs & Loose Tablets",
+    keywords: [
+      "strip", "loose tablet", "sell loose", "sell single tablet", "pack option", "pack size", "packing setup",
+      "strip of 10", "box of", "units per pack", "sell by strip", "sell by tablet", "pack options", "unit conversion",
+      "tablet price", "per tablet price", "packaging",
+    ],
+    suggestedQuestion: "How do I sell strips and loose tablets?",
+    answer: `**Strips, Packs & Loose Tablets**\n\n**Set up packing (Add Medicine → Packing & stock):**\n1. Choose the base unit (e.g. Tablet) and how many units are in a pack (e.g. Strip of 10)\n2. Enter opening stock — the software converts to base units internally\n3. Optionally add more **pack options** (e.g. Box of 100)\n\n**Selling in POS:**\n• Click a medicine and pick **Strip of 10** or **Loose Tablet**\n• Price per option is calculated from the pack price\n• Tap the quantity number to type an exact quantity\n\n**Stock display:** stock is shown in packs and loose units together, so you always know what is left.\n\n💡 Set packing before restocking to avoid wrong conversions.`,
+  },
+  {
+    id: "gst-billing-deep",
+    title: "GST, Round-off & Bill Totals",
+    keywords: [
+      "gst inclusive", "gst exclusive", "gst on bill", "gst calculation", "tax inclusive", "tax exclusive", "inclusive of gst",
+      "gst rate", "taxable value", "round off total", "grand total round", "gst report", "gstin", "customer gst", "gst number",
+      "gst invoice", "how is gst calculated",
+    ],
+    suggestedQuestion: "How is GST calculated on bills?",
+    answer: `**GST on Bills**\n\n• **Inclusive pricing:** the price you enter already contains GST; the bill splits it into taxable value + GST\n• **Exclusive pricing:** GST is added on top of the price\n• The default mode comes from **Settings → GST Pricing** and can be chosen per bill in POS\n• **Round-off:** turn on optional grand-total round-off in Settings; the round-off amount is shown on the bill\n• **Customer GSTIN:** add a customer's GST number to print it on their bill (it is validated for format)\n• **Drug License Number** prints alongside on receipts\n\n**Discounts:** coupons, membership discounts and bargain price are applied before totals are finalized, and the discount breakdown is shown on the bill.\n\n💡 Keep GST mode consistent across counters to keep your reports clean.`,
+  },
+  {
+    id: "dues-khata-deep",
+    title: "Dues / Khata – Full Guide",
+    keywords: [
+      "khata", "dues", "due", "pending payment", "customer owes", "udhar", "credit sale", "mark as due", "collect due",
+      "pay dues", "clear dues", "outstanding", "balance due", "partial payment", "pending amount", "customer credit",
+      "due reminder", "dues report",
+    ],
+    suggestedQuestion: "How do Dues / Khata work?",
+    answer: `**Dues / Khata**\n\n**Creating a due:**\n1. In POS, complete the bill and choose **Mark as Due** (or pay part now and leave the rest as due)\n2. A customer name or phone is needed so the due can be tracked\n\n**Collecting:**\n1. Open the customer's dues\n2. Enter the amount received and the payment mode (Cash, UPI, Card — split payments are supported)\n3. The balance reduces and the payment is recorded in history\n\n**Reminders:** send a WhatsApp reminder from the customer's dues using your reminder templates.\n\n**Good to know:**\n• Deleting or returning a bill reverses its related due automatically\n• Dues also show on the customer profile for a full picture\n\n💡 Collect dues weekly and send reminders for anything older than 15 days.`,
+  },
+  {
+    id: "returns-refunds",
+    title: "Customer Returns & Refunds",
+    keywords: [
+      "return", "customer return", "refund", "return medicine", "return bill", "sales return", "money back",
+      "refund to wallet", "return item", "returns tab", "return and refund", "exchange", "credit note",
+    ],
+    suggestedQuestion: "How do I process a customer return?",
+    answer: `**Customer Returns & Refunds**\n\n1. Open **Customer Returns** and find the original bill\n2. Select the lines and quantities being returned\n3. Choose a **reason** and a **refund mode** (for example cash, original mode or wallet credit)\n4. Confirm — returned units go back into stock (to their original batch) and the refund is recorded\n\n**Effects:**\n• Stock is restored per batch so FEFO stays correct\n• Loyalty stamps from that bill can be reverted\n• Dues linked to the bill are adjusted\n• The return appears in the Returns history\n\n⚠️ Only return what was really sold on that bill; you cannot return more than the billed quantity.`,
+  },
+  {
+    id: "bill-delete-edit",
+    title: "Edit or Delete a Bill",
+    keywords: [
+      "delete bill", "delete order", "remove bill", "cancel bill", "edit bill", "edit order", "wrong bill", "mistake in bill",
+      "correct payment mode", "wrong payment mode", "change payment mode", "deleted bills", "deletion history", "bill deletion request",
+      "undo bill", "bill correction",
+    ],
+    suggestedQuestion: "How do I edit or delete a bill?",
+    answer: `**Editing or Deleting a Bill**\n\n**Wrong payment mode?** Open the bill and correct the mode (cash / UPI / card). The amount does not change.\n\n**Edit a bill:** open it from **Bills** and use Edit to adjust items or quantities where allowed.\n\n**Delete a bill:**\n1. Open the bill and choose Delete\n2. Enter your password to confirm\n3. Stock is returned, refunds and dues are reversed as needed\n4. The bill is saved in **Deleted Bills history** — nothing disappears silently\n\n**Staff:** staff using shared links may need to **request** deletion; the admin approves it from the deletion requests bell.\n\n💡 For product returns after a sale, use **Customer Returns** instead of deleting the bill.`,
+  },
+  {
+    id: "cash-register-deep",
+    title: "Cash Register & Reconciliation",
+    keywords: [
+      "cash mismatch", "cash difference", "cash short", "cash excess", "closing cash", "day close cash", "expected cash",
+      "actual cash", "cash in", "cash out", "expense", "expenses", "counter expense", "cash history", "cash report",
+      "business day", "drawer count", "daily cash",
+    ],
+    suggestedQuestion: "How do I close the day in the Cash Register?",
+    answer: `**Cash Register – Opening to Closing**\n\n1. **Opening Balance:** enter the cash you start the day with\n2. **Automatic tracking:** cash, UPI, card and online sales are added as bills are made\n3. **Cash In / Cash Out:** record deposits and withdrawals with a note\n4. **Expenses:** log shop expenses by category so they reduce expected cash\n5. **Closing:** count the physical cash and enter **Actual Cash**\n6. The software shows **Expected vs Actual** and any difference\n\n**Cash History** lets you review previous days by date.\n\n**If cash does not match:**\n• Check for bills with a corrected payment mode\n• Look for unrecorded expenses or cash-outs\n• Confirm dues collected in cash were entered\n• Add a note explaining the difference\n\n💡 Do the count at the same time every day for the cleanest records.`,
+  },
+  {
+    id: "reports-export",
+    title: "Reports & Excel Export",
+    keywords: [
+      "export", "excel", "download report", "export inventory", "export to excel", "csv", "sales report", "gst export",
+      "monthly report", "reports", "accountant report", "download data", "backup data", "import excel", "bulk import",
+      "upload excel", "import medicines",
+    ],
+    suggestedQuestion: "How do I export reports or import medicines in bulk?",
+    answer: `**Reports, Export & Import**\n\n**Reports available:**\n• **Analytics** – revenue, bills, average bill, top medicines, top manufacturers (pick any date range)\n• **Pharmacy reports** – manufacturer-wise sales, slow-moving stock\n• **Near Expiry / Low Stock / Dead Stock** lists\n• **Stock Movements & Stock-Out History**\n• **Cash History** and discount / repeat-customer reports\n\n**Export:** use the Excel/Download option on the report or inventory page. Great for your accountant or as a backup.\n\n**Bulk import:** Inventory → Import. Use the sample columns (medicine, category, price, batch, expiry, stock…) so everything maps correctly.\n\n💡 Fill the **Manufacturer** field on medicines — manufacturer reports depend on it.`,
+  },
+  {
+    id: "troubleshoot-billing",
+    title: "Troubleshooting Billing",
+    keywords: [
+      "cant bill", "cannot bill", "bill not saving", "bill not saved", "unable to save bill", "pos not working", "pos error",
+      "medicine not showing in pos", "medicine not found", "medicine missing in pos", "out of stock in pos", "cannot add to cart",
+      "cant sell", "expired cannot sell", "item not available", "stock showing zero", "billing problem", "billing issue",
+    ],
+    suggestedQuestion: "Why can't I bill a medicine in POS?",
+    answer: `**Troubleshooting – Medicine Not Billing**\n\nCheck these in order:\n\n1. **Stock is 0** – add stock with *Add Stock*. Availability cannot be turned on while stock is 0\n2. **Batch expired** – expired, inactive or quarantined batches are never sold. Add a fresh batch\n3. **Medicine is disabled** – enable it in Inventory\n4. **Wrong search** – search by brand name, or scan the barcode\n5. **Pack option missing** – set packing (strip / loose) on the medicine\n6. **Bill won't save** – batch-priced bills need internet; check your connection\n7. **Customer details required** – if enabled in settings, add the customer name/phone\n\nStill stuck? Raise a **Support Ticket** from the dashboard with a screenshot.`,
+  },
+  {
+    id: "troubleshoot-printing",
+    title: "Troubleshooting Printing",
+    keywords: [
+      "printer not working", "cant print", "cannot print", "print not coming", "bill not printing", "printer not connecting",
+      "bluetooth not connecting", "printer offline", "print problem", "print issue", "blank print", "printing error", "receipt not printing",
+      "thermal printer", "printer setup problem", "wrong bill size", "print size", "a4 print", "58mm", "80mm",
+    ],
+    suggestedQuestion: "My printer is not printing — what should I check?",
+    answer: `**Troubleshooting – Printing**\n\n1. **Power & paper** – printer on, paper loaded, cover closed\n2. **Bluetooth printer** – open **Settings → Bluetooth Printer**, tap connect and allow permissions. Use Chrome/Edge on Android or desktop (browser must support Bluetooth/Serial)\n3. **RawBT (Android)** – install RawBT, pair the printer in RawBT first, then enable it in Settings → RawBT\n4. **Wrong size** – choose the right **Bill Format** (thermal 58/80mm vs A4) in Settings\n5. **Pop-up blocked** – allow pop-ups so the receipt window can open; check **Order Receipt Pop-up** setting\n6. **Blank or cut-off print** – reduce paper size setting to match your roll width\n7. **Still failing** – disconnect and reconnect the printer, then reload the page\n\n💡 The browser Print dialog always works as a fallback.`,
+  },
+  {
+    id: "troubleshoot-login",
+    title: "Troubleshooting Login & Access",
+    keywords: [
+      "cant login", "cannot login", "login failed", "login not working", "invalid access code", "wrong password", "forgot access code",
+      "locked out", "unable to login", "session expired", "logged out", "keeps logging out", "login problem", "access denied",
+      "store frozen", "store on hold", "store hold", "account frozen",
+    ],
+    suggestedQuestion: "I can't log in — what should I do?",
+    answer: `**Troubleshooting – Login & Access**\n\n• **Wrong credentials** – login needs your **Store Access Code** and **Admin Password**; both are case-sensitive\n• **Forgot password / access code** – use *Forgot Password* on the login page and verify with the OTP sent to your registered email\n• **Store frozen** – an expired subscription freezes the store and redirects to the Subscription page. **No data is deleted**; renew and it unfreezes\n• **Store on hold** – if the platform admin placed the store on hold, contact support\n• **Logged out unexpectedly** – check **Settings → Logged-in Devices** to see and remove sessions\n• **Staff can't enter** – re-share the Shared Link and its password; changing a password revokes old access\n\n💡 Never share the admin password — use Shared Links.`,
+  },
+  {
+    id: "offline-mode",
+    title: "Offline Mode & Local Plan",
+    keywords: [
+      "offline", "offline mode", "no internet", "without internet", "internet down", "works offline", "sync", "syncing", "pending sync",
+      "local plan", "desktop app", "local database", "data on my pc", "internet lost", "connection lost", "offline billing",
+    ],
+    suggestedQuestion: "Does the software work without internet?",
+    answer: `**Offline Mode & Local Plan**\n\n**Cloud plans (Starter / Pro):**\n• Billing keeps working when the connection drops; changes are queued on your device and **sync automatically** when you are back online\n• An offline banner shows connection state and pending items\n• Some actions need internet — for example bills with batch-wise prices, subscription payments and WhatsApp sharing\n\n**Local plan (Desktop):**\n• Runs as a desktop app with data stored on your own PC\n• Includes POS, orders, GST billing, inventory, analytics, khata, promos\n• Cloud-only features are excluded: Scan & QR Order, Digital QR Catalog, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup\n\n💡 Keep the app open for a minute after reconnecting so pending sync completes.`,
+  },
+  {
+    id: "staff-roles-access",
+    title: "Staff, Roles & Access Control",
+    keywords: [
+      "staff", "employee access", "give access to staff", "staff login", "counter staff", "cashier", "roles", "permissions",
+      "who can delete", "admin only", "restrict access", "staff password", "counter password", "limit staff", "access for worker",
+      "employee cash counter", "manage staff",
+    ],
+    suggestedQuestion: "How do I give my staff limited access?",
+    answer: `**Staff Access – Safely**\n\n• **Admin** (you) uses the Store Access Code + Admin Password and sees everything\n• **Shared Links** give staff only the module you choose (Orders, Inventory, Customers, Cash Counter…), each with its own password\n• **Cash Counters** (Pro) give each cashier their own billing session and cash tracking\n• **Sensitive actions** — bill deletion, stock-out and similar — need admin confirmation\n• **Logged-in Devices** shows every active device; remove any you don't recognise\n• **Revoke instantly** by changing a link's password\n\n💡 Never hand out the admin password; create a shared link or counter login per person.`,
+  },
+  {
+    id: "customers-loyalty-deep",
+    title: "Customers, Loyalty & Retention",
+    keywords: [
+      "retain customers", "repeat customers", "customer retention", "grow business", "increase sales", "increase repeat", "customer lifetime",
+      "customer insights", "customer history", "customer profile", "import customers", "customer list", "customer reminder", "reminder template",
+      "send reminder", "customer message", "birthday wish", "marketing", "whatsapp reminder",
+    ],
+    suggestedQuestion: "How can I grow repeat customers?",
+    answer: `**Growing Repeat Customers**\n\n**Know them:** Customers tab shows profiles, order history, spend and visit frequency; the Repeat Customers report highlights your best. You can import customers from a sheet.\n\n**Reward them:**\n• **Stamp / Loyalty Card** – every visit earns a stamp, reward on completion\n• **Membership (Bronze/Silver/Gold)** – paid tiers with auto member discount and birthday discount\n• **Virtual Wallet** – prepaid balance with recharge offers\n• **Promo codes & milestones** – discounts on higher bills\n\n**Stay in touch:** use **Reminder Templates** (with placeholders like name and amount) to send WhatsApp reminders for dues, stamps or offers.\n\n💡 Capture a phone number on every bill — loyalty, wallet and reminders all key off it.`,
+  },
+  {
+    id: "plans-which-to-pick",
+    title: "Choosing the Right Plan",
+    keywords: [
+      "which plan", "which plan is best", "starter vs pro", "pro vs starter", "difference between plans", "compare plans", "plan comparison",
+      "what is included in starter", "what is included in pro", "should i upgrade", "upgrade plan", "downgrade", "plan features",
+      "local vs cloud", "cloud vs local", "choose plan", "best plan",
+    ],
+    suggestedQuestion: "Which plan is right for me — Starter, Pro or Local?",
+    answer: `**Choosing a Plan**\n\n**Starter (Cloud)** – best for a single pharmacy: POS, GST billing, inventory, analytics, khata, promos, cash register with 1 counter, multi-store, offline mode.\n\n**Pro (Cloud)** – everything in Starter plus multiple cash counters with counter analytics, advanced customer insights and more premium tools for busier stores.\n\n**Local (Desktop)** – data stays on your PC; ideal if you prefer local storage. Cloud-only features are excluded.\n\n**Add-ons** (WhatsApp Bill, Virtual Wallet, Loyalty Card, Membership, or the Combo Bundle) can be added to any plan.\n\n**Rule of thumb:** one counter → Starter; several billing counters or heavy customer analytics → Pro; no cloud wanted → Local.\n\n💡 Ask *"Show my subscription status"* for live prices and your expiry date. Renew a week before expiry.`,
+  },
+  {
+    id: "security-data-safety",
+    title: "Data Safety & Security",
+    keywords: [
+      "is my data safe", "data safety", "data security", "secure", "privacy", "backup", "cloud backup", "lose data", "data loss",
+      "who can see my data", "protect data", "hacked", "unauthorized access", "suspicious login", "data protection", "recover data",
+    ],
+    suggestedQuestion: "Is my data safe?",
+    answer: `**Data Safety**\n\n• Your store's data is kept **per store** and protected behind your access code and admin password\n• **Frozen ≠ deleted** — if a subscription lapses, the store is frozen but your data stays intact\n• **Every critical change is logged** — stock movements, stock-outs and deleted bills keep history\n• **Logged-in Devices** lets you see and remove sessions\n• **Shared Links** expose only one module, never the admin panel\n• **Cloud backup** is part of cloud plans; Local plan data lives on your own PC, so back it up yourself\n\n**If you suspect misuse:** change your admin password and access code in Settings → General, then remove unknown devices.\n\n💡 Export inventory to Excel monthly as an extra safety copy.`,
+  },
+  {
+    id: "glossary",
+    title: "Glossary of Terms",
+    keywords: [
+      "meaning of", "what does mean", "glossary", "terminology", "what is mrp", "what is batch", "what is fefo", "what is khata",
+      "what is dead stock", "what is quarantine", "what is stock out", "what is sku", "define", "definition", "explain terms",
+      "what is round off", "what is gstin", "what is rack",
+    ],
+    suggestedQuestion: "What do the common terms mean?",
+    answer: `**Glossary**\n\n• **Batch** – a lot of one medicine with its own number, expiry, MRP and stock\n• **FEFO** – First-Expiry-First-Out; the soonest-expiring batch is sold first\n• **MRP** – Maximum Retail Price printed on the pack\n• **Near Expiry** – batches expiring within 15/30/60/90 days\n• **Low Stock** – stock at or below the minimum level you set\n• **Dead / Slow-moving stock** – items with no sales in 30/60/90 days\n• **Stock Out** – removing stock from a batch with a reason (expired, damaged, supplier return)\n• **Khata / Dues** – money a customer owes you\n• **Quarantined batch** – held aside and never sold\n• **Rack** – shelf or location of a medicine\n• **GSTIN** – a business's GST registration number\n• **Round-off** – rounding the grand total to a whole amount\n• **Bargain price** – a negotiated line price applied at billing where allowed\n• **Shared Link** – password-protected link giving staff one module only\n• **Frozen store** – a store paused after subscription expiry; data is kept`,
+  },
+];

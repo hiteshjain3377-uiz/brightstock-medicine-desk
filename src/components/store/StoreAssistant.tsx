@@ -9,6 +9,7 @@ import { pharmacyGuideSections } from "@/lib/pharmacy-guide-sections";
 import type { GuideSection } from "@/lib/guide-sections";
 import { KnowledgeBaseMatcher, type MatchCandidate, expandAliases, normalizeText, extractTokens, tokenSimilarity } from "@/lib/assistant-matcher";
 import { billify } from "@/lib/billify";
+import { deepKnowledge } from "@/lib/assistant-deep-knowledge";
 
 // Users now say "bills"; the knowledge base still keys on "orders".
 const toKnowledgeQuery = (text: string) =>
@@ -1380,6 +1381,16 @@ const ASSISTANT_CANDIDATES: MatchCandidate<AssistantPayload>[] = [
       };
     }),
 
+  // 2b. Deep software knowledge (overview, workflows, troubleshooting, glossary)
+  ...deepKnowledge.map((entry): MatchCandidate<AssistantPayload> => ({
+    id: `deep:${entry.id}`,
+    keywords: entry.keywords,
+    title: entry.title,
+    suggestedQuestion: entry.suggestedQuestion,
+    kind: "knowledge",
+    payload: { type: "knowledge", resolve: () => entry.answer },
+  })),
+
   // 3. Static How-To Knowledge Base
   ...KNOWLEDGE_BASE.map((entry, idx): MatchCandidate<AssistantPayload> => {
     const title = extractTitleFromAnswer(entry.answer, entry.keywords[0] ?? `Topic ${idx + 1}`);
@@ -1464,6 +1475,11 @@ const SUGGESTIONS = [
   "How to set up RawBT?",
   "How to use Order Receipt Pop-up?",
   "How to show Payment QR on Bill?",
+  "What is Xpndly and what can it do?",
+  "How do I get started with my new store?",
+  "How does FEFO batch selling work?",
+  "My printer is not printing — what should I check?",
+  "Which plan is right for me — Starter, Pro or Local?",
 ];
 
 export const StoreAssistant = ({ storeId }: { storeId: string }) => {

@@ -11,3 +11,4 @@
 
 # Batch restocking
 - Receive stock through medicine-stock-service with stable request IDs, server-scoped atomic receipts or device-local transactions; preserving batch metadata and separate conflict lots prevents stale edits and MRP changes from corrupting stock history.
+- Daily fresh stock observes the existing medicine batch ledger and never adds a sale deduction or expiry override; verified idempotent close commands and enrollment snapshots keep module visibility independent of pharmacy stock safeguards.

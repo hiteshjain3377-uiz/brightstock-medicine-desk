@@ -1,6 +1,7 @@
 // Deep, hand-written knowledge base for the Bisionn Assistant.
 // 100% deterministic: no AI, no external calls. Each entry is matched by the
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
+import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
 
 export interface DeepKnowledgeEntry {
   id: string;
@@ -11,6 +12,12 @@ export interface DeepKnowledgeEntry {
 }
 
 export const deepKnowledge: DeepKnowledgeEntry[] = [
+  {
+    id: "daily-fresh-stock", title: dailyFreshStockKnowledge.title,
+    keywords: ["daily fresh stock", "daily stock", "daily close", "daily report", "carry forward", "physical count correction"],
+    suggestedQuestion: "How do I use Daily Fresh Stock?",
+    answer: ["**MEDIco Daily Fresh Stock**", ...dailyFreshStockKnowledge.setup, ...dailyFreshStockKnowledge.usage, ...dailyFreshStockKnowledge.notes].join("\n\n"),
+  },
   {
     id: "about-software",
     title: "About Xpndly",

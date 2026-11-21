@@ -1,0 +1,20 @@
+import { describe,it,expect,vi,beforeEach } from 'vitest';
+const m=vi.hoisted(()=>({demo:false,mode:'cloud',invoke:vi.fn(),pending:0,token:vi.fn(),local:vi.fn()}));
+vi.mock('./supabase',()=>({supabase:{from:vi.fn()}}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke:m.invoke}}}));
+vi.mock('./demo-supabase',()=>({isDemoMode:()=>m.demo}));
+vi.mock('./storage-mode',()=>({getStorageModeSync:()=>m.mode}));
+vi.mock('./order-staff-session',()=>({resolveOrderStaffToken:m.token}));
+vi.mock('./offline/db',()=>({offlineDb:{sync_queue:{where:()=>({equals:()=>({count:async()=>m.pending})})}}}));
+vi.mock('@/data/indexeddb/db',()=>({ensureLocalStore:m.local}));
+vi.mock('./medicine-stock-service',()=>({readStockMovements:async()=>[],recordDemoStockMovement:vi.fn()}));
+import {dailyFreshCommand,readDailyFreshStock} from './daily-fresh-stock';
+beforeEach(()=>{vi.clearAllMocks();m.demo=false;m.mode='cloud';m.pending=0;m.token.mockResolvedValue('verified-proof');m.invoke.mockResolvedValue({data:{ok:true},error:null});Object.defineProperty(navigator,'onLine',{value:true,configurable:true});});
+describe('daily stock adapter safeguards',()=>{
+ it('sends exact store scope and stable request ID through the verified command',async()=>{await dailyFreshCommand('store-a','settings',{enabled:true},'request-1');expect(m.token).toHaveBeenCalledWith('store-a','admin');expect(m.invoke).toHaveBeenCalledWith('medico-manage-fresh-stock',{body:{store_id:'store-a',staff_token:'verified-proof',action:'settings',payload:{enabled:true,request_id:'request-1'}}});});
+ it('does not close against any pending action for that store',async()=>{m.pending=1;await expect(dailyFreshCommand('store-a','close',{rows:[]},'r')).rejects.toThrow('Sync pending');expect(m.invoke).not.toHaveBeenCalled();});
+ it('does not send offline commands',async()=>{Object.defineProperty(navigator,'onLine',{value:false});await expect(dailyFreshCommand('store-a','settings',{enabled:true},'r')).rejects.toThrow('Reconnect');expect(m.invoke).not.toHaveBeenCalled();});
+ it('does not bypass existing Local batch stock-out restrictions',async()=>{m.mode='local';await expect(dailyFreshCommand('local-a','close',{rows:[{kind:'waste'}]},'r')).rejects.toThrow('unavailable for Local');expect(m.local).not.toHaveBeenCalled();expect(m.invoke).not.toHaveBeenCalled();});
+ it('isolates demo off/on preferences by store without contacting Cloud',async()=>{m.demo=true;await dailyFreshCommand('demo-a','settings',{enabled:true},'r1');await dailyFreshCommand('demo-a','settings',{enabled:true},'r1');expect((await readDailyFreshStock('demo-a')).enabled).toBe(true);expect((await readDailyFreshStock('demo-b')).enabled).toBe(false);await expect(dailyFreshCommand('demo-a','settings',{enabled:false},'r1')).rejects.toThrow('reused');await dailyFreshCommand('demo-a','settings',{enabled:false},'r2');expect((await readDailyFreshStock('demo-a')).enabled).toBe(false);expect(m.invoke).not.toHaveBeenCalled();});
+ it('propagates setup errors instead of reporting confirmed stock changes',async()=>{m.invoke.mockResolvedValue({data:{error:'Install connected update'},error:null});await expect(dailyFreshCommand('store-a','close',{rows:[]},'r')).rejects.toThrow('Install connected update');});
+});

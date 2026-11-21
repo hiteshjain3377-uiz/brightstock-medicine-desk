@@ -33,6 +33,8 @@ import { MedicineBatchRows } from "./MedicineBatchRows";
 import { MedicineDuplicatesReview } from "./MedicineDuplicatesReview";
 import { isActiveBatch } from "@/lib/medicine-batches";
 import { MedicineStockMovements } from "./MedicineStockMovements";
+import { DailyFreshStock } from "./DailyFreshStock";
+import { readDailyFreshStock, DAILY_FRESH_EVENT } from "@/lib/daily-fresh-stock";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
 import { SlowMovingStock } from "./SlowMovingStock";
@@ -183,6 +185,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [expandedBatches, setExpandedBatches] = useState<string[]>([]);
   const [stockOutTarget, setStockOutTarget] = useState<StockOutTarget | null>(null);
   const [invTab, setInvTab] = useState("inventory");
+  const [dailyFreshEnabled, setDailyFreshEnabled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const load = () => { void readDailyFreshStock(storeId).then(s => { if (active) setDailyFreshEnabled(s.enabled); }).catch(() => { if (active) setDailyFreshEnabled(false); }); };
+    const changed = (e: Event) => { if (e instanceof CustomEvent && e.detail === storeId) load(); };
+    load(); window.addEventListener(DAILY_FRESH_EVENT, changed);
+    return () => { active = false; window.removeEventListener(DAILY_FRESH_EVENT, changed); };
+  }, [storeId]);
+  useEffect(() => { if (!dailyFreshEnabled && ["daily-stock", "daily-close", "daily-report"].includes(invTab)) setInvTab("inventory"); }, [dailyFreshEnabled, invTab]);
   const [historyKey, setHistoryKey] = useState(0);
   const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
   const { tier } = useSubscriptionTier(storeId);
@@ -994,6 +1005,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <TabsTrigger value="duplicate-review">Duplicate Review</TabsTrigger>
           <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
+          {dailyFreshEnabled && <><TabsTrigger value="daily-stock">Daily Stock</TabsTrigger><TabsTrigger value="daily-close">Daily Close</TabsTrigger><TabsTrigger value="daily-report">Daily Report</TabsTrigger></>}
         </TabsList>
         <TabsContent value="inventory" className="space-y-6 mt-0">
       {/* Stats Cards */}
@@ -1244,6 +1256,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         <TabsContent value="stock-out-history" className="mt-0">
           <StockOutHistory storeId={storeId} refreshKey={historyKey} />
         </TabsContent>
+        {dailyFreshEnabled && ([['daily-stock', 'stock'], ['daily-close', 'close'], ['daily-report', 'report']] as const).map(([tab, mode]) => <TabsContent key={tab} value={tab} className="mt-0"><DailyFreshStock storeId={storeId} mode={mode} items={items} onChanged={() => { setHistoryKey(k => k + 1); void fetchData(); }} /></TabsContent>)}
       </Tabs>
 
       {restockItem && <AddMedicineStockDialog key={restockItem.id} storeId={storeId} item={restockItem} onClose={() => setRestockItem(null)} onDone={() => { setHistoryKey(k => k + 1); void fetchData(); }} />}

@@ -1,3 +1,9 @@
+# Daily fresh stock — MEDIco batch integration
+- [x] Add default-off module setting and Daily Stock, Daily Close and Daily Report views using existing medicine batches, without variant enrollment or changes to POS deduction; shared Help/assistant guidance added.
+- [x] Deploy verified, idempotent close commands, whole-unit corrections and retained audit history; stage additive MEDIco-only SQL for the separate operational host. Existing Local verified adjustment restriction retained.
+- [x] Test receive/close/report, off/on retention and phone navigation: 20 daily-stock tests plus 34 medicine regressions pass; disposable PostgreSQL validates multi-batch rollback/retries/audit/debit-note cost. Demo receives 20 base units, wastes 3, exports closing 17 and retains history off/on; phone has no page overflow or page errors.
+- [ ] Install the connected-host daily-stock SQL and verify authorized live-store receive/POS/close/report; the separate operational host is unavailable here. No live pharmacy stock or bill was changed.
+
 # Batch restocking and traceability — approval first
 - [x] Review the seven reference images and current batch, stock-out, packing, billing and offline safeguards.
 - [x] Plan approved; implemented Add Stock, expandable batches, unit/MRP conflicts, duplicate review, batch-priced cart/receipts and staged host receipt/checkout/audit definitions. Demo three-batch cash receipt verified at 867.30; focused regression and disposable transaction tests passed.

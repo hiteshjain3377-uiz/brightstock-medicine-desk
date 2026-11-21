@@ -1,8 +1,18 @@
 import { LayoutDashboard, BarChart3, ShoppingCart, Package, ClipboardList, Pill, CalendarClock, AlertTriangle, PackageMinus, PackagePlus, Hourglass, FileText, Search } from "lucide-react";
 import type { GuideSection } from "./guide-sections";
+import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
 
 /** MEDIco pharmacy feature guides shown first in Help & Guide. */
 export const pharmacyGuideSections: GuideSection[] = [
+  {
+    id: "daily-fresh-stock", title: dailyFreshStockKnowledge.title, icon: CalendarClock,
+    description: "Batch-wise daily receiving, closing counts and stock reports.",
+    subGuides: [
+      { tab: "Set Up", steps: dailyFreshStockKnowledge.setup },
+      { tab: "Daily Stock & Close", steps: dailyFreshStockKnowledge.usage },
+      { tab: "Important Notes", steps: dailyFreshStockKnowledge.notes },
+    ],
+  },
   {
     id: "dashboard", title: "Dashboard", icon: LayoutDashboard,
     description: "Today's pharmacy sales, bills and average bill value at a glance.",

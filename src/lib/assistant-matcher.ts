@@ -1,0 +1,618 @@
+// Pure deterministic, typo-tolerant & rephrasing-tolerant knowledge-base matcher.
+// Uses zero AI / external APIs: normalization, abbreviation expansion, stemming,
+// synonym canonicalization, Damerau-Levenshtein fuzzy matching, and IDF-weighted scoring.
+
+export interface MatchCandidate<T = unknown> {
+  id: string;
+  keywords: string[];
+  title?: string;
+  summary?: string;
+  tags?: string[];
+  suggestedQuestion?: string;
+  kind: "knowledge" | "data" | "module";
+  payload: T;
+}
+
+export interface MatchResult<T = unknown> {
+  best: MatchCandidate<T> | null;
+  score: number;
+  confidence: "high" | "medium" | "low" | "none";
+  alternatives: MatchCandidate<T>[];
+}
+
+const STOP_WORDS = new Set([
+  "a", "an", "the", "is", "am", "are", "was", "were", "be", "been", "being",
+  "to", "of", "in", "on", "at", "for", "with", "by", "from", "as", "into",
+  "about", "it", "its", "this", "that", "these", "those", "i", "me", "my",
+  "we", "our", "you", "your", "he", "she", "they", "them", "their", "do",
+  "does", "did", "can", "could", "would", "should", "will", "shall", "may",
+  "might", "please", "plz", "pls", "kindly", "just", "want", "need", "like",
+  "tell", "know", "get", "make", "give", "let", "there", "here", "some",
+  "any", "all", "also", "very", "really", "actually", "sir", "bro", "ok",
+  "okay", "having", "have", "has", "had", "if", "or", "and", "but", "so",
+  "then", "than", "when", "where", "which", "who", "whom", "what", "how",
+  "why", "doesnt", "dont", "cant", "wont", "im", "ive", "id", "ill",
+  "kaise", "kese", "kya", "hai", "hain", "karu", "kare", "karna", "ho",
+  "gaya", "gya", "mein", "me", "pe", "ko", "ka", "ki", "ke", "se", "aur",
+  "bhi", "mera", "meri", "mere", "apna", "apne", "chahiye", "batao", "bata",
+  "dikhao", "dikha",
+]);
+
+// Common shorthand, SMS spellings, Hinglish & frequent typos mapped before tokenization
+const TOKEN_ALIASES: Record<string, string> = {
+  // Shorthand & casual
+  "hw": "how",
+  "pls": "please",
+  "plz": "please",
+  "u": "you",
+  "ur": "your",
+  "abt": "about",
+  "info": "information",
+  "qty": "quantity",
+  "amt": "amount",
+  "num": "number",
+  "mob": "phone",
+  "ph": "phone",
+  "phn": "phone",
+  "cust": "customer",
+  "custs": "customer",
+  "inv": "inventory",
+  "med": "medicine",
+  "meds": "medicine",
+  "exp": "expiry",
+  "disc": "discount",
+  "sub": "subscription",
+  "subs": "subscription",
+  "txn": "transaction",
+  "txns": "transaction",
+  "recpt": "receipt",
+  "rcpt": "receipt",
+  "prnt": "print",
+  "prntr": "printer",
+  "bt": "bluetooth",
+  "ble": "bluetooth",
+  "wa": "whatsapp",
+  "watsapp": "whatsapp",
+  "whatsap": "whatsapp",
+  "whatsup": "whatsapp",
+  "wattsapp": "whatsapp",
+  "pwd": "password",
+  "pswd": "password",
+  "pass": "password",
+  "passwrd": "password",
+  "pasword": "password",
+  "passcode": "password",
+  "todays": "today",
+  "todya": "today",
+  "msg": "message",
+  "msgs": "message",
+  "dl": "drug license",
+  "bargin": "bargain",
+  "khata": "khata",
+  "khaata": "khata",
+  "khatabook": "khata",
+  "udhar": "khata",
+  "udhaar": "khata",
+  "galla": "cash register",
+  "topup": "wallet recharge",
+  "roundoff": "round off",
+  "popups": "popup",
+  "stockout": "stock out",
+  "lowstock": "low stock",
+  "deadstock": "dead stock",
+  "nearexpiry": "near expiry",
+  "multistore": "multi store",
+  "stampcard": "stamp card",
+  "druglicense": "drug license",
+  "cashregister": "cash register",
+  "billformat": "bill format",
+  "rawbt": "rawbt",
+  "geofence": "geo fence",
+  "autofill": "suggestion",
+  "bestsellers": "bestseller",
+  "signout": "logout",
+  "signin": "login",
+  "reprint": "print",
+  "restock": "add stock",
+  "refill": "add stock",
+  "haggle": "bargain",
+  "negotiate": "bargain",
+  "negotiation": "bargain",
+  "negotiated": "bargain",
+  "alternative": "substitute",
+  "alternatives": "substitute",
+  "replacement": "substitute",
+  "generic": "substitute",
+  "salt": "substitute",
+  "composition": "substitute",
+  "shortage": "low stock",
+  "unsold": "dead stock",
+  "nonmoving": "dead stock",
+  "slowmoving": "dead stock",
+  "wastage": "stock out",
+  "damaged": "stock out",
+  "damage": "stock out",
+  "shop": "store",
+  "shops": "store",
+  "outlet": "store",
+  "outlets": "store",
+  "pharmacy": "store",
+  "medical": "store",
+  "franchise": "store",
+  "invoice": "bill",
+  "invoices": "bill",
+  "slip": "receipt",
+  "slips": "receipt",
+  "chalan": "bill",
+  "revenue": "sales",
+  "income": "sales",
+  "earning": "sales",
+  "earnings": "sales",
+  "turnover": "sales",
+  "collection": "sales",
+  "collections": "sales",
+  "tablet": "medicine",
+  "tablets": "medicine",
+  "capsule": "medicine",
+  "capsules": "medicine",
+  "syrup": "medicine",
+  "syrups": "medicine",
+  "strip": "packing",
+  "strips": "packing",
+  "loose": "packing",
+  "brand": "manufacturer",
+  "brands": "manufacturer",
+  "company": "manufacturer",
+  "companies": "manufacturer",
+  "shelf": "rack",
+  "location": "rack",
+  "drawer": "cash register",
+  "till": "cash register",
+  "unpaid": "khata",
+  "owe": "khata",
+  "owes": "khata",
+  "owing": "khata",
+  "credit": "khata",
+  "prepay": "wallet",
+  "prepaid": "wallet",
+  "employee": "staff",
+  "employees": "staff",
+  "worker": "staff",
+  "workers": "staff",
+  "team": "staff",
+  "price": "pricing",
+  "prices": "pricing",
+  "cost": "pricing",
+  "package": "plan",
+  "packages": "plan",
+  "tier": "plan",
+  "tiers": "plan",
+  "pause": "hold",
+  "paused": "hold",
+  "suspend": "hold",
+  "freeze": "frozen",
+  "crowded": "peak",
+  "rush": "peak",
+  "busiest": "peak",
+  "busy": "peak",
+  "decimal": "round off",
+  "decimals": "round off",
+  "paise": "round off",
+  "fraction": "round off",
+  "cgst": "gst",
+  "sgst": "gst",
+  "igst": "gst",
+  "vat": "gst",
+  "tax": "gst",
+  "taxes": "gst",
+  "wireless": "bluetooth",
+  "nudge": "reminder",
+  "followup": "reminder",
+};
+
+// Lightweight English stemmer tailored for retail/pharmacy/POS vocabulary
+export function stemToken(word: string): string {
+  if (word.length <= 3) return word;
+  let w = word;
+
+  if (w.endsWith("ies") && w.length > 4) {
+    w = w.slice(0, -3) + "y";
+  } else if (w.endsWith("ves") && w.length > 4) {
+    w = w.slice(0, -3) + "f";
+  } else if (w.endsWith("ches") || w.endsWith("shes") || w.endsWith("xes") || w.endsWith("zes") || w.endsWith("ses")) {
+    if (w.length > 4) w = w.slice(0, -2);
+  } else if (w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is") && w.length > 3) {
+    w = w.slice(0, -1);
+  }
+
+  if (w.endsWith("ing") && w.length > 5) {
+    w = w.slice(0, -3);
+    if (w.length > 2 && w[w.length - 1] === w[w.length - 2]) {
+      w = w.slice(0, -1);
+    }
+  } else if (w.endsWith("ied") && w.length > 4) {
+    w = w.slice(0, -3) + "y";
+  } else if (w.endsWith("ed") && w.length > 4) {
+    w = w.slice(0, -2);
+    if (w.length > 2 && w[w.length - 1] === w[w.length - 2]) {
+      w = w.slice(0, -1);
+    }
+  } else if (w.endsWith("tion") && w.length > 6) {
+    w = w.slice(0, -3);
+  } else if (w.endsWith("ment") && w.length > 6) {
+    w = w.slice(0, -4);
+  }
+
+  return w;
+}
+
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]s\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function expandAliases(normalized: string): string {
+  if (!normalized) return "";
+  const rawTokens = normalized.split(" ");
+  const expanded: string[] = [];
+  for (const t of rawTokens) {
+    const alias = TOKEN_ALIASES[t];
+    if (alias) {
+      expanded.push(...alias.split(" "));
+    } else {
+      expanded.push(t);
+    }
+  }
+  return expanded.join(" ");
+}
+
+export function extractTokens(text: string, keepStopWords = false): string[] {
+  const norm = expandAliases(normalizeText(text));
+  if (!norm) return [];
+  const parts = norm.split(" ").filter(Boolean);
+  const filtered = keepStopWords ? parts : parts.filter((t) => !STOP_WORDS.has(t));
+  return filtered.length > 0 ? filtered : parts;
+}
+
+// Optimal String Alignment (Damerau-Levenshtein) distance:
+// Treats insertion, deletion, substitution, AND adjacent transposition as cost 1.
+export function damerauLevenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  if (a === b) return 0;
+
+  // Quick lower bound on length difference
+  if (Math.abs(m - n) > 3) return Math.abs(m - n);
+
+  const d: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        d[i - 1][j] + 1,      // deletion
+        d[i][j - 1] + 1,      // insertion
+        d[i - 1][j - 1] + cost // substitution
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, d[i - 2][j - 2] + 1); // transposition
+      }
+      d[i][j] = val;
+    }
+  }
+  return d[m][n];
+}
+
+// Returns similarity in [0, 1] between two tokens, with typo, stem, and prefix tolerance.
+export function tokenSimilarity(queryToken: string, targetToken: string): number {
+  if (!queryToken || !targetToken) return 0;
+  if (queryToken === targetToken) return 1.0;
+
+  const qs = stemToken(queryToken);
+  const ts = stemToken(targetToken);
+  if (qs === ts) return 0.96;
+
+  // Prefix match for truncated words (e.g. "subscr" -> "subscription", "bluet" -> "bluetooth")
+  const minLen = Math.min(queryToken.length, targetToken.length);
+  const maxLen = Math.max(queryToken.length, targetToken.length);
+  if (minLen >= 4 && (targetToken.startsWith(queryToken) || queryToken.startsWith(targetToken))) {
+    return 0.88 * (minLen / maxLen) + 0.1;
+  }
+  if (Math.min(qs.length, ts.length) >= 4 && (ts.startsWith(qs) || qs.startsWith(ts))) {
+    return 0.85;
+  }
+
+  // Short words (<= 3 chars) must match exactly (after alias/stem) to prevent false positives
+  if (minLen <= 3) return 0;
+
+  // Compare both raw and stemmed forms and take the smaller edit distance
+  const rawDist = damerauLevenshtein(queryToken, targetToken);
+  const stemDist = damerauLevenshtein(qs, ts);
+  const dist = Math.min(rawDist, stemDist);
+  const refLen = rawDist <= stemDist ? maxLen : Math.max(qs.length, ts.length);
+
+  // Adaptive threshold
+  if (refLen === 4) {
+    // Allow 1 edit only if first char matches or it's an adjacent transposition
+    if (dist === 1) {
+      const sameStart = queryToken[0] === targetToken[0];
+      const isTransposition =
+        queryToken.length === targetToken.length &&
+        queryToken.split("").sort().join("") === targetToken.split("").sort().join("");
+      if (sameStart || isTransposition) return 0.78;
+    }
+    return 0;
+  }
+
+  const maxAllowed = refLen <= 6 ? 1 : refLen <= 9 ? 2 : 3;
+  // Also allow dist=2 on 5-6 char words when first char matches (e.g., "bargin" vs "bargain" is 1, "prblm" vs "problem" is 2)
+  const relaxedAllowed =
+    refLen >= 5 && refLen <= 6 && queryToken[0] === targetToken[0] ? 2 : maxAllowed;
+
+  if (dist <= relaxedAllowed) {
+    return Math.max(0.55, 1 - dist / (refLen + 0.5));
+  }
+
+  return 0;
+}
+
+// Detects whether the user is asking for live store data vs how-to guidance
+export function detectQueryIntent(rawQuery: string): "data" | "guidance" | "neutral" {
+  const norm = expandAliases(normalizeText(rawQuery));
+
+  const dataPatterns = [
+    /\b(how many|how much)\b/,
+    /\b(today|this week|weekly|this month|monthly|last month|yesterday|last 5|last five|recent|latest|right now|currently)\b/,
+    /\b(show|tell|give|check|list|get|view|see|fetch)\s+(me\s+)?(my\s+|the\s+)?(today|pending|recent|last|latest|active|total|current|top|best|low|out of|peak|busiest|cash|sales|order|orders|bill|bills|customer|customers|stock|promo|combo|reservation|subscription|plan|store|payment)\b/,
+    /\b(what is my|what are my|whats my|which is my|who are my|when does my|when will my|when expire)\b/,
+    /\b(summary|breakdown|count|status|total sales|total order|total revenue|total customer|peak hour|busiest hour|top selling|best selling|low stock|out of stock|running low|pending order|active promo|active combo|my plan|current plan)\b/,
+  ];
+
+  const guidancePatterns = [
+    /\b(how to|how do i|how can i|how i can|how we|steps to|step by step|guide|explain|tutorial|way to|help me|tell me how|show me how)\b/,
+    /\b(where to|where do i|where can i|where is|can i|can we|is there a way|what is a|what does|meaning of)\b/,
+    /\b(set up|setup|configure|enable|disable|turn on|turn off|switch on|switch off|activate|deactivate|add|create|make|edit|change|update|delete|remove|cancel|install|download|connect|pair|reconnect|upload|customize|print|send|share|link|unlink|reset|recover|forgot)\b/,
+    /\b(not working|issue|problem|error|bug|broken|fix|troubleshoot|failed|failing)\b/,
+  ];
+
+  let dataHits = 0;
+  let guidanceHits = 0;
+
+  for (const p of dataPatterns) if (p.test(norm)) dataHits++;
+  for (const p of guidancePatterns) if (p.test(norm)) guidanceHits++;
+
+  // "how many orders today" / "how much cash" is strongly data even if "how" appears
+  if (/\b(how many|how much)\b/.test(norm)) dataHits += 2;
+  // "how to ..." is strongly guidance
+  if (/\b(how to|how do i|how can i|steps to|guide|set up|setup|enable|disable|configure|install|download|connect|change password|forgot password)\b/.test(norm)) {
+    guidanceHits += 2;
+  }
+
+  if (dataHits > guidanceHits) return "data";
+  if (guidanceHits > dataHits) return "guidance";
+  return "neutral";
+}
+
+interface IndexedCandidate<T> {
+  candidate: MatchCandidate<T>;
+  normalizedKeywords: { raw: string; joined: string; tokens: string[] }[];
+  secondaryTokens: string[];
+  allStems: Set<string>;
+}
+
+export class KnowledgeBaseMatcher<T = unknown> {
+  private indexed: IndexedCandidate<T>[] = [];
+  private idf: Map<string, number> = new Map();
+
+  constructor(candidates: MatchCandidate<T>[]) {
+    const docFreq = new Map<string, number>();
+
+    this.indexed = candidates.map((candidate) => {
+      const normalizedKeywords = candidate.keywords
+        .map((kw) => {
+          const norm = expandAliases(normalizeText(kw));
+          const tokens = extractTokens(kw, false);
+          return {
+            raw: norm,
+            joined: norm.replace(/\s+/g, ""),
+            tokens,
+          };
+        })
+        .filter((k) => k.raw.length > 0);
+
+      const secondaryText = [candidate.title, candidate.summary, ...(candidate.tags ?? [])]
+        .filter(Boolean)
+        .join(" ");
+      const secondaryTokens = Array.from(new Set(extractTokens(secondaryText, false)));
+
+      const allStems = new Set<string>();
+      for (const kw of normalizedKeywords) {
+        for (const t of kw.tokens) allStems.add(stemToken(t));
+      }
+      for (const t of secondaryTokens) allStems.add(stemToken(t));
+
+      for (const s of allStems) {
+        docFreq.set(s, (docFreq.get(s) ?? 0) + 1);
+      }
+
+      return { candidate, normalizedKeywords, secondaryTokens, allStems };
+    });
+
+    const totalDocs = Math.max(1, this.indexed.length);
+    for (const [stem, df] of docFreq.entries()) {
+      // Smooth IDF: rare domain terms get ~2.5-3.5x weight, ubiquitous terms get ~1.0x
+      this.idf.set(stem, 1 + Math.log((totalDocs + 1) / (df + 1)));
+    }
+  }
+
+  private weightFor(token: string): number {
+    return this.idf.get(stemToken(token)) ?? 2.0;
+  }
+
+  public match(rawQuery: string): MatchResult<T> {
+    const normQuery = expandAliases(normalizeText(rawQuery));
+    if (!normQuery) {
+      return { best: null, score: 0, confidence: "none", alternatives: [] };
+    }
+
+    const joinedQuery = normQuery.replace(/\s+/g, "");
+    const queryTokens = extractTokens(rawQuery, false);
+    const paddedQuery = ` ${normQuery} `;
+    const intent = detectQueryIntent(rawQuery);
+
+    // Also build adjacent merged query tokens so "round off" matches "roundoff" and vice-versa
+    const mergedQueryTokens = [...queryTokens];
+    for (let i = 0; i < queryTokens.length - 1; i++) {
+      mergedQueryTokens.push(queryTokens[i] + queryTokens[i + 1]);
+    }
+
+    const scored: { candidate: MatchCandidate<T>; score: number }[] = [];
+
+    for (const entry of this.indexed) {
+      let bestKeywordScore = 0;
+      let totalKeywordScore = 0;
+      let matchedKeywordCount = 0;
+
+      for (const kw of entry.normalizedKeywords) {
+        let kwScore = 0;
+
+        // 1. Exact phrase match with word boundaries
+        if (paddedQuery.includes(` ${kw.raw} `)) {
+          const idfSum = kw.tokens.reduce((s, t) => s + this.weightFor(t), 0);
+          kwScore = (3.2 + idfSum) * Math.max(1, kw.tokens.length * 0.85);
+        }
+        // 2. Concatenated phrase match (handles missing/extra spaces like "roundoff", "lowstock")
+        else if (kw.joined.length >= 5 && joinedQuery.includes(kw.joined)) {
+          const idfSum = kw.tokens.reduce((s, t) => s + this.weightFor(t), 0);
+          kwScore = (2.8 + idfSum) * Math.max(1, kw.tokens.length * 0.8);
+        }
+        // 3. Out-of-order + fuzzy token match ("twist and turn" + spelling mistakes)
+        else if (kw.tokens.length > 0) {
+          let matchedWeight = 0;
+          let totalWeight = 0;
+          let matchedTokens = 0;
+
+          for (const kwTok of kw.tokens) {
+            const w = this.weightFor(kwTok);
+            totalWeight += w;
+
+            let bestSim = 0;
+            for (const qTok of mergedQueryTokens) {
+              const sim = tokenSimilarity(qTok, kwTok);
+              if (sim > bestSim) bestSim = sim;
+              if (bestSim === 1) break;
+            }
+
+            if (bestSim > 0) {
+              matchedTokens++;
+              matchedWeight += w * bestSim;
+            }
+          }
+
+          if (matchedTokens > 0) {
+            const coverage = matchedTokens / kw.tokens.length;
+            const weightedCoverage = totalWeight > 0 ? matchedWeight / totalWeight : 0;
+
+            if (coverage === 1) {
+              // All words of the keyword appeared (even out of order / misspelled)
+              kwScore = (2.0 + matchedWeight) * Math.max(1, kw.tokens.length * 0.78);
+            } else if (kw.tokens.length >= 2 && coverage >= 0.5 && weightedCoverage >= 0.45) {
+              // Partial match on a multi-word keyword — scale down so full matches win
+              kwScore = matchedWeight * weightedCoverage * 0.85;
+            }
+          }
+        }
+
+        if (kwScore > 0) {
+          matchedKeywordCount++;
+          if (kwScore > bestKeywordScore) bestKeywordScore = kwScore;
+          totalKeywordScore += kwScore;
+        }
+      }
+
+      // 4. Secondary text (title / summary / tags) fuzzy token overlap
+      let secondaryScore = 0;
+      if (entry.secondaryTokens.length > 0) {
+        let secMatched = 0;
+        let secWeight = 0;
+        for (const qTok of queryTokens) {
+          let bestSim = 0;
+          for (const sTok of entry.secondaryTokens) {
+            const sim = tokenSimilarity(qTok, sTok);
+            if (sim > bestSim) bestSim = sim;
+            if (bestSim === 1) break;
+          }
+          if (bestSim > 0) {
+            secMatched++;
+            secWeight += this.weightFor(qTok) * bestSim;
+          }
+        }
+        if (secMatched > 0) {
+          const queryCoverage = secMatched / Math.max(1, queryTokens.length);
+          secondaryScore = secWeight * (0.45 + 0.55 * queryCoverage);
+        }
+      }
+
+      // Combine best keyword + diminishing bonus from additional matching keywords + secondary overlap
+      let score =
+        bestKeywordScore +
+        Math.max(0, totalKeywordScore - bestKeywordScore) * 0.18 +
+        secondaryScore * 0.55;
+
+      // Slight boost when multiple distinct keywords of the same topic matched
+      if (matchedKeywordCount >= 2) {
+        score *= 1 + Math.min(0.25, (matchedKeywordCount - 1) * 0.08);
+      }
+
+      // Apply intent preference cleanly
+      if (score > 0) {
+        if (intent === "data") {
+          score *= entry.candidate.kind === "data" ? 1.32 : 0.88;
+        } else if (intent === "guidance") {
+          score *= entry.candidate.kind === "data" ? 0.8 : 1.25;
+        }
+      }
+
+      if (score > 0) {
+        scored.push({ candidate: entry.candidate, score });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const top = scored[0];
+    if (!top || top.score < 1.35) {
+      return {
+        best: null,
+        score: top?.score ?? 0,
+        confidence: "none",
+        alternatives: scored.slice(0, 3).map((s) => s.candidate),
+      };
+    }
+
+    const confidence: MatchResult<T>["confidence"] =
+      top.score >= 4.2 ? "high" : top.score >= 2.3 ? "medium" : "low";
+
+    const alternatives = scored
+      .slice(1, 4)
+      .filter((s) => s.score >= Math.max(1.2, top.score * 0.45))
+      .map((s) => s.candidate);
+
+    return {
+      best: top.candidate,
+      score: top.score,
+      confidence,
+      alternatives,
+    };
+  }
+}

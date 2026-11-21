@@ -103,11 +103,27 @@ export const settingsModuleKnowledge: SettingsModuleKnowledge[] = [
   },
 ];
 
+import { KnowledgeBaseMatcher, type MatchCandidate } from "./assistant-matcher";
+
 const normalizeModuleQuery = (query: string) => query.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+const moduleMatcher = new KnowledgeBaseMatcher<SettingsModuleKnowledge>(
+  settingsModuleKnowledge.map((module): MatchCandidate<SettingsModuleKnowledge> => ({
+    id: module.id,
+    keywords: module.keywords,
+    title: module.title,
+    summary: module.purpose,
+    kind: "module",
+    payload: module,
+  }))
+);
 
 export function findSettingsModuleKnowledge(query: string): SettingsModuleKnowledge | undefined {
   const normalized = ` ${normalizeModuleQuery(query)} `;
-  return settingsModuleKnowledge.find(module => module.keywords.some(keyword => normalized.includes(` ${keyword} `)));
+  const exact = settingsModuleKnowledge.find(module => module.keywords.some(keyword => normalized.includes(` ${keyword} `)));
+  if (exact) return exact;
+  const fuzzy = moduleMatcher.match(query);
+  return fuzzy.best && fuzzy.score >= 3.2 ? fuzzy.best.payload : undefined;
 }
 
 export function settingsModuleAnswer(module: SettingsModuleKnowledge): string {

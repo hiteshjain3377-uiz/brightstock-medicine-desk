@@ -4,7 +4,10 @@ import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
-import { findSettingsModuleKnowledge, settingsModuleAnswer } from "@/lib/settings-module-knowledge";
+import { findSettingsModuleKnowledge, settingsModuleAnswer, settingsModuleKnowledge } from "@/lib/settings-module-knowledge";
+import { pharmacyGuideSections } from "@/lib/pharmacy-guide-sections";
+import type { GuideSection } from "@/lib/guide-sections";
+import { KnowledgeBaseMatcher, type MatchCandidate, expandAliases, normalizeText, extractTokens, tokenSimilarity } from "@/lib/assistant-matcher";
 import { billify } from "@/lib/billify";
 
 // Users now say "bills"; the knowledge base still keys on "orders".
@@ -171,13 +174,37 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "banner": ["How to upload a hero banner?", "How to customize my catalog theme?"],
 };
 
-function getFollowUps(query: string): string[] {
+function getFollowUps(query: string, suggestedAlternatives?: string[]): string[] {
+  if (suggestedAlternatives && suggestedAlternatives.length > 0) {
+    return suggestedAlternatives;
+  }
   const module = findSettingsModuleKnowledge(query);
   if (module) return ["How to set up Bluetooth Printer?", "How to use GST Pricing?", "How to remove a logged-in device?"];
-  const q = query.toLowerCase().trim();
+  const q = expandAliases(normalizeText(query));
   for (const [key, followUps] of Object.entries(FOLLOW_UP_MAP)) {
     if (q.includes(key)) return followUps;
   }
+  const qTokens = extractTokens(query);
+  let bestFollowUps: string[] | null = null;
+  let bestScore = 0;
+  for (const [key, followUps] of Object.entries(FOLLOW_UP_MAP)) {
+    const kTokens = extractTokens(key);
+    let score = 0;
+    for (const kt of kTokens) {
+      let bestSim = 0;
+      for (const qt of qTokens) {
+        const sim = tokenSimilarity(qt, kt);
+        if (sim > bestSim) bestSim = sim;
+      }
+      score += bestSim;
+    }
+    const avg = kTokens.length > 0 ? score / kTokens.length : 0;
+    if (avg >= 0.72 && score > bestScore) {
+      bestScore = score;
+      bestFollowUps = followUps;
+    }
+  }
+  if (bestFollowUps) return bestFollowUps;
   return ["Show me today's orders", "How do I add a catalog item?", "How to configure settings?"];
 }
 
@@ -1241,74 +1268,185 @@ const DATA_QUERIES: DataQuery[] = [
   },
 ];
 
-// Normalize query: lowercase, strip punctuation, collapse whitespace
-// This makes "Multi-Store Management" match keyword "multi store"
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[-_/&,.!?'"():;]+/g, " ") // strip common punctuation incl. hyphens
-    .replace(/\s+/g, " ")
-    .trim();
+const PHARMACY_KEYWORDS: Record<string, { keywords: string[]; suggestedQuestion: string }> = {
+  "add-medicine": {
+    keywords: [
+      "add medicine", "new medicine", "create medicine", "medicine entry", "add tablet",
+      "add strip", "packing", "strip of 10", "loose tablet", "manufacturer", "rack location",
+      "rack", "mfg date", "expiry date", "batch number", "add multiple medicine", "add many medicine",
+    ],
+    suggestedQuestion: "How to add a new medicine?",
+  },
+  "add-stock": {
+    keywords: [
+      "add stock", "restock", "receive stock", "new batch", "purchase stock", "stock inward",
+      "stock movement", "stock movements", "refill stock", "add medicine stock", "merge batch",
+    ],
+    suggestedQuestion: "How to add stock or restock?",
+  },
+  "near-expiry": {
+    keywords: [
+      "near expiry", "expiring soon", "expiry alert", "expired batch", "expired medicine",
+      "batch expiry", "expiring medicine", "check expiry", "expiry list", "15 30 60 90 days",
+    ],
+    suggestedQuestion: "How to check near expiry medicines?",
+  },
+  "low-stock": {
+    keywords: [
+      "minimum stock", "min stock", "reorder level", "low stock threshold", "set minimum stock",
+      "low stock setup", "how to set low stock",
+    ],
+    suggestedQuestion: "How to set up low stock alerts?",
+  },
+  "stock-out": {
+    keywords: [
+      "stock out", "batch stock out", "remove stock", "remove expired", "damaged stock",
+      "return to supplier", "stock out history", "stock out slip", "write off stock",
+    ],
+    suggestedQuestion: "How to do batch stock out?",
+  },
+  "dead-stock": {
+    keywords: [
+      "dead stock", "slow moving", "slow moving stock", "unsold medicine", "not selling",
+      "non moving stock", "inactive stock", "stuck stock", "no sales 30 60 90",
+    ],
+    suggestedQuestion: "How to check dead or slow-moving stock?",
+  },
+  "drug-license": {
+    keywords: [
+      "drug license", "drug license number", "dl number", "dl no", "license number",
+      "pharmacy license", "chemist license", "license on bill", "license on receipt",
+    ],
+    suggestedQuestion: "How to add Drug License Number?",
+  },
+  "medicine-search": {
+    keywords: [
+      "medicine suggestion", "medicine suggestions", "medicine name suggestion", "medicine autofill",
+      "medicine list", "3 lakh medicine", "medicine search", "substitute", "medicine substitute",
+      "medicine info", "composition", "side effects", "fefo", "first expiry first out",
+    ],
+    suggestedQuestion: "How do medicine suggestions & substitutes work?",
+  },
+};
 
-// Determine if query is a data query or a knowledge query
-async function findAnswer(query: string, storeId: string, cs: string = "₹"): Promise<string> {
-  const module = findSettingsModuleKnowledge(query);
-  if (module) return settingsModuleAnswer(module);
-  const q = normalize(query);
+function formatGuideSectionAnswer(section: GuideSection): string {
+  const parts: string[] = [`**${section.title}**\n\n${section.description}`];
+  for (const sg of section.subGuides) {
+    const steps = sg.steps.map((s, idx) => `${idx + 1}. ${s}`).join("\n");
+    parts.push(`**${sg.tab}:**\n${steps}`);
+  }
+  if (section.tips && section.tips.length > 0) {
+    parts.push(`💡 **Tips:**\n${section.tips.map((t) => `• ${t}`).join("\n")}`);
+  }
+  return parts.join("\n\n");
+}
 
-  // If the query is a "how to" / guidance question, check knowledge base FIRST
-  const isGuidanceIntent = /^(how|what is|explain|guide|help me|tell me how|steps to|way to|can i|how do i|how to)/.test(q);
+type AssistantPayload =
+  | { type: "module"; resolve: () => string }
+  | { type: "knowledge"; resolve: (cs: string) => Promise<string> | string }
+  | { type: "data"; fetch: (storeId: string, cs: string) => Promise<string> };
 
-  const findBestKnowledge = () => {
-    let bestIdx = -1;
-    let bestScore = 0;
-    for (let i = 0; i < KNOWLEDGE_BASE.length; i++) {
-      let score = 0;
-      for (const kw of KNOWLEDGE_BASE[i].keywords) {
-        const nk = normalize(kw);
-        if (q.includes(nk)) score += nk.split(" ").length;
-      }
-      if (score > bestScore) { bestScore = score; bestIdx = i; }
+function extractTitleFromAnswer(answer: string | ((cs: string) => Promise<string>), fallback: string): string {
+  if (typeof answer !== "string") return fallback;
+  const match = answer.match(/\*\*([^*]+)\*\*/);
+  return match ? match[1].replace(/:$/, "").trim() : fallback;
+}
+
+const ASSISTANT_CANDIDATES: MatchCandidate<AssistantPayload>[] = [
+  // 1. Shared Settings Module Knowledge
+  ...settingsModuleKnowledge.map((mod): MatchCandidate<AssistantPayload> => ({
+    id: `module:${mod.id}`,
+    keywords: mod.keywords,
+    title: mod.title,
+    summary: mod.purpose,
+    suggestedQuestion: `How to use ${mod.title}?`,
+    kind: "module",
+    payload: { type: "module", resolve: () => settingsModuleAnswer(mod) },
+  })),
+
+  // 2. Pharmacy Guides (shared with Help & Guide)
+  ...pharmacyGuideSections
+    .filter((sec) => Boolean(PHARMACY_KEYWORDS[sec.id]))
+    .map((sec): MatchCandidate<AssistantPayload> => {
+      const meta = PHARMACY_KEYWORDS[sec.id];
+      return {
+        id: `pharmacy:${sec.id}`,
+        keywords: meta.keywords,
+        title: sec.title,
+        summary: `${sec.description} ${sec.subGuides.map((g) => g.tab).join(" ")}`,
+        suggestedQuestion: meta.suggestedQuestion,
+        kind: "knowledge",
+        payload: { type: "knowledge", resolve: () => formatGuideSectionAnswer(sec) },
+      };
+    }),
+
+  // 3. Static How-To Knowledge Base
+  ...KNOWLEDGE_BASE.map((entry, idx): MatchCandidate<AssistantPayload> => {
+    const title = extractTitleFromAnswer(entry.answer, entry.keywords[0] ?? `Topic ${idx + 1}`);
+    return {
+      id: `kb:${idx}`,
+      keywords: entry.keywords,
+      title,
+      suggestedQuestion: `How to use ${title.replace(/\s*\([^)]*\)\s*/g, "").trim()}?`,
+      kind: "knowledge",
+      payload: {
+        type: "knowledge",
+        resolve: (cs: string) => (typeof entry.answer === "function" ? entry.answer(cs) : entry.answer),
+      },
+    };
+  }),
+
+  // 4. Live Store Data Queries
+  ...DATA_QUERIES.map((dq, idx): MatchCandidate<AssistantPayload> => ({
+    id: `data:${idx}`,
+    keywords: dq.keywords,
+    title: dq.keywords[0],
+    suggestedQuestion: `Show ${dq.keywords[0]}`,
+    kind: "data",
+    payload: { type: "data", fetch: dq.fetch },
+  })),
+];
+
+const ASSISTANT_MATCHER = new KnowledgeBaseMatcher<AssistantPayload>(ASSISTANT_CANDIDATES);
+
+const FALLBACK_HELP_MESSAGE =
+  `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Catalog, Categories, Modifiers & Variants\n• POS, Billing, Strips/Loose Tablets & FEFO Batches\n• Add Medicine, Restock, Near Expiry, Stock Out & Dead Stock\n• Drug License Number & Medicine Suggestions\n• Orders & Operations Display\n• Promotions, Combos, Loyalty & Stamp Card\n• Membership Plans & Minimum Bill Value\n• Dues / Khata & Virtual Wallet\n• Bargain Price, GST Pricing & Grand Total Round-off\n• Bluetooth Printer, RawBT Printer & Receipt Pop-up\n• Payment QR on Bill, Bill Formats & WhatsApp Billing\n• Settings, Logged-in Devices & Shared Links for Staff\n• Multi-Store Management, Change Password & Security\n• Customer Reminder Messages & Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Catalog summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+
+// Determine the best matching knowledge-base or live-data answer with typo & rephrasing tolerance
+async function findAnswer(
+  query: string,
+  storeId: string,
+  cs: string = "₹"
+): Promise<{ answer: string; alternatives: string[] }> {
+  const result = ASSISTANT_MATCHER.match(query);
+  const altQuestions = result.alternatives
+    .map((c) => c.suggestedQuestion)
+    .filter((q): q is string => Boolean(q));
+
+  if (result.best) {
+    const payload = result.best.payload;
+    let answer: string;
+    if (payload.type === "module") {
+      answer = payload.resolve();
+    } else if (payload.type === "knowledge") {
+      answer = await payload.resolve(cs);
+    } else {
+      answer = await payload.fetch(storeId, cs);
     }
-    return { bestIdx, bestScore };
-  };
-
-  const findBestData = () => {
-    let bestDataIdx = -1;
-    let bestDataScore = 0;
-    for (let i = 0; i < DATA_QUERIES.length; i++) {
-      let score = 0;
-      for (const kw of DATA_QUERIES[i].keywords) {
-        const nk = normalize(kw);
-        if (q.includes(nk)) score += nk.split(" ").length + 1;
-      }
-      if (score > bestDataScore) { bestDataScore = score; bestDataIdx = i; }
-    }
-    return { bestDataIdx, bestDataScore };
-  };
-
-  const resolveKnowledge = async (idx: number) => {
-    const a = KNOWLEDGE_BASE[idx].answer;
-    return typeof a === "function" ? await a(cs) : a;
-  };
-
-  if (isGuidanceIntent) {
-    // Try knowledge base first for guidance questions
-    const { bestIdx, bestScore } = findBestKnowledge();
-    if (bestIdx >= 0 && bestScore >= 1) return await resolveKnowledge(bestIdx);
-    // Fall through to data if no knowledge match
-    const { bestDataIdx, bestDataScore } = findBestData();
-    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
-  } else {
-    // For data-intent queries, check data first
-    const { bestDataIdx, bestDataScore } = findBestData();
-    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
-    // Fall through to knowledge
-    const { bestIdx } = findBestKnowledge();
-    if (bestIdx >= 0) return await resolveKnowledge(bestIdx);
+    return {
+      answer,
+      alternatives: result.confidence === "low" ? altQuestions : [],
+    };
   }
 
-  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Catalog, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Operations Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• External Platforms (Amazon, Flipkart)\n• QR Code & Digital Catalog Setup\n• Catalog Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• Order Ticket & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Amazon/Flipkart)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Catalog summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+  if (altQuestions.length > 0) {
+    return {
+      answer: `I wasn't completely sure what you meant — did you want one of these topics? Tap a suggestion below or rephrase your question.\n\n${FALLBACK_HELP_MESSAGE}`,
+      alternatives: altQuestions,
+    };
+  }
+
+  return { answer: FALLBACK_HELP_MESSAGE, alternatives: [] };
 }
 
 const SUGGESTIONS = [
@@ -1348,15 +1486,15 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
 
     try {
       const query = toKnowledgeQuery(text);
-      const answer = await findAnswer(query, storeId, cs);
-      const followUps = getFollowUps(query);
+      const { answer, alternatives } = await findAnswer(query, storeId, cs);
+      const followUps = getFollowUps(query, alternatives);
       setMessages((prev) => [...prev, { role: "assistant", content: answer, followUps }]);
     } catch {
       setMessages((prev) => [...prev, { role: "assistant", content: "❌ Something went wrong. Please try again." }]);
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, storeId]);
+  }, [isLoading, storeId, cs]);
 
   return (
     <div className="flex flex-col h-full max-w-3xl mx-auto">
@@ -1454,7 +1592,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything about your store..."
-            className="flex-1 bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+            className="flex-1 bg-muted rounded-xl px-4 py-3 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
             disabled={isLoading}
           />
           <Button type="submit" size="icon" className="rounded-xl h-11 w-11 shrink-0" disabled={!input.trim() || isLoading}>

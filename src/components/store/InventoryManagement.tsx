@@ -32,6 +32,7 @@ import { AddMedicineStockDialog } from "./AddMedicineStockDialog";
 import { MedicineBatchRows } from "./MedicineBatchRows";
 import { isActiveBatch } from "@/lib/medicine-batches";
 import { DailyFreshStock } from "./DailyFreshStock";
+import { TabInfoDialog } from "@/components/store/TabInfoDialog";
 import { readDailyFreshStock, DAILY_FRESH_EVENT } from "@/lib/daily-fresh-stock";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
@@ -987,7 +988,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       )}
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
-        <TabsList className="flex-wrap h-auto">
+        <div className="flex w-full items-center gap-2">
+        <TabsList className="flex-wrap justify-center h-auto min-w-0 w-full flex-1 rounded-xl p-1.5">
           <TabsTrigger value="inventory">Inventory</TabsTrigger>
           <TabsTrigger value="low-stock" className="gap-1.5">Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}
@@ -1003,6 +1005,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
           {dailyFreshEnabled && <><TabsTrigger value="daily-stock">Daily Stock</TabsTrigger><TabsTrigger value="daily-close">Daily Close</TabsTrigger><TabsTrigger value="daily-report">Daily Report</TabsTrigger></>}
         </TabsList>
+        <TabInfoDialog tab={invTab} />
+        </div>
         <TabsContent value="inventory" className="space-y-6 mt-0">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

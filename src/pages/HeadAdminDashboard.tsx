@@ -434,14 +434,15 @@ const HeadAdminDashboard = () => {
               </div>
 
               <div className="space-y-1.5"><Badge variant="outline" className="text-[10px]">Performance overview</Badge></div>
-              <div className="mb-5 grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-7">
+              <div className="mb-5 grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 <KpiCard label="Total Stores" value={totalStoresCount} sub={`${activeStoresCount} active · ${frozenStoresCount} frozen`} icon={Store} />
+                <KpiCard label="Active Stores" value={activeStoresCount} icon={CheckCircle2} />
+                <KpiCard label="Frozen Stores" value={frozenStoresCount} icon={CirclePause} accent={frozenStoresCount > 0 ? "text-destructive" : undefined} />
                 <KpiCard label="Total Revenue" value={currencyFormatter.format(dashboardKpis.totalRevenue)} icon={IndianRupee} />
                 <KpiCard label="Subscriptions" value={dashboardKpis.totalSubscriptions} icon={CheckCircle2} />
                 <KpiCard label="Starter" value={dashboardKpis.planCounts["Starter"] ?? 0} icon={Store} />
                 <KpiCard label="Growth" value={dashboardKpis.planCounts["Growth"] ?? 0} icon={Store} />
                 <KpiCard label="Pro" value={dashboardKpis.planCounts["Pro"] ?? 0} icon={Store} />
-                <KpiCard label="All Stores" value={totalStoresCount} sub="Total registered" icon={Building} />
               </div>
 
               {/* Store List */}

@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, MessageSquareQuote, Plus, Trash2, Upload } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import TrustedShowcaseManager from "@/components/head-admin/TrustedShowcaseManager";
 import { TestimonialAvatar, type Testimonial } from "@/components/TestimonialsSection";
 
 const TABLE = "medico_testimonials";
@@ -27,7 +29,7 @@ async function callManage(action: string, extras: Record<string, unknown> = {}) 
   return { data, error: null };
 }
 
-const TestimonialsManager = () => {
+const TestimonialCardsManager = () => {
   const { toast } = useToast();
   const [items, setItems] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,5 +141,16 @@ const TestimonialsManager = () => {
     </Card>
   );
 };
+
+const TestimonialsManager = () => (
+  <Tabs defaultValue="cards" className="space-y-4">
+    <TabsList>
+      <TabsTrigger value="cards">Testimonial Cards</TabsTrigger>
+      <TabsTrigger value="trusted">Trusted By Section</TabsTrigger>
+    </TabsList>
+    <TabsContent value="cards"><TestimonialCardsManager /></TabsContent>
+    <TabsContent value="trusted"><TrustedShowcaseManager /></TabsContent>
+  </Tabs>
+);
 
 export default TestimonialsManager;

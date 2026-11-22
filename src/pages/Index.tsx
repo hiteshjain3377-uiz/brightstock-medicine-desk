@@ -14,6 +14,7 @@ import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
+import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
 import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
 import MembershipShowcase from "@/components/MembershipShowcase";
@@ -133,6 +134,8 @@ const Index = () => {
 
 
           <TestimonialsSection />
+
+          <TrustedShowcaseSection />
 
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">

@@ -1207,6 +1207,36 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_trusted_showcase: {
+        Row: {
+          created_at: string
+          display_order: number
+          heading: string
+          highlight: string
+          id: string
+          image_url: string | null
+          is_active: boolean
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          heading?: string
+          highlight?: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          heading?: string
+          highlight?: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+        }
+        Relationships: []
+      }
       medico_testimonials: {
         Row: {
           body: string

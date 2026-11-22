@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS public.medico_trusted_showcase (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  heading text NOT NULL DEFAULT 'Trusted by',
+  highlight text NOT NULL DEFAULT '',
+  image_url text,
+  display_order integer NOT NULL DEFAULT 0,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.medico_trusted_showcase ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT ON public.medico_trusted_showcase TO anon, authenticated;
+GRANT ALL ON public.medico_trusted_showcase TO service_role;
+
+DROP POLICY IF EXISTS "Public can read active trusted showcase" ON public.medico_trusted_showcase;
+CREATE POLICY "Public can read active trusted showcase"
+  ON public.medico_trusted_showcase FOR SELECT
+  TO anon, authenticated
+  USING (is_active = true);
+
+INSERT INTO public.medico_trusted_showcase (heading, highlight, image_url, display_order)
+SELECT 'Trusted by', '1,00,000+ restaurants', '/trusted-restaurants-showcase.png', 0
+WHERE NOT EXISTS (SELECT 1 FROM public.medico_trusted_showcase);

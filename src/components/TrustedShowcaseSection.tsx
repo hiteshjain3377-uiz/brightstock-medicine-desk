@@ -1,0 +1,66 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+export interface TrustedShowcase {
+  id: string;
+  heading: string;
+  highlight: string;
+  image_url: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
+export const DEFAULT_TRUSTED_IMAGE = "/trusted-restaurants-showcase.png";
+
+const FALLBACK: TrustedShowcase = {
+  id: "fallback",
+  heading: "Trusted by",
+  highlight: "1,00,000+ restaurants",
+  image_url: DEFAULT_TRUSTED_IMAGE,
+  display_order: 0,
+  is_active: true,
+};
+
+const TrustedShowcaseSection = () => {
+  const [item, setItem] = useState<TrustedShowcase | null | undefined>(undefined);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("medico_trusted_showcase")
+        .select("*")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true })
+        .limit(1);
+      setItem(data && data.length ? (data[0] as TrustedShowcase) : null);
+    })();
+  }, []);
+
+  if (item === undefined) return null;
+  const s = item ?? FALLBACK;
+  const img = s.image_url || DEFAULT_TRUSTED_IMAGE;
+
+  return (
+    <section className="py-8 md:py-12 overflow-hidden" aria-labelledby="trusted-showcase-heading">
+      <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
+        <h2
+          id="trusted-showcase-heading"
+          className="text-center text-2xl md:text-4xl font-semibold text-foreground leading-tight break-words"
+        >
+          {s.heading}
+          {s.highlight && <span className="font-extrabold text-primary"> {s.highlight}</span>}
+        </h2>
+        <div className="mt-8 md:mt-10 rounded-2xl border border-border bg-card p-4 md:p-8 shadow-sm">
+          <img
+            src={img}
+            alt={`${s.heading} ${s.highlight}`.trim()}
+            className="w-full max-w-full h-auto mx-auto object-contain"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default TrustedShowcaseSection;

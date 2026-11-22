@@ -44,7 +44,10 @@ Deno.serve(async (req) => {
   try {
     if (action === 'list') {
       const { data, error } = await supabase.from(table).select('*').order('display_order', { ascending: true })
-      if (error) throw error
+      if (error) {
+        if (isMissingTable(error)) return json({ data: [], setup_required: true })
+        throw error
+      }
       return json({ data })
     }
     if (action === 'insert') {
@@ -64,6 +67,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'unknown_action' }, 400)
   } catch (e) {
+    if (isMissingTable(e)) return json({ error: 'This section needs its database update installed first.', setup_required: true }, 409)
     return json({ error: String((e as Error).message ?? e) }, 500)
   }
 })
@@ -73,4 +77,9 @@ function json(b: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   })
+}
+
+function isMissingTable(e: any) {
+  const m = String(e?.message ?? e ?? '')
+  return e?.code === 'PGRST205' || e?.code === '42P01' || m.includes('schema cache') || m.includes('does not exist')
 }

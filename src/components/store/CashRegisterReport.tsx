@@ -57,7 +57,7 @@ import * as XLSX from "xlsx";
 import { FileSpreadsheet } from "lucide-react";
 
 const tabTriggerClass =
-  "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none";
+  "flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm";
 
 interface CashRegisterReportProps {
   storeId: string;
@@ -1110,7 +1110,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
         {/* Only show TabsList if more than one tab is visible */}
         {[!hideTabs.includes("register"), !hideTabs.includes("counters"), !hideTabs.includes("history"), !hideTabs.includes("analytics")].filter(Boolean).length > 1 && (
-          <TabsList className="h-auto w-full sm:w-auto flex-wrap justify-start gap-1 rounded-lg border border-border bg-card p-1 text-foreground">
+          <TabsList className="h-auto w-full sm:w-auto flex-wrap justify-start gap-1 rounded-xl bg-muted p-1.5 text-foreground">
             {!hideTabs.includes("register") && (
               <TabsTrigger value="register" className={tabTriggerClass}>
                 <CurrencyIcon className="w-4 h-4" />

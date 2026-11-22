@@ -127,10 +127,6 @@ export const pharmacyGuideSections: GuideSection[] = [
         "Same batch, expiry and MRP merges into the existing batch.",
         "A different MRP or expiry for the same batch asks for confirmation and is kept separate.",
       ] },
-      { tab: "Stock Movements", steps: [
-        "Open the Stock Movements tab to see every receipt, sale and stock-out.",
-        "Filter by medicine, type or date; records cannot be edited afterwards.",
-      ] },
     ],
   },
   {

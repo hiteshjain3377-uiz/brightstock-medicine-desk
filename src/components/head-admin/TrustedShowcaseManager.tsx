@@ -31,6 +31,7 @@ const TrustedShowcaseManager = () => {
   const [item, setItem] = useState<TrustedShowcase | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState({ heading: "Trusted by", highlight: "1,00,000+ restaurants" });
 
   const load = async () => {
     setLoading(true);
@@ -46,7 +47,7 @@ const TrustedShowcaseManager = () => {
   const create = async () => {
     setBusy(true);
     const { error } = await callManage("insert", {
-      payload: { heading: "Trusted by", highlight: "1,00,000+ restaurants", image_url: DEFAULT_TRUSTED_IMAGE, display_order: 0 },
+      payload: { heading: draft.heading, highlight: draft.highlight, image_url: DEFAULT_TRUSTED_IMAGE, display_order: 0 },
     });
     if (error) toast({ title: "Could not create", description: error.message, variant: "destructive" });
     await load();
@@ -87,7 +88,7 @@ const TrustedShowcaseManager = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><ImageIcon className="w-5 h-5" />Trusted By Section</CardTitle>
-        <CardDescription>Heading and image shown on the homepage, just below the testimonials.</CardDescription>
+        <CardDescription>Heading and image shown on the homepage, just above the testimonials.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
@@ -95,7 +96,17 @@ const TrustedShowcaseManager = () => {
         ) : !item ? (
           <div className="text-center py-10 space-y-3">
             <p className="text-sm text-muted-foreground">The homepage shows the default section until you customize it.</p>
-            <Button onClick={create} disabled={busy}>Customize section</Button>
+            <div className="grid gap-3 sm:grid-cols-2 text-left">
+              <div className="space-y-1">
+                <Label>Heading</Label>
+                <Input className="text-base" value={draft.heading} onChange={(e) => setDraft((d) => ({ ...d, heading: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label>Highlighted text</Label>
+                <Input className="text-base" value={draft.highlight} onChange={(e) => setDraft((d) => ({ ...d, highlight: e.target.value }))} />
+              </div>
+            </div>
+            <Button onClick={create} disabled={busy}>Save heading</Button>
             <div className="pt-4 text-left">
               <p className="text-xs text-muted-foreground mb-2">Sample images</p>
               <SampleImagesGrid />

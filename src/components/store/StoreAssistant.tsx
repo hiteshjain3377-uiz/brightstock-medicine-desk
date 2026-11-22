@@ -549,7 +549,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["order type", "dine in", "takeaway", "delivery", "order mode"],
-    answer: `**Order Types:**\n\nSALEzy supports three order types:\n\n🪑 **In-Store:**\n• Select a table when creating the order\n• Table status updates to "Occupied"\n• Bill linked to the table\n\n🛍️ **Takeaway:**\n• Packing charge added automatically (if configured)\n• No table assignment needed\n• Quick checkout flow\n\n🚗 **Delivery:**\n• Enter customer name, phone, and delivery address\n• Track delivery orders separately\n• Delivery address saved for repeat customers\n\n💡 Set takeaway packing charge in Settings → General.`
+    answer: `**Order Types:**\n\nMEDIco supports three order types:\n\n🪑 **In-Store:**\n• Select a table when creating the order\n• Table status updates to "Occupied"\n• Bill linked to the table\n\n🛍️ **Takeaway:**\n• Packing charge added automatically (if configured)\n• No table assignment needed\n• Quick checkout flow\n\n🚗 **Delivery:**\n• Enter customer name, phone, and delivery address\n• Track delivery orders separately\n• Delivery address saved for repeat customers\n\n💡 Set takeaway packing charge in Settings → General.`
   },
   {
     keywords: ["display order", "reorder", "sort item", "item order", "arrange", "rearrange"],
@@ -597,7 +597,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["whatsapp number", "business whatsapp", "contact whatsapp"],
-    answer: `**WhatsApp Number Setup:**\n\nSALEzy uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital catalog for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
+    answer: `**WhatsApp Number Setup:**\n\nMEDIco uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital catalog for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
   },
   {
     keywords: ["availability", "available", "unavailable", "hide item", "out of catalog", "item status"],
@@ -674,7 +674,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["download", "install", "app", "pwa", "desktop app", "mobile app", "windows app", "mac app", "android app", "ios app", "iphone app", "install app", "download app", "add to home", "home screen"],
-    answer: `**Download & Install MEDIco App:**\n\nSALEzy works as a Progressive Web App (PWA) — no app store needed! Install it directly from your browser on any device:\n\n🖥️ **Windows (Chrome/Edge):**\n1. Open MEDIco in Chrome or Edge browser\n2. Click the **install icon (⊕)** in the address bar (top right)\n3. Or click the **3-dot catalog → "Install MEDIco"**\n4. Click **"Install"** in the popup\n5. MEDIco now opens as a standalone desktop app!\n\n🍎 **Mac (Chrome/Safari):**\n1. Open MEDIco in Chrome\n2. Click the **install icon (⊕)** in the address bar\n3. Or go to **3-dot catalog → "Install MEDIco"**\n4. Click **"Install"**\n5. Find it in your Applications or Launchpad\n\n📱 **Android (Chrome):**\n1. Open MEDIco in Chrome browser\n2. Tap the **"Add to Home Screen"** banner (if shown)\n3. Or tap **3-dot catalog → "Add to Home Screen"** or **"Install App"**\n4. Tap **"Install"** or **"Add"**\n5. MEDIco icon appears on your home screen!\n\n🍏 **iOS / iPhone / iPad (Safari):**\n1. Open MEDIco in **Safari** (must be Safari, not Chrome)\n2. Tap the **Share button (⬆️ square with arrow)** at the bottom\n3. Scroll down and tap **"Add to Home Screen"**\n4. Tap **"Add"** in the top right\n5. MEDIco icon appears on your home screen!\n\n✅ **Benefits of Installing:**\n• Opens like a native app (no browser bars)\n• Faster loading & offline support\n• Push notifications for new orders\n• Works just like a regular app\n• No storage wasted — lightweight install\n\n💡 We recommend installing on your billing device for the best POS experience!`
+    answer: `**Download & Install MEDIco App:**\n\nMEDIco works as a Progressive Web App (PWA) — no app store needed! Install it directly from your browser on any device:\n\n🖥️ **Windows (Chrome/Edge):**\n1. Open MEDIco in Chrome or Edge browser\n2. Click the **install icon (⊕)** in the address bar (top right)\n3. Or click the **3-dot catalog → "Install MEDIco"**\n4. Click **"Install"** in the popup\n5. MEDIco now opens as a standalone desktop app!\n\n🍎 **Mac (Chrome/Safari):**\n1. Open MEDIco in Chrome\n2. Click the **install icon (⊕)** in the address bar\n3. Or go to **3-dot catalog → "Install MEDIco"**\n4. Click **"Install"**\n5. Find it in your Applications or Launchpad\n\n📱 **Android (Chrome):**\n1. Open MEDIco in Chrome browser\n2. Tap the **"Add to Home Screen"** banner (if shown)\n3. Or tap **3-dot catalog → "Add to Home Screen"** or **"Install App"**\n4. Tap **"Install"** or **"Add"**\n5. MEDIco icon appears on your home screen!\n\n🍏 **iOS / iPhone / iPad (Safari):**\n1. Open MEDIco in **Safari** (must be Safari, not Chrome)\n2. Tap the **Share button (⬆️ square with arrow)** at the bottom\n3. Scroll down and tap **"Add to Home Screen"**\n4. Tap **"Add"** in the top right\n5. MEDIco icon appears on your home screen!\n\n✅ **Benefits of Installing:**\n• Opens like a native app (no browser bars)\n• Faster loading & offline support\n• Push notifications for new orders\n• Works just like a regular app\n• No storage wasted — lightweight install\n\n💡 We recommend installing on your billing device for the best POS experience!`
   },
   {
     keywords: ["hero banner", "banner", "catalog banner", "promotional banner", "carousel banner", "festive banner", "homepage banner", "top banner"],
@@ -1475,7 +1475,7 @@ const SUGGESTIONS = [
   "How to set up RawBT?",
   "How to use Order Receipt Pop-up?",
   "How to show Payment QR on Bill?",
-  "What is Xpndly and what can it do?",
+  "What is MEDIco and what can it do?",
   "How do I get started with my new store?",
   "How does FEFO batch selling work?",
   "My printer is not printing — what should I check?",

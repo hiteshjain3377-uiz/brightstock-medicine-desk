@@ -1,4 +1,4 @@
-// Deep, hand-written knowledge base for the Bisionn Assistant.
+// Deep, hand-written knowledge base for the MEDIco Assistant.
 // 100% deterministic: no AI, no external calls. Each entry is matched by the
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
@@ -71,7 +71,7 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
   })),
   {
     id: "about-software",
-    title: "About Xpndly",
+    title: "About MEDIco",
     keywords: [
       "xpndly", "what is xpndly", "about xpndly", "about software", "what is this software", "what can this software do",
       "what is bisionn", "about bisionn", "what is medico", "about medico", "features overview", "all features",
@@ -81,8 +81,8 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
       "what is this all about", "what is this system", "what is this pharmacy software", "everything about the software", "all modules",
       "list of modules", "what modules are there", "what can i do here", "what does it do", "software", "app overview",
     ],
-    suggestedQuestion: "What is Xpndly and what can it do?",
-    answer: `**About Xpndly (MEDIco by Bisionn)**\n\nXpndly is an all-in-one pharmacy / retail management software: billing, inventory, customers, reports and growth tools in one place.\n\n**Core modules:**\n• **Dashboard & Analytics** – sales today, bills, average bill, top medicines and manufacturers\n• **POS / Billing** – search or barcode scan, strips & loose tablets, FEFO batch selling, GST, discounts\n• **Inventory** – add medicine, restock, near expiry, low stock, batch stock-out, dead stock, Excel import/export\n• **Bills** – reprint, share on WhatsApp, correct payment mode, deletion history\n• **Customers & Dues (Khata)** – customer profiles, pending dues, reminders\n• **Cash Register & Counters** – opening balance, cash in/out, closing reconciliation\n• **Promotions** – promo codes, milestones, combos, bargain price\n• **Add-ons** – WhatsApp Bill, Virtual Wallet, Loyalty Card / Stamps, Membership (Bronze/Silver/Gold)\n• **Settings** – store info, GST, printers, receipt options, shared links, logged-in devices, multi-store\n• **Help & Guide + this Assistant** – step-by-step guides and live store data\n\n**Plans:** Starter, Pro and Local (Desktop). Ask *"Show my subscription status"* for live pricing.\n\n💡 Ask me about any module by name, e.g. *"How does FEFO work?"* or *"How to restock?"*.`,
+    suggestedQuestion: "What is MEDIco and what can it do?",
+    answer: `**About MEDIco (by Bisionn)**\n\nMEDIco is an all-in-one pharmacy / retail management software: billing, inventory, customers, reports and growth tools in one place.\n\n**Core modules:**\n• **Dashboard & Analytics** – sales today, bills, average bill, top medicines and manufacturers\n• **POS / Billing** – search or barcode scan, strips & loose tablets, FEFO batch selling, GST, discounts\n• **Inventory** – add medicine, restock, near expiry, low stock, batch stock-out, dead stock, Excel import/export\n• **Bills** – reprint, share on WhatsApp, correct payment mode, deletion history\n• **Customers & Dues (Khata)** – customer profiles, pending dues, reminders\n• **Cash Register & Counters** – opening balance, cash in/out, closing reconciliation\n• **Promotions** – promo codes, milestones, combos, bargain price\n• **Add-ons** – WhatsApp Bill, Virtual Wallet, Loyalty Card / Stamps, Membership (Bronze/Silver/Gold)\n• **Settings** – store info, GST, printers, receipt options, shared links, logged-in devices, multi-store\n• **Help & Guide + this Assistant** – step-by-step guides and live store data\n\n**Plans:** Starter, Pro and Local (Desktop). Ask *"Show my subscription status"* for live pricing.\n\n💡 Ask me about any module by name, e.g. *"How does FEFO work?"* or *"How to restock?"*.`,
   },
   {
     id: "getting-started",

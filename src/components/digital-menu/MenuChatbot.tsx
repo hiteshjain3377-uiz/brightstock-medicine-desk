@@ -432,7 +432,7 @@ const CatalogChatbot = ({ catalogItems, categories, cart, storeName, onAddToCart
           <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
             <span
               role="img"
-              aria-label="Bisionn Assistant"
+              aria-label="MEDIco Assistant"
               className="h-6 w-6 inline-block"
               style={{
                 backgroundColor: t.botIcon.fg,
@@ -472,7 +472,7 @@ const CatalogChatbot = ({ catalogItems, categories, cart, storeName, onAddToCart
                 <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
                   <span
                     role="img"
-                    aria-label="Bisionn Assistant"
+                    aria-label="MEDIco Assistant"
                     className="h-5 w-5 inline-block"
                     style={{
                       backgroundColor: t.botIcon.fg,
@@ -570,7 +570,7 @@ const CatalogChatbot = ({ catalogItems, categories, cart, storeName, onAddToCart
               <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
                 <span
                   role="img"
-                  aria-label="Bisionn Assistant"
+                  aria-label="MEDIco Assistant"
                   className="h-5 w-5 inline-block"
                   style={{
                     backgroundColor: t.botIcon.fg,

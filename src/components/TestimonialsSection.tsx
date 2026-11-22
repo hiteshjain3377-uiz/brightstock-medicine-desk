@@ -34,12 +34,15 @@ const ReviewCard = ({ t }: { t: Testimonial }) => (
 );
 
 const Row = ({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) => {
-  const loop = [...items, ...items, ...items, ...items];
+  // One unit holds at least 8 cards so it always spans the screen; two units make a seamless loop.
+  const reps = Math.max(1, Math.ceil(8 / items.length));
+  const unit = Array.from({ length: reps }, () => items).flat();
+  const loop = [...unit, ...unit];
   return (
     <div className="group flex w-full overflow-hidden">
       <div
-        className="flex shrink-0 gap-4 pr-4 hover:[animation-play-state:paused]"
-        style={{ animation: `testimonial-scroll 40s linear infinite ${reverse ? "reverse" : "normal"}`, width: "max-content" }}
+        className="flex shrink-0 gap-4 pr-4 hover:[animation-play-state:paused] motion-reduce:![animation-play-state:paused]"
+        style={{ animation: `testimonial-scroll ${Math.max(40, unit.length * 6)}s linear infinite ${reverse ? "reverse" : "normal"}`, width: "max-content" }}
       >
         {loop.map((t, i) => <ReviewCard key={`${t.id}-${i}`} t={t} />)}
       </div>
@@ -55,6 +58,51 @@ const SAMPLE_TESTIMONIALS: Testimonial[] = [
     body: "Billing is fast, batch and expiry tracking saves us from losses, and the support team is always helpful. Highly recommended for any pharmacy.",
     photo_url: null,
     display_order: 1,
+    is_active: true,
+  },
+  {
+    id: "sample-2",
+    name: "Priya Nair",
+    sub_name: "Manager, HealthPlus Medicals",
+    body: "The expiry alerts and low stock reminders changed how we run the store. Our team learned the software in a single day.",
+    photo_url: null,
+    display_order: 2,
+    is_active: true,
+  },
+  {
+    id: "sample-3",
+    name: "Amit Verma",
+    sub_name: "Owner, Verma Chemists",
+    body: "GST billing and reports are now effortless. I can see the day's sales from my phone anywhere.",
+    photo_url: null,
+    display_order: 3,
+    is_active: true,
+  },
+  {
+    id: "sample-4",
+    name: "Sneha Patel",
+    sub_name: "Owner, Wellness Pharmacy",
+    body: "Customer dues, loyalty and WhatsApp bills all in one place. Our regular customers love it.",
+    photo_url: null,
+    display_order: 4,
+    is_active: true,
+  },
+  {
+    id: "sample-5",
+    name: "Karthik Reddy",
+    sub_name: "Director, Reddy Drug House",
+    body: "Managing multiple counters used to be messy. Now stock, staff and cash are always in sync.",
+    photo_url: null,
+    display_order: 5,
+    is_active: true,
+  },
+  {
+    id: "sample-6",
+    name: "Anita Joshi",
+    sub_name: "Pharmacist, CarePoint",
+    body: "Fast, reliable and simple. Batch-wise selling means we never dispense an expired strip by mistake.",
+    photo_url: null,
+    display_order: 6,
     is_active: true,
   },
 ];
@@ -81,7 +129,7 @@ const TestimonialsSection = () => {
 
   return (
     <section className="py-8 md:py-12 overflow-hidden">
-      <style>{`@keyframes testimonial-scroll { from { transform: translateX(0); } to { transform: translateX(-25%); } }`}</style>
+      <style>{`@keyframes testimonial-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       <div className="text-center mb-8 px-4">
         <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary shadow-sm mb-4">
           Testimonials

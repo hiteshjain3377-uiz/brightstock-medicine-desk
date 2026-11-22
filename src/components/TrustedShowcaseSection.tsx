@@ -8,16 +8,17 @@ export interface TrustedShowcase {
   image_url: string | null;
   display_order: number;
   is_active: boolean;
+  logo_urls?: string[] | null;
 }
 
 export const DEFAULT_TRUSTED_IMAGE = "/trusted-restaurants-showcase.png";
 
 export const SAMPLE_TRUSTED_IMAGES = [1, 2, 3, 4, 5, 6].map((n) => `/trusted-sample-${n}.svg`);
 
-export const SampleImagesGrid = () => (
+export const SampleImagesGrid = ({ overrides }: { overrides?: (string | null)[] | null }) => (
   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
     {SAMPLE_TRUSTED_IMAGES.map((src, i) => (
-      <img key={src} src={src} alt={`Sample restaurant ${i + 1}`} className="w-full max-w-full h-auto" loading="lazy" />
+      <img key={src} src={overrides?.[i] || src} alt={`Restaurant ${i + 1}`} className="w-full max-w-full h-auto" loading="lazy" />
     ))}
   </div>
 );
@@ -67,7 +68,7 @@ const TrustedShowcaseSection = () => {
         </h2>
         <div className="mt-8 md:mt-10">
           {img === DEFAULT_TRUSTED_IMAGE ? (
-            <SampleImagesGrid />
+            <SampleImagesGrid overrides={s.logo_urls} />
           ) : (
             <img
               src={img}

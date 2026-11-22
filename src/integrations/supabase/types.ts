@@ -1249,6 +1249,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_active: boolean
+          logo_urls: string[]
         }
         Insert: {
           created_at?: string
@@ -1258,6 +1259,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          logo_urls?: string[]
         }
         Update: {
           created_at?: string
@@ -1267,6 +1269,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          logo_urls?: string[]
         }
         Relationships: []
       }

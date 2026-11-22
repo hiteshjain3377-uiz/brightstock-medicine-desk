@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Image as ImageIcon, Upload } from "lucide-react";
-import { DEFAULT_TRUSTED_IMAGE, SampleImagesGrid, type TrustedShowcase } from "@/components/TrustedShowcaseSection";
+import { DEFAULT_TRUSTED_IMAGE, SAMPLE_TRUSTED_IMAGES, SampleImagesGrid, type TrustedShowcase } from "@/components/TrustedShowcaseSection";
 
 const TABLE = "medico_trusted_showcase";
 
@@ -58,7 +58,7 @@ const TrustedShowcaseManager = () => {
     const next = { ...t, ...patch };
     const { error } = await callManage("update", {
       id: t.id,
-      payload: { heading: next.heading, highlight: next.highlight, image_url: next.image_url, is_active: next.is_active },
+      payload: { heading: next.heading, highlight: next.highlight, image_url: next.image_url, is_active: next.is_active, logo_urls: next.logo_urls ?? [] },
     });
     if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
     else toast({ title: "Section saved" });
@@ -82,6 +82,33 @@ const TrustedShowcaseManager = () => {
     } catch (err) {
       toast({ title: "Upload failed", description: err instanceof Error ? err.message : "Try again.", variant: "destructive" });
     } finally { unblock(); setBusy(false); input.value = ""; }
+  };
+
+  const uploadSlot = async (t: TrustedShowcase, idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget, file = input.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    const unblock = blockAppRefresh();
+    try {
+      const converted = await prepareUploadedImage(file);
+      const fileName = `trusted-showcase-${Date.now()}-${crypto.randomUUID()}.webp`;
+      const { error: upErr } = await supabase.storage.from("medico-store-logos").upload(fileName, converted, { upsert: true, contentType: converted.type });
+      if (upErr) throw upErr;
+      const { data } = supabase.storage.from("medico-store-logos").getPublicUrl(fileName);
+      const urls = Array.from({ length: SAMPLE_TRUSTED_IMAGES.length }, (_, i) => t.logo_urls?.[i] || "");
+      urls[idx] = data.publicUrl;
+      patchLocal({ logo_urls: urls });
+      await save(t, { logo_urls: urls });
+    } catch (err) {
+      toast({ title: "Upload failed", description: err instanceof Error ? err.message : "Try again.", variant: "destructive" });
+    } finally { unblock(); setBusy(false); input.value = ""; }
+  };
+
+  const resetSlot = async (t: TrustedShowcase, idx: number) => {
+    const urls = Array.from({ length: SAMPLE_TRUSTED_IMAGES.length }, (_, i) => t.logo_urls?.[i] || "");
+    urls[idx] = "";
+    patchLocal({ logo_urls: urls });
+    await save(t, { logo_urls: urls });
   };
 
   return (
@@ -114,12 +141,35 @@ const TrustedShowcaseManager = () => {
           </div>
         ) : (
           <div className="rounded-xl border bg-background p-3 space-y-4">
-            <div className="rounded-lg border bg-card p-2">
-              <img src={item.image_url || DEFAULT_TRUSTED_IMAGE} alt="Section preview" className="w-full max-w-full h-auto object-contain max-h-64 mx-auto" />
-            </div>
+            {(!item.image_url || item.image_url === DEFAULT_TRUSTED_IMAGE) ? (
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground">Logo images (replace any of them)</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {SAMPLE_TRUSTED_IMAGES.map((src, i) => (
+                    <div key={src} className="space-y-2">
+                      <img src={item.logo_urls?.[i] || src} alt={`Logo ${i + 1}`} className="w-full max-w-full h-auto" />
+                      <div className="flex flex-wrap gap-2">
+                        <Label htmlFor={`trusted-slot-${i}`} className="cursor-pointer">
+                          <Button variant="outline" size="sm" asChild disabled={busy}><span><Upload className="w-4 h-4 mr-1" />Replace</span></Button>
+                        </Label>
+                        <input id={`trusted-slot-${i}`} type="file" accept="image/*" className="hidden" onChange={(e) => uploadSlot(item, i, e)} disabled={busy} />
+                        {item.logo_urls?.[i] ? (
+                          <Button variant="ghost" size="sm" disabled={busy} onClick={() => resetSlot(item, i)}>Reset</Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-lg border bg-card p-2 space-y-2">
+                <img src={item.image_url} alt="Section preview" className="w-full max-w-full h-auto object-contain max-h-64 mx-auto" />
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => { patchLocal({ image_url: DEFAULT_TRUSTED_IMAGE }); save(item, { image_url: DEFAULT_TRUSTED_IMAGE }); }}>Back to logo grid</Button>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <Label htmlFor="trusted-img" className="cursor-pointer">
-                <Button variant="outline" size="sm" asChild disabled={busy}><span><Upload className="w-4 h-4 mr-2" />Change image</span></Button>
+                <Button variant="outline" size="sm" asChild disabled={busy}><span><Upload className="w-4 h-4 mr-2" />Use one full-width image instead</span></Button>
               </Label>
               <input id="trusted-img" type="file" accept="image/*" className="hidden" onChange={(e) => upload(item, e)} disabled={busy} />
               <div className="ml-auto flex items-center gap-2">

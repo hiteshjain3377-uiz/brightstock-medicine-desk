@@ -47,6 +47,18 @@ const Row = ({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) =>
   );
 };
 
+const SAMPLE_TESTIMONIALS: Testimonial[] = [
+  {
+    id: "sample-1",
+    name: "Rahul Sharma",
+    sub_name: "Owner, City Care Pharmacy",
+    body: "Billing is fast, batch and expiry tracking saves us from losses, and the support team is always helpful. Highly recommended for any pharmacy.",
+    photo_url: null,
+    display_order: 1,
+    is_active: true,
+  },
+];
+
 const TestimonialsSection = () => {
   const [items, setItems] = useState<Testimonial[] | null>(null);
 
@@ -62,8 +74,7 @@ const TestimonialsSection = () => {
   }, []);
 
   if (items === null) return null;
-  if (items.length === 0) return null;
-  const list = items;
+  const list = items.length === 0 ? SAMPLE_TESTIMONIALS : items;
   const half = Math.ceil(list.length / 2);
   const first = list.slice(0, half);
   const second = list.length > 1 ? list.slice(half) : list;

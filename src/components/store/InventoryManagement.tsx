@@ -137,6 +137,9 @@ const EMPTY_FORM = {
 type ItemForm = typeof EMPTY_FORM;
 type BlockKey = "main" | number;
 
+const invTabClass =
+  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none";
+
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
 
@@ -989,21 +992,21 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <div className="flex w-full items-center gap-2">
-        <TabsList className="flex-wrap justify-center h-auto min-w-0 w-full flex-1 rounded-xl p-1.5">
-          <TabsTrigger value="inventory">Inventory</TabsTrigger>
-          <TabsTrigger value="low-stock" className="gap-1.5">Low Stock
+        <TabsList className="h-auto min-w-0 w-full flex-1 flex-wrap justify-start gap-1 rounded-lg border border-border bg-card p-1 text-foreground">
+          <TabsTrigger value="inventory" className={invTabClass}>Inventory</TabsTrigger>
+          <TabsTrigger value="low-stock" className={invTabClass}>Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}
           </TabsTrigger>
-          <TabsTrigger value="near-expiry" className="gap-1.5">
+          <TabsTrigger value="near-expiry" className={invTabClass}>
             Near Expiry
             {batchAlerts.length > 0 && (
               <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{batchAlerts.length}</Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
-          <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
-          <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
-          {dailyFreshEnabled && <><TabsTrigger value="daily-stock">Daily Stock</TabsTrigger><TabsTrigger value="daily-close">Daily Close</TabsTrigger><TabsTrigger value="daily-report">Daily Report</TabsTrigger></>}
+          <TabsTrigger value="stock-out-history" className={invTabClass}>Stock Out History</TabsTrigger>
+          <TabsTrigger value="slow-moving" className={invTabClass}>Dead / Slow-Moving Stock</TabsTrigger>
+          <TabsTrigger value="customer-returns" className={invTabClass}>Customer Returns</TabsTrigger>
+          {dailyFreshEnabled && <><TabsTrigger value="daily-stock" className={invTabClass}>Daily Stock</TabsTrigger><TabsTrigger value="daily-close" className={invTabClass}>Daily Close</TabsTrigger><TabsTrigger value="daily-report" className={invTabClass}>Daily Report</TabsTrigger></>}
         </TabsList>
         <TabInfoDialog tab={invTab} />
         </div>

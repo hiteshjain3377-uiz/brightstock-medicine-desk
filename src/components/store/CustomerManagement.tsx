@@ -826,11 +826,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       {view === "insights" && (
         <>
-          <div className="flex justify-end">
-            <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
-              <MessageCircle className="w-4 h-4 mr-2" />Reminder Messages
-            </Button>
-          </div>
           <CustomerInsights customers={customers} visits={visitLog} onRemind={(c) => { const full = customers.find((x) => x.phone === c.phone); if (full) openReminder(full); }} />
         </>
       )}

@@ -14,39 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      medico_testimonials: {
-        Row: {
-          body: string
-          created_at: string
-          display_order: number
-          id: string
-          is_active: boolean
-          name: string
-          photo_url: string | null
-          sub_name: string
-        }
-        Insert: {
-          body?: string
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          name: string
-          photo_url?: string | null
-          sub_name?: string
-        }
-        Update: {
-          body?: string
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          name?: string
-          photo_url?: string | null
-          sub_name?: string
-        }
-        Relationships: []
-      }
       addon_plans: {
         Row: {
           addon_key: string
@@ -1237,6 +1204,39 @@ export type Database = {
           enabled?: boolean
           store_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_testimonials: {
+        Row: {
+          body: string
+          created_at: string
+          display_order: number
+          id: string
+          is_active: boolean
+          name: string
+          photo_url: string | null
+          sub_name: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          photo_url?: string | null
+          sub_name?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          photo_url?: string | null
+          sub_name?: string
         }
         Relationships: []
       }

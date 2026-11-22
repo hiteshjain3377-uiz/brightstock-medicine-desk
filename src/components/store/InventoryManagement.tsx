@@ -138,7 +138,7 @@ type ItemForm = typeof EMPTY_FORM;
 type BlockKey = "main" | number;
 
 const invTabClass =
-  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none";
+  "flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:shadow-[0_4px_14px_-4px_hsl(var(--primary)/0.45)]";
 
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
@@ -992,7 +992,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <div className="flex w-full items-center gap-2">
-        <TabsList className="h-auto min-w-0 w-full flex-1 flex-wrap justify-start gap-1 rounded-lg border border-border bg-card p-1 text-foreground">
+        <TabsList className="h-auto min-w-0 w-full flex-1 flex-wrap justify-start gap-1 rounded-xl border border-border bg-background p-1.5 text-foreground">
           <TabsTrigger value="inventory" className={invTabClass}>Inventory</TabsTrigger>
           <TabsTrigger value="low-stock" className={invTabClass}>Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}

@@ -26,6 +26,7 @@ import PlatformSoftwareManager from "@/components/head-admin/PlatformSoftwareMan
 import ConnectionMonitoring from "@/components/head-admin/ConnectionMonitoring";
 import AddonApiDocs from "@/components/head-admin/AddonApiDocs";
 import HeroBannerManager from "@/components/head-admin/HeroBannerManager";
+import TestimonialsManager from "@/components/head-admin/TestimonialsManager";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,7 +96,7 @@ interface StoreData {
   [key: string]: any;
 }
 
-type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "banners" | "settings";
+type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "banners" | "testimonials" | "settings";
 
 const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "stores", label: "Dashboard", icon: Store },
@@ -109,6 +110,7 @@ const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "queries", label: "Leads / Queries", icon: MessageSquare },
   { key: "softwares", label: "Softwares", icon: AppWindow },
   { key: "banners", label: "Hero Banners", icon: ImageIcon },
+  { key: "testimonials", label: "Testimonials", icon: MessageSquare },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -545,6 +547,7 @@ const HeadAdminDashboard = () => {
             </div>
           )}
           {activeTab === "banners" && <HeroBannerManager />}
+          {activeTab === "testimonials" && <TestimonialsManager />}
           {activeTab === "settings" && <HeadAdminSettings />}
         </div>
       </main>

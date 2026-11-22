@@ -12,6 +12,16 @@ export interface TrustedShowcase {
 
 export const DEFAULT_TRUSTED_IMAGE = "/trusted-restaurants-showcase.png";
 
+export const SAMPLE_TRUSTED_IMAGES = [1, 2, 3, 4, 5, 6].map((n) => `/trusted-sample-${n}.svg`);
+
+export const SampleImagesGrid = () => (
+  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
+    {SAMPLE_TRUSTED_IMAGES.map((src, i) => (
+      <img key={src} src={src} alt={`Sample restaurant ${i + 1}`} className="w-full max-w-full h-auto rounded-xl border border-border" loading="lazy" />
+    ))}
+  </div>
+);
+
 const FALLBACK: TrustedShowcase = {
   id: "fallback",
   heading: "Trusted by",
@@ -57,6 +67,11 @@ const TrustedShowcaseSection = () => {
             className="w-full max-w-full h-auto mx-auto object-contain"
             loading="lazy"
           />
+          {img === DEFAULT_TRUSTED_IMAGE && (
+            <div className="mt-6">
+              <SampleImagesGrid />
+            </div>
+          )}
         </div>
       </div>
     </section>

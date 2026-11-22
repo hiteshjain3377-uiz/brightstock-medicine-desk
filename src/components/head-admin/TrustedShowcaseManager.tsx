@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Image as ImageIcon, Upload } from "lucide-react";
-import { DEFAULT_TRUSTED_IMAGE, type TrustedShowcase } from "@/components/TrustedShowcaseSection";
+import { DEFAULT_TRUSTED_IMAGE, SampleImagesGrid, type TrustedShowcase } from "@/components/TrustedShowcaseSection";
 
 const TABLE = "medico_trusted_showcase";
 
@@ -96,6 +96,10 @@ const TrustedShowcaseManager = () => {
           <div className="text-center py-10 space-y-3">
             <p className="text-sm text-muted-foreground">The homepage shows the default section until you customize it.</p>
             <Button onClick={create} disabled={busy}>Customize section</Button>
+            <div className="pt-4 text-left">
+              <p className="text-xs text-muted-foreground mb-2">Sample images</p>
+              <SampleImagesGrid />
+            </div>
           </div>
         ) : (
           <div className="rounded-xl border bg-background p-3 space-y-4">

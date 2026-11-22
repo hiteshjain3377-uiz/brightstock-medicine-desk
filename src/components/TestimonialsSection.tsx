@@ -41,8 +41,12 @@ const Row = ({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) =>
   return (
     <div className="group flex w-full overflow-hidden">
       <div
-        className="flex shrink-0 gap-4 pr-4 hover:[animation-play-state:paused] motion-reduce:![animation-play-state:paused]"
-        style={{ animation: `testimonial-scroll ${Math.max(40, unit.length * 6)}s linear infinite ${reverse ? "reverse" : "normal"}`, width: "max-content" }}
+        className="testimonial-track flex shrink-0 gap-4 pr-4"
+        style={{
+          width: "max-content",
+          ["--testimonial-duration" as any]: `${Math.max(40, unit.length * 6)}s`,
+          ["--testimonial-direction" as any]: reverse ? "reverse" : "normal",
+        }}
       >
         {loop.map((t, i) => <ReviewCard key={`${t.id}-${i}`} t={t} />)}
       </div>
@@ -129,7 +133,12 @@ const TestimonialsSection = () => {
 
   return (
     <section className="py-8 md:py-12 overflow-hidden">
-      <style>{`@keyframes testimonial-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
+      <style>{`
+        @keyframes testimonial-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .testimonial-track { animation: testimonial-scroll var(--testimonial-duration, 40s) linear infinite var(--testimonial-direction, normal); }
+        .testimonial-track:hover { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .testimonial-track { animation: none; } }
+      `}</style>
       <div className="text-center mb-8 px-4">
         <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary shadow-sm mb-4">
           Testimonials

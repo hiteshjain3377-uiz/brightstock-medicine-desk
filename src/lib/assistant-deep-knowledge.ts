@@ -50,10 +50,25 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
   })),
   {
     id: "daily-fresh-stock", title: dailyFreshStockKnowledge.title,
-    keywords: ["daily fresh stock", "daily stock", "daily close", "daily report", "carry forward", "physical count correction"],
+    keywords: ["daily fresh stock", "daily stock", "daily close", "daily report", "carry forward", "physical count correction", "enable daily fresh stock", "track medicine", "fresh stock", "supplier return", "waste write off", "count correction", "how to close the day", "daily fresh stock report", "batch stock changed", "daily fresh stock settings"],
     suggestedQuestion: "How do I use Daily Fresh Stock?",
-    answer: ["**MEDIco Daily Fresh Stock**", ...dailyFreshStockKnowledge.setup, ...dailyFreshStockKnowledge.usage, ...dailyFreshStockKnowledge.notes].join("\n\n"),
+    answer: [
+      "**MEDIco Daily Fresh Stock**",
+      ...dailyFreshStockKnowledge.overview,
+      "**Set up**\n" + dailyFreshStockKnowledge.setup.map((s) => `• ${s}`).join("\n"),
+      "**Using it every day**\n" + dailyFreshStockKnowledge.usage.map((s) => `• ${s}`).join("\n"),
+      "**Report columns**\n" + dailyFreshStockKnowledge.reportColumns.map((s) => `• ${s}`).join("\n"),
+      "**Good to know**\n" + dailyFreshStockKnowledge.notes.map((s) => `• ${s}`).join("\n"),
+      "**Tips**\n" + dailyFreshStockKnowledge.tips.map((s) => `• ${s}`).join("\n"),
+    ].join("\n\n"),
   },
+  ...dailyFreshStockKnowledge.faq.map((f, i): DeepKnowledgeEntry => ({
+    id: `daily-fresh-stock-faq-${i}`,
+    title: `Daily Fresh Stock: ${f.q}`,
+    keywords: [f.q.toLowerCase().replace(/[?]/g, ""), ...f.q.toLowerCase().replace(/[?]/g, "").split(" ").filter((w) => w.length > 4).map((w) => `daily fresh stock ${w}`)],
+    suggestedQuestion: f.q,
+    answer: `**${f.q}**\n\n${f.a}`,
+  })),
   {
     id: "about-software",
     title: "About Xpndly",

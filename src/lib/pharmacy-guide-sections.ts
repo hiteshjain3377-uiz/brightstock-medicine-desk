@@ -8,10 +8,14 @@ export const pharmacyGuideSections: GuideSection[] = [
     id: "daily-fresh-stock", title: dailyFreshStockKnowledge.title, icon: CalendarClock,
     description: "Batch-wise daily receiving, closing counts and stock reports.",
     subGuides: [
+      { tab: "What It Is", steps: dailyFreshStockKnowledge.overview },
       { tab: "Set Up", steps: dailyFreshStockKnowledge.setup },
       { tab: "Daily Stock & Close", steps: dailyFreshStockKnowledge.usage },
+      { tab: "Reading the Report", steps: dailyFreshStockKnowledge.reportColumns },
       { tab: "Important Notes", steps: dailyFreshStockKnowledge.notes },
+      { tab: "Common Questions", steps: dailyFreshStockKnowledge.faq.map((f) => `${f.q} ${f.a}`) },
     ],
+    tips: dailyFreshStockKnowledge.tips,
   },
   {
     id: "dashboard", title: "Dashboard", icon: LayoutDashboard,

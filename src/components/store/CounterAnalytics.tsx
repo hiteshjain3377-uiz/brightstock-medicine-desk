@@ -237,6 +237,12 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     setIsLoading(false);
   };
 
+  useEffect(() => {
+    const handler = () => exportToExcel();
+    window.addEventListener("counter-analytics-export", handler);
+    return () => window.removeEventListener("counter-analytics-export", handler);
+  });
+
   const exportToExcel = () => {
     if (!isPro) return;
     if (counterPerf.length === 0) {
@@ -355,10 +361,6 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
           Counter Performance
         </h3>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={exportToExcel} className="h-9">
-            <FileSpreadsheet className="w-4 h-4 mr-2" />
-            Export Excel
-          </Button>
           {!selectedDate && !dateRange && (
             <Select value={period} onValueChange={setPeriod}>
               <SelectTrigger className="w-[140px]">

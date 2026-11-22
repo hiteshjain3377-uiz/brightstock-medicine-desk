@@ -1171,6 +1171,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
             </Button>
+            <Button variant="outline" size="sm" className="h-8 rounded-[10px]"
+              onClick={() => window.dispatchEvent(new CustomEvent("counter-analytics-export"))}>
+              <FileSpreadsheet className="w-4 h-4 mr-2" />
+              Export Excel
+            </Button>
           </div>
         )}
         </div>

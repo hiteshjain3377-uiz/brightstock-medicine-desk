@@ -349,6 +349,12 @@ export function damerauLevenshtein(a: string, b: string): number {
   return d[m][n];
 }
 
+function consonantSkeleton(word: string): string {
+  const first = word[0];
+  const rest = word.slice(1).replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+  return first + rest;
+}
+
 // Returns similarity in [0, 1] between two tokens, with typo, stem, and prefix tolerance.
 export function tokenSimilarity(queryToken: string, targetToken: string): number {
   if (!queryToken || !targetToken) return 0;
@@ -370,6 +376,13 @@ export function tokenSimilarity(queryToken: string, targetToken: string): number
 
   // Short words (<= 3 chars) must match exactly (after alias/stem) to prevent false positives
   if (minLen <= 3) return 0;
+
+  // Sound-alike spelling mistakes: same first letter and same consonant skeleton
+  // (e.g. "perpos" ~ "purpose", "solv" ~ "solve", "inventry" ~ "inventory")
+  if (queryToken[0] === targetToken[0] && maxLen - minLen <= 2) {
+    const qk = consonantSkeleton(queryToken);
+    if (qk.length >= 3 && qk === consonantSkeleton(targetToken)) return 0.72;
+  }
 
   // Compare both raw and stemmed forms and take the smaller edit distance
   const rawDist = damerauLevenshtein(queryToken, targetToken);

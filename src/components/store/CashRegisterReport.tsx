@@ -56,6 +56,9 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import * as XLSX from "xlsx";
 import { FileSpreadsheet } from "lucide-react";
 
+const tabTriggerClass =
+  "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none";
+
 interface CashRegisterReportProps {
   storeId: string;
   onOpenPOSForCounter?: (counterName: string) => void;
@@ -1106,27 +1109,27 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         {/* Only show TabsList if more than one tab is visible */}
         {[!hideTabs.includes("register"), !hideTabs.includes("counters"), !hideTabs.includes("history"), !hideTabs.includes("analytics")].filter(Boolean).length > 1 && (
-          <TabsList className="w-full sm:w-auto">
+          <TabsList className="h-auto w-full sm:w-auto flex-wrap justify-start gap-1 rounded-lg border border-border bg-card p-1 text-foreground">
             {!hideTabs.includes("register") && (
-              <TabsTrigger value="register" className="flex items-center gap-2">
+              <TabsTrigger value="register" className={tabTriggerClass}>
                 <CurrencyIcon className="w-4 h-4" />
                 Cash Register
               </TabsTrigger>
             )}
             {!hideTabs.includes("counters") && (
-              <TabsTrigger value="counters" className="flex items-center gap-2">
+              <TabsTrigger value="counters" className={tabTriggerClass}>
                 <Users className="w-4 h-4" />
                 Cash Counters
               </TabsTrigger>
             )}
             {!hideTabs.includes("history") && (
-              <TabsTrigger value="history" className="flex items-center gap-2">
+              <TabsTrigger value="history" className={tabTriggerClass}>
                 <Calendar className="w-4 h-4" />
                 History
               </TabsTrigger>
             )}
             {isPro && !hideTabs.includes("analytics") && (
-              <TabsTrigger value="analytics" className="flex items-center gap-2">
+              <TabsTrigger value="analytics" className={tabTriggerClass}>
                 <TrendingUp className="w-4 h-4" />
                 Analytics
               </TabsTrigger>

@@ -1196,7 +1196,7 @@ const legacyGuideSections: GuideSection[] = [
         tab: "Check Status",
         steps: [
           "Your current plan and expiry date are shown on the Dashboard under 'Subscription Status'.",
-          "Ask the MEDIco Assistant: 'What is my current plan?'",
+          "Ask the Bisionn Assistant: 'What is my current plan?'",
           "If expiring within 28 days, you'll see a warning badge.",
           "If expired, the store is frozen and redirected to the subscription page — no data is deleted."
         ]
@@ -1277,14 +1277,14 @@ const legacyGuideSections: GuideSection[] = [
   },
   {
     id: "assistant",
-    title: "MEDIco Assistant",
+    title: "Bisionn Assistant",
     icon: Bot,
     description: "AI-powered assistant to help you manage your store with natural language.",
     subGuides: [
       {
         tab: "Getting Started",
         steps: [
-          "Click the 'MEDIco Assistant' tab from the sidebar.",
+          "Click the 'Bisionn Assistant' tab from the sidebar.",
           "You'll see a chat interface — type your question or command.",
           "The assistant understands natural language, so just ask normally.",
           "Example: 'How do I add a catalog item?' or 'Show me today's orders'.",

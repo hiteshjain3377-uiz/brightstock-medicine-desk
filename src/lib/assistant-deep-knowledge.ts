@@ -1,4 +1,4 @@
-// Deep, hand-written knowledge base for the MEDIco Assistant.
+// Deep, hand-written knowledge base for the Bisionn Assistant.
 // 100% deterministic: no AI, no external calls. Each entry is matched by the
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";

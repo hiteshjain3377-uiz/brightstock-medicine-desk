@@ -208,6 +208,42 @@ const TOKEN_ALIASES: Record<string, string> = {
   "wireless": "bluetooth",
   "nudge": "reminder",
   "followup": "reminder",
+  // Common spelling mistakes (so a misspelled question still lands on the right topic)
+  "perpos": "purpose", "purpos": "purpose", "purpse": "purpose", "porpose": "purpose", "perpose": "purpose",
+  "purpus": "purpose", "perpus": "purpose", "pourpose": "purpose",
+  "solv": "solve", "slove": "solve", "solves": "solve", "solving": "solve", "solved": "solve",
+  "softwar": "software", "sofware": "software", "softwere": "software", "sotware": "software",
+  "softrware": "software", "softwear": "software", "saftware": "software", "softwre": "software",
+  "inventry": "inventory", "inventary": "inventory", "invetory": "inventory", "inventroy": "inventory",
+  "inventoy": "inventory", "stok": "stock", "stck": "stock", "stoc": "stock",
+  "biling": "billing", "bilng": "billing", "bils": "bill", "bil": "bill", "biill": "bill",
+  "walet": "wallet", "wallat": "wallet", "walett": "wallet", "wolet": "wallet",
+  "membrship": "membership", "memebership": "membership", "mebership": "membership", "memership": "membership",
+  "custmer": "customer", "costumer": "customer", "customar": "customer", "cutomer": "customer",
+  "custumer": "customer", "customr": "customer", "costomer": "customer",
+  "medcine": "medicine", "medicin": "medicine", "madicine": "medicine", "medisine": "medicine",
+  "midicine": "medicine", "medicen": "medicine", "medecine": "medicine", "dawai": "medicine", "dawa": "medicine",
+  "expairy": "expiry", "expery": "expiry", "expiri": "expiry", "expirey": "expiry", "expire": "expiry",
+  "expired": "expiry", "expiring": "expiry",
+  "loyality": "loyalty", "loyal": "loyalty", "loylty": "loyalty", "loyalti": "loyalty",
+  "discout": "discount", "discoun": "discount", "dicount": "discount", "diskount": "discount",
+  "reprt": "report", "reprot": "report", "rport": "report", "reportes": "report",
+  "setings": "settings", "settngs": "settings", "setting": "settings", "settin": "settings",
+  "pritner": "printer", "printr": "printer", "prnter": "printer", "pinter": "printer", "printing": "print",
+  "subscripton": "subscription", "subscrption": "subscription", "subcription": "subscription",
+  "subscribtion": "subscription", "suscription": "subscription",
+  "promtion": "promotion", "promotoin": "promotion", "promocode": "promo code", "promos": "promo",
+  "dashbord": "dashboard", "dashboad": "dashboard", "dashbaord": "dashboard", "dasboard": "dashboard",
+  "catalouge": "catalog", "catlog": "catalog", "catalogue": "catalog",
+  "manufacter": "manufacturer", "manufactuer": "manufacturer", "manifacturer": "manufacturer",
+  "kaam": "work", "faida": "benefit", "faide": "benefit", "fayda": "benefit",
+  "benifit": "benefit", "benifits": "benefit", "benefits": "benefit", "advantage": "benefit", "advantages": "benefit",
+  "feture": "feature", "featuer": "feature", "fetures": "feature", "features": "feature",
+  "usage": "use", "uses": "use", "usefull": "useful", "usfull": "useful",
+  "problam": "problem", "problm": "problem", "problems": "problem", "prblm": "problem",
+  "wats": "what", "wat": "what", "whats": "what", "wht": "what", "waht": "what",
+  "dose": "does", "doo": "do", "wich": "which", "whihc": "which", "wihch": "which",
+  "hu": "how", "hov": "how", "wil": "will", "wll": "will",
 };
 
 // Lightweight English stemmer tailored for retail/pharmacy/POS vocabulary
@@ -561,6 +597,11 @@ export class KnowledgeBaseMatcher<T = unknown> {
           const queryCoverage = secMatched / Math.max(1, queryTokens.length);
           secondaryScore = secWeight * (0.45 + 0.55 * queryCoverage);
         }
+      }
+
+      // A very short question that matched only title/summary text (no keyword) is weak evidence
+      if (bestKeywordScore === 0 && queryTokens.length <= 2) {
+        secondaryScore *= 0.5;
       }
 
       // Combine best keyword + diminishing bonus from additional matching keywords + secondary overlap

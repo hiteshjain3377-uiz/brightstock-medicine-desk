@@ -815,13 +815,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </div>
       </div>
 
-      <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-        <Button size="sm" variant={view === "list" ? "default" : "ghost"} onClick={() => setView("list")}>
-          <Users className="w-4 h-4 mr-2" />Customer List
-        </Button>
-        <Button size="sm" variant={view === "insights" ? "default" : "ghost"} onClick={() => setView("insights")}>
-          <TrendingUp className="w-4 h-4 mr-2" />Customer Insights
-        </Button>
+      <div role="tablist" aria-label="Customer views" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-muted p-1.5 text-foreground">
+        <button type="button" role="tab" aria-selected={view === "list"} data-state={view === "list" ? "active" : "inactive"} onClick={() => setView("list")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+          <Users className="w-4 h-4" />Customer List
+        </button>
+        <button type="button" role="tab" aria-selected={view === "insights"} data-state={view === "insights" ? "active" : "inactive"} onClick={() => setView("insights")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+          <TrendingUp className="w-4 h-4" />Customer Insights
+        </button>
       </div>
 
       {view === "insights" && (

@@ -11,13 +11,6 @@ export interface Testimonial {
   is_active: boolean;
 }
 
-const FALLBACK: Testimonial[] = [
-  { id: "f1", name: "Ken Masters", sub_name: "Store Owner", body: "Our productivity has nearly doubled since onboarding. Automation removed repetitive tasks so our team can focus on customers.", photo_url: null, display_order: 0, is_active: true },
-  { id: "f2", name: "Kira Athrun", sub_name: "Pharmacy Manager", body: "What surprised us most was how quickly our team adapted. Minimal learning curve and powerful features.", photo_url: null, display_order: 1, is_active: true },
-  { id: "f3", name: "Lirael Nassun", sub_name: "Retail Owner", body: "One of the most reliable tools we have adopted. The UI is intuitive and it saves us hours every week.", photo_url: null, display_order: 2, is_active: true },
-  { id: "f4", name: "Jessica", sub_name: "Operations Lead", body: "Switching streamlined our entire workflow. Setup was effortless and performance improved instantly.", photo_url: null, display_order: 3, is_active: true },
-];
-
 export const TestimonialAvatar = ({ name, photo, size = 32 }: { name: string; photo: string | null; size?: number }) =>
   photo ? (
     <img src={photo} alt={name} width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
@@ -69,7 +62,8 @@ const TestimonialsSection = () => {
   }, []);
 
   if (items === null) return null;
-  const list = items.length ? items : FALLBACK;
+  if (items.length === 0) return null;
+  const list = items;
   const half = Math.ceil(list.length / 2);
   const first = list.slice(0, half);
   const second = list.length > 1 ? list.slice(half) : list;

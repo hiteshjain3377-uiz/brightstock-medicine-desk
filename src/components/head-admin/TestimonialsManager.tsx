@@ -107,7 +107,7 @@ const TestimonialCardsManager = () => {
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : items.length === 0 ? (
-          <p className="text-center py-12 text-sm text-muted-foreground">No testimonials yet. The homepage shows sample cards until you add one.</p>
+          <p className="text-center py-12 text-sm text-muted-foreground">No testimonials yet. The testimonials section stays hidden on the homepage until you add one.</p>
         ) : items.map((t) => (
           <div key={t.id} className="rounded-xl border bg-background p-3 space-y-3">
             <div className="flex flex-wrap items-center gap-3">

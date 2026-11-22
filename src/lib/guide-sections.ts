@@ -1319,7 +1319,7 @@ const legacyGuideSections: GuideSection[] = [
           "The assistant remembers context within the current session.",
           "Ask 'Show me my catalog summary' to get a quick overview of your catalog.",
           "Ask about any feature — the assistant covers all store management topics.",
-          "If the assistant can't answer, raise a support ticket from the Help & Support tab."
+          "If the assistant can't answer, raise a support ticket from the Help & Guide tab."
         ]
       }
     ],

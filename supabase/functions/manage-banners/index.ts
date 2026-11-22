@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'unknown_action' }, 400)
   } catch (e) {
-    if (isMissingTable(e)) return json({ error: 'This section needs its database update installed first.', setup_required: true }, 409)
+    if (isMissingTable(e)) return json({ error: 'This section needs its database update installed first.', setup_required: true })
     return json({ error: String((e as Error).message ?? e) }, 500)
   }
 })

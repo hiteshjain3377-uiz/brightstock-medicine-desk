@@ -1043,7 +1043,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             {activeTab === "counters" ? "Manage billing counters and cashier reconciliation" : activeTab === "history" ? "View past cash register records" : "Daily closing and payment breakdown"}
           </p>
         </div>
-        {activeTab !== "counters" && activeTab !== "history" && (
+        {activeTab !== "counters" && activeTab !== "history" && activeTab !== "analytics" && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Quick:</span>
             {(() => {
@@ -1107,6 +1107,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
       {/* Main Tabs: Register, Counters, History */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
         {/* Only show TabsList if more than one tab is visible */}
         {[!hideTabs.includes("register"), !hideTabs.includes("counters"), !hideTabs.includes("history"), !hideTabs.includes("analytics")].filter(Boolean).length > 1 && (
           <TabsList className="h-auto w-full sm:w-auto flex-wrap justify-start gap-1 rounded-lg border border-border bg-card p-1 text-foreground">
@@ -1136,6 +1137,43 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             )}
           </TabsList>
         )}
+
+        {/* Analytics toolbar (right side) */}
+        {activeTab === "analytics" && (
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
+            <span className="text-sm text-muted-foreground">Quick:</span>
+            <Button
+              variant={analyticsPreset === "none" && selectedDate === storeBusinessDate ? "default" : "outline"}
+              size="sm" className="h-8 rounded-[10px]"
+              onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(storeBusinessDate); }}
+            >Today</Button>
+            <Button
+              variant={analyticsPreset === "none" && selectedDate === shiftBusinessDate(storeBusinessDate, -1) ? "default" : "outline"}
+              size="sm" className="h-8 rounded-[10px]"
+              onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(shiftBusinessDate(storeBusinessDate, -1)); }}
+            >Yesterday</Button>
+            <Input
+              type="date" value={selectedDate}
+              onChange={(e) => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(e.target.value); }}
+              className="w-40 max-w-full h-8 rounded-[10px]" aria-label="Report date"
+            />
+            <Select value={analyticsPreset} onValueChange={setAnalyticsPreset}>
+              <SelectTrigger className="w-[150px] h-8"><SelectValue placeholder="Range" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Single day</SelectItem>
+                <SelectItem value="last7">Last 7 days</SelectItem>
+                <SelectItem value="thisMonth">This month</SelectItem>
+                <SelectItem value="lastMonth">Last month</SelectItem>
+                <SelectItem value="thisYear">This year</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="icon" className="h-8 w-8 rounded-xl" aria-label="Refresh cash register"
+              onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
+              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+        )}
+        </div>
 
         {/* Cash Register Tab - Sales Summary */}
         <TabsContent value="register" className="space-y-6">

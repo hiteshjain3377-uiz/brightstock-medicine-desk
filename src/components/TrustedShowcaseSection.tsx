@@ -18,7 +18,14 @@ export const SAMPLE_TRUSTED_IMAGES = [1, 2, 3, 4, 5, 6].map((n) => `/trusted-sam
 export const SampleImagesGrid = ({ overrides }: { overrides?: (string | null)[] | null }) => (
   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
     {SAMPLE_TRUSTED_IMAGES.map((src, i) => (
-      <img key={src} src={overrides?.[i] || src} alt={`Restaurant ${i + 1}`} className="w-full max-w-full h-auto" loading="lazy" />
+      <div key={src} className="aspect-[2/1] w-full overflow-hidden rounded-xl flex items-center justify-center">
+        <img
+          src={overrides?.[i] || src}
+          alt={`Restaurant ${i + 1}`}
+          className={`h-full w-full max-w-full ${overrides?.[i] ? "object-contain p-2" : "object-cover"}`}
+          loading="lazy"
+        />
+      </div>
     ))}
   </div>
 );

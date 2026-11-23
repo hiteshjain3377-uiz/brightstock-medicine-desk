@@ -858,6 +858,59 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       { Metric: "Dues Total", Value: Number(summary.duesTotal.toFixed(2)) },
     ];
 
+    // Cash Register tab only (no counters): export one sheet with everything the tab shows.
+    if (hideTabs.includes("counters")) {
+      const n2 = (v: number) => Number((v || 0).toFixed(2));
+      const aoa: (string | number)[][] = [
+        ["Cash Register Report"],
+        ["Store", storeInfo?.name || ""],
+        ["Date", dateLabel],
+        ["Generated", format(new Date(), 'dd/MM/yyyy hh:mm a')],
+        [],
+        ["Sales Summary", "Orders", "Amount"],
+        ["Total Sales", summary.totalOrders, n2(summary.totalSales)],
+        ["Cash Sales", summary.cashOrderCount, n2(summary.cashSales)],
+        ["UPI Sales", summary.upiOrderCount, n2(summary.upiSales)],
+        ["Card Sales", summary.cardOrderCount, n2(summary.cardSales)],
+        ...(walletActive ? [["Wallet Sales", summary.walletOrderCount, n2(summary.walletSales)] as (string | number)[]] : []),
+        ["Other Sales", 0, n2(summary.otherSales)],
+        ["Dues (Khata)", summary.duesCount, n2(summary.duesTotal)],
+        [],
+        ["Sales by Bill Type", "Amount"],
+        ["Dine-In", n2(summary.dineInSales)],
+        ["Takeaway", n2(summary.takeawaySales)],
+        ["Delivery", n2(summary.deliverySales)],
+        [],
+        ["Adjustments", "Bills", "Amount"],
+        ["Refund Owed", summary.refundCount, n2(summary.refundTotal)],
+        ["Tax Collected", "", n2(summary.taxCollected)],
+        ["Discounts Given", "", n2(summary.discountsGiven)],
+      ];
+      if (walletActive) {
+        aoa.push([], ["Wallet Recharges", "Count", "Amount"],
+          ["Cash", summary.rechargeCashCount, n2(summary.rechargeCash)],
+          ["UPI", summary.rechargeUpiCount, n2(summary.rechargeUpi)],
+          ["Card", summary.rechargeCardCount, n2(summary.rechargeCard)],
+          ["Other", summary.rechargeOtherCount, n2(summary.rechargeOther)],
+          ["TOTAL", summary.rechargeCount, n2(summary.rechargeTotal)]);
+      }
+      if (membershipActive) {
+        aoa.push([], ["Membership Cards", "Sold", "Amount"],
+          ["Bronze", summary.membershipBronzeCount, n2(summary.membershipBronze)],
+          ["Silver", summary.membershipSilverCount, n2(summary.membershipSilver)],
+          ["Gold", summary.membershipGoldCount, n2(summary.membershipGold)],
+          ["TOTAL", summary.membershipTotalCount, n2(summary.membershipTotal)]);
+      }
+      const wsReg = XLSX.utils.aoa_to_sheet(aoa);
+      wsReg['!cols'] = [{ wch: 24 }, { wch: 14 }, { wch: 16 }];
+      const wbReg = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wbReg, wsReg, "Cash Register");
+      const regFile = `Cash_Register_${format(new Date(selectedDate), 'ddMMyyyy')}.xlsx`;
+      XLSX.writeFile(wbReg, regFile);
+      toast({ title: "Export Successful", description: `Downloaded ${regFile}` });
+      return;
+    }
+
     const sheets: { name: string; data: any[]; cols?: { wch: number }[] }[] = [
       { name: "Report Info", data: meta, cols: [{ wch: 18 }, { wch: 30 }] },
       { name: "Sales Summary", data: salesSummary, cols: [{ wch: 22 }, { wch: 18 }] },

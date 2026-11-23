@@ -67,6 +67,8 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'unknown_action' }, 400)
   } catch (e) {
+    const col = missingColumn(e)
+    if (col) return json({ error: `This section needs a small database update: the "${col}" field is missing. Please run the latest MEDIco SQL update.`, setup_required: true })
     if (isMissingTable(e)) return json({ error: 'This section needs its database update installed first.', setup_required: true })
     return json({ error: String((e as Error).message ?? e) }, 500)
   }
@@ -79,7 +81,14 @@ function json(b: unknown, status = 200) {
   })
 }
 
+function missingColumn(e: any): string | null {
+  const m = String(e?.message ?? e ?? '')
+  const hit = m.match(/find the '([^']+)' column/) ?? m.match(/column "?([a-zA-Z0-9_]+)"? (?:of relation .* )?does not exist/)
+  return e?.code === 'PGRST204' || e?.code === '42703' || hit ? (hit?.[1] ?? 'new') : null
+}
+
 function isMissingTable(e: any) {
+  if (missingColumn(e)) return false
   const m = String(e?.message ?? e ?? '')
   return e?.code === 'PGRST205' || e?.code === '42P01' || m.includes('schema cache') || m.includes('does not exist')
 }

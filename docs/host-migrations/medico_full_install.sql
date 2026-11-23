@@ -4448,10 +4448,14 @@ CREATE TABLE IF NOT EXISTS public.medico_trusted_showcase (
   heading text NOT NULL DEFAULT 'Trusted by',
   highlight text NOT NULL DEFAULT '',
   image_url text,
+  logo_urls text[] NOT NULL DEFAULT '{}',
   display_order integer NOT NULL DEFAULT 0,
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.medico_trusted_showcase
+  ADD COLUMN IF NOT EXISTS logo_urls text[] NOT NULL DEFAULT '{}';
 
 ALTER TABLE public.medico_trusted_showcase ENABLE ROW LEVEL SECURITY;
 

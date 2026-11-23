@@ -1037,7 +1037,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       <div data-admin-page-header className="flex flex-col items-start gap-4">
         <div>
           <h2 className="text-2xl font-bold">
-            {activeTab === "counters" ? "Cash Counters" : activeTab === "history" ? "Cash History" : "Cash Register Report"}
+            {activeTab === "counters" ? "Cash Counters" : activeTab === "history" ? "Cash History" : activeTab === "analytics" ? "Cash Counters Report" : "Cash Register Report"}
           </h2>
           <p className="text-muted-foreground">
             {activeTab === "counters" ? "Manage billing counters and cashier reconciliation" : activeTab === "history" ? "View past cash register records" : "Daily closing and payment breakdown"}
@@ -1721,10 +1721,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
-          <div className="mb-4">
-            <h2 className="text-xl font-semibold text-foreground">Cash Counters Report</h2>
-            <p className="text-sm text-muted-foreground">Cash Register Report</p>
-          </div>
           {isPro && (() => {
             const now = new Date();
             let range: { start: string; end: string } | undefined;

@@ -18,6 +18,38 @@ export type AddonEvent =
   | "expenses.snapshot"
   | "cash_register.snapshot";
 
+function readStoreAuthHeaders(storeId: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  try {
+    if (typeof localStorage !== "undefined") {
+      const rawStore = localStorage.getItem("currentStore");
+      const store = rawStore ? JSON.parse(rawStore) : null;
+      if (store?.id === storeId && typeof store.access_code === "string" && store.access_code.trim()) {
+        headers["x-store-access-code"] = store.access_code.trim();
+      }
+      const sessionToken = localStorage.getItem("storeAdminSessionToken");
+      if (sessionToken && sessionToken.length >= 20) {
+        headers["x-store-session-token"] = sessionToken;
+      }
+    }
+    if (typeof sessionStorage !== "undefined") {
+      const prefix = `salezy:order-staff:${storeId}:`;
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (!k || !k.startsWith(prefix)) continue;
+        const saved = JSON.parse(sessionStorage.getItem(k) || "null");
+        if (saved?.expiresAt > Date.now() && typeof saved.token === "string") {
+          headers["x-staff-token"] = saved.token;
+          break;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read errors in restricted contexts
+  }
+  return headers;
+}
+
 /**
  * Dispatches an event to every add-on the given store has connected.
  * The dispatcher Edge Function will silently skip any software whose
@@ -31,9 +63,11 @@ export async function fireAddonEvent(
   if (!storeId || isDemoMode() || storeId === DEMO_STORE_ID) return;
   if (getStorageModeSync(storeId) === "local") return;
   try {
+    const authHeaders = readStoreAuthHeaders(storeId);
     // New generic dispatcher reads installed_addons itself, so we just fire once per store.
     await edgeClient.functions.invoke("addon-push", {
       body: { store_id: storeId, event, data },
+      ...(Object.keys(authHeaders).length > 0 ? { headers: authHeaders } : {}),
     });
   } catch (e) {
     console.warn("[addon-webhooks] dispatch failed", e);

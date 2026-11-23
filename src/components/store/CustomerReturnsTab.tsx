@@ -14,6 +14,11 @@ import { getPresetBusinessRange } from "@/lib/business-day";
 import { RETURN_REASONS, REFUND_MODES } from "@/lib/customer-returns";
 import { CustomerReturnDialog } from "./CustomerReturnDialog";
 
+const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]!),
+  );
+
 const PRESETS = [
   { key: "today", label: "Today" }, { key: "yesterday", label: "Yesterday" }, { key: "7days", label: "Last 7 days" },
   { key: "month", label: "This month" }, { key: "year", label: "This year" }, { key: "custom", label: "Custom range" },
@@ -68,16 +73,16 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
     const items = rows.filter((x) => (x.return_group_id || x.id) === (r.return_group_id || r.id));
     const total = items.reduce((s, x) => s + Number(x.refund_amount || 0), 0);
     const w = window.open("", "_blank", "width=400,height=600"); if (!w) return;
-    w.document.write(`<html><head><title>${r.credit_note_number || "Return"}</title><style>@page{size:80mm auto;margin:4mm}body{font-family:monospace;font-size:13px;font-weight:600}.c{text-align:center}.r{display:flex;justify-content:space-between}hr{border:none;border-top:1px dashed #000;margin:6px 0}</style></head><body>
-      <div class="c"><b style="font-size:16px">${storeName}</b><br/>CUSTOMER RETURN</div><hr/>
-      <div class="r"><span>Credit Note</span><span>${r.credit_note_number || "-"}</span></div>
-      <div class="r"><span>Date</span><span>${new Date(r.created_at).toLocaleString("en-IN")}</span></div>
-      ${r.order_number ? `<div class="r"><span>Bill</span><span>${r.order_number}</span></div>` : ""}
-      ${r.customer_name || r.customer_phone ? `<div class="r"><span>Customer</span><span>${r.customer_name || ""} ${r.customer_phone || ""}</span></div>` : ""}<hr/>
-      ${items.map((x) => `<div class="r"><span>${x.item_name} × ${x.quantity}</span><span>${fmt(Number(x.refund_amount))}</span></div><div style="font-size:11px">${x.reason} · ${x.restocked ? "Back in stock" : "Thrown away"}</div>`).join("")}<hr/>
-      <div class="r"><b>Total refunded</b><b>${fmt(total)}</b></div>
-      <div class="r"><span>Refund mode</span><span>${r.refund_mode}</span></div>
-      ${r.performed_by ? `<div class="r"><span>Processed by</span><span>${r.performed_by}</span></div>` : ""}<hr/>
+    w.document.write(`<html><head><title>${escapeHtml(r.credit_note_number || "Return")}</title><style>@page{size:80mm auto;margin:4mm}body{font-family:monospace;font-size:13px;font-weight:600}.c{text-align:center}.r{display:flex;justify-content:space-between}hr{border:none;border-top:1px dashed #000;margin:6px 0}</style></head><body>
+      <div class="c"><b style="font-size:16px">${escapeHtml(storeName)}</b><br/>CUSTOMER RETURN</div><hr/>
+      <div class="r"><span>Credit Note</span><span>${escapeHtml(r.credit_note_number || "-")}</span></div>
+      <div class="r"><span>Date</span><span>${escapeHtml(new Date(r.created_at).toLocaleString("en-IN"))}</span></div>
+      ${r.order_number ? `<div class="r"><span>Bill</span><span>${escapeHtml(r.order_number)}</span></div>` : ""}
+      ${r.customer_name || r.customer_phone ? `<div class="r"><span>Customer</span><span>${escapeHtml(r.customer_name || "")} ${escapeHtml(r.customer_phone || "")}</span></div>` : ""}<hr/>
+      ${items.map((x) => `<div class="r"><span>${escapeHtml(x.item_name)} × ${escapeHtml(x.quantity)}</span><span>${escapeHtml(fmt(Number(x.refund_amount)))}</span></div><div style="font-size:11px">${escapeHtml(x.reason)} · ${x.restocked ? "Back in stock" : "Thrown away"}</div>`).join("")}<hr/>
+      <div class="r"><b>Total refunded</b><b>${escapeHtml(fmt(total))}</b></div>
+      <div class="r"><span>Refund mode</span><span>${escapeHtml(r.refund_mode)}</span></div>
+      ${r.performed_by ? `<div class="r"><span>Processed by</span><span>${escapeHtml(r.performed_by)}</span></div>` : ""}<hr/>
       <div class="c">Customer signature: ____________</div>
       <script>window.onload=()=>{window.print();}</script></body></html>`);
     w.document.close();

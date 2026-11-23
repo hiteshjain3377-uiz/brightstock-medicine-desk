@@ -24,6 +24,9 @@ const MIN_SECONDS_BETWEEN_SENDS = 30; // Cooldown between consecutive sends
 const MAX_SENDS_PER_WINDOW = 5; // Max sends per window
 const WINDOW_MINUTES = 60; // Rolling window for max sends
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -33,6 +36,13 @@ const handler = async (req: Request): Promise<Response> => {
     const { email, storeId, ownerName }: OTPRequest = await req.json();
     const normalizedEmailLookup = (email || "").trim().toLowerCase();
 
+    if (!EMAIL_RE.test(normalizedEmailLookup)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Valid email address is required." }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
     // Business OTP rows live in the shared MEDIco data backend; email queue
@@ -40,6 +50,54 @@ const handler = async (req: Request): Promise<Response> => {
     const hostSupabase = createClient(getHostUrl(), getHostServiceRoleKey(), {
       auth: { persistSession: false },
     });
+
+    // Bind storeId only when the email actually belongs to that store.
+    // New store signups pass "new-store" (or empty) and store null.
+    let resolvedStoreId: string | null = null;
+    const rawStoreId = typeof storeId === "string" ? storeId.trim() : "";
+    if (rawStoreId && rawStoreId !== "new-store") {
+      if (!UUID_RE.test(rawStoreId)) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Invalid store identifier." }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+
+      let storeRow: Record<string, unknown> | null = null;
+      const { data: fullStore, error: fullErr } = await hostSupabase
+        .from("medico_stores")
+        .select("id, email, owner_email, second_owner_email")
+        .eq("id", rawStoreId)
+        .maybeSingle();
+
+      if (fullErr) {
+        const { data: basicStore } = await hostSupabase
+          .from("medico_stores")
+          .select("id, email")
+          .eq("id", rawStoreId)
+          .maybeSingle();
+        storeRow = (basicStore as Record<string, unknown> | null) ?? null;
+      } else {
+        storeRow = (fullStore as Record<string, unknown> | null) ?? null;
+      }
+
+      const storeEmails = [
+        storeRow?.email,
+        storeRow?.owner_email,
+        storeRow?.second_owner_email,
+      ]
+        .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+        .map((v) => v.trim().toLowerCase());
+
+      if (!storeRow || !storeEmails.includes(normalizedEmailLookup)) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Email does not belong to the specified store." }),
+          { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+
+      resolvedStoreId = rawStoreId;
+    }
     const emailBackendUrl = Deno.env.get("SUPABASE_URL") || "";
     const emailServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
@@ -121,7 +179,7 @@ const handler = async (req: Request): Promise<Response> => {
       .insert({
         email: normalizedEmailLookup,
         otp_code: otpCode,
-        store_id: storeId === "new-store" ? null : storeId,
+        store_id: resolvedStoreId,
       })
       .select("expires_at")
       .single();

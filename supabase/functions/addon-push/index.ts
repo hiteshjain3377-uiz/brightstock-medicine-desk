@@ -6,7 +6,7 @@
 // This one reads from `installed_addons` (per-branch, with the add-on's own
 // API key) and POSTs to `${addon_base_url}/ingest`.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   corsHeaders,
   jsonResponse,
@@ -14,9 +14,109 @@ import {
 } from "../_shared/addon-integration.ts";
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 import { validateAddonPushInput } from "../_shared/addon-push-input.ts";
+import { verifyStaffSession } from "../_shared/order-staff-session.ts";
 
 const HOST_URL = getHostUrl();
 const HOST_KEY = getHostServiceRoleKey();
+
+async function authorizeStoreCaller(
+  req: Request,
+  admin: SupabaseClient,
+  storeId: string,
+  body: Record<string, unknown>,
+): Promise<boolean> {
+  const authHeader = req.headers.get("authorization") || "";
+  const bearer = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
+
+  // 1. Trusted internal service-role invocation.
+  const localServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (bearer && ((HOST_KEY && bearer === HOST_KEY) || (localServiceKey && bearer === localServiceKey))) {
+    return true;
+  }
+
+  // 2. Store access code bound to this store_id.
+  const accessCode = (
+    req.headers.get("x-store-access-code") ||
+    (typeof body.access_code === "string" ? body.access_code : "")
+  ).trim();
+  if (accessCode) {
+    const { data: store } = await admin
+      .from("medico_stores")
+      .select("id, access_code")
+      .eq("id", storeId)
+      .maybeSingle();
+    if (store && store.access_code === accessCode) return true;
+  }
+
+  // 3. Active store admin session bound to this store_id.
+  const sessionToken = (
+    req.headers.get("x-store-session-token") ||
+    (typeof body.session_token === "string" ? body.session_token : "")
+  ).trim();
+  if (sessionToken.length >= 20 && sessionToken.length <= 200) {
+    const { data: session } = await admin
+      .from("medico_store_admin_sessions")
+      .select("id, store_id, revoked_at")
+      .eq("session_token", sessionToken)
+      .eq("store_id", storeId)
+      .is("revoked_at", null)
+      .maybeSingle();
+    if (session) return true;
+  }
+
+  // 4. Signed staff session token scoped to this store_id.
+  const staffToken = (req.headers.get("x-staff-token") || "").trim();
+  if (staffToken && HOST_KEY) {
+    const { data: store } = await admin
+      .from("medico_stores")
+      .select("admin_password, access_code")
+      .eq("id", storeId)
+      .maybeSingle();
+    const adminCred = String(store?.admin_password || store?.access_code || "").trim();
+    if (adminCred && await verifyStaffSession(staffToken, HOST_KEY, { storeId, mode: "admin" }, adminCred)) {
+      return true;
+    }
+    const { data: counters } = await admin
+      .from("medico_store_counters")
+      .select("counter_name, password, is_active")
+      .eq("store_id", storeId)
+      .eq("is_active", true);
+    for (const c of counters ?? []) {
+      const cred = String(c.password || "").trim();
+      if (cred && await verifyStaffSession(staffToken, HOST_KEY, { storeId, mode: "counter", counterName: c.counter_name }, cred)) {
+        return true;
+      }
+    }
+  }
+
+  // 5. Authenticated Supabase user whose email owns this store.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+  if (bearer && supabaseUrl && anonKey && bearer !== anonKey) {
+    try {
+      const authClient = createClient(supabaseUrl, anonKey, {
+        auth: { persistSession: false },
+        global: { headers: { Authorization: `Bearer ${bearer}` } },
+      });
+      const { data: userData } = await authClient.auth.getUser(bearer);
+      const userEmail = userData?.user?.email?.trim().toLowerCase();
+      if (userEmail) {
+        const { data: store } = await admin
+          .from("medico_stores")
+          .select("id, email")
+          .eq("id", storeId)
+          .maybeSingle();
+        if (store?.email && String(store.email).trim().toLowerCase() === userEmail) {
+          return true;
+        }
+      }
+    } catch {
+      // Unauthorized
+    }
+  }
+
+  return false;
+}
 
 // event → permission needed on the add-on side
 const EVENT_PERMISSION: Record<string, string> = {
@@ -45,6 +145,11 @@ Deno.serve(async (req) => {
     const admin = createClient(HOST_URL, HOST_KEY, {
       auth: { persistSession: false },
     });
+
+    const authorized = await authorizeStoreCaller(req, admin, store_id, body);
+    if (!authorized) {
+      return jsonResponse({ error: "Unauthorized for this store" }, 403);
+    }
 
     let q = admin
       .from("medico_installed_addons")

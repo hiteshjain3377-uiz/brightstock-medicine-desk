@@ -4,7 +4,7 @@
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-SALEzy-signature",
+    "authorization, x-client-info, apikey, content-type, x-SALEzy-signature, x-store-access-code, x-store-session-token, x-staff-token",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
 };
 

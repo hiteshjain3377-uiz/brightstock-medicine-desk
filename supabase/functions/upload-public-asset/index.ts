@@ -23,8 +23,10 @@ function base64ToBytes(b64: string): Uint8Array {
   return bytes
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function safeName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
+  return name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120)
 }
 
 Deno.serve(async (req) => {
@@ -81,10 +83,12 @@ Deno.serve(async (req) => {
   const storageBucket = bucket === 'store-logos' ? 'medico-store-logos' : 'medico-software-logos'
 
   // --- Authorization ---
+  let storagePath = fileName
   if (bucket === 'store-logos') {
     const storeId = String(body.storeId || '').trim()
     const accessCode = String(body.accessCode || '').trim()
     if (!storeId || !accessCode) return json({ error: 'missing_store_credentials' }, 401)
+    if (!UUID_RE.test(storeId)) return json({ error: 'invalid_store_id' }, 400)
 
     const { data: store, error } = await admin
       .from('medico_stores')
@@ -94,6 +98,10 @@ Deno.serve(async (req) => {
     if (error || !store || store.access_code !== accessCode) {
       return json({ error: 'unauthorized' }, 401)
     }
+
+    // Bind the upload path to the authenticated store namespace so a store
+    // cannot overwrite another store's stored assets.
+    storagePath = `${store.id}/${fileName}`
   } else if (bucket === 'software-logos') {
     const accessCode = String(body.headAdminAccessCode || '').trim()
     const password = String(body.headAdminPassword || '').trim()
@@ -111,12 +119,12 @@ Deno.serve(async (req) => {
 
   const { error: uploadError } = await admin.storage
     .from(storageBucket)
-    .upload(fileName, bytes, { contentType, upsert: true })
+    .upload(storagePath, bytes, { contentType, upsert: true })
 
   if (uploadError) {
     return json({ error: 'upload_failed', detail: uploadError.message }, 500)
   }
 
-  const { data: pub } = admin.storage.from(storageBucket).getPublicUrl(fileName)
-  return json({ success: true, path: fileName, publicUrl: pub.publicUrl })
+  const { data: pub } = admin.storage.from(storageBucket).getPublicUrl(storagePath)
+  return json({ success: true, path: storagePath, publicUrl: pub.publicUrl })
 })

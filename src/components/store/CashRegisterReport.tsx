@@ -840,9 +840,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       { Metric: "Refund Bills", Value: summary.refundCount },
       { Metric: "Tax Collected", Value: Number(summary.taxCollected.toFixed(2)) },
       { Metric: "Discounts Given", Value: Number(summary.discountsGiven.toFixed(2)) },
-      { Metric: "Dine-In Sales", Value: Number(summary.dineInSales.toFixed(2)) },
-      { Metric: "Takeaway Sales", Value: Number(summary.takeawaySales.toFixed(2)) },
-      { Metric: "Delivery Sales", Value: Number(summary.deliverySales.toFixed(2)) },
+      { Metric: "Walk-in Sales", Value: Number(summary.totalSales.toFixed(2)) },
     ];
 
     const paymentBreakdown = [
@@ -877,9 +875,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         ["Dues (Khata)", summary.duesCount, n2(summary.duesTotal)],
         [],
         ["Sales by Bill Type", "Amount"],
-        ["Dine-In", n2(summary.dineInSales)],
-        ["Takeaway", n2(summary.takeawaySales)],
-        ["Delivery", n2(summary.deliverySales)],
+        ["Walk-in", n2(summary.totalSales)],
         [],
         ["Adjustments", "Bills", "Amount"],
         ["Refund Owed", summary.refundCount, n2(summary.refundTotal)],

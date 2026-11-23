@@ -139,7 +139,7 @@ const WhatsAppBillShowcase = () => {
       </Dialog>
 
       <div
-        className="relative w-full max-w-7xl mx-auto overflow-x-clip overflow-y-visible flex items-center justify-center py-0 pb-10 min-h-[520px] md:min-h-[640px]"
+        className="relative w-full max-w-7xl mx-auto overflow-x-clip overflow-y-visible flex flex-col items-center justify-center py-0 pb-10"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ perspective: "1500px" }}
@@ -231,7 +231,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* Floating Bill Card */}
           <motion.div
-            className="absolute -left-6 sm:left-2 md:left-[8%] top-1/2 sm:top-[25%] md:top-[16%] z-20 w-40 sm:w-56 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
+            className="absolute -left-6 sm:left-2 md:left-[8%] top-1/2 sm:top-[25%] md:top-[30%] z-20 w-40 sm:w-56 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
             animate={{
               x: isSending ? 180 : 0,
               y: isSending ? 220 : 0,
@@ -304,7 +304,7 @@ const WhatsAppBillShowcase = () => {
         <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />
 
         {/* Action Button */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-md px-4 mt-[166px] md:mt-[245px]">
+        <div className="relative z-[60] w-full max-w-[90%] md:max-w-md px-4 -mt-3 md:-mt-4">
           <div className="absolute inset-x-10 -bottom-4 h-9 rounded-full bg-emerald-400/35 blur-2xl pointer-events-none" />
           <motion.button
             whileHover={{ scale: 1.02 }}

@@ -378,7 +378,7 @@ const AdminDashboard = () => {
       case "repeat-customers":
         return <RepeatCustomersReport storeId={storeData.id} />;
       case "cashregister":
-        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
+        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters", "analytics"]} />;
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register"]} isPro={isPro} />;
       case "expenses":

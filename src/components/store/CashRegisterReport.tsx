@@ -1721,6 +1721,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold text-foreground">Cash Counters Report</h2>
+            <p className="text-sm text-muted-foreground">Cash Register Report</p>
+          </div>
           {isPro && (() => {
             const now = new Date();
             let range: { start: string; end: string } | undefined;

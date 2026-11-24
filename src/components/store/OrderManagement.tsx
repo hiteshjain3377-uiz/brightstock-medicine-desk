@@ -902,7 +902,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <p className="text-muted-foreground">Track and manage all bills</p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" onClick={exportGstBills} disabled={gstExporting}>
+          <Button variant="default" onClick={exportGstBills} disabled={gstExporting} className="rounded-lg px-5 font-semibold shadow-md">
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             {gstExporting ? "Exporting..." : "Export Bills"}
           </Button>

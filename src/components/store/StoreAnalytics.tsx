@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { supabase } from "@/lib/supabase";
 import { TrendingUp, TrendingDown, ShoppingBag, Clock, Utensils, CalendarIcon, Download, FileSpreadsheet, Store, Globe } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area, ComposedChart } from "recharts";
-import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
+import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, endOfDay, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -745,6 +745,29 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
 
+    // Same orders and same inclusive range the on-screen charts use
+    const rangeFrom = new Date(dateRange.from);
+    const rangeTo = new Date(dateRange.to);
+    const rangeOrders = allOrders.filter((o) => {
+      const d = new Date(o.created_at);
+      return d >= rangeFrom && d <= rangeTo;
+    });
+    const rangeRevenue = rangeOrders.reduce((s, o) => s + Number(o.total_amount), 0);
+    // Buckets (weeks/months) clipped to the selected range
+    const bucketRows = (periods: Date[], endOf: (d: Date) => Date, label: (d: Date) => string) =>
+      periods.map((p) => {
+        const start = p < rangeFrom ? rangeFrom : p;
+        const endCandidate = endOf(p);
+        const end = endCandidate > rangeTo ? rangeTo : endCandidate;
+        const bucket = rangeOrders.filter((o) => {
+          const d = new Date(o.created_at);
+          return d >= start && d <= end;
+        });
+        const bucketRevenue = bucket.reduce((s, o) => s + Number(o.total_amount), 0);
+        return [label(p), bucketRevenue, bucket.length, bucket.length > 0 ? Math.round(bucketRevenue / bucket.length) : 0];
+      });
+    const hasValidRange = rangeFrom <= rangeTo;
+
     // Revenue Summary Sheet
     const revenueSummary = [
       ["Revenue Summary", ""],
@@ -753,6 +776,8 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       ["This Week", revenue.week],
       ["This Month", revenue.month],
       ["This Year", revenue.year],
+      ["Selected Range Revenue", rangeRevenue],
+      ["Selected Range Bills", rangeOrders.length],
       ["", ""],
       ["Date Range", selectedRangeLabel]
     ];
@@ -805,19 +830,21 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     XLSX.utils.book_append_sheet(wb, wsPeakDays, "Peak Days");
 
     // Weekly Trend Sheet
+    const weekPeriods = hasValidRange ? eachWeekOfInterval({ start: rangeFrom, end: rangeTo }) : [];
     const weeklyTrendData = [
-      ["Weekly Trend (Last 12 Weeks)"],
+      ["Weekly Trend (Selected Range)"],
       ["Week", "Revenue", "Bills", "Avg Bill Value"],
-      ...weeklyTrend.map(week => [week.period, week.revenue, week.orders, Math.round(week.avgOrderValue)])
+      ...bucketRows(weekPeriods, (d) => endOfWeek(d), (d) => format(d, 'MMM dd')),
     ];
     const wsWeekly = XLSX.utils.aoa_to_sheet(weeklyTrendData);
     XLSX.utils.book_append_sheet(wb, wsWeekly, "Weekly Trend");
 
     // Monthly Trend Sheet
+    const monthPeriods = hasValidRange ? eachMonthOfInterval({ start: startOfMonth(rangeFrom), end: rangeTo }) : [];
     const monthlyTrendData = [
-      ["Monthly Trend (Last 12 Months)"],
+      ["Monthly Trend (Selected Range)"],
       ["Month", "Revenue", "Bills", "Avg Bill Value"],
-      ...monthlyTrend.map(month => [month.period, month.revenue, month.orders, Math.round(month.avgOrderValue)])
+      ...bucketRows(monthPeriods, (d) => endOfMonth(d), (d) => format(d, 'MMM yy')),
     ];
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
@@ -848,7 +875,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");
 
     // Download file
-    XLSX.writeFile(wb, `Analytics_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+    XLSX.writeFile(wb, `Analytics_Report_${selectedRangeFileLabel}.xlsx`);
   };
 
   const exportDuesCsv = () => {
@@ -998,7 +1025,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
                   <Calendar
                     mode="single"
                     selected={dateRange.to}
-                    onSelect={(date) => { if (date) { setActivePreset('custom'); setDateRange(prev => ({ ...prev, to: date })); } }}
+                    onSelect={(date) => { if (date) { setActivePreset('custom'); setDateRange(prev => ({ ...prev, to: endOfDay(date) })); } }}
                     disabled={(date) => date > new Date() || date < dateRange.from}
                   />
                 </div>

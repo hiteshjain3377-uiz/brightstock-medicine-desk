@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import HomepageSectionToggle from "@/components/head-admin/HomepageSectionToggle";
 import { Loader2, Image as ImageIcon, Upload, Pencil } from "lucide-react";
 import { DEFAULT_TRUSTED_IMAGE, SAMPLE_TRUSTED_IMAGES, type TrustedShowcase } from "@/components/TrustedShowcaseSection";
 
@@ -154,6 +154,7 @@ const TrustedShowcaseManager = () => {
         <CardDescription>Heading and image shown on the homepage, just above the testimonials.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <HomepageSectionToggle sectionKey="trusted" label="Trusted By section" />
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : !item ? (
@@ -187,10 +188,6 @@ const TrustedShowcaseManager = () => {
                 <Button variant="outline" size="sm" asChild disabled={busy}><span><Upload className="w-4 h-4 mr-2" />Use one full-width image instead</span></Button>
               </Label>
               <input id="trusted-img" type="file" accept="image/*" className="hidden" onChange={(e) => upload(item, e)} disabled={busy} />
-              <div className="ml-auto flex items-center gap-2">
-                <Label>Show on homepage</Label>
-                <Switch checked={item.is_active} onCheckedChange={(v) => { patchLocal({ is_active: v }); save(item, { is_active: v }); }} />
-              </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">

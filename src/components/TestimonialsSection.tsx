@@ -56,19 +56,24 @@ const Row = ({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) =>
 
 const TestimonialsSection = () => {
   const [items, setItems] = useState<Testimonial[] | null>(null);
+  const [sectionVisible, setSectionVisible] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("medico_testimonials" as any)
-        .select("*")
-        .eq("is_active", true)
-        .order("display_order", { ascending: true });
+      const [{ data: flag }, { data }] = await Promise.all([
+        supabase.from("medico_homepage_sections").select("is_visible").eq("section_key", "testimonials").maybeSingle(),
+        supabase
+          .from("medico_testimonials" as any)
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true }),
+      ]);
+      setSectionVisible(flag ? flag.is_visible : true);
       setItems(((data as any) as Testimonial[]) || []);
     })();
   }, []);
 
-  if (items === null || items.length === 0) return null;
+  if (!sectionVisible || items === null || items.length === 0) return null;
   const list = items;
   const half = Math.ceil(list.length / 2);
   const first = list.slice(0, half);

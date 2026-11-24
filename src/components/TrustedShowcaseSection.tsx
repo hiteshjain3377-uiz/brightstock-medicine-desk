@@ -41,20 +41,25 @@ const FALLBACK: TrustedShowcase = {
 
 const TrustedShowcaseSection = () => {
   const [item, setItem] = useState<TrustedShowcase | null | undefined>(undefined);
+  const [sectionVisible, setSectionVisible] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("medico_trusted_showcase")
-        .select("*")
-        .eq("is_active", true)
-        .order("display_order", { ascending: true })
-        .limit(1);
+      const [{ data: flag }, { data }] = await Promise.all([
+        supabase.from("medico_homepage_sections").select("is_visible").eq("section_key", "trusted").maybeSingle(),
+        supabase
+          .from("medico_trusted_showcase")
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true })
+          .limit(1),
+      ]);
+      setSectionVisible(flag ? flag.is_visible : true);
       setItem(data && data.length ? (data[0] as TrustedShowcase) : null);
     })();
   }, []);
 
-  if (item === undefined) return null;
+  if (item === undefined || !sectionVisible) return null;
   const s = item ?? FALLBACK;
   const img = s.image_url || DEFAULT_TRUSTED_IMAGE;
 

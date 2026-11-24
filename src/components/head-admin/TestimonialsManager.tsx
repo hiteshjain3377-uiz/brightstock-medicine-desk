@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Loader2, MessageSquareQuote, Plus, Trash2, Upload } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TrustedShowcaseManager from "@/components/head-admin/TrustedShowcaseManager";
+import HomepageSectionToggle from "@/components/head-admin/HomepageSectionToggle";
 import { TestimonialAvatar, type Testimonial } from "@/components/TestimonialsSection";
 
 const TABLE = "medico_testimonials";
@@ -104,6 +105,7 @@ const TestimonialCardsManager = () => {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        <HomepageSectionToggle sectionKey="testimonials" label="Testimonials section" />
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : items.length === 0 ? (

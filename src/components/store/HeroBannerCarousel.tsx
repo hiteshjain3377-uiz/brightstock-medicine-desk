@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sharedBackendClient } from "@/lib/shared-backend";
+import { isDemoMode } from "@/lib/demo-supabase";
 
 interface HeroBanner {
   id: string;
@@ -16,13 +18,21 @@ const HeroBannerCarousel = () => {
 
   useEffect(() => {
     const fetchBanners = async () => {
-      const { data } = await supabase
-        .from("medico_hero_banners")
-        .select("*")
-        .eq("is_active", true)
-        .lt("display_order", 1000)
-        .order("display_order", { ascending: true });
-      setBanners((data as any[]) || []);
+      // Demo data is local and has no banners, so read the real ones directly.
+      const client = isDemoMode() ? sharedBackendClient : supabase;
+      let rows: HeroBanner[] = [];
+      try {
+        const { data } = await client
+          .from("medico_hero_banners")
+          .select("*")
+          .eq("is_active", true)
+          .lt("display_order", 1000)
+          .order("display_order", { ascending: true });
+        rows = (data as HeroBanner[]) || [];
+      } catch {
+        rows = [];
+      }
+      setBanners(rows);
     };
     fetchBanners();
   }, []);

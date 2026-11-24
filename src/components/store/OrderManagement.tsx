@@ -914,17 +914,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3">
-        <div className="relative">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
+          <Input
             placeholder="Search by bill number, customer..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="pl-10"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <Select value={platformFilter} onValueChange={setPlatformFilter}>
             <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
               <SelectValue placeholder="Platform" />

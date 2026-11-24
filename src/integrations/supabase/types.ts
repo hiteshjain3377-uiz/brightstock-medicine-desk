@@ -1168,6 +1168,30 @@ export type Database = {
           },
         ]
       }
+      medico_homepage_sections: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          is_visible: boolean
+          section_key: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_visible?: boolean
+          section_key: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_visible?: boolean
+          section_key?: string
+        }
+        Relationships: []
+      }
       medico_membership_plan_minimums: {
         Row: {
           min_order_value: number | null
@@ -1204,30 +1228,6 @@ export type Database = {
           enabled?: boolean
           store_id?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      medico_homepage_sections: {
-        Row: {
-          created_at: string
-          display_order: number
-          id: string
-          is_visible: boolean
-          section_key: string
-        }
-        Insert: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_visible?: boolean
-          section_key: string
-        }
-        Update: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_visible?: boolean
-          section_key?: string
         }
         Relationships: []
       }

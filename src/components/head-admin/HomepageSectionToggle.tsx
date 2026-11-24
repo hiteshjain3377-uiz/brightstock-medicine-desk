@@ -39,13 +39,12 @@ const HomepageSectionToggle = ({ sectionKey, label }: { sectionKey: string; labe
   }, [sectionKey]);
 
   const toggle = async (v: boolean) => {
-    if (!row) return;
     setBusy(true);
-    const { error } = await callManage("update", { id: row.id, payload: { is_visible: v } });
+    const { data, error } = await callManage("set_section", { payload: { section_key: sectionKey, is_visible: v } });
     if (error) {
       toast({ title: "Save failed", description: error.message, variant: "destructive" });
     } else {
-      setRow({ ...row, is_visible: v });
+      setRow(((data as any)?.data as SectionRow) ?? { id: row?.id ?? "", section_key: sectionKey, is_visible: v });
       toast({ title: `${label} ${v ? "is now shown" : "is now hidden"} on the homepage` });
     }
     setBusy(false);
@@ -60,7 +59,7 @@ const HomepageSectionToggle = ({ sectionKey, label }: { sectionKey: string; labe
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
       ) : (
-        <Switch checked={row?.is_visible ?? false} disabled={!row || busy} onCheckedChange={toggle} />
+        <Switch checked={row?.is_visible ?? true} disabled={busy} onCheckedChange={toggle} />
       )}
     </div>
   );

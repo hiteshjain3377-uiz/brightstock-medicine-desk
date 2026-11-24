@@ -50,6 +50,15 @@ Deno.serve(async (req) => {
       }
       return json({ data })
     }
+    if (action === 'set_section' && table === 'medico_homepage_sections') {
+      const key = String(payload?.section_key ?? '')
+      if (!['trusted', 'testimonials'].includes(key) || typeof payload?.is_visible !== 'boolean') return json({ error: 'invalid_section' }, 400)
+      const { data, error } = await supabase.from(table)
+        .upsert({ section_key: key, is_visible: payload.is_visible, display_order: key === 'trusted' ? 1 : 2 }, { onConflict: 'section_key' })
+        .select('*').single()
+      if (error) throw error
+      return json({ data })
+    }
     if (action === 'insert') {
       const { error } = await supabase.from(table).insert(payload)
       if (error) throw error

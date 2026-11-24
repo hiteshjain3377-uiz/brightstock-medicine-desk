@@ -64,7 +64,7 @@ export async function exportGstReturn(opts: {
       .gte("created_at", fromIso)
       .lt("created_at", toIso)
       .neq("status", "deleted")
-      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .neq("status", "rejected")
       .order("created_at")
       .order("id")
       .range(from, to),

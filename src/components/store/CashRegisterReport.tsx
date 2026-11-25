@@ -1083,24 +1083,24 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   return (
     <div className="space-y-6" ref={reportRef}>
       {/* Header */}
-      <div data-admin-page-header className="flex flex-col items-start gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">
+      <div data-admin-page-header className="flex flex-row items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl sm:text-2xl font-bold truncate">
             {activeTab === "counters" ? "Cash Counters" : activeTab === "history" ? "Cash History" : activeTab === "analytics" ? "Cash Counters Report" : "Cash Register Report"}
           </h2>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground truncate">
             {activeTab === "counters" ? "Manage billing counters and cashier reconciliation" : activeTab === "history" ? "View past cash register records" : "Daily closing and payment breakdown"}
           </p>
         </div>
         {activeTab !== "counters" && activeTab !== "history" && activeTab !== "analytics" && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
             {activeTab === "register" && (
               <Button variant="outline" size="sm" className="h-8" onClick={exportToExcel} disabled={isLoading || !summary}>
                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                 Export Excel
               </Button>
             )}
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
+            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
           </div>

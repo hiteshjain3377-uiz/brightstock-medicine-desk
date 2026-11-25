@@ -1168,6 +1168,258 @@ export type Database = {
           },
         ]
       }
+      medico_cash_register: {
+        Row: {
+          actual_cash: number | null
+          card_sales: number | null
+          cash_expenses: number
+          cash_in: number | null
+          cash_out: number | null
+          cash_sales: number | null
+          cashier_name: string | null
+          closed_at: string | null
+          closing_balance: number | null
+          counter_name: string
+          created_at: string
+          date: string
+          difference: number | null
+          id: string
+          notes: string | null
+          online_sales: number | null
+          opening_balance: number
+          store_id: string
+          updated_at: string
+          upi_sales: number | null
+        }
+        Insert: {
+          actual_cash?: number | null
+          card_sales?: number | null
+          cash_expenses?: number
+          cash_in?: number | null
+          cash_out?: number | null
+          cash_sales?: number | null
+          cashier_name?: string | null
+          closed_at?: string | null
+          closing_balance?: number | null
+          counter_name?: string
+          created_at?: string
+          date?: string
+          difference?: number | null
+          id?: string
+          notes?: string | null
+          online_sales?: number | null
+          opening_balance?: number
+          store_id: string
+          updated_at?: string
+          upi_sales?: number | null
+        }
+        Update: {
+          actual_cash?: number | null
+          card_sales?: number | null
+          cash_expenses?: number
+          cash_in?: number | null
+          cash_out?: number | null
+          cash_sales?: number | null
+          cashier_name?: string | null
+          closed_at?: string | null
+          closing_balance?: number | null
+          counter_name?: string
+          created_at?: string
+          date?: string
+          difference?: number | null
+          id?: string
+          notes?: string | null
+          online_sales?: number | null
+          opening_balance?: number
+          store_id?: string
+          updated_at?: string
+          upi_sales?: number | null
+        }
+        Relationships: []
+      }
+      medico_customer_memberships: {
+        Row: {
+          amount_paid: number
+          birth_date: string | null
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          end_date: string | null
+          id: string
+          payment_status: string
+          start_date: string
+          store_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number
+          birth_date?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number
+          birth_date?: string | null
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_customer_wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          counter_name: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          customer_name: string | null
+          customer_phone: string | null
+          id: string
+          note: string | null
+          order_id: string | null
+          order_number: string | null
+          payment_method: string | null
+          store_id: string
+          type: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          counter_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          order_number?: string | null
+          payment_method?: string | null
+          store_id: string
+          type: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          counter_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          order_number?: string | null
+          payment_method?: string | null
+          store_id?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      medico_dues_audit_log: {
+        Row: {
+          action: string
+          actor_counter: string | null
+          amount_paid: number
+          bill_total: number
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          id: string
+          new_due_amount: number
+          order_id: string | null
+          order_number: string | null
+          payment_breakdown: Json | null
+          previous_due_balance: number
+          previous_dues_cleared: number
+          remaining_dues_after: number
+          store_id: string
+        }
+        Insert: {
+          action: string
+          actor_counter?: string | null
+          amount_paid?: number
+          bill_total?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          id?: string
+          new_due_amount?: number
+          order_id?: string | null
+          order_number?: string | null
+          payment_breakdown?: Json | null
+          previous_due_balance?: number
+          previous_dues_cleared?: number
+          remaining_dues_after?: number
+          store_id: string
+        }
+        Update: {
+          action?: string
+          actor_counter?: string | null
+          amount_paid?: number
+          bill_total?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          id?: string
+          new_due_amount?: number
+          order_id?: string | null
+          order_number?: string | null
+          payment_breakdown?: Json | null
+          previous_due_balance?: number
+          previous_dues_cleared?: number
+          remaining_dues_after?: number
+          store_id?: string
+        }
+        Relationships: []
+      }
+      medico_hero_banners: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+          is_active: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medico_homepage_sections: {
         Row: {
           created_at: string
@@ -1462,99 +1714,39 @@ export type Database = {
         }
         Relationships: []
       }
-      medico_stores: {
+      medico_store_counters: {
         Row: {
-          access_code: string
-          address: string | null
-          bargain_price_enabled: boolean
-          contact_number: string | null
+          can_sell_membership: boolean
+          cashier_name: string | null
+          counter_name: string
           created_at: string
-          currency: string | null
-          currency_code: string | null
-          currency_symbol: string | null
-          default_bill_format: string | null
-          drug_license_number: string | null
-          email: string
-          email_verified: boolean
-          email_verified_at: string | null
-          gst_number: string | null
-          gst_percentage: number | null
           id: string
-          kot_bill_print_delay_ms: number | null
-          logo_url: string | null
-          name: string
-          owner_name: string
-          slug: string | null
-          status: string
-          storage_mode: string
-          tagline: string | null
-          upi_id: string | null
-          upi_name: string | null
+          is_active: boolean | null
+          password: string | null
+          store_id: string
           updated_at: string
-          wallet_enabled: boolean
-          whatsapp_number: string | null
         }
         Insert: {
-          access_code?: string
-          address?: string | null
-          bargain_price_enabled?: boolean
-          contact_number?: string | null
+          can_sell_membership?: boolean
+          cashier_name?: string | null
+          counter_name: string
           created_at?: string
-          currency?: string | null
-          currency_code?: string | null
-          currency_symbol?: string | null
-          default_bill_format?: string | null
-          drug_license_number?: string | null
-          email?: string
-          email_verified?: boolean
-          email_verified_at?: string | null
-          gst_number?: string | null
-          gst_percentage?: number | null
           id?: string
-          kot_bill_print_delay_ms?: number | null
-          logo_url?: string | null
-          name: string
-          owner_name?: string
-          slug?: string | null
-          status?: string
-          storage_mode?: string
-          tagline?: string | null
-          upi_id?: string | null
-          upi_name?: string | null
+          is_active?: boolean | null
+          password?: string | null
+          store_id: string
           updated_at?: string
-          wallet_enabled?: boolean
-          whatsapp_number?: string | null
         }
         Update: {
-          access_code?: string
-          address?: string | null
-          bargain_price_enabled?: boolean
-          contact_number?: string | null
+          can_sell_membership?: boolean
+          cashier_name?: string | null
+          counter_name?: string
           created_at?: string
-          currency?: string | null
-          currency_code?: string | null
-          currency_symbol?: string | null
-          default_bill_format?: string | null
-          drug_license_number?: string | null
-          email?: string
-          email_verified?: boolean
-          email_verified_at?: string | null
-          gst_number?: string | null
-          gst_percentage?: number | null
           id?: string
-          kot_bill_print_delay_ms?: number | null
-          logo_url?: string | null
-          name?: string
-          owner_name?: string
-          slug?: string | null
-          status?: string
-          storage_mode?: string
-          tagline?: string | null
-          upi_id?: string | null
-          upi_name?: string | null
+          is_active?: boolean | null
+          password?: string | null
+          store_id?: string
           updated_at?: string
-          wallet_enabled?: boolean
-          whatsapp_number?: string | null
         }
         Relationships: []
       }
@@ -1573,6 +1765,141 @@ export type Database = {
           enabled?: boolean
           store_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_stores: {
+        Row: {
+          access_code: string
+          address: string | null
+          bargain_price_enabled: boolean
+          contact_number: string | null
+          created_at: string
+          currency: string | null
+          currency_code: string | null
+          currency_symbol: string | null
+          default_bill_format: string | null
+          drug_license_number: string | null
+          email: string
+          email_verified: boolean
+          email_verified_at: string | null
+          geo_fence_radius: number | null
+          google_location_url: string | null
+          google_review_url: string | null
+          gst_number: string | null
+          gst_percentage: number | null
+          id: string
+          kot_bill_print_delay_ms: number | null
+          latitude: number | null
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          owner_contact_number: string | null
+          owner_email: string | null
+          owner_name: string
+          owner_whatsapp_number: string | null
+          second_owner_contact_number: string | null
+          second_owner_email: string | null
+          second_owner_name: string | null
+          second_owner_whatsapp_number: string | null
+          slug: string | null
+          status: string
+          storage_mode: string
+          tagline: string | null
+          takeaway_packing_charge: number | null
+          updated_at: string
+          upi_id: string | null
+          upi_name: string | null
+          wallet_enabled: boolean
+          whatsapp_number: string | null
+        }
+        Insert: {
+          access_code?: string
+          address?: string | null
+          bargain_price_enabled?: boolean
+          contact_number?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
+          default_bill_format?: string | null
+          drug_license_number?: string | null
+          email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
+          geo_fence_radius?: number | null
+          google_location_url?: string | null
+          google_review_url?: string | null
+          gst_number?: string | null
+          gst_percentage?: number | null
+          id?: string
+          kot_bill_print_delay_ms?: number | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name: string
+          owner_contact_number?: string | null
+          owner_email?: string | null
+          owner_name?: string
+          owner_whatsapp_number?: string | null
+          second_owner_contact_number?: string | null
+          second_owner_email?: string | null
+          second_owner_name?: string | null
+          second_owner_whatsapp_number?: string | null
+          slug?: string | null
+          status?: string
+          storage_mode?: string
+          tagline?: string | null
+          takeaway_packing_charge?: number | null
+          updated_at?: string
+          upi_id?: string | null
+          upi_name?: string | null
+          wallet_enabled?: boolean
+          whatsapp_number?: string | null
+        }
+        Update: {
+          access_code?: string
+          address?: string | null
+          bargain_price_enabled?: boolean
+          contact_number?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
+          default_bill_format?: string | null
+          drug_license_number?: string | null
+          email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
+          geo_fence_radius?: number | null
+          google_location_url?: string | null
+          google_review_url?: string | null
+          gst_number?: string | null
+          gst_percentage?: number | null
+          id?: string
+          kot_bill_print_delay_ms?: number | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name?: string
+          owner_contact_number?: string | null
+          owner_email?: string | null
+          owner_name?: string
+          owner_whatsapp_number?: string | null
+          second_owner_contact_number?: string | null
+          second_owner_email?: string | null
+          second_owner_name?: string | null
+          second_owner_whatsapp_number?: string | null
+          slug?: string | null
+          status?: string
+          storage_mode?: string
+          tagline?: string | null
+          takeaway_packing_charge?: number | null
+          updated_at?: string
+          upi_id?: string | null
+          upi_name?: string | null
+          wallet_enabled?: boolean
+          whatsapp_number?: string | null
         }
         Relationships: []
       }

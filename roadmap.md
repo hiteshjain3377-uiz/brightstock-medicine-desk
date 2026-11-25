@@ -1,7 +1,12 @@
 # Local desktop database redesign — approval first
 - [x] Review uploaded folder-based SQLite reference and existing browser/desktop adapters; prepare an isolated Local-plan redesign with future module upgrades and no pharmacy-data cloud sync.
 - [x] Confirm one pharmacy computer first, with future LAN-counter expansion only.
-- [ ] Obtain plan approval; no application changes or installation yet.
+- [x] Obtain plan approval for the single-computer native SQLite path without changing Starter/Pro.
+- [x] Implement independently tested SQLite files, local unlock, versioned upgrades, consistent backups/import/restore/relocation, signed-lease verification and initial atomic batch checkout; 30 native tests pass. No live Local cutover.
+- [x] Add isolated native maintenance entry/commands, disable production packaging and add Local-only browser data export; web runtime and existing browser records remain unchanged. 35 focused browser/cloud/pharmacy regressions pass.
+- [ ] Complete operational desktop repositories, mixed billing, financial ledgers/returns, signed-lease issuance and native activation; these implementations are incomplete and block production command registration.
+- [ ] Complete secure native capability/CSP policy, encrypted/scheduled second-location backups, full import reconciliation and no-business-data network acceptance; current foundation does not cover these release gates.
+- [ ] Validate Windows installer, signed release and physical printers; Windows/native GUI tooling, signing credentials and physical printer hardware are unavailable here. Retain existing Local access until all acceptance gates pass. Detailed handoff: docs/local-desktop-status.md.
 
 # Daily fresh stock — MEDIco batch integration
 - [x] Add default-off module setting and Daily Stock, Daily Close and Daily Report views using existing medicine batches, without variant enrollment or changes to POS deduction; shared Help/assistant guidance added.

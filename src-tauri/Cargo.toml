@@ -1,12 +1,12 @@
 [package]
-name = "SALEzy-desktop"
+name = "medico-desktop"
 version = "0.1.0"
-description = "SALEzy by Bisionn — desktop shell (Local plan)"
+description = "MEDIco Local pharmacy desktop"
 authors = ["Bisionn"]
 license = "Proprietary"
 repository = ""
 edition = "2021"
-rust-version = "1.70"
+rust-version = "1.85"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -14,12 +14,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-tauri-plugin-fs = "2"
-tauri-plugin-shell = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.31", features = ["bundled"] }
 uuid = { version = "1", features = ["v4"] }
+medico-local-core = { path = "local-core" }
 
 [features]
 default = ["custom-protocol"]

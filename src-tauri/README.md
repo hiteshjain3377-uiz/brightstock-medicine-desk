@@ -1,132 +1,44 @@
-# SALEzy Desktop (Tauri shell) — starter kit
+# MEDIco Local desktop — staged implementation
 
-This folder is the **Phase 2 starter kit** for the Local plan. It will NOT
-build inside Lovable's sandbox (no Rust toolchain). You must `git pull` the
-repo to your own machine and follow the steps below.
+This native shell is a **maintenance preview, not a production pharmacy installer**.
+The existing browser Local plan and Starter/Pro PWA remain operational as before.
+Production packaging is intentionally disabled until the complete Local acceptance gates pass.
 
-## What's here
+## Structure
 
-```
-src-tauri/
-├── Cargo.toml              # Rust deps (tauri 2, rusqlite, etc.)
-├── tauri.conf.json         # window, bundle, updater config
-├── build.rs                # tauri build hook
-├── src/main.rs             # SQLite plumbing + invoke commands
-├── migrations/001_init.sql # initial SQLite schema (mirrors web tables)
-└── icons/                  # (you must add) icon.ico, icon.icns, png set
-```
+- `local-core/`: independent SQLite storage, migrations, password unlock, backups/import/restore/relocation, signed-lease verifier and preliminary atomic medicine checkout.
+- `src/local_commands.rs`: validated native maintenance commands; no arbitrary SQL access.
+- `src/main.rs`: shell startup; reads the selected folder pointer without creating an empty database.
+- `../src/pages/LocalDesktopMaintenance.tsx`: desktop-only entry, separate from web cloud login and queues.
+- `../src/components/store/LocalDataBackupCard.tsx`: Local data controls and browser export.
 
-Tauri commands exposed to the React app via `@tauri-apps/api/core` `invoke()`:
+Data belongs in the selected folder at `data/medico.db`, with `files/`, `backups/`, `exports/` and `logs/` alongside it. Native app configuration stores only the folder/store pointer. Existing `shop.db` or browser databases are not automatically moved or overwritten.
 
-| Command           | Purpose                                              |
-| ----------------- | ---------------------------------------------------- |
-| `db_query`        | SELECT, returns JSON rows                            |
-| `db_execute`      | INSERT/UPDATE/DELETE, returns affected row count     |
-| `db_backup_to`    | Copy the live `shop.db` to a user-chosen path        |
-| `db_restore_from` | Replace the live `shop.db` from a chosen `.db` file  |
-| `install_id`      | Stable per-machine UUID for license binding          |
+## Maintenance commands
 
-The DB file lives at:
+`local_pick_folder`, `local_open`, `local_status`, `local_unlock`, `local_lock`,
+`local_list`, `local_import`, `local_backup`, `local_restore`, `local_move`.
 
-| OS      | Path                                                       |
-| ------- | ---------------------------------------------------------- |
-| Windows | `%APPDATA%\in.bisionn.SALEzy\shop.db`                      |
-| macOS   | `~/Library/Application Support/in.bisionn.SALEzy/shop.db`  |
-| Linux   | `~/.local/share/in.bisionn.SALEzy/shop.db`                 |
+New database activation and pharmacy operational writes are not registered yet.
+The old raw `db_query`, `db_execute` and live-file-copy commands have been removed.
+The old generic migration/SQLite repository stubs are **not** used by the new entry.
 
-## One-time setup on your machine
+## Test the independent core
 
 ```bash
-# Prereqs
-#   - Node 20+
-#   - Rust (stable, via rustup)
-#   - Platform deps: see https://tauri.app/start/prerequisites/
-
-# In the repo root
-npm install
-npm install --save-dev @tauri-apps/cli@^2
-npm install @tauri-apps/api@^2
-
-# First run (dev)
-npx tauri dev
+cargo test --manifest-path src-tauri/local-core/Cargo.toml
+bunx vitest run src/lib/local-desktop.test.ts
 ```
 
-Add these scripts to `package.json` manually (Lovable shouldn't manage them):
+The core tests use real disposable SQLite files and run without a desktop GUI.
+A native webview/Windows installer additionally requires Tauri platform dependencies,
+WebView2/Windows build tools where applicable, and signed release infrastructure.
+No native installer, activation or physical-printer flow has been verified here.
 
-```json
-{
-  "scripts": {
-    "build:desktop": "vite build --mode desktop",
-    "tauri": "tauri",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
-  }
-}
-```
+## Release status
 
-## Building installers
-
-```bash
-# Windows (.msi + .exe via NSIS) — run on a Windows machine
-npx tauri build
-
-# macOS (.dmg + .app) — run on a Mac, then notarize separately
-npx tauri build --target universal-apple-darwin
-```
-
-Output: `src-tauri/target/release/bundle/...`
-
-## Icons
-
-Tauri needs platform icons in `src-tauri/icons/`. Generate them once:
-
-```bash
-npx @tauri-apps/cli icon ./public/icons/SALEzy-icon-512.png
-```
-
-## Code signing (required for distribution)
-
-- **Windows**: EV code-signing cert (~$300/yr) or SmartScreen will block users.
-- **macOS**: Apple Developer ID + notarization (~$99/yr).
-- Configure via `tauri.conf.json > bundle.windows.certificateThumbprint` and
-  `tauri.conf.json > bundle.macOS.signingIdentity`.
-
-## Auto-update
-
-The `plugins.updater.endpoints` URL in `tauri.conf.json` should point to a
-JSON manifest hosted on your site or in a public Supabase storage bucket.
-Generate a signing keypair with `npx tauri signer generate -w ~/.tauri/SALEzy.key`
-and put the **public** key in `tauri.conf.json > plugins.updater.pubkey`.
-
-## React-side wiring (do this after the first successful `tauri dev`)
-
-1. Add `@tauri-apps/api` to dependencies.
-2. Implement `src/data/sqlite/*.ts` adapters that wrap `invoke('db_query', …)`.
-3. In `src/data/index.ts`, branch on `__APP_TARGET__`:
-   ```ts
-   import { repos as supabaseRepos } from "./supabase";
-   import { repos as sqliteRepos }   from "./sqlite";
-   export const repos = __APP_TARGET__ === "desktop" ? sqliteRepos : supabaseRepos;
-   ```
-
-## Edge function backing the license check
-
-`supabase/functions/verify-local-license/index.ts` is already deployed by
-Lovable. It expects (and you must add later via a migration):
-
-```sql
-ALTER TABLE SALEzy_store_subscriptions
-  ADD COLUMN IF NOT EXISTS install_id TEXT;
-```
-
-For the scaffold, license keys are stored in the existing `upi_transaction_id`
-column. Replace with a dedicated `license_key` column before you ship.
-
-## What's intentionally NOT included
-
-- Icon files (drop your own brand icons in `src-tauri/icons/`)
-- Signing certs / keys
-- GitHub Actions release workflow
-- Auto-update manifest hosting
-
-Those are environment-specific and live outside the repo.
+See `../docs/local-desktop-status.md` and the Local section of `../roadmap.md`.
+Remaining gates include complete pharmacy accounting/returns/stock adapters, online
+signed-lease issuance and local activation, encryption/scheduled second-location
+backups, secure native capabilities, full offline/restart/printing acceptance and
+zero-business-data network audit. Only then enable packaging and Local onboarding.

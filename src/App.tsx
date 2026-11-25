@@ -54,6 +54,7 @@ const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
 const Terms = lazyWithRetry(() => import("./pages/Terms"));
 const Refund = lazyWithRetry(() => import("./pages/Refund"));
 const TokenDisplay = lazyWithRetry(() => import("./pages/TokenDisplay"));
+const LocalDesktopMaintenance = lazyWithRetry(() => import("./pages/LocalDesktopMaintenance"));
 
 const queryClient = new QueryClient();
 
@@ -69,7 +70,9 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        {typeof __APP_TARGET__ !== "undefined" && __APP_TARGET__ === "desktop" ? (
+          <Suspense fallback={<RouteFallback />}><LocalDesktopMaintenance /></Suspense>
+        ) : <><BrowserRouter>
           <RouteLoadBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
@@ -119,6 +122,7 @@ const App = () => (
           </RouteLoadBoundary>
         </BrowserRouter>
         <OfflineBanner />
+        </>}
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>

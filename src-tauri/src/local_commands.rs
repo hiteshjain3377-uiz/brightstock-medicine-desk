@@ -1,0 +1,156 @@
+//! Maintenance commands for staged Local cutover; no online fallback.
+use medico_local_core::{LocalDatabase, Status};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::{fs, path::PathBuf, sync::Mutex};
+use tauri::{Manager, State};
+use tauri_plugin_dialog::DialogExt;
+
+pub struct NativeLocalState(pub Mutex<Option<LocalDatabase>>);
+#[derive(Serialize, Deserialize)]
+pub struct Location {
+    pub folder: PathBuf,
+    pub store_id: String,
+}
+fn path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("medico-local-location.json"))
+}
+fn save(app: &tauri::AppHandle, location: &Location) -> Result<(), String> {
+    let path = path(app)?;
+    let staged = path.with_extension("tmp");
+    fs::write(
+        &staged,
+        serde_json::to_vec(location).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    fs::rename(staged, path).map_err(|e| e.to_string())
+}
+pub fn load(app: &tauri::AppHandle) -> Result<Option<LocalDatabase>, String> {
+    let p = path(app)?;
+    if !p.exists() {
+        return Ok(None);
+    }
+    let location: Location = serde_json::from_slice(&fs::read(p).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    LocalDatabase::open(&location.folder, &location.store_id).map(Some)
+}
+#[tauri::command]
+pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
+    app.dialog()
+        .file()
+        .blocking_pick_folder()
+        .and_then(|p| p.into_path().ok())
+        .map(|p| p.to_string_lossy().into())
+}
+#[tauri::command]
+pub fn local_status(state: State<NativeLocalState>) -> Result<Status, String> {
+    let db = state.0.lock().map_err(|e| e.to_string())?;
+    db.as_ref().ok_or("No pharmacy database opened")?.status()
+}
+#[tauri::command]
+pub fn local_unlock(password: String, state: State<NativeLocalState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .as_mut()
+        .ok_or("No pharmacy database opened")?
+        .unlock(&password)
+}
+#[tauri::command]
+pub fn local_lock(state: State<NativeLocalState>) -> Result<(), String> {
+    if let Some(db) = state.0.lock().map_err(|e| e.to_string())?.as_mut() {
+        db.lock();
+    }
+    Ok(())
+}
+#[tauri::command]
+pub fn local_open(
+    folder: String,
+    store_id: String,
+    password: String,
+    app: tauri::AppHandle,
+    state: State<NativeLocalState>,
+) -> Result<Status, String> {
+    let location = Location {
+        folder: folder.into(),
+        store_id,
+    };
+    let mut db = LocalDatabase::open(&location.folder, &location.store_id)?;
+    db.unlock(&password)?;
+    let status = db.status()?;
+    save(&app, &location)?;
+    *state.0.lock().map_err(|e| e.to_string())? = Some(db);
+    Ok(status)
+}
+#[tauri::command]
+pub fn local_backup(state: State<NativeLocalState>) -> Result<String, String> {
+    let db = state.0.lock().map_err(|e| e.to_string())?;
+    db.as_ref()
+        .ok_or("No pharmacy database opened")?
+        .backup(false)
+        .map(|p| p.to_string_lossy().into())
+}
+#[tauri::command]
+pub fn local_restore(source: String, state: State<NativeLocalState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .as_mut()
+        .ok_or("No pharmacy database opened")?
+        .restore(&PathBuf::from(source))
+}
+#[tauri::command]
+pub fn local_move(
+    destination: String,
+    app: tauri::AppHandle,
+    state: State<NativeLocalState>,
+) -> Result<(), String> {
+    let mut guard = state.0.lock().map_err(|e| e.to_string())?;
+    let db = guard.as_ref().ok_or("No pharmacy database opened")?;
+    let old = db.status()?;
+    let destination = PathBuf::from(destination);
+    db.copy_to_location(&destination)?;
+    let next = LocalDatabase::open(&destination, &old.store_id)?;
+    save(
+        &app,
+        &Location {
+            folder: destination,
+            store_id: old.store_id,
+        },
+    )?;
+    *guard = Some(next);
+    Ok(())
+}
+#[tauri::command]
+pub fn local_import(
+    collections: std::collections::BTreeMap<String, Vec<Value>>,
+    state: State<NativeLocalState>,
+) -> Result<usize, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .as_mut()
+        .ok_or("No pharmacy database opened")?
+        .import_browser(&collections)
+}
+#[tauri::command]
+pub fn local_list(
+    collection: String,
+    state: State<NativeLocalState>,
+) -> Result<Vec<Value>, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .as_ref()
+        .ok_or("No pharmacy database opened")?
+        .list(&collection)
+}
+
+// New creation/operational write commands are intentionally NOT registered until
+// signed activation and all pharmacy ledgers have end-to-end acceptance coverage.

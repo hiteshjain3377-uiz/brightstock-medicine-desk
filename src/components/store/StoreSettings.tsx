@@ -1,4 +1,5 @@
 import { RoundOffSettingCard } from "./RoundOffSettingCard";
+import { LocalDataBackupCard } from "./LocalDataBackupCard";
 import { DailyFreshStockSettingCard } from "./DailyFreshStockSettingCard";
 import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { drugLicenseSchema, normalizeDrugLicense, withStoreDrugLicense } from "@/lib/drug-license";
@@ -2033,6 +2034,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         {hasFeature("Multi-Store Management") && <MultiStoreManagement storeId={storeId} />}
 
         {/* Install App Section */}
+        {isLocal && <LocalDataBackupCard storeId={storeId} />}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

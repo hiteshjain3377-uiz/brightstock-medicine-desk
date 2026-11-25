@@ -2660,10 +2660,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   }
                 }
               }}
-              className="pl-10 w-full min-w-0 text-base"
+              className="pl-10 w-full min-w-0 text-base rounded-xl bg-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
           </div>
-          <Button variant="outline" size="sm" className="shrink-0 max-w-full" onClick={() => setGstPricingOpen(true)} disabled={isProcessing}>
+          <Button variant="outline" size="sm" className="shrink-0 max-w-full whitespace-nowrap" onClick={() => setGstPricingOpen(true)} disabled={isProcessing}>
             <Receipt className="w-4 h-4 mr-2" /> GST Pricing
           </Button>
           </div>

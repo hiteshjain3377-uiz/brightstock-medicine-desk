@@ -59,7 +59,7 @@ export function LoggedInDevices({ storeId }: { storeId: string }) {
       toast({ title: "Device removed", description: `${target.device_name} has been signed out.` });
       if (target.current && !demo) {
         localStorage.removeItem("currentStore");
-        window.location.href = "/admin/login";
+        window.location.href = (typeof __APP_TARGET__ !== "undefined" && __APP_TARGET__ === "desktop") ? "#/admin/login" : "/admin/login";
       }
       setTarget(null); setPassword("");
     } catch (e: any) {

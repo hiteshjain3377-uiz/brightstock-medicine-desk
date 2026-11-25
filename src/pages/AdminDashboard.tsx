@@ -6,6 +6,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import pharmacySidebarLogo from "@/assets/medico/sidebar-pharmacy.webp.asset.json";
 import { useNavigate } from "react-router-dom";
+import { LocalDesktopGate } from "@/components/local/LocalDesktopGate";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
@@ -523,6 +524,7 @@ const AdminDashboard = () => {
   );
 
   return (
+    <LocalDesktopGate storeId={storeData.id} isLocal={isLocal}>
     <SubscriptionGate 
       storeId={storeData.id} 
       storeName={storeData.name}
@@ -630,6 +632,7 @@ const AdminDashboard = () => {
         </Sheet>
       </div>
     </SubscriptionGate>
+    </LocalDesktopGate>
   );
 };
 

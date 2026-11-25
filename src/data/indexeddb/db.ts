@@ -8,6 +8,7 @@
  * UI types continue to work without translation layers.
  */
 import { openDB, type IDBPDatabase } from "idb";
+import { withDesktopMirror } from "./desktop-mirror";
 
 export const LOCAL_DB_VERSION = 1;
 
@@ -99,11 +100,15 @@ function createLocalObjectStore(db: IDBPDatabase, name: string) {
  * and refreshes the cached handle so callers don't reuse a closing db.
  */
 export async function ensureLocalStore(storeId: string, name: string, peerStores: string[] = [name]): Promise<IDBPDatabase> {
+  return withDesktopMirror(await ensureLocalStoreRaw(storeId, name, peerStores));
+}
+
+async function ensureLocalStoreRaw(storeId: string, name: string, peerStores: string[] = [name]): Promise<IDBPDatabase> {
   const wanted = Array.from(new Set([name, ...peerStores]));
   const locked = upgradeLocks.get(storeId);
   if (locked) await locked;
 
-  const db = await getLocalDb(storeId);
+  const db = await getLocalDbRaw(storeId);
   const pending = upgradeLocks.get(storeId);
   if (pending) {
     const upgraded = await pending;
@@ -142,6 +147,10 @@ export function localDbName(storeId: string): string {
 }
 
 export function getLocalDb(storeId: string): Promise<IDBPDatabase> {
+  return getLocalDbRaw(storeId).then(withDesktopMirror);
+}
+
+function getLocalDbRaw(storeId: string): Promise<IDBPDatabase> {
   if (!storeId) throw new Error("getLocalDb: storeId is required");
   const existing = handles.get(storeId);
   if (existing) return existing;

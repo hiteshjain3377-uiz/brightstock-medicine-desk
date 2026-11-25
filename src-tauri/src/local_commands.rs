@@ -114,7 +114,7 @@ pub fn local_move(
     let old = db.status()?;
     let destination = PathBuf::from(destination);
     db.copy_to_location(&destination)?;
-    let next = LocalDatabase::open(&destination, &old.store_id)?;
+    let next = db.reopen_at(&destination)?;
     save(
         &app,
         &Location {
@@ -152,5 +152,39 @@ pub fn local_list(
         .list(&collection)
 }
 
-// New creation/operational write commands are intentionally NOT registered until
-// signed activation and all pharmacy ledgers have end-to-end acceptance coverage.
+// Writes reach the file only through local_mirror (validated, store-bound, atomic).
+// Arbitrary SQL is never exposed to the webview.
+
+#[tauri::command]
+pub fn local_create(
+    folder: String,
+    store_id: String,
+    password: String,
+    app: tauri::AppHandle,
+    state: State<NativeLocalState>,
+) -> Result<Status, String> {
+    let location = Location { folder: folder.into(), store_id };
+    let db = LocalDatabase::create(&location.folder, &location.store_id, &password)?;
+    let status = db.status()?;
+    save(&app, &location)?;
+    *state.0.lock().map_err(|e| e.to_string())? = Some(db);
+    Ok(status)
+}
+#[tauri::command]
+pub fn local_mirror(
+    request_id: String,
+    changes: Vec<medico_local_core::Mutation>,
+    state: State<NativeLocalState>,
+) -> Result<(), String> {
+    state.0.lock().map_err(|e| e.to_string())?
+        .as_mut().ok_or("No pharmacy database opened")?
+        .mirror(&request_id, &changes)
+}
+#[tauri::command]
+pub fn local_dump(
+    state: State<NativeLocalState>,
+) -> Result<std::collections::BTreeMap<String, Vec<Value>>, String> {
+    state.0.lock().map_err(|e| e.to_string())?
+        .as_ref().ok_or("No pharmacy database opened")?
+        .dump()
+}

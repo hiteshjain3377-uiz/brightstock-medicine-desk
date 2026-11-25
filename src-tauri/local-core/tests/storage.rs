@@ -220,3 +220,23 @@ fn upgrade_preserves_old_records_and_backs_up_first() {
             .to_string_lossy()
             .starts_with("pre-upgrade-1-")));
 }
+
+#[test]
+fn mirror_persists_bills_clears_and_rejects_other_store() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = "11111111-1111-4111-8111-111111111111";
+    let mut db = LocalDatabase::create(dir.path(), store, "correct horse battery").unwrap();
+    let bill = Mutation { collection: "orders".into(), key: "b1".into(), value: Some(json!({"id":"b1","store_id":store,"total_amount":30})) };
+    let req = "22222222-2222-4222-8222-222222222222";
+    db.mirror(req, &[bill.clone()]).unwrap();
+    db.mirror(req, &[bill]).unwrap();
+    drop(db);
+    let mut db = LocalDatabase::open(dir.path(), store).unwrap();
+    db.unlock("correct horse battery").unwrap();
+    assert_eq!(db.dump().unwrap()["orders"].len(), 1);
+    let bad = Mutation { collection: "orders".into(), key: "b2".into(), value: Some(json!({"id":"b2","store_id":"33333333-3333-4333-8333-333333333333"})) };
+    assert!(db.mirror("44444444-4444-4444-8444-444444444444", &[bad]).is_err());
+    let clear = Mutation { collection: "orders".into(), key: "*".into(), value: None };
+    db.mirror("55555555-5555-4555-8555-555555555555", &[clear]).unwrap();
+    assert!(db.dump().unwrap().get("orders").is_none());
+}

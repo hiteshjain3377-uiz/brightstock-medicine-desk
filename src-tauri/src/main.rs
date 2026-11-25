@@ -24,7 +24,10 @@ fn main() {
             local_restore,
             local_move,
             local_import,
-            local_list
+            local_list,
+            local_create,
+            local_mirror,
+            local_dump
         ])
         .run(tauri::generate_context!())
         .expect("MEDIco Local could not start");

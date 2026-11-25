@@ -6,6 +6,7 @@
 - [x] Add isolated native maintenance entry/commands, disable production packaging and add Local-only browser data export; web runtime and existing browser records remain unchanged. 35 focused browser/cloud/pharmacy regressions pass.
 - [ ] Complete operational desktop repositories, mixed billing, financial ledgers/returns, signed-lease issuance and native activation; these implementations are incomplete and block production command registration.
 - [ ] Complete secure native capability/CSP policy, encrypted/scheduled second-location backups, full import reconciliation and no-business-data network acceptance; current foundation does not cover these release gates.
+- [x] Run full Local screens in the desktop app: data-folder setup/unlock gate, every Local save mirrored into the pharmacy data file, file loaded on unlock, existing computer data copied on first setup; GitHub Windows installer workflow added.
 - [ ] Validate Windows installer, signed release and physical printers; Windows/native GUI tooling, signing credentials and physical printer hardware are unavailable here. Retain existing Local access until all acceptance gates pass. Detailed handoff: docs/local-desktop-status.md.
 
 # Daily fresh stock — MEDIco batch integration

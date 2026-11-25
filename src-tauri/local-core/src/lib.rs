@@ -79,6 +79,13 @@ fn table(name: &str) -> Result<()> {
         Err("Unsupported local collection".into())
     }
 }
+fn mirror_collection(name: &str) -> Result<()> {
+    if !name.is_empty() && name.len() <= 64 && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
+        Ok(())
+    } else {
+        Err("Unsupported local collection".into())
+    }
+}
 fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
@@ -383,6 +390,69 @@ impl LocalDatabase {
         .map_err(err)?;
         tx.commit().map_err(err)
     }
+    /// Desktop write-through: persists one committed webview transaction atomically.
+    /// The webview's tested Local adapters remain the business-rule owners; this file is
+    /// the durable copy that survives reinstall, backup and restore. `key == "*"` with no
+    /// value clears a collection (IndexedDB `clear()`).
+    pub fn mirror(&mut self, request_id: &str, changes: &[Mutation]) -> Result<()> {
+        self.authorised()?;
+        uuid::Uuid::parse_str(request_id).map_err(|_| "Invalid request identity".to_string())?;
+        if changes.is_empty() || changes.len() > 20000 {
+            return Err("Invalid transaction size".into());
+        }
+        for m in changes {
+            mirror_collection(&m.collection)?;
+            if m.key == "*" && m.value.is_none() {
+                continue;
+            }
+            if m.key.is_empty() || m.key.len() > 256 {
+                return Err("Invalid local record identity".into());
+            }
+            if let Some(v) = &m.value {
+                if !v.is_object() {
+                    return Err("Local records must be objects".into());
+                }
+                if let Some(id) = v.get("store_id").and_then(Value::as_str) {
+                    if id != self.store_id {
+                        return Err("Cross-pharmacy writes are forbidden".into());
+                    }
+                }
+            }
+        }
+        let fingerprint = hash(&serde_json::to_vec(changes).map_err(err)?);
+        let tx = self
+            .conn
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(err)?;
+        let previous: Option<String> = tx
+            .query_row("SELECT command FROM medico_requests WHERE id=?1", [request_id], |r| r.get(0))
+            .optional()
+            .map_err(err)?;
+        if let Some(p) = previous {
+            return if p == fingerprint { Ok(()) } else { Err("Request identity was reused for different changes".into()) };
+        }
+        for m in changes {
+            match (&m.value, m.key.as_str()) {
+                (None, "*") => { tx.execute("DELETE FROM medico_documents WHERE collection=?1", [&m.collection]).map_err(err)?; }
+                (None, _) => { tx.execute("DELETE FROM medico_documents WHERE collection=?1 AND key=?2", params![m.collection, m.key]).map_err(err)?; }
+                (Some(v), _) => { tx.execute("INSERT INTO medico_documents(collection,key,payload) VALUES(?1,?2,?3) ON CONFLICT(collection,key) DO UPDATE SET payload=excluded.payload", params![m.collection, m.key, v.to_string()]).map_err(err)?; }
+            }
+        }
+        tx.execute("INSERT INTO medico_requests VALUES(?1,?2,'{}')", params![request_id, fingerprint]).map_err(err)?;
+        tx.commit().map_err(err)
+    }
+    /// Every stored collection, for hydrating the webview after unlock.
+    pub fn dump(&self) -> Result<std::collections::BTreeMap<String, Vec<Value>>> {
+        self.authorised()?;
+        let mut stmt = self.conn.prepare("SELECT collection,payload FROM medico_documents ORDER BY collection,key").map_err(err)?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).map_err(err)?;
+        let mut out = std::collections::BTreeMap::new();
+        for row in rows {
+            let (c, p) = row.map_err(err)?;
+            out.entry(c).or_insert_with(Vec::new).push(serde_json::from_str(&p).map_err(err)?);
+        }
+        Ok(out)
+    }
     pub fn import_browser(
         &mut self,
         dump: &std::collections::BTreeMap<String, Vec<Value>>,
@@ -596,6 +666,13 @@ impl LocalDatabase {
     }
     /// Produces a verified destination without switching the configured source.
     /// The shell must persist the new path only after opening this copy successfully.
+    /// Reopens the copied file at its new location keeping the current unlock.
+    pub fn reopen_at(&self, destination: &Path) -> Result<Self> {
+        self.authorised()?;
+        let mut next = Self::open(destination, &self.store_id)?;
+        next.unlocked = true;
+        Ok(next)
+    }
     pub fn copy_to_location(&self, destination: &Path) -> Result<()> {
         self.authorised()?;
         validate_location(destination)?;

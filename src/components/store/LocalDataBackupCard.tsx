@@ -8,6 +8,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Loader } from "@/components/ui/loader";
 import { useToast } from "@/hooks/use-toast";
 import { dumpLocalDb } from "@/data/indexeddb/db";
+import { hydrateFromDesktopFile } from "@/lib/local-desktop-session";
 import { isLocalDesktopRuntime, localDesktopCommand, chooseLocalDirectory, type LocalDesktopStatus } from "@/lib/local-desktop";
 
 export function LocalDataBackupCard({ storeId, initialStatus }: { storeId: string; initialStatus?: LocalDesktopStatus }) {
@@ -60,7 +61,7 @@ export function LocalDataBackupCard({ storeId, initialStatus }: { storeId: strin
       </>}
     </CardContent>
     <AlertDialog open={Boolean(restoreFolder)} onOpenChange={open => { if (!open) setRestoreFolder(null); }}>
-      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Restore this pharmacy backup?</AlertDialogTitle><AlertDialogDescription>Records changed after this backup will be replaced. A backup of the current data will be saved first.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { const folder = restoreFolder; setRestoreFolder(null); if (folder) void run(async () => { await localDesktopCommand("local_restore", { source: folder }); await refresh(); toast({ title: "Backup restored" }); }); }}>Restore Backup</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Restore this pharmacy backup?</AlertDialogTitle><AlertDialogDescription>Records changed after this backup will be replaced. A backup of the current data will be saved first.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { const folder = restoreFolder; setRestoreFolder(null); if (folder) void run(async () => { await localDesktopCommand("local_restore", { source: folder }); await hydrateFromDesktopFile(storeId); await refresh(); toast({ title: "Backup restored" }); window.location.reload(); }); }}>Restore Backup</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
     </AlertDialog>
   </Card>;
 }

@@ -2,7 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
+
+const IS_DESKTOP = typeof __APP_TARGET__ !== "undefined" && __APP_TARGET__ === "desktop";
+// The installed desktop app loads from a local file host, so it uses hash routes and starts at admin sign-in.
+const AppRouter = IS_DESKTOP ? HashRouter : BrowserRouter;
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
@@ -70,13 +74,13 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        {typeof __APP_TARGET__ !== "undefined" && __APP_TARGET__ === "desktop" ? (
+        {IS_DESKTOP && typeof window !== "undefined" && window.location.hash === "#/maintenance" ? (
           <Suspense fallback={<RouteFallback />}><LocalDesktopMaintenance /></Suspense>
-        ) : <><BrowserRouter>
+        ) : <><AppRouter>
           <RouteLoadBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route path="/" element={IS_DESKTOP ? <Navigate to="/admin/login" replace /> : <Index />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/demo/dashboard" element={<DemoDashboard />} />
@@ -120,7 +124,7 @@ const App = () => (
             </Routes>
           </Suspense>
           </RouteLoadBoundary>
-        </BrowserRouter>
+        </AppRouter>
         <OfflineBanner />
         </>}
       </TooltipProvider>

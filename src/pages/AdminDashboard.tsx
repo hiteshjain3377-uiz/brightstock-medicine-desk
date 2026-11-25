@@ -295,8 +295,15 @@ const AdminDashboard = () => {
   // page load moves the heading. Only its position and reserved space change.
   useLayoutEffect(() => {
     const shell = contentShell;
+    if (!shell || isLocal) return;
     const actions = statusActionsRef.current;
-    if (!shell || !actions || isLocal) return;
+    if (!actions) {
+      // Tabs without status actions (e.g. My Softwares): clear any reserved
+      // space left over from the previous tab so headers span full width.
+      shell.removeAttribute("data-admin-aligned");
+      shell.style.removeProperty("--admin-status-space");
+      return;
+    }
     let frame = 0;
     const align = () => {
       const header = shell.querySelector<HTMLElement>("[data-admin-page-header]");

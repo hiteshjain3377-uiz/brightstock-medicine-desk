@@ -372,8 +372,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   return (
     <div className="space-y-6">
       <HeroBannerCarousel />
-      <div data-admin-page-header className="flex flex-row items-center justify-between gap-3">
-        <div className="min-w-0">
+      <div data-admin-page-header className="flex w-full flex-row items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">My Softwares</h2>
           <p className="text-sm text-muted-foreground">
             Manage and switch between your enabled software products
@@ -381,7 +381,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         </div>
         <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button size="sm" className="gap-2 ml-auto shrink-0">
+            <Button size="sm" className="gap-2 ml-auto shrink-0 self-center whitespace-nowrap">
               <Plus className="w-4 h-4" /> Add Software
             </Button>
           </DialogTrigger>

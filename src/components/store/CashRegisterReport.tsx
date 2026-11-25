@@ -1094,53 +1094,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </div>
         {activeTab !== "counters" && activeTab !== "history" && activeTab !== "analytics" && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Quick:</span>
-            {(() => {
-              // "Today" is the store's current business day (Daily Refresh
-              // Time), so it matches the counter dashboard exactly.
-              const todayStr = storeBusinessDate;
-              const yesterdayStr = shiftBusinessDate(storeBusinessDate, -1);
-              return (
-                <>
-                  <Button 
-                    variant={analyticsPreset === "none" && selectedDate === todayStr ? "default" : "outline"} 
-                    size="sm"
-                    className="h-8"
-                    onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(todayStr); }}
-                  >
-                    Today
-                  </Button>
-                  <Button 
-                    variant={analyticsPreset === "none" && selectedDate === yesterdayStr ? "default" : "outline"} 
-                    size="sm"
-                    className="h-8"
-                    onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(yesterdayStr); }}
-                  >
-                    Yesterday
-                  </Button>
-                </>
-              );
-            })()}
-            <Input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(e.target.value); }}
-              className="w-40 h-8"
-            />
-            {activeTab === "analytics" && (
-              <Select value={analyticsPreset} onValueChange={setAnalyticsPreset}>
-                <SelectTrigger className="w-[150px] h-8">
-                  <SelectValue placeholder="Range" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Single day</SelectItem>
-                  <SelectItem value="last7">Last 7 days</SelectItem>
-                  <SelectItem value="thisMonth">This month</SelectItem>
-                  <SelectItem value="lastMonth">Last month</SelectItem>
-                  <SelectItem value="thisYear">This year</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
             {activeTab === "register" && (
               <Button variant="outline" size="sm" className="h-8" onClick={exportToExcel} disabled={isLoading || !summary}>
                 <FileSpreadsheet className="w-4 h-4 mr-2" />

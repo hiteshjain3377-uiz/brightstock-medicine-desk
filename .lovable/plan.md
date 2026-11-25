@@ -117,7 +117,7 @@ Future LAN counters use a primary PC owning SQLite and authenticated registered 
 4. Import, backups/restore, relocation and upgrade system.
 5. Windows installer, signed updates, instructions and pharmacy pilot.
 
-Windows builds/printing require Windows validation. Supply signing credentials securely; unsigned installers may show publisher warnings.
+Validate on Windows; supply signing credentials securely. Unsigned installers may show warnings.
 
 Before cutover, verify offline restart/unlock → medicine/batches → loose/strip sale → print → Bills/stock/balance readback; GST/rounding, expiry/stock limits, returns/edit/deletion/Daily Close; crash/retry/disk/drive/printer failures; backup/restore/import/move and sample future-schema upgrades. Inspect network traffic for zero Local business uploads. Regression-check unchanged Starter/Pro PWA/cloud billing/queues/entitlements/add-ons; test LAN if selected.
 

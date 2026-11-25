@@ -2056,6 +2056,60 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_platform_softwares: {
+        Row: {
+          addon_supabase_anon_key: string | null
+          addon_supabase_url: string | null
+          created_at: string
+          data_permissions: string[]
+          default_url: string | null
+          description: string | null
+          display_order: number
+          icon_name: string
+          id: string
+          is_active: boolean
+          logo_url: string | null
+          name: string
+          updated_at: string
+          webhook_enabled: boolean
+          webhook_endpoint: string | null
+        }
+        Insert: {
+          addon_supabase_anon_key?: string | null
+          addon_supabase_url?: string | null
+          created_at?: string
+          data_permissions?: string[]
+          default_url?: string | null
+          description?: string | null
+          display_order?: number
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          name: string
+          updated_at?: string
+          webhook_enabled?: boolean
+          webhook_endpoint?: string | null
+        }
+        Update: {
+          addon_supabase_anon_key?: string | null
+          addon_supabase_url?: string | null
+          created_at?: string
+          data_permissions?: string[]
+          default_url?: string | null
+          description?: string | null
+          display_order?: number
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          name?: string
+          updated_at?: string
+          webhook_enabled?: boolean
+          webhook_endpoint?: string | null
+        }
+        Relationships: []
+      }
       medico_promo_codes: {
         Row: {
           code: string
@@ -2152,6 +2206,59 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_store_addon_connections: {
+        Row: {
+          api_key_hash: string | null
+          api_key_prefix: string
+          connected_at: string
+          connection_label: string | null
+          created_at: string
+          data_permissions: string[]
+          id: string
+          last_used_at: string | null
+          revoked_at: string | null
+          software_id: string
+          status: string
+          store_id: string
+        }
+        Insert: {
+          api_key_hash?: string | null
+          api_key_prefix?: string
+          connected_at?: string
+          connection_label?: string | null
+          created_at?: string
+          data_permissions?: string[]
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          software_id: string
+          status?: string
+          store_id: string
+        }
+        Update: {
+          api_key_hash?: string | null
+          api_key_prefix?: string
+          connected_at?: string
+          connection_label?: string | null
+          created_at?: string
+          data_permissions?: string[]
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          software_id?: string
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medico_store_addon_connections_software_id_fkey"
+            columns: ["software_id"]
+            isOneToOne: false
+            referencedRelation: "medico_platform_softwares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medico_store_counters: {
         Row: {
           can_sell_membership: boolean
@@ -2205,6 +2312,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      medico_store_softwares: {
+        Row: {
+          created_at: string
+          custom_name: string | null
+          custom_url: string | null
+          id: string
+          is_active: boolean
+          platform_software_id: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_name?: string | null
+          custom_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform_software_id: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_name?: string | null
+          custom_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform_software_id?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medico_store_softwares_platform_software_id_fkey"
+            columns: ["platform_software_id"]
+            isOneToOne: false
+            referencedRelation: "medico_platform_softwares"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       medico_stores: {
         Row: {

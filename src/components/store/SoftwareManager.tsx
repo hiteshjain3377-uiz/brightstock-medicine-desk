@@ -372,8 +372,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   return (
     <div className="space-y-6">
       <HeroBannerCarousel />
-      <div data-admin-page-header className="flex items-center justify-between">
-        <div>
+      <div data-admin-page-header className="flex flex-row items-center justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="text-xl font-bold">My Softwares</h2>
           <p className="text-sm text-muted-foreground">
             Manage and switch between your enabled software products
@@ -381,7 +381,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         </div>
         <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button size="sm" className="gap-2">
+            <Button size="sm" className="gap-2 ml-auto shrink-0">
               <Plus className="w-4 h-4" /> Add Software
             </Button>
           </DialogTrigger>
@@ -477,7 +477,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                           value={renameInput}
                           onChange={(e) => setRenameInput(e.target.value)}
                           placeholder={ps.name}
-                          className="h-10 rounded-full bg-background/80"
+                          className="h-10 rounded-full bg-background/80 text-base"
                           autoFocus
                         />
                         <Button size="sm" className="h-10 rounded-full px-3" onClick={() => saveRename(ss.id)}>
@@ -496,7 +496,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                           value={urlInput}
                           onChange={(e) => setUrlInput(e.target.value)}
                           placeholder="https://your-software.lovable.app"
-                          className="h-10 rounded-full bg-background/80"
+                          className="h-10 rounded-full bg-background/80 text-base"
                         />
                         <Button size="sm" className="h-10 rounded-full px-3" onClick={() => saveUrl(ss.id)}>
                           <Check className="w-4 h-4" />
@@ -522,31 +522,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       <Settings2 className="mr-2 h-5 w-5" /> Set URL
                     </Button>
                   )}
-
-                  <div className="flex items-center justify-between border-t border-border/60 pt-4 text-sm">
-                    <span className="text-muted-foreground">Enabled</span>
-                    <div className="flex items-center gap-1.5">
-                      {!isCurrentApp && ps.addon_supabase_url && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8 rounded-full text-primary"
-                          title="Connect API key"
-                          onClick={() => openConnectDialog(ps.id, ss.id)}
-                        >
-                          <Plug className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {/* delete / rename / edit options removed */}
-                      <Switch
-                        checked={true}
-                        onCheckedChange={() => toggleSoftware(ss.id, true)}
-                        disabled={isCurrentApp}
-                      />
-                    </div>
-                  </div>
-
-
 
                 </CardContent>
               </Card>

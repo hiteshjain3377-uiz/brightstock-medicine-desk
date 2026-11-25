@@ -586,7 +586,7 @@ const AdminDashboard = () => {
         )}>
           <div className={cn("min-w-0", activeTab === "dashboard" ? "p-6" : "p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6", activeTab === "dashboard" ? "" : activeTab === "pos" ? "lg:pb-6" : "lg:pb-24")}>
             <div ref={setContentShell} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
-            {!isLocal && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-56 sm:max-w-60 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
+            {!isLocal && activeTab !== "softwares" && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-56 sm:max-w-60 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>

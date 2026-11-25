@@ -1738,6 +1738,27 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_linked_stores: {
+        Row: {
+          id: string
+          linked_at: string
+          linked_store_id: string
+          primary_store_id: string
+        }
+        Insert: {
+          id?: string
+          linked_at?: string
+          linked_store_id: string
+          primary_store_id: string
+        }
+        Update: {
+          id?: string
+          linked_at?: string
+          linked_store_id?: string
+          primary_store_id?: string
+        }
+        Relationships: []
+      }
       medico_loyalty_discounts: {
         Row: {
           created_at: string

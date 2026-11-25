@@ -1,3 +1,8 @@
+# Local desktop database redesign — approval first
+- [x] Review uploaded folder-based SQLite reference and existing browser/desktop adapters; prepare an isolated Local-plan redesign with future module upgrades and no pharmacy-data cloud sync.
+- [x] Confirm one pharmacy computer first, with future LAN-counter expansion only.
+- [ ] Obtain plan approval; no application changes or installation yet.
+
 # Daily fresh stock — MEDIco batch integration
 - [x] Add default-off module setting and Daily Stock, Daily Close and Daily Report views using existing medicine batches, without variant enrollment or changes to POS deduction; shared Help/assistant guidance added.
 - [x] Deploy verified, idempotent close commands, whole-unit corrections and retained audit history; stage additive MEDIco-only SQL for the separate operational host. Existing Local verified adjustment restriction retained.

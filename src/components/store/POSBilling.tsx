@@ -2636,10 +2636,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
         {/* Counter selector removed as requested */}
         {/* Search and Categories */}
-        <div className="space-y-4 mb-4 px-1">
+        <div className="space-y-4 mb-4 px-3 pt-2 pb-1 overflow-visible">
 
-          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full">
-          <div className="relative min-w-0 flex-1 basis-40">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full overflow-visible">
+          <div className="relative min-w-0 flex-1 basis-40 overflow-visible">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               ref={medicineSearchRef}

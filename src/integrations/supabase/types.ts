@@ -1213,6 +1213,351 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_membership_settings: {
+        Row: {
+          created_at: string
+          id: string
+          is_enabled: boolean
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_order_items: {
+        Row: {
+          batch_allocations: Json | null
+          catalog_item_id: string | null
+          created_at: string
+          id: string
+          item_name: string
+          kot_printed: boolean | null
+          modifiers: Json | null
+          order_id: string
+          quantity: number
+          special_instructions: string | null
+          status: string | null
+          stock_units: number | null
+          total_price: number
+          unit_price: number
+          variant_id: string | null
+        }
+        Insert: {
+          batch_allocations?: Json | null
+          catalog_item_id?: string | null
+          created_at?: string
+          id?: string
+          item_name: string
+          kot_printed?: boolean | null
+          modifiers?: Json | null
+          order_id: string
+          quantity?: number
+          special_instructions?: string | null
+          status?: string | null
+          stock_units?: number | null
+          total_price: number
+          unit_price: number
+          variant_id?: string | null
+        }
+        Update: {
+          batch_allocations?: Json | null
+          catalog_item_id?: string | null
+          created_at?: string
+          id?: string
+          item_name?: string
+          kot_printed?: boolean | null
+          modifiers?: Json | null
+          order_id?: string
+          quantity?: number
+          special_instructions?: string | null
+          status?: string | null
+          stock_units?: number | null
+          total_price?: number
+          unit_price?: number
+          variant_id?: string | null
+        }
+        Relationships: []
+      }
+      medico_orders: {
+        Row: {
+          amount_paid: number | null
+          batch_commit: boolean
+          completed_at: string | null
+          counter_name: string | null
+          created_at: string
+          customer_id: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          delivery_address: string | null
+          discount_amount: number | null
+          due_amount: number
+          id: string
+          is_online_order: boolean | null
+          membership_discount: number
+          membership_id: string | null
+          membership_label: string | null
+          membership_percent: number
+          membership_tier: string | null
+          milestone_discount: number
+          milestone_percent: number
+          online_platform: string | null
+          order_number: string
+          order_type: string
+          packing_charge: number
+          payment_method: string | null
+          payment_status: string | null
+          previous_dues_cleared: number
+          promo_code: string | null
+          promo_discount: number
+          special_instructions: string | null
+          stamp_reward_discount: number
+          stamp_reward_label: string | null
+          status: string | null
+          store_id: string
+          subtotal: number
+          table_id: string | null
+          tax_amount: number | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number | null
+          batch_commit?: boolean
+          completed_at?: string | null
+          counter_name?: string | null
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_address?: string | null
+          discount_amount?: number | null
+          due_amount?: number
+          id?: string
+          is_online_order?: boolean | null
+          membership_discount?: number
+          membership_id?: string | null
+          membership_label?: string | null
+          membership_percent?: number
+          membership_tier?: string | null
+          milestone_discount?: number
+          milestone_percent?: number
+          online_platform?: string | null
+          order_number: string
+          order_type?: string
+          packing_charge?: number
+          payment_method?: string | null
+          payment_status?: string | null
+          previous_dues_cleared?: number
+          promo_code?: string | null
+          promo_discount?: number
+          special_instructions?: string | null
+          stamp_reward_discount?: number
+          stamp_reward_label?: string | null
+          status?: string | null
+          store_id: string
+          subtotal?: number
+          table_id?: string | null
+          tax_amount?: number | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number | null
+          batch_commit?: boolean
+          completed_at?: string | null
+          counter_name?: string | null
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_address?: string | null
+          discount_amount?: number | null
+          due_amount?: number
+          id?: string
+          is_online_order?: boolean | null
+          membership_discount?: number
+          membership_id?: string | null
+          membership_label?: string | null
+          membership_percent?: number
+          membership_tier?: string | null
+          milestone_discount?: number
+          milestone_percent?: number
+          online_platform?: string | null
+          order_number?: string
+          order_type?: string
+          packing_charge?: number
+          payment_method?: string | null
+          payment_status?: string | null
+          previous_dues_cleared?: number
+          promo_code?: string | null
+          promo_discount?: number
+          special_instructions?: string | null
+          stamp_reward_discount?: number
+          stamp_reward_label?: string | null
+          status?: string | null
+          store_id?: string
+          subtotal?: number
+          table_id?: string | null
+          tax_amount?: number | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_stamp_settings: {
+        Row: {
+          created_at: string
+          id: string
+          is_enabled: boolean
+          min_order_value: number
+          reward_item_id: string | null
+          reward_label: string | null
+          reward_max_discount: number | null
+          reward_type: string
+          reward_value: number
+          stamps_required: number
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          min_order_value?: number
+          reward_item_id?: string | null
+          reward_label?: string | null
+          reward_max_discount?: number | null
+          reward_type?: string
+          reward_value?: number
+          stamps_required?: number
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          min_order_value?: number
+          reward_item_id?: string | null
+          reward_label?: string | null
+          reward_max_discount?: number | null
+          reward_type?: string
+          reward_value?: number
+          stamps_required?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_stores: {
+        Row: {
+          access_code: string
+          address: string | null
+          bargain_price_enabled: boolean
+          contact_number: string | null
+          created_at: string
+          currency: string | null
+          currency_code: string | null
+          currency_symbol: string | null
+          default_bill_format: string | null
+          drug_license_number: string | null
+          email: string
+          email_verified: boolean
+          email_verified_at: string | null
+          gst_number: string | null
+          gst_percentage: number | null
+          id: string
+          kot_bill_print_delay_ms: number | null
+          logo_url: string | null
+          name: string
+          owner_name: string
+          slug: string | null
+          status: string
+          storage_mode: string
+          tagline: string | null
+          upi_id: string | null
+          upi_name: string | null
+          updated_at: string
+          wallet_enabled: boolean
+          whatsapp_number: string | null
+        }
+        Insert: {
+          access_code?: string
+          address?: string | null
+          bargain_price_enabled?: boolean
+          contact_number?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
+          default_bill_format?: string | null
+          drug_license_number?: string | null
+          email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
+          gst_number?: string | null
+          gst_percentage?: number | null
+          id?: string
+          kot_bill_print_delay_ms?: number | null
+          logo_url?: string | null
+          name: string
+          owner_name?: string
+          slug?: string | null
+          status?: string
+          storage_mode?: string
+          tagline?: string | null
+          upi_id?: string | null
+          upi_name?: string | null
+          updated_at?: string
+          wallet_enabled?: boolean
+          whatsapp_number?: string | null
+        }
+        Update: {
+          access_code?: string
+          address?: string | null
+          bargain_price_enabled?: boolean
+          contact_number?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
+          default_bill_format?: string | null
+          drug_license_number?: string | null
+          email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
+          gst_number?: string | null
+          gst_percentage?: number | null
+          id?: string
+          kot_bill_print_delay_ms?: number | null
+          logo_url?: string | null
+          name?: string
+          owner_name?: string
+          slug?: string | null
+          status?: string
+          storage_mode?: string
+          tagline?: string | null
+          upi_id?: string | null
+          upi_name?: string | null
+          updated_at?: string
+          wallet_enabled?: boolean
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       medico_store_round_off_settings: {
         Row: {
           enabled: boolean

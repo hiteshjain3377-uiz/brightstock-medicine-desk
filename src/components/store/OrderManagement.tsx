@@ -220,6 +220,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         setDateFrom(startOfDay(now));
         setDateTo(now);
         break;
+      case "yesterday": {
+        const y = subDays(now, 1);
+        setDateFrom(startOfDay(y));
+        const endY = new Date(y);
+        endY.setHours(23, 59, 59, 999);
+        setDateTo(endY);
+        break;
+      }
       case "7days":
         setDateFrom(startOfDay(subDays(now, 7)));
         setDateTo(now);
@@ -901,12 +909,86 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <h2 className="text-2xl font-bold">Bills</h2>
           <p className="text-muted-foreground">Track and manage all bills</p>
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button variant="default" onClick={exportGstBills} disabled={gstExporting} className="rounded-lg px-5 font-semibold shadow-md">
+      </div>
+
+      {/* Date Filters + actions in same line */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto pb-1">
+          <span className="text-sm font-medium text-muted-foreground shrink-0">Quick:</span>
+          {[
+            { key: "today", label: "Today" },
+            { key: "yesterday", label: "Yesterday" },
+            { key: "7days", label: "Last 7 Days" },
+            { key: "month", label: "This Month" },
+            { key: "year", label: "This Year" },
+          ].map(p => (
+            <Button
+              key={p.key}
+              variant={datePreset === p.key ? "default" : "outline"}
+              size="sm"
+              className="shrink-0"
+              onClick={() => handleDatePreset(p.key)}
+            >
+              {p.label}
+            </Button>
+          ))}
+          <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
+            <PopoverTrigger asChild>
+              <Button variant={datePreset === "custom" ? "default" : "outline"} size="sm" className="gap-1.5 shrink-0">
+                <CalendarIcon className="w-3.5 h-3.5" />
+                {datePreset === "custom"
+                  ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
+                  : "Custom Range"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <div className="flex flex-col sm:flex-row">
+                <div className="p-3 border-b sm:border-b-0 sm:border-r">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">From</p>
+                  <Calendar
+                    mode="single"
+                    selected={dateFrom}
+                    onSelect={(d) => d && setDateFrom(startOfDay(d))}
+                    initialFocus
+                  />
+                </div>
+                <div className="p-3">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">To</p>
+                  <Calendar
+                    mode="single"
+                    selected={dateTo}
+                    onSelect={(d) => {
+                      if (d) {
+                        const end = new Date(d);
+                        end.setHours(23, 59, 59, 999);
+                        setDateTo(end);
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="p-3 border-t flex justify-end">
+                <Button size="sm" onClick={() => {
+                  setDatePreset("custom");
+                  setShowDatePicker(false);
+                }}>
+                  Apply
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="flex gap-2 shrink-0 sm:ml-auto">
+          <Button
+            onClick={exportGstBills}
+            disabled={gstExporting}
+            size="sm"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 ring-4 ring-primary/30 shadow-lg font-semibold"
+          >
             <FileSpreadsheet className="w-4 h-4 mr-2" />
-            {gstExporting ? "Exporting..." : "Export Bills"}
+            {gstExporting ? "Exporting..." : "Export Orders"}
           </Button>
-          <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+          <Button variant="outline" size="sm" onClick={fetchOrders} disabled={isLoading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
@@ -948,71 +1030,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
             </SelectContent>
           </Select>
         </div>
-      </div>
-
-      {/* Date Filters */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm font-medium text-muted-foreground">Quick:</span>
-        {[
-          { key: "today", label: "Today" },
-          { key: "7days", label: "Last 7 Days" },
-          { key: "month", label: "This Month" },
-          { key: "year", label: "This Year" },
-        ].map(p => (
-          <Button
-            key={p.key}
-            variant={datePreset === p.key ? "default" : "outline"}
-            size="sm"
-            onClick={() => handleDatePreset(p.key)}
-          >
-            {p.label}
-          </Button>
-        ))}
-        <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
-          <PopoverTrigger asChild>
-            <Button variant={datePreset === "custom" ? "default" : "outline"} size="sm" className="gap-1.5">
-              <CalendarIcon className="w-3.5 h-3.5" />
-              {datePreset === "custom"
-                ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
-                : "Custom Range"}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <div className="flex flex-col sm:flex-row">
-              <div className="p-3 border-b sm:border-b-0 sm:border-r">
-                <p className="text-xs font-medium text-muted-foreground mb-2">From</p>
-                <Calendar
-                  mode="single"
-                  selected={dateFrom}
-                  onSelect={(d) => d && setDateFrom(startOfDay(d))}
-                  initialFocus
-                />
-              </div>
-              <div className="p-3">
-                <p className="text-xs font-medium text-muted-foreground mb-2">To</p>
-                <Calendar
-                  mode="single"
-                  selected={dateTo}
-                  onSelect={(d) => {
-                    if (d) {
-                      const end = new Date(d);
-                      end.setHours(23, 59, 59, 999);
-                      setDateTo(end);
-                    }
-                  }}
-                />
-              </div>
-            </div>
-            <div className="p-3 border-t flex justify-end">
-              <Button size="sm" onClick={() => {
-                setDatePreset("custom");
-                setShowDatePicker(false);
-              }}>
-                Apply
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>

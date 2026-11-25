@@ -1237,6 +1237,42 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_customer_dues: {
+        Row: {
+          balance: number
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          id: string
+          last_cleared_at: string | null
+          last_due_at: string | null
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          id?: string
+          last_cleared_at?: string | null
+          last_due_at?: string | null
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          id?: string
+          last_cleared_at?: string | null
+          last_due_at?: string | null
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medico_customer_memberships: {
         Row: {
           amount_paid: number

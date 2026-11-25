@@ -184,6 +184,18 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', sans-serif;
   }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* POS billing: keep form text at 16px so mobile keyboards never auto-zoom */
+  .pos-billing-root input,
+  .pos-billing-root textarea,
+  .pos-billing-root select {
+    font-size: 16px;
+  }
 }
 
 @layer utilities {

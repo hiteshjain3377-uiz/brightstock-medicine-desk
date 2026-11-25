@@ -2610,11 +2610,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   );
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 max-w-full pb-24 lg:pb-0 lg:h-[calc(100dvh-7rem)] lg:overflow-hidden">
+    <div className="pos-billing-root flex flex-col lg:flex-row lg:items-stretch gap-4 w-full max-w-full min-w-0 overflow-x-clip pb-24 lg:pb-0 lg:h-[calc(100dvh-7rem)] lg:overflow-hidden">
 
       {/* Counter selector removed as requested */}
       {/* Catalog Section */}
-      <div data-pos-catalog-scroll className="pos-cart-items flex-1 min-w-0 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+      <div data-pos-catalog-scroll className="pos-cart-items flex-1 min-w-0 w-full flex flex-col min-h-0 overflow-x-clip lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
         {/* Platform Phone Order — visible above catalog on mobile/tablet only */}
         <div className="lg:hidden mb-3 grid grid-cols-2 gap-2">
           <Button
@@ -2638,10 +2638,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         {/* Search and Categories */}
         <div className="space-y-4 mb-4">
 
-          <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-48">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full">
+          <div className="relative min-w-0 flex-1 basis-40">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
+            <Input
               ref={medicineSearchRef}
               aria-label="Search medicines"
               placeholder="Search medicines..."
@@ -2660,10 +2660,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   }
                 }
               }}
-              className="pl-10"
+              className="pl-10 w-full min-w-0 text-base"
             />
           </div>
-          <Button variant="outline" size="sm" onClick={() => setGstPricingOpen(true)} disabled={isProcessing}>
+          <Button variant="outline" size="sm" className="shrink-0 max-w-full" onClick={() => setGstPricingOpen(true)} disabled={isProcessing}>
             <Receipt className="w-4 h-4 mr-2" /> GST Pricing
           </Button>
           </div>
@@ -2674,7 +2674,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </DialogContent>
           </Dialog>
           
-          <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-thin [touch-action:pan-x] overscroll-x-contain">
+          <div className="w-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden scrollbar-thin [touch-action:pan-x] overscroll-x-contain">
             <div className="flex w-max gap-2 pb-2 pr-2">
               <Button 
                 variant={selectedCategory === "all" ? "default" : "outline"}
@@ -2713,7 +2713,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               handleAddItemClick(item, variant);
             }} />
           <div
-            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pt-2 pr-1 sm:pr-4 pb-4 outline-none"
+            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 w-full min-w-0 pt-2 pb-4 outline-none"
             tabIndex={-1}
             onKeyDown={handleCatalogGridKeyDown}
             role="grid"
@@ -3136,7 +3136,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       key={method.value}
                       data-pos-field={mi === 0 ? "" : undefined}
                       variant={paymentMethod === method.value ? "default" : "outline"}
-                      className="flex flex-col gap-1 h-auto py-3"
+                      className="flex flex-col gap-1 h-auto py-3 px-1 min-w-0 text-center"
                       onClick={() => {
                         setPaymentMethod(method.value);
                         if (method.value === "wallet") {
@@ -3156,7 +3156,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       }
                     >
                       <method.icon className="w-5 h-5" />
-                      <span className="text-xs">{method.label}</span>
+                      <span className="text-xs leading-tight break-words">{method.label}</span>
                     </Button>
                   );
                 })}
@@ -3180,7 +3180,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       <Label className="text-xs text-amber-700 dark:text-amber-400">
                         Due Amount (ask the customer how much to put on khata)
                       </Label>
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 min-w-0">
                         <Input
                           type="text"
                           inputMode="decimal"
@@ -3188,14 +3188,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={markDueInput}
                           onChange={(e) => setMarkDueInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 min-w-0 flex-1 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds || isNegative}
                         />
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-9 whitespace-nowrap"
+                          className="h-9 shrink-0 whitespace-nowrap"
                           onClick={() => setMarkDueInput(total.toFixed(2))}
                         >
                           Full bill
@@ -3277,7 +3277,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           Max {cs}{maxWallet.toFixed(2)}
                         </span>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2 min-w-0">
                         <Input
                           type="text"
                           inputMode="decimal"
@@ -3285,14 +3285,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={walletApplyInput}
                           onChange={(e) => setWalletApplyInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.currentTarget as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 min-w-0 flex-1 basis-32 ${exceeds ? "border-destructive focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds}
                         />
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-9 whitespace-nowrap"
+                          className="h-9 shrink-0 whitespace-nowrap"
                           onClick={() => setWalletApplyInput(maxWallet.toFixed(2))}
                         >
                           Use all
@@ -3515,7 +3515,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   className="w-48 h-48 mx-auto"
                 />
                 <p className="text-xs text-muted-foreground mt-2">{storeSettings.upi_name || storeSettings.name}</p>
-                <p className="text-xs text-muted-foreground">{storeSettings.upi_id}</p>
+                <p className="text-xs text-muted-foreground break-all">{storeSettings.upi_id}</p>
               </div>
             )}
 
@@ -3534,7 +3534,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <Button
                   data-pos-field
                   data-pay-button
-                  className="w-full"
+                  className="w-full h-auto min-h-11 py-3 whitespace-normal text-center leading-snug break-words"
                   size="lg"
                   onClick={() => {
                     if (dueInvalid) {

@@ -1237,6 +1237,162 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_catalog_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_catalog_items: {
+        Row: {
+          allow_loose_sale: boolean
+          barcode: string | null
+          base_unit: string | null
+          batch_number: string | null
+          category_id: string
+          content_size_unit: string | null
+          content_size_value: number | null
+          cost_price: number | null
+          created_at: string
+          description: string | null
+          display_order: number | null
+          expense_id: string | null
+          expiry_date: string | null
+          id: string
+          image_url: string | null
+          is_available: boolean | null
+          is_bestseller: boolean | null
+          is_veg: boolean
+          is_vegetarian: boolean | null
+          manufacture_date: string | null
+          manufacturer: string | null
+          medicine_batches: Json
+          minimum_stock: number | null
+          minimum_stock_unit: string | null
+          name: string
+          pack_options: Json
+          pack_unit: string | null
+          packs_per_box: number | null
+          preparation_time: number | null
+          price: number
+          rack_location: string | null
+          recommended_pairing: string[] | null
+          stock: number | null
+          store_id: string
+          tax_percentage: number | null
+          units_per_pack: number
+          updated_at: string
+        }
+        Insert: {
+          allow_loose_sale?: boolean
+          barcode?: string | null
+          base_unit?: string | null
+          batch_number?: string | null
+          category_id: string
+          content_size_unit?: string | null
+          content_size_value?: number | null
+          cost_price?: number | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          expense_id?: string | null
+          expiry_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean | null
+          is_bestseller?: boolean | null
+          is_veg?: boolean
+          is_vegetarian?: boolean | null
+          manufacture_date?: string | null
+          manufacturer?: string | null
+          medicine_batches?: Json
+          minimum_stock?: number | null
+          minimum_stock_unit?: string | null
+          name: string
+          pack_options?: Json
+          pack_unit?: string | null
+          packs_per_box?: number | null
+          preparation_time?: number | null
+          price?: number
+          rack_location?: string | null
+          recommended_pairing?: string[] | null
+          stock?: number | null
+          store_id: string
+          tax_percentage?: number | null
+          units_per_pack?: number
+          updated_at?: string
+        }
+        Update: {
+          allow_loose_sale?: boolean
+          barcode?: string | null
+          base_unit?: string | null
+          batch_number?: string | null
+          category_id?: string
+          content_size_unit?: string | null
+          content_size_value?: number | null
+          cost_price?: number | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          expense_id?: string | null
+          expiry_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean | null
+          is_bestseller?: boolean | null
+          is_veg?: boolean
+          is_vegetarian?: boolean | null
+          manufacture_date?: string | null
+          manufacturer?: string | null
+          medicine_batches?: Json
+          minimum_stock?: number | null
+          minimum_stock_unit?: string | null
+          name?: string
+          pack_options?: Json
+          pack_unit?: string | null
+          packs_per_box?: number | null
+          preparation_time?: number | null
+          price?: number
+          rack_location?: string | null
+          recommended_pairing?: string[] | null
+          stock?: number | null
+          store_id?: string
+          tax_percentage?: number | null
+          units_per_pack?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medico_customer_dues: {
         Row: {
           balance: number
@@ -1372,6 +1528,33 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_discount_milestones: {
+        Row: {
+          created_at: string
+          discount_percentage: number
+          id: string
+          store_id: string
+          threshold: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          discount_percentage: number
+          id?: string
+          store_id: string
+          threshold: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          discount_percentage?: number
+          id?: string
+          store_id?: string
+          threshold?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medico_dues_audit_log: {
         Row: {
           action: string
@@ -1480,6 +1663,108 @@ export type Database = {
         }
         Relationships: []
       }
+      medico_item_modifiers: {
+        Row: {
+          catalog_item_id: string
+          created_at: string
+          id: string
+          is_available: boolean | null
+          modifier_type: string | null
+          name: string
+          price: number
+          store_id: string
+        }
+        Insert: {
+          catalog_item_id: string
+          created_at?: string
+          id?: string
+          is_available?: boolean | null
+          modifier_type?: string | null
+          name: string
+          price?: number
+          store_id: string
+        }
+        Update: {
+          catalog_item_id?: string
+          created_at?: string
+          id?: string
+          is_available?: boolean | null
+          modifier_type?: string | null
+          name?: string
+          price?: number
+          store_id?: string
+        }
+        Relationships: []
+      }
+      medico_item_variants: {
+        Row: {
+          catalog_item_id: string
+          created_at: string
+          display_order: number | null
+          expiry_date: string | null
+          id: string
+          is_available: boolean | null
+          manufacture_date: string | null
+          name: string
+          price: number
+          store_id: string
+          use_item_dates: boolean
+        }
+        Insert: {
+          catalog_item_id: string
+          created_at?: string
+          display_order?: number | null
+          expiry_date?: string | null
+          id?: string
+          is_available?: boolean | null
+          manufacture_date?: string | null
+          name: string
+          price?: number
+          store_id: string
+          use_item_dates?: boolean
+        }
+        Update: {
+          catalog_item_id?: string
+          created_at?: string
+          display_order?: number | null
+          expiry_date?: string | null
+          id?: string
+          is_available?: boolean | null
+          manufacture_date?: string | null
+          name?: string
+          price?: number
+          store_id?: string
+          use_item_dates?: boolean
+        }
+        Relationships: []
+      }
+      medico_loyalty_discounts: {
+        Row: {
+          created_at: string
+          discount_percentage: number
+          id: string
+          store_id: string
+          updated_at: string
+          visit_threshold: number
+        }
+        Insert: {
+          created_at?: string
+          discount_percentage: number
+          id?: string
+          store_id: string
+          updated_at?: string
+          visit_threshold: number
+        }
+        Update: {
+          created_at?: string
+          discount_percentage?: number
+          id?: string
+          store_id?: string
+          updated_at?: string
+          visit_threshold?: number
+        }
+        Relationships: []
+      }
       medico_membership_plan_minimums: {
         Row: {
           min_order_value: number | null
@@ -1495,6 +1780,51 @@ export type Database = {
         }
         Update: {
           min_order_value?: number | null
+          store_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_membership_plans: {
+        Row: {
+          birthday_discount_percentage: number
+          birthday_reward: string | null
+          created_at: string
+          duration_months: number
+          id: string
+          is_enabled: boolean
+          members_only_offer: string | null
+          price: number
+          special_discount_percentage: number
+          store_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          birthday_discount_percentage?: number
+          birthday_reward?: string | null
+          created_at?: string
+          duration_months?: number
+          id?: string
+          is_enabled?: boolean
+          members_only_offer?: string | null
+          price?: number
+          special_discount_percentage?: number
+          store_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          birthday_discount_percentage?: number
+          birthday_reward?: string | null
+          created_at?: string
+          duration_months?: number
+          id?: string
+          is_enabled?: boolean
+          members_only_offer?: string | null
+          price?: number
+          special_discount_percentage?: number
           store_id?: string
           tier?: string
           updated_at?: string
@@ -1702,6 +2032,57 @@ export type Database = {
           tax_amount?: number | null
           total_amount?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      medico_promo_codes: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean | null
+          max_discount: number | null
+          min_order_value: number | null
+          store_id: string
+          usage_limit: number | null
+          used_count: number | null
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value: number
+          id?: string
+          is_active?: boolean | null
+          max_discount?: number | null
+          min_order_value?: number | null
+          store_id: string
+          usage_limit?: number | null
+          used_count?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean | null
+          max_discount?: number | null
+          min_order_value?: number | null
+          store_id?: string
+          usage_limit?: number | null
+          used_count?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
         }
         Relationships: []
       }

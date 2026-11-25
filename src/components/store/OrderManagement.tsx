@@ -996,14 +996,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0 max-w-full overflow-visible px-1 py-1">
+        <div className="relative flex-1 min-w-0 overflow-visible">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search by bill number, customer..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 text-base rounded-xl bg-background focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:border-teal-600"
           />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
@@ -1033,7 +1033,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1 [&>button]:flex-1 [&>button]:min-w-[100px]">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted p-1.5 text-foreground [&>button]:flex-1 [&>button]:min-w-[100px] [&>button]:rounded-lg [&>button]:data-[state=active]:bg-background [&>button]:data-[state=active]:shadow-sm">
           <TabsTrigger value="all" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">
             ALL ({orderCounts.all})
           </TabsTrigger>

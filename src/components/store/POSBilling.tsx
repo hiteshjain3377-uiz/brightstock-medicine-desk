@@ -2636,9 +2636,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
         {/* Counter selector removed as requested */}
         {/* Search and Categories */}
-        <div className="space-y-4 mb-4 px-3 pt-2 pb-1 overflow-visible">
+        <div className="space-y-4 mb-4 px-3 pt-2 pb-2 max-w-full min-w-0 overflow-visible">
 
-          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full overflow-visible">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full max-w-full overflow-visible py-1">
           <div className="relative min-w-0 flex-1 basis-40 overflow-visible">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -2660,7 +2660,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   }
                 }
               }}
-              className="pl-10 w-full min-w-0 text-base rounded-xl bg-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="pl-10 w-full min-w-0 text-base rounded-xl bg-background focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:border-teal-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
           </div>
           <Button variant="outline" size="sm" className="shrink-0 max-w-full whitespace-nowrap" onClick={() => setGstPricingOpen(true)} disabled={isProcessing}>

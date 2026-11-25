@@ -2,7 +2,7 @@
 
 ## 1. Outcome and boundaries
 
-Replace the **Local plan’s browser-held business storage** with a Windows desktop application using **SQLite `medico.db`** in a folder chosen by the pharmacy. Reuse MEDIco’s familiar screens and pharmacy calculations.
+Replace Local browser storage with a Windows desktop app and **SQLite `medico.db`** in the pharmacy’s chosen folder; preserve screens/calculations.
 
 - **Starter and Pro stay unchanged:** prices, features, billing, PWA installation/updates, cloud services and offline synchronization.
 - **Local business data stays local:** bills, lines, inventory, batches, customers, dues, cash, reports, settings and files. No cloud stock mirror, business-data upload queue, automatic cloud backup or remote sales analytics.
@@ -65,7 +65,7 @@ One SQLite transaction validates permissions/stock, allocates batches, saves bil
 
 ## 6. Account checks, licensing and permissions
 
-Cloud is an account/licence authority, not a business-data replica.
+Cloud validates accounts/licences, not pharmacy data.
 
 - Online activation/recovery verifies paid Local entitlement, including legacy plan markers—not browser flags.
 - Server issues a signed store/device-bound lease, verified natively offline. No private/service/signing keys in the installer.
@@ -121,4 +121,4 @@ Windows builds/printing require Windows validation. Supply signing credentials s
 
 Before cutover, verify offline restart/unlock → medicine/batches → loose/strip sale → print → Bills/stock/balance readback; GST/rounding, expiry/stock limits, returns/edit/deletion/Daily Close; crash/retry/disk/drive/printer failures; backup/restore/import/move and sample future-schema upgrades. Inspect network traffic for zero Local business uploads. Regression-check unchanged Starter/Pro PWA/cloud billing/queues/entitlements/add-ons; test LAN if selected.
 
-**Approval covers the plan only. No app behaviour, customer database or installer has changed yet.**
+**Plan only: no app, customer data or installer changed.**

@@ -529,11 +529,11 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           })}
         </div>
       ) : (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            <p>No softwares added yet.</p>
-            <Button size="sm" className="mt-4 gap-2" onClick={() => setAddDialogOpen(true)}>
-              <Plus className="w-4 h-4" /> Add Your First Software
+        <Card className="rounded-xl border border-border bg-white shadow-none">
+          <CardContent className="px-4 py-12 text-center">
+            <p className="text-[15px] text-muted-foreground">No softwares added yet.</p>
+            <Button size="sm" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-medium" onClick={() => setAddDialogOpen(true)}>
+              <Plus className="h-4 w-4" /> Add Your First Software
             </Button>
           </CardContent>
         </Card>

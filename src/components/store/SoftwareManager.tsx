@@ -13,7 +13,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug, Copy } from "lucide-react";
+import { ChevronRight, ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug, Copy } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -374,7 +374,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       <HeroBannerCarousel />
       <div data-admin-page-header className="flex w-full flex-row items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold">My Softwares</h2>
+          <h2 className="flex items-center gap-1 text-xl font-bold text-foreground">
+            My Softwares <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </h2>
           <p className="text-sm text-muted-foreground">
             Manage and switch between your enabled software products
           </p>
@@ -390,29 +392,27 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <DialogTitle>Add Software</DialogTitle>
               <DialogDescription>Select a software to add to your store. You can add the same software multiple times and rename each one.</DialogDescription>
             </DialogHeader>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 pt-4">
+            <div className="grid grid-cols-1 gap-x-10 pt-2 sm:grid-cols-2">
               {platformSoftwares.map((ps) => {
+                const Icon = getIcon(ps.icon_name);
                 return (
                   <button
                     key={ps.id}
                     onClick={() => addSoftware(ps.id)}
-                    className="flex min-h-[250px] flex-col items-center gap-3 rounded-2xl border border-border bg-card p-5 text-center text-card-foreground shadow-sm transition-all hover:scale-[1.03] hover:border-primary/40 hover:bg-accent/30 hover:shadow-lg group cursor-pointer"
+                    className="group flex min-w-0 cursor-pointer items-center gap-4 border-b border-border/70 py-5 text-left transition-colors hover:text-primary"
                   >
-                    {ps.logo_url ? (
-                      <div className="w-24 h-24 rounded-2xl border border-border bg-muted shadow-sm flex items-center justify-center overflow-hidden">
-                        <img src={ps.logo_url} alt={ps.name} className="w-16 h-16 object-contain" />
-                      </div>
-                    ) : (
-                      <div className="w-24 h-24 rounded-2xl border border-border bg-muted shadow-sm flex items-center justify-center">
-                        {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-12 h-12 text-muted-foreground" />; })()}
-                      </div>
-                    )}
-                    <div className="mt-1 w-full min-w-0">
-                      <p className="text-sm font-bold text-card-foreground truncate">{ps.name}</p>
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted shadow-sm">
+                      {ps.logo_url ? (
+                        <img src={ps.logo_url} alt={ps.name} className="h-9 w-9 object-contain" />
+                      ) : (
+                        <Icon className="h-7 w-7 text-muted-foreground" />
+                      )}
                     </div>
-                    <span className="text-xs text-primary font-semibold flex items-center gap-1 mt-auto pt-2">
-                      Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-base font-semibold text-foreground">{ps.name}</p>
+                      <p className="truncate text-sm text-muted-foreground">{ps.description || "Add to your store"}</p>
+                    </div>
+                    <Plus className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                   </button>
                 );
               })}
@@ -422,109 +422,117 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       </div>
 
       {enabledLinks.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {enabledLinks.map((ss, index) => {
+        <div className="grid gap-x-10 sm:grid-cols-2">
+          {enabledLinks.map((ss) => {
             const ps = getPlatformSoftware(ss.platform_software_id);
             if (!ps) return null;
             const displayName = ss.custom_name || ps.name;
             const hasUrl = !!(ss.custom_url || ps.default_url);
             const isCurrentApp = ps.name === "Store POS" && !ss.custom_name;
+            const RowIcon = getIcon(ps.icon_name);
 
             return (
-              <Card
-                key={ss.id}
-                className={cn(
-                  "group relative overflow-hidden rounded-[2rem] border border-border bg-card text-card-foreground shadow-sm",
-                  isCurrentApp && "ring-2 ring-primary/20"
-                )}
-              >
-                {isCurrentApp && (
-                  <div className="absolute right-4 top-4 z-10">
-                    <Badge variant="secondary" className="rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.16em]">
-                      Current
-                    </Badge>
-                  </div>
-                )}
-
-                <CardHeader className="items-center px-6 pb-3 pt-8 text-center">
-                  {ps.logo_url ? (
-                    <div className="mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm bg-muted">
-                      <img src={ps.logo_url} alt={ps.name} className="h-20 w-20 object-contain" />
-                    </div>
-                  ) : (
-                    <div className="mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm bg-muted">
-                      {(() => {
-                        const Icon = getIcon(ps.icon_name);
-                        return <Icon className="h-16 w-16 text-muted-foreground" />;
-                      })()}
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <CardTitle className="text-[2rem] font-bold leading-none tracking-tight">
-                      {displayName}
-                    </CardTitle>
+              <div key={ss.id} className="flex min-w-0 flex-col gap-3 border-b border-border/70 py-5">
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted shadow-sm">
+                    {ps.logo_url ? (
+                      <img src={ps.logo_url} alt={ps.name} className="h-9 w-9 object-contain" />
+                    ) : (
+                      <RowIcon className="h-7 w-7 text-muted-foreground" />
+                    )}
                   </div>
 
-                </CardHeader>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <p className="truncate text-base font-semibold text-foreground">{displayName}</p>
+                      {isCurrentApp && (
+                        <Badge variant="secondary" className="shrink-0 rounded-full px-2 py-0 text-[10px] uppercase tracking-[0.12em]">
+                          Current
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="truncate text-sm text-muted-foreground">{ps.description || "Enabled for your store"}</p>
+                  </div>
 
-                <CardContent className="px-6 pb-6 pt-0">
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {!isCurrentApp && ps.addon_supabase_url && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 rounded-full text-primary"
+                        title="Connect API key"
+                        onClick={() => openConnectDialog(ps.id, ss.id)}
+                      >
+                        <Plug className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <Switch
+                      checked={true}
+                      onCheckedChange={() => toggleSoftware(ss.id, true)}
+                      disabled={isCurrentApp}
+                    />
+                  </div>
+                </div>
+
+                <div className="pl-[4.5rem]">
                   {renamingId === ss.id ? (
-                    <div className="mb-4 space-y-2 text-left">
+                    <div className="space-y-2 text-left">
                       <Label className="text-xs">Custom Name</Label>
                       <div className="flex gap-2">
                         <Input
                           value={renameInput}
                           onChange={(e) => setRenameInput(e.target.value)}
                           placeholder={ps.name}
-                          className="h-10 rounded-full bg-background/80 text-base"
+                          className="h-10 bg-background/80 text-base"
                           autoFocus
                         />
-                        <Button size="sm" className="h-10 rounded-full px-3" onClick={() => saveRename(ss.id)}>
+                        <Button size="sm" className="h-10 px-3" onClick={() => saveRename(ss.id)}>
                           <Check className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-10 rounded-full px-3" onClick={() => setRenamingId(null)}>
+                        <Button size="sm" variant="ghost" className="h-10 px-3" onClick={() => setRenamingId(null)}>
                           <X className="w-4 h-4" />
                         </Button>
                       </div>
                     </div>
                   ) : editingUrl === ss.id ? (
-                    <div className="mb-4 space-y-2 text-left">
+                    <div className="space-y-2 text-left">
                       <Label className="text-xs">Software URL</Label>
                       <div className="flex gap-2">
                         <Input
                           value={urlInput}
                           onChange={(e) => setUrlInput(e.target.value)}
                           placeholder="https://your-software.lovable.app"
-                          className="h-10 rounded-full bg-background/80 text-base"
+                          className="h-10 min-w-0 bg-background/80 text-base"
                         />
-                        <Button size="sm" className="h-10 rounded-full px-3" onClick={() => saveUrl(ss.id)}>
+                        <Button size="sm" className="h-10 px-3" onClick={() => saveUrl(ss.id)}>
                           <Check className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-10 rounded-full px-3" onClick={() => setEditingUrl(null)}>
+                        <Button size="sm" variant="ghost" className="h-10 px-3" onClick={() => setEditingUrl(null)}>
                           <X className="w-4 h-4" />
                         </Button>
                       </div>
                     </div>
                   ) : isCurrentApp ? (
-                    <div className="mb-4 rounded-full border border-border bg-muted/40 px-4 py-3 text-center text-sm font-medium text-muted-foreground">
-                      You&apos;re here
-                    </div>
+                    <p className="text-sm font-medium text-muted-foreground">You&apos;re here</p>
                   ) : hasUrl ? (
-                    <Button size="lg" className="mb-6 h-14 w-full rounded-2xl px-5 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => launchSoftware(ps, ss)}>
-                      <span className="flex items-center gap-3">
-                        <ExternalLink className="h-5 w-5" /> Open
-                      </span>
-                      <ArrowRight className="ml-auto h-5 w-5" />
-                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => launchSoftware(ps, ss)}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                    >
+                      <ExternalLink className="h-4 w-4" /> Open <ArrowRight className="h-4 w-4" />
+                    </button>
                   ) : (
-                    <Button size="lg" variant="outline" className="mb-6 h-14 w-full rounded-2xl px-5 text-lg font-semibold" onClick={() => { setEditingUrl(ss.id); setUrlInput(ss.custom_url || ""); }}>
-                      <Settings2 className="mr-2 h-5 w-5" /> Set URL
-                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => { setEditingUrl(ss.id); setUrlInput(ss.custom_url || ""); }}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                    >
+                      <Settings2 className="h-4 w-4" /> Set URL
+                    </button>
                   )}
-
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             );
           })}
         </div>

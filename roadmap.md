@@ -1,3 +1,9 @@
+# medicolocal namespace and complete installation package — approval first
+- [x] Review the current host installer, staged pharmacy updates, service routing and native SQLite boundaries; prepare a scoped migration/deployment plan.
+- [ ] Obtain approval before generating installation SQL or switching application/service references.
+- [ ] After approval, inventory dependencies and deliver separate shared-host administration SQL, native SQLite upgrades, prefixed service source/deployment and storage setup, migration verification and setup instructions; preserve existing records and other products.
+- [ ] Validate fresh install, repeat install and existing-record migration on disposable databases; live shared-host cutover requires authorized destination access and validated migration scope.
+
 # Local desktop database redesign — approval first
 - [x] Review uploaded folder-based SQLite reference and existing browser/desktop adapters; prepare an isolated Local-plan redesign with future module upgrades and no pharmacy-data cloud sync.
 - [x] Confirm one pharmacy computer first, with future LAN-counter expansion only.

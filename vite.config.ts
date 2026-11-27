@@ -22,6 +22,16 @@ export default defineConfig(({ mode }) => {
     port: 8080,
   },
   plugins: [
+    // Route application imports through the explicit service namespace boundary.
+    // The wrapper imports the generated client relatively to avoid recursion.
+    {
+      name: "medicolocal-service-boundary",
+      enforce: "pre" as const,
+      resolveId(source: string) {
+        if (source === "@/integrations/supabase/client") return path.resolve(__dirname, "src/lib/medicolocal-service-client.ts");
+        return null;
+      },
+    },
     react(),
     mode === "development" && componentTagger(),
     VitePWA({

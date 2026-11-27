@@ -32,7 +32,7 @@ fn text<'a>(row: &'a Value, key: &str) -> Result<&'a str> {
 fn load(tx: &Transaction, collection: &str, key: &str) -> Result<Option<Value>> {
     let saved: Option<String> = tx
         .query_row(
-            "SELECT payload FROM medico_documents WHERE collection=?1 AND key=?2",
+            "SELECT payload FROM medicolocal_documents WHERE collection=?1 AND key=?2",
             params![collection, key],
             |r| r.get(0),
         )
@@ -43,7 +43,7 @@ fn load(tx: &Transaction, collection: &str, key: &str) -> Result<Option<Value>> 
         .transpose()
 }
 fn put(tx: &Transaction, collection: &str, key: &str, row: &Value) -> Result<()> {
-    tx.execute("INSERT INTO medico_documents VALUES(?1,?2,?3) ON CONFLICT(collection,key) DO UPDATE SET payload=excluded.payload",params![collection,key,row.to_string()]).map_err(|e|e.to_string())?;
+    tx.execute("INSERT INTO medicolocal_documents VALUES(?1,?2,?3) ON CONFLICT(collection,key) DO UPDATE SET payload=excluded.payload",params![collection,key,row.to_string()]).map_err(|e|e.to_string())?;
     Ok(())
 }
 
@@ -92,7 +92,7 @@ impl LocalDatabase {
             .map_err(|e| e.to_string())?;
         let prior: Option<(String, String)> = tx
             .query_row(
-                "SELECT command,result FROM medico_requests WHERE id=?1",
+                "SELECT command,result FROM medicolocal_requests WHERE id=?1",
                 [request_id],
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
@@ -249,10 +249,10 @@ impl LocalDatabase {
         {
             return Err("Bill subtotal does not match its lines".into());
         }
-        tx.execute("INSERT INTO medico_sequences VALUES('bill',1) ON CONFLICT(name) DO UPDATE SET value=value+1",[]).map_err(|e|e.to_string())?;
+        tx.execute("INSERT INTO medicolocal_sequences VALUES('bill',1) ON CONFLICT(name) DO UPDATE SET value=value+1",[]).map_err(|e|e.to_string())?;
         let sequence: i64 = tx
             .query_row(
-                "SELECT value FROM medico_sequences WHERE name='bill'",
+                "SELECT value FROM medicolocal_sequences WHERE name='bill'",
                 [],
                 |r| r.get(0),
             )
@@ -264,7 +264,7 @@ impl LocalDatabase {
         saved["created_at"] = json!(now);
         put(&tx, "orders", id, &saved)?;
         tx.execute(
-            "INSERT INTO medico_requests VALUES(?1,?2,?3)",
+            "INSERT INTO medicolocal_requests VALUES(?1,?2,?3)",
             params![request_id, fingerprint, saved.to_string()],
         )
         .map_err(|e| e.to_string())?;

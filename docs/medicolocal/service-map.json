@@ -1,0 +1,112 @@
+[
+  {
+    "original": "verify-head-admin-login",
+    "prefixed": "medicolocal-verify-head-admin-login",
+    "source": "supabase/functions/verify-head-admin-login/index.ts"
+  },
+  {
+    "original": "head-admin-password-reset",
+    "prefixed": "medicolocal-head-admin-password-reset",
+    "source": "supabase/functions/head-admin-password-reset/index.ts"
+  },
+  {
+    "original": "update-head-admin-password",
+    "prefixed": "medicolocal-update-head-admin-password",
+    "source": "supabase/functions/update-head-admin-password/index.ts"
+  },
+  {
+    "original": "get-head-admin-access-code",
+    "prefixed": "medicolocal-get-head-admin-access-code",
+    "source": "supabase/functions/get-head-admin-access-code/index.ts"
+  },
+  {
+    "original": "create-head-admin-store",
+    "prefixed": "medicolocal-create-head-admin-store",
+    "source": "supabase/functions/create-head-admin-store/index.ts"
+  },
+  {
+    "original": "send-store-otp",
+    "prefixed": "medicolocal-send-store-otp",
+    "source": "supabase/functions/send-store-otp/index.ts"
+  },
+  {
+    "original": "verify-store-otp",
+    "prefixed": "medicolocal-verify-store-otp",
+    "source": "supabase/functions/verify-store-otp/index.ts"
+  },
+  {
+    "original": "request-store-password-reset",
+    "prefixed": "medicolocal-request-store-password-reset",
+    "source": "supabase/functions/request-store-password-reset/index.ts"
+  },
+  {
+    "original": "confirm-store-password-reset",
+    "prefixed": "medicolocal-confirm-store-password-reset",
+    "source": "supabase/functions/confirm-store-password-reset/index.ts"
+  },
+  {
+    "original": "recover-access-codes",
+    "prefixed": "medicolocal-recover-access-codes",
+    "source": "supabase/functions/recover-access-codes/index.ts"
+  },
+  {
+    "original": "manage-store-signup-gate",
+    "prefixed": "medicolocal-manage-store-signup-gate",
+    "source": "supabase/functions/manage-store-signup-gate/index.ts"
+  },
+  {
+    "original": "send-notification-email",
+    "prefixed": "medicolocal-send-notification-email",
+    "source": "supabase/functions/send-notification-email/index.ts"
+  },
+  {
+    "original": "medico-store-emails",
+    "prefixed": "medicolocal-store-emails",
+    "source": "supabase/functions/medico-store-emails/index.ts"
+  },
+  {
+    "original": "razorpay-create-order",
+    "prefixed": "medicolocal-razorpay-create-order",
+    "source": "supabase/functions/razorpay-create-order/index.ts"
+  },
+  {
+    "original": "razorpay-verify-payment",
+    "prefixed": "medicolocal-razorpay-verify-payment",
+    "source": "supabase/functions/razorpay-verify-payment/index.ts"
+  },
+  {
+    "original": "pending-store-checkout",
+    "prefixed": "medicolocal-pending-store-checkout",
+    "source": "supabase/functions/pending-store-checkout/index.ts"
+  },
+  {
+    "original": "finalize-store-payment",
+    "prefixed": "medicolocal-finalize-store-payment",
+    "source": "supabase/functions/finalize-store-payment/index.ts"
+  },
+  {
+    "original": "create-store-payment-link",
+    "prefixed": "medicolocal-create-store-payment-link",
+    "source": "supabase/functions/create-store-payment-link/index.ts"
+  },
+  {
+    "original": "manage-banners",
+    "prefixed": "medicolocal-manage-banners",
+    "source": "supabase/functions/manage-banners/index.ts"
+  },
+  {
+    "original": "verify-local-license",
+    "prefixed": "medicolocal-verify-local-license",
+    "source": "supabase/functions/verify-local-license/index.ts"
+  },
+  {
+    "original": "upload-public-asset",
+    "prefixed": "medicolocal-upload-public-asset",
+    "source": "supabase/functions/upload-public-asset/index.ts"
+  },
+  {
+    "original": "manage-store-sessions",
+    "prefixed": "medicolocal-manage-store-sessions",
+    "source": "supabase/functions/manage-store-sessions/index.ts"
+  }
+]

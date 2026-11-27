@@ -19,7 +19,7 @@
  * those keep using the cloud client unconditionally.
  */
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
-import { sharedBackendClient } from "@/lib/shared-backend";
+
 
 // ---------- Table-name mapping (SALEzy_* → IndexedDB store) ----------
 
@@ -58,13 +58,13 @@ const TABLE_MAP: Record<string, string> = {
   medico_customer_wallet_transactions: "customer_wallet_transactions",
 };
 
+function legacyTable(table: string): string {
+  return table.startsWith("medicolocal_") ? `medico_${table.slice("medicolocal_".length)}` : table;
+}
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
-const MENU_SEED_TABLES = ["medico_catalog_categories", "medico_catalog_items", "medico_item_variants", "medico_item_modifiers"];
-const catalogSeedLocks = new Map<string, Promise<void>>();
-
 /** Returns true if this table should be stored locally for Local-plan stores. */
 export function isLocalRoutable(table: string): boolean {
-  return table in TABLE_MAP;
+  return legacyTable(table) in TABLE_MAP;
 }
 
 async function ensureStore(storeId: string, name: string) {
@@ -138,53 +138,8 @@ function normalizeRowForLocal(raw: Record<string, unknown>, state: BuilderState,
   return row;
 }
 
-async function seedLocalCatalogFromCloudIfNeeded(storeId: string) {
-  const key = `SALEzy:local-catalog-seeded:${storeId}`;
-  try {
-    if (localStorage.getItem(key) === "1") return;
-  } catch {
-    // ignore storage access errors
-  }
-
-  const existing = catalogSeedLocks.get(storeId);
-  if (existing) return existing;
-
-  const seed = (async () => {
-    const db = await ensureStore(storeId, "catalog_items");
-    const [localItems, localCategories] = await Promise.all([
-      db.getAll("catalog_items"),
-      db.getAll("catalog_categories"),
-    ]);
-    if (localItems.length > 0 || localCategories.length > 0) {
-      try { localStorage.setItem(key, "1"); } catch {}
-      return;
-    }
-
-    const now = new Date().toISOString();
-    for (const rawTable of MENU_SEED_TABLES) {
-      const mapped = TABLE_MAP[rawTable];
-      const { data, error } = await (sharedBackendClient as any)
-        .from(rawTable)
-        .select("*")
-        .eq("store_id", storeId);
-      if (error || !data?.length) continue;
-      const state: BuilderState = { storeId, table: mapped, rawTable, op: "insert", selectCols: null, filters: [] };
-      const tx = db.transaction(mapped, "readwrite");
-      for (const raw of data as Record<string, unknown>[]) {
-        await tx.store.put(normalizeRowForLocal(raw, state, now));
-      }
-      await tx.done;
-    }
-    try { localStorage.setItem(key, "1"); } catch {}
-  })();
-
-  catalogSeedLocks.set(storeId, seed);
-  try {
-    await seed;
-  } finally {
-    if (catalogSeedLocks.get(storeId) === seed) catalogSeedLocks.delete(storeId);
-  }
-}
+// Local catalog starts from device data/default categories; no cloud catalog reads.
+// Historical hosted catalog imports must be explicit, scoped offline imports.
 
 // ---------- Builder ----------
 
@@ -210,12 +165,9 @@ function makeBuilder(state: BuilderState): LocalBuilder {
   const exec = async (): Promise<{ data: unknown; error: unknown; count?: number }> => {
     try {
       const db = await ensureStore(state.storeId, state.table);
-      if (state.op === "select" && ["catalog_items", "catalog_categories", "item_variants", "item_modifiers"].includes(state.table)) {
-        await seedLocalCatalogFromCloudIfNeeded(state.storeId);
-      }
 
       if (state.op === "insert" || state.op === "upsert") {
-        const rows = Array.isArray(state.payload) ? state.payload : [state.payload!];
+        const rows = Array.isArray(state.payload) ? state.payload : state.payload ? [state.payload] : [];
         const now = new Date().toISOString();
         const tx = db.transaction(state.table, "readwrite");
         const inserted: Record<string, unknown>[] = [];
@@ -262,21 +214,22 @@ function makeBuilder(state: BuilderState): LocalBuilder {
       // select
       const all = (await db.getAll(state.table)) as Record<string, unknown>[];
       let rows = applyFilters(all, state.filters);
-      if (state.order) {
+      const order = state.order;
+      if (order) {
         rows.sort((a, b) => {
-          const av = a[state.order!.col];
-          const bv = b[state.order!.col];
+          const av = a[order.col];
+          const bv = b[order.col];
           if (av === bv) return 0;
           const cmp = (av as number | string) > (bv as number | string) ? 1 : -1;
-          return state.order!.ascending ? cmp : -cmp;
+          return order.ascending ? cmp : -cmp;
         });
       }
       if (state.range) rows = rows.slice(state.range.from, state.range.to + 1);
       if (state.limit) rows = rows.slice(0, state.limit);
 
       // Nested select: "*, items:medico_order_items(*)" — perform follow-up join
-      if (state.selectCols && /\b\w+:medico_\w+\(/.test(state.selectCols)) {
-        const matches = [...state.selectCols.matchAll(/(\w+):medico_(\w+)\(/g)];
+      if (state.selectCols && /\b\w+:medico(?:local)?_\w+\(/.test(state.selectCols)) {
+        const matches = [...state.selectCols.matchAll(/(\w+):medico(?:local)?_(\w+)\(/g)];
         for (const m of matches) {
           const alias = m[1];
           const childTable = TABLE_MAP[`medico_${m[2]}`];
@@ -365,7 +318,7 @@ export interface LocalBuilder {
 }
 
 export function localFrom(storeId: string, rawTable: string): LocalBuilder {
-  const mapped = TABLE_MAP[rawTable];
+  const mapped = TABLE_MAP[legacyTable(rawTable)];
   if (!mapped) throw new Error(`[local-supabase] table ${rawTable} not mapped for local routing`);
   return makeBuilder({
     storeId,
@@ -378,6 +331,7 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
 }
 
 export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
+  fn = legacyTable(fn);
   if (fn === "medico_apply_wallet_transaction") {
     return localApplyWalletTransaction(storeId, args);
   }

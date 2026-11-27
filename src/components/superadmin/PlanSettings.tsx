@@ -338,11 +338,11 @@ const PlanSettings = () => {
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">Subscription Plans</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Manage pricing, names, and availability across all tiers.
+            Manage pricing, names, and availability of the Local plan.
           </p>
         </div>
         <Badge variant="outline" className="text-xs">
-          {plans.length} Plans
+          {localPlans.length} Plans
         </Badge>
       </div>
 
@@ -379,7 +379,7 @@ const PlanSettings = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Subscription GST</CardTitle>
             <CardDescription className="text-xs">
-              Tax percentage applied at subscription checkout (plan + add-ons)
+              Tax percentage applied at subscription checkout 
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -410,43 +410,8 @@ const PlanSettings = () => {
         </Card>
       </div>
 
-      {/* Tier Tabs */}
-      <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 mb-4">
-          <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
-          <TabsTrigger value="local" className="text-xs">Local</TabsTrigger>
-          <TabsTrigger value="starter" className="text-xs">Starter</TabsTrigger>
-          <TabsTrigger value="pro" className="text-xs">Pro</TabsTrigger>
-          <TabsTrigger value="addons" className="text-xs">Add-ons</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="all" className="space-y-8">
-          {localSection}
-          {starterSection}
-          {proSection}
-          <AddonPlanSettings />
-        </TabsContent>
-
-        <TabsContent value="starter">
-          {starterSection}
-        </TabsContent>
-        <TabsContent value="pro">
-          {proSection}
-        </TabsContent>
-        <TabsContent value="local">
-          {localSection}
-        </TabsContent>
-        <TabsContent value="addons">
-          <AddonPlanSettings />
-        </TabsContent>
-      </Tabs>
-
-      {/* Free Trial Note */}
-      <div className="border border-dashed border-border rounded-md px-4 py-3">
-        <p className="text-sm text-muted-foreground">
-          All stores start with a <strong className="text-foreground">3-month free trial</strong>. These plans apply after the trial ends.
-        </p>
-      </div>
+      {/* Only the Local plan is sold */}
+      {localSection}
     </div>
   );
 };

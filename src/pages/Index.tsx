@@ -81,20 +81,6 @@ const Index = () => {
 
 
 
-          <div className="relative bg-background">
-            <div className="sticky top-0 bg-background">
-              <LoyaltyCardShowcase />
-            </div>
-            <div className="sticky top-0 bg-background">
-              <WhatsAppBillShowcase />
-            </div>
-            <div className="sticky top-0 bg-background">
-              <MembershipShowcase />
-            </div>
-            <div className="sticky top-0 bg-transparent relative z-20">
-              <VirtualWalletShowcase />
-            </div>
-          </div>
 
 
 
@@ -133,7 +119,6 @@ const Index = () => {
                   Select the ideal plan for your business, with no hidden fees or surprises.
                 </p>
               </div>
-
               <div className="flex justify-center gap-2 sm:gap-3 mb-10">
                 {([3, 6, 12] as const).map((d) => (
                   <button
@@ -155,263 +140,40 @@ const Index = () => {
                 ))}
               </div>
 
-              <div className="mb-6 sm:hidden">
-                <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
-                  <table className="w-full table-fixed text-xs">
-                    <thead>
-                       <tr className="border-b border-border">
-                         <th className="w-[40%] px-3 py-5 text-left align-top">
-                           <div>
-                             <span className="block text-[1.1rem] font-bold leading-none text-foreground">Key</span>
-                             <span className="mt-1 block text-[1.1rem] font-bold leading-none text-foreground">Features</span>
-                           </div>
-                         </th>
-                         <th className="w-[20%] border-l border-border px-2 py-5 text-center align-top">
-                           <div className="space-y-1">
-                             <span className="block text-base font-bold leading-none text-foreground">Local</span>
-                             <div className="text-[10px] leading-4 text-muted-foreground">
-                               <span className="block font-semibold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
-                               <span className="block">₹{localPlan?.perMonth ?? "266"}/mo</span>
-                             </div>
-                           </div>
-                         </th>
-                         <th className="w-[20%] border-l border-border px-2 py-5 text-center align-top">
-                           <div className="space-y-1">
-                             <span className="block text-base font-bold leading-none text-foreground">Starter</span>
-                             <div className="text-[10px] leading-4 text-muted-foreground">
-                               <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                               <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
-                             </div>
-                           </div>
-                         </th>
-                         <th className="relative w-[20%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
-                           <Badge className="absolute top-1 right-1 h-4 rounded-full bg-primary px-1.5 py-0 text-[8px] font-semibold text-primary-foreground shadow-sm">
-                             Popular
-                           </Badge>
-                           <div className="space-y-1">
-                             <span className="block text-base font-bold leading-none text-foreground">Pro</span>
-                             <div className="text-[10px] leading-4 text-muted-foreground">
-                               <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                               <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
-                             </div>
-                           </div>
-                         </th>
-                       </tr>
-                    </thead>
-                    <tbody>
-                      {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i, visibleFeatures) => {
-                        const isLast = i === visibleFeatures.length - 1;
-
-                        return (
-                           <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
-                             <td className="px-3 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
-                             <td className="border-l border-border px-2 py-3 text-center">
-                               {f.local ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                             </td>
-                             <td className="border-l border-border px-2 py-3 text-center">
-                               {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                             </td>
-                             <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
-                               {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                             </td>
-                           </tr>
-                         );
-                       })}
-                       {ADDON_CATALOG.map((addon) => {
-                         const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                         return (
-                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
-                             <td colSpan={4} className="px-3 py-3">
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2 min-w-0 flex-1">
-                                  {ADDON_VIDEOS[addon.key] && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setVideoAddon(addon.key)}
-                                      className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors shrink-0"
-                                      title="Watch demo"
-                                    >
-                                      <Play className="w-3 h-3 text-white fill-white" />
-                                    </button>
-                                  )}
-                                  <div className="min-w-0">
-                                    <div className="text-white font-semibold text-[13px] leading-tight">{addon.name}</div>
-                                    <div className="text-[9px] text-white/70 uppercase tracking-wide mt-0.5">Add-on</div>
-                                  </div>
-                                </div>
-                                <div className="text-white text-right shrink-0">
-                                  {price !== null ? (
-                                    <>
-                                      <span className="text-[13px] font-bold whitespace-nowrap">₹{price.toLocaleString()}</span>
-                                      <span className="text-[10px] text-white/80 ml-0.5">/{selectedDuration}mo</span>
-                                    </>
-                                  ) : (
-                                    <span className="text-white/70 text-xs italic">—</span>
-                                  )}
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-              </div>
-            </div>
-
-              <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
-                  <thead>
-                    <tr>
-                      <th className="text-left p-5 w-[28%] border border-border rounded-t-xl bg-card">
-                        <div>
-                          <span className="text-lg font-bold text-foreground">Key Features</span>
-                          <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our plans:</p>
-                        </div>
-                      </th>
-                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xl font-bold text-foreground">Local</span>
-                            <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            ₹{localPlan?.price.toLocaleString() ?? "799"} @₹{localPlan?.perMonth ?? "266"}/mo
-                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
-                          </div>
-                          <Button
-                            variant="outline"
-                            className="w-full rounded-full"
-                            onClick={() => navigate("/admin/login")}
-                          >
-                            Get Started
-                          </Button>
-                        </div>
-                      </th>
-                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold text-foreground">Starter</span>
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            ₹{starterPlan?.price.toLocaleString() ?? "999"} @₹{starterPlan?.perMonth ?? "333"}/mo
-                            {starterPlan?.savings && (
-                              <span className="ml-2 text-green-600 font-semibold">Save ₹{starterPlan.savings.toLocaleString()}</span>
-                            )}
-                          </div>
-                          <Button
-                            variant="outline"
-                            className="w-full rounded-full"
-                            onClick={() => navigate("/admin/login")}
-                          >
-                            Get Started
-                          </Button>
-                        </div>
-                      </th>
-                      <th className="text-left p-5 w-[24%] border-2 border-primary rounded-t-xl bg-primary/5">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold text-foreground">Pro</span>
-                            <Badge className="bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-semibold">
-                              Popular
-                            </Badge>
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} @₹{proPlan?.perMonth ?? "666"}/mo
-                            {proPlan?.savings && (
-                              <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
-                            )}
-                          </div>
-                          <Button
-                            className="w-full rounded-full"
-                            onClick={() => navigate("/admin/login")}
-                          >
-                            Get Started
-                          </Button>
-                        </div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i) => {
-                      const visibleFeatures = showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT);
-                      const isLast = i === visibleFeatures.length - 1 && showAllFeatures;
-                      return (
-                        <tr key={f.name}>
-                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
-                            {f.name}
-                          </td>
-                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
-                            {f.local ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
-                            {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                          <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
-                            {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    <tr>
-                      <td colSpan={4} className="p-0 pt-2">
-                        <div className="rounded-xl overflow-hidden" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
-                          {ADDON_CATALOG.map((addon, i) => {
-                            const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                            return (
-                              <div
-                                key={`addon-row-${addon.key}`}
-                                className={`px-4 py-3 grid grid-cols-[minmax(0,36%)_1fr_auto] items-center gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
-                              >
-                                <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                  <span className="font-semibold text-white text-sm">{addon.name}</span>
-                                  <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full whitespace-nowrap">Add-on</span>
-                                  {ADDON_VIDEOS[addon.key] && (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
-                                      title="Watch demo"
-                                      className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors shrink-0"
-                                    >
-                                      <Play className="w-3.5 h-3.5 text-white fill-white" />
-                                    </button>
-                                  )}
-                                </div>
-                                <p className="text-xs text-white/90 leading-snug min-w-0">{addon.description}</p>
-                                <div className="text-white shrink-0 text-right">
-                                  {price !== null ? (
-                                    <>
-                                      <span className="text-base md:text-lg font-bold whitespace-nowrap">₹{price.toLocaleString()}</span>
-                                      <span className="text-[11px] text-white/80 ml-1">/{selectedDuration}mo</span>
-                                    </>
-                                  ) : (
-                                    <span className="text-white/70 text-xs italic">N/A</span>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <button
-                onClick={() => setShowAllFeatures(!showAllFeatures)}
-                className="w-full mt-4 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
-              >
-                {showAllFeatures ? (
-                  <>
-                    Show Less <ChevronUp className="w-4 h-4" />
-                  </>
-                ) : (
-                  <>
-                    Show More <ChevronDown className="w-4 h-4" />
-                  </>
+              <div className="mx-auto max-w-xl rounded-2xl border-2 border-primary bg-card p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-2xl font-bold text-foreground">Local</span>
+                  <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+                </div>
+                <div className="mt-2 text-sm text-muted-foreground">
+                  <span className="text-2xl font-extrabold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
+                  <span className="ml-1">for {selectedDuration} months · ₹{localPlan?.perMonth ?? "266"}/mo</span>
+                  {localPlan?.savings ? (
+                    <span className="ml-2 text-primary font-semibold">Save ₹{localPlan.savings.toLocaleString()}</span>
+                  ) : null}
+                  <span className="block mt-1 text-xs">Offline pharmacy software — your data stays on your computer</span>
+                </div>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {(showAllFeatures ? LOCAL_FEATURES : LOCAL_FEATURES.slice(0, INITIAL_FEATURES_COUNT)).map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-sm text-foreground">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                {LOCAL_FEATURES.length > INITIAL_FEATURES_COUNT && (
+                  <button
+                    onClick={() => setShowAllFeatures(!showAllFeatures)}
+                    className="w-full mt-4 py-2 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
+                  >
+                    {showAllFeatures ? <>Show Less <ChevronUp className="w-4 h-4" /></> : <>Show More <ChevronDown className="w-4 h-4" /></>}
+                  </button>
                 )}
-              </button>
+                <Button className="w-full rounded-full mt-6" onClick={() => navigate("/admin/login")}>
+                  Get Started
+                </Button>
+              </div>
+
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6">
                 <Shield className="w-4 h-4" />

@@ -36,8 +36,11 @@ export const useDbPlans = () => {
     fetchPlans();
   }, []);
 
+  // Starter/Pro are retired: only the Local plan is offered anywhere. Retired
+  // plans stay resolvable by id so existing subscriptions and history still read.
   const allPlans = [...localPlans, ...starterPlans, ...proPlans];
   const getPlanById = (id: string) => allPlans.find((p) => p.id === id);
+  const retired: SubscriptionPlan[] = [];
 
-  return { starterPlans, proPlans, localPlans, allPlans, getPlanById, loading };
+  return { starterPlans: retired, proPlans: retired, localPlans, allPlans, getPlanById, loading };
 };

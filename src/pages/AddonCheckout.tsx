@@ -25,7 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { addMonths, format } from "date-fns";
-import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, OFFERED_ADDONS, type AddonKey } from "@/lib/subscription-plans";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
@@ -465,7 +465,7 @@ const AddonCheckout = () => {
                   <span className="text-xs text-muted-foreground">12-month plan</span>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  {ADDON_CATALOG.map((addon) => {
+                  {OFFERED_ADDONS.map((addon) => {
                     const plan = plans.find((p) => p.addon_key === addon.key);
                     const hasPricing = !!plan;
                     const isActive = hasAddon(addon.key);

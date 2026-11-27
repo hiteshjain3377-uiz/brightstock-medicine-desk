@@ -165,6 +165,11 @@ export const ADDON_CATALOG: AddonDefinition[] = [
   },
 ];
 
+/** Add-ons are retired from sale; keep ADDON_CATALOG only for naming history rows. */
+export const OFFERED_ADDONS: AddonDefinition[] = [];
+
+/** Only the Local plan is sold. */
+export const OFFERED_PLAN_TIERS: PlanTier[] = ["local"];
 
 /** Build a SubscriptionPlan from DB row */
 export const buildPlanFromDb = (row: {

@@ -219,6 +219,7 @@ const HeadAdminDashboard = () => {
   const currencyFormatter = useMemo(() => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }), []);
 
   const getPlanLabel = (planType: string) => {
+    if (/local/i.test(planType)) return "Local";
     if (planType.startsWith("pro_")) return "Pro";
     if (planType.startsWith("growth_")) return "Growth";
     return "Starter";
@@ -442,9 +443,7 @@ const HeadAdminDashboard = () => {
                 <KpiCard label="Frozen Stores" value={frozenStoresCount} icon={CirclePause} accent={frozenStoresCount > 0 ? "text-destructive" : undefined} />
                 <KpiCard label="Total Revenue" value={currencyFormatter.format(dashboardKpis.totalRevenue)} icon={IndianRupee} />
                 <KpiCard label="Subscriptions" value={dashboardKpis.totalSubscriptions} icon={CheckCircle2} />
-                <KpiCard label="Starter" value={dashboardKpis.planCounts["Starter"] ?? 0} icon={Store} />
-                <KpiCard label="Growth" value={dashboardKpis.planCounts["Growth"] ?? 0} icon={Store} />
-                <KpiCard label="Pro" value={dashboardKpis.planCounts["Pro"] ?? 0} icon={Store} />
+                <KpiCard label="Local" value={dashboardKpis.planCounts["Local"] ?? 0} icon={Store} />
               </div>
 
               {/* Store List */}

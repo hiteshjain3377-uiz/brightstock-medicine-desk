@@ -15,13 +15,13 @@ const addonFeatures = [
   },
   {
     icon: MessageSquare,
-    title: "WhatsApp Bill Sharing",
-    description: "Send GST-ready digital bills to customers on WhatsApp in one tap — no paper needed.",
+    title: "Batch & Expiry Tracking",
+    description: "Track every batch with its expiry date and get alerts before medicines expire.",
   },
   {
     icon: Gift,
-    title: "Loyalty, Membership & Wallet",
-    description: "Reward repeat buyers with stamps, member discounts and a prepaid virtual wallet.",
+    title: "Substitute Suggestions",
+    description: "When a medicine is out of stock, see in-stock substitutes with composition and uses.",
   },
   {
     icon: Handshake,
@@ -31,7 +31,7 @@ const addonFeatures = [
   {
     icon: WifiOff,
     title: "Works Offline & Desktop App",
-    description: "Keep billing without internet, or install MEDIco on your shop computer with data stored locally.",
+    description: "Install MEDIco on your pharmacy computer — billing works without internet and data stays on your computer.",
   },
 ];
 

@@ -15,7 +15,7 @@ import {
   STARTER_FEATURES,
   PRO_FEATURES,
   LOCAL_FEATURES,
-  ADDON_CATALOG,
+  ADDON_CATALOG, OFFERED_ADDONS,
   type PlanTier,
   type AddonKey,
 } from "@/lib/subscription-plans";
@@ -58,7 +58,7 @@ const SubscriptionCheckout = () => {
   })());
   const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(resolvedStoreId);
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
-  const [selectedTier, setSelectedTier] = useState<PlanTier>("starter");
+  const [selectedTier, setSelectedTier] = useState<PlanTier>("local");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [storeName, setStoreName] = useState("");
   const [storeEmail, setStoreEmail] = useState("");
@@ -120,7 +120,7 @@ const SubscriptionCheckout = () => {
     if (initializedFromUrl.current) return;
     if (!planId) return;
     const plan = getPlanById(planId);
-    if (plan) {
+    if (plan && plan.tier === "local") {
       setSelectedTier(plan.tier);
       setSelectedDuration(plan.duration as 3 | 6 | 12);
       initializedFromUrl.current = true;
@@ -488,7 +488,7 @@ const SubscriptionCheckout = () => {
         ? LOCAL_FEATURES
         : STARTER_FEATURES;
 
-  const tierCycle: PlanTier[] = ["local", "starter", "pro"];
+  const tierCycle: PlanTier[] = ["local"];
   const tierLabel = (t: PlanTier) =>
     t === "local" ? "Local" : t.charAt(0).toUpperCase() + t.slice(1);
   const nextTier = (): PlanTier => {
@@ -540,7 +540,7 @@ const SubscriptionCheckout = () => {
           {/* Left: Plan + Features */}
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
-            {addonPlans.length > 0 && (
+            {OFFERED_ADDONS.length > 0 && addonPlans.length > 0 && (
               <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
@@ -555,7 +555,7 @@ const SubscriptionCheckout = () => {
                     </p>
                   )}
                   <div className="grid sm:grid-cols-2 gap-3">
-                    {ADDON_CATALOG.map((addon) => {
+                    {OFFERED_ADDONS.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       const hasPricing = !!plan;
                       const isActive = hasAddon(addon.key);

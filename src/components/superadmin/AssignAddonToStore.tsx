@@ -22,7 +22,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, OFFERED_ADDONS, type AddonKey } from "@/lib/subscription-plans";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 interface StoreRow {
@@ -196,7 +196,7 @@ const AssignAddonToStore = () => {
                   <SelectValue placeholder="Select add-on" />
                 </SelectTrigger>
                 <SelectContent>
-                  {ADDON_CATALOG.map((a) => (
+                  {OFFERED_ADDONS.map((a) => (
                     <SelectItem key={a.key} value={a.key}>{a.name}</SelectItem>
                   ))}
                 </SelectContent>

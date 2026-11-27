@@ -1405,7 +1405,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             {storeCreatedAt && (
               <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
             )}
-            <AddonExpiryStatus storeId={storeId} />
+
             <HoldStoreCard storeId={storeId} />
           </div>
         </TabsContent>

@@ -25,7 +25,7 @@ import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { normalizeCountryStates, storeRegistrationDetails } from "@/lib/store-registration-details";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, canSelectSignupAddons, type AddonKey } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, OFFERED_ADDONS, canSelectSignupAddons, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
@@ -51,7 +51,6 @@ const INCLUDED_FEATURES = [
   "Cash Register",
   "Settings & Customization",
   "Offline Mode Support",
-  "3 Months Free Trial",
 ];
 
 
@@ -136,7 +135,7 @@ const StoreSignup = () => {
   // Synchronous lock — guards against rapid double-clicks before React flushes state
   const paymentLockRef = useRef(false);
   const FREE_TRIAL_PLAN_ID = "starter_3_trial";
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(FREE_TRIAL_PLAN_ID);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>("local_12");
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; price: number; duration_months: number }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
 
@@ -1008,7 +1007,7 @@ const StoreSignup = () => {
                         <Mail className="w-3.5 h-3.5" /> Email verification required
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Sparkles className="w-3.5 h-3.5" /> 3-Month Free Trial included
+                        <Sparkles className="w-3.5 h-3.5" /> Offline Local plan — data stays on your computer
                       </div>
                     </div>
 
@@ -1177,7 +1176,7 @@ const StoreSignup = () => {
                 {/* LEFT — plan options */}
                 <div className="lg:col-span-2 space-y-5">
                   {/* Optional Add-ons (moved above plan) */}
-                  {addonPlans.length > 0 && (
+                  {OFFERED_ADDONS.length > 0 && addonPlans.length > 0 && (
                     <Card className="border border-border">
                       <CardContent className="p-6 space-y-4">
                         <div className="flex items-center justify-between">
@@ -1193,7 +1192,7 @@ const StoreSignup = () => {
                           </p>
                         )}
                         <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${!addonsAllowed ? "opacity-50 pointer-events-none" : ""}`}>
-                          {ADDON_CATALOG.map((addon) => {
+                          {OFFERED_ADDONS.map((addon) => {
                             const plan = addonPlans.find((p) => p.addon_key === addon.key);
                             if (!plan) return null;
                             const isSelected = addonsAllowed && selectedAddons.has(addon.key);
@@ -1256,101 +1255,6 @@ const StoreSignup = () => {
 
                   <Card className="border border-border">
                     <CardContent className="p-6 space-y-5">
-                      {/* Starter Plans */}
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Starter Plans</p>
-                        <div className="grid gap-2">
-                          {/* Free Trial option (3 months, no charge) */}
-                          <button
-                            key={FREE_TRIAL_PLAN_ID}
-                            onClick={() => setSelectedPlanId(FREE_TRIAL_PLAN_ID)}
-                            className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                              selectedPlanId === FREE_TRIAL_PLAN_ID
-                                ? "border-emerald-500 bg-emerald-500/10"
-                                : "border-border bg-background hover:border-emerald-500/40"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === FREE_TRIAL_PLAN_ID ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
-                                {selectedPlanId === FREE_TRIAL_PLAN_ID && <Check className="w-2.5 h-2.5 text-white" />}
-                              </div>
-                              <div>
-                                <span className="text-sm font-semibold text-foreground">
-                                  Starter — 3 Months <span className="text-emerald-600 ml-1">(Free Trial)</span>
-                                </span>
-                                <p className="text-xs text-muted-foreground">Free</p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
-                            </div>
-                          </button>
-                          {starterPlans.map((plan) => (
-                            <button
-                              key={plan.id}
-                              onClick={() => setSelectedPlanId(plan.id)}
-                              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                                selectedPlanId === plan.id
-                                  ? "border-emerald-500 bg-emerald-500/10"
-                                  : "border-border bg-background hover:border-emerald-500/40"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3">
-                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
-                                  {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-white" />}
-                                </div>
-                                <div>
-                                  <span className="text-sm font-semibold text-foreground">
-                                    Starter — {plan.duration} Months
-                                  </span>
-                                  <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo</p>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
-                                {plan.savingsPercent && (
-                                  <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
-                                )}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Pro Plans */}
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Pro Plans</p>
-                        <div className="grid gap-2">
-                          {proPlans.map((plan) => (
-                            <button
-                              key={plan.id}
-                              onClick={() => setSelectedPlanId(plan.id)}
-                              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                                selectedPlanId === plan.id
-                                  ? "border-primary bg-primary/10"
-                                  : "border-border bg-background hover:border-primary/40"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3">
-                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-primary bg-primary" : "border-border"}`}>
-                                  {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
-                                </div>
-                                <div>
-                                  <span className="text-sm font-semibold text-foreground">Pro — {plan.duration} Months</span>
-                                  <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
-                                {plan.savingsPercent && (
-                                  <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
-                                )}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
                       {/* Local Plans */}
                       {localPlans.length > 0 && (
                         <div>

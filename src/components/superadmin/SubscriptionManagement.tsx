@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Check, Clock, AlertTriangle, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, OFFERED_ADDONS, type AddonKey } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -571,42 +571,12 @@ const SubscriptionManagement = () => {
           <CardTitle>Subscription Plans</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6">
             {/* Local */}
             <div>
               <h4 className="font-semibold mb-3">Local</h4>
               <div className="space-y-2">
                 {localPlans.map(plan => (
-                  <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
-                    <div>
-                      <span className="font-medium">{plan.duration} months</span>
-                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
-                    </div>
-                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Starter */}
-            <div>
-              <h4 className="font-semibold mb-3">Starter</h4>
-              <div className="space-y-2">
-                {starterPlans.map(plan => (
-                  <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
-                    <div>
-                      <span className="font-medium">{plan.duration} months</span>
-                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
-                    </div>
-                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Pro */}
-            <div>
-              <h4 className="font-semibold mb-3">Pro</h4>
-              <div className="space-y-2">
-                {proPlans.map(plan => (
                   <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
                     <div>
                       <span className="font-medium">{plan.duration} months</span>
@@ -742,9 +712,8 @@ const SubscriptionManagement = () => {
             </DialogTitle>
           </DialogHeader>
           <Tabs defaultValue="plan" className="w-full">
-            <TabsList className="grid grid-cols-2 w-full mb-4">
+            <TabsList className="grid grid-cols-1 w-full mb-4">
               <TabsTrigger value="plan" className="text-xs">Subscription Plan</TabsTrigger>
-              <TabsTrigger value="addon" className="text-xs">Add-on</TabsTrigger>
             </TabsList>
 
             <TabsContent value="plan" className="space-y-4">
@@ -753,7 +722,7 @@ const SubscriptionManagement = () => {
                   <SelectValue placeholder="Select a plan" />
                 </SelectTrigger>
                 <SelectContent>
-                  {allPlans.map(plan => (
+                  {localPlans.map(plan => (
                     <SelectItem key={`${plan.id}-${plan.price}`} value={`${plan.id}-${plan.price}`}>
                       {plan.name} — {plan.duration}mo — ₹{plan.price.toLocaleString()}
                     </SelectItem>
@@ -815,7 +784,7 @@ const SubscriptionManagement = () => {
               )}
               <p className="text-xs text-muted-foreground">Select one or more add-ons to assign (12-month duration).</p>
               <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
-                {ADDON_CATALOG.map((a) => {
+                {OFFERED_ADDONS.map((a) => {
                   const checked = a.key in selectedAddons;
                   const plan = addonPlans.find((p) => p.addon_key === a.key);
                   const isActive = activeAddons.some(

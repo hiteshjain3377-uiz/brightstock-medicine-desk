@@ -7,7 +7,7 @@ import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown, Wallet } from "luci
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ADDON_CATALOG, canPurchaseStoreAddons, type AddonKey } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, OFFERED_ADDONS, canPurchaseStoreAddons, type AddonKey } from "@/lib/subscription-plans";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { addMonths } from "date-fns";
@@ -279,7 +279,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {ADDON_CATALOG.map((addon) => {
+        {OFFERED_ADDONS.map((addon) => {
           const Icon = ICONS[addon.key];
           const plan = plans.find(
             (p) => p.addon_key === addon.key && p.duration_months === duration,

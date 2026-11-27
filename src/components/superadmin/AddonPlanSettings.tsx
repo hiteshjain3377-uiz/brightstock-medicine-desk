@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { ADDON_CATALOG } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, OFFERED_ADDONS } from "@/lib/subscription-plans";
 
 interface AddonPlan {
   id: string;
@@ -177,7 +177,7 @@ const AddonPlanSettings = () => {
 
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {ADDON_CATALOG.map((addon) => {
+        {OFFERED_ADDONS.map((addon) => {
           const addonPlans = plans
             .filter((p) => p.addon_key === addon.key && p.duration_months === 12)
             .sort((a, b) => a.duration_months - b.duration_months);

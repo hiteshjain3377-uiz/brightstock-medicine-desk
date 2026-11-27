@@ -42,7 +42,7 @@ const getPlanDisplayName = (planType: string): string => {
 
 export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStatusProps) => {
   const navigate = useNavigate();
-  const { starterPlans, proPlans } = useDbPlans();
+  const { localPlans } = useDbPlans();
   const currencySymbol = useCurrency(storeId);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -259,12 +259,12 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
             <DialogDescription>Select a subscription plan to extend your access</DialogDescription>
           </DialogHeader>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Starter */}
+          <div className="grid grid-cols-1 gap-6">
+            {/* Local (only plan offered) */}
             <div className="space-y-3">
-              <h3 className="font-semibold text-lg">🟢 Starter</h3>
-              <p className="text-sm text-muted-foreground">Core POS features</p>
-              {starterPlans.map(plan => (
+              <h3 className="font-semibold text-lg">Local</h3>
+              <p className="text-sm text-muted-foreground">Offline pharmacy software — data stays on your computer</p>
+              {localPlans.map(plan => (
                 <div key={plan.id} className="p-4 rounded-lg border border-border cursor-pointer hover:border-primary transition-all" onClick={() => handleSelectPlan(plan)}>
                   <div className="flex justify-between items-center">
                     <div>
@@ -273,25 +273,6 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                     </div>
                     <div className="text-xl font-bold">{currencySymbol}{plan.price.toLocaleString()}</div>
                   </div>
-                </div>
-              ))}
-            </div>
-            {/* Pro */}
-            <div className="space-y-3">
-              <h3 className="font-semibold text-lg flex items-center gap-2">
-                🟣 Pro <Badge className="bg-primary text-primary-foreground text-xs">Recommended</Badge>
-              </h3>
-              <p className="text-sm text-muted-foreground">All features unlocked</p>
-              {proPlans.map(plan => (
-                <div key={plan.id} className={`p-4 rounded-lg border cursor-pointer hover:border-primary transition-all ${plan.popular ? 'border-primary ring-1 ring-primary/20' : 'border-border'}`} onClick={() => handleSelectPlan(plan)}>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="font-medium">{plan.duration} months</div>
-                      <div className="text-xs text-muted-foreground">{currencySymbol}{plan.perMonth}/mo</div>
-                    </div>
-                    <div className="text-xl font-bold">{currencySymbol}{plan.price.toLocaleString()}</div>
-                  </div>
-                  {plan.popular && <Badge variant="secondary" className="mt-2 bg-green-500/20 text-green-500 text-xs">Best Value</Badge>}
                 </div>
               ))}
             </div>

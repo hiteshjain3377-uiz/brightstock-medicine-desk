@@ -43,7 +43,7 @@ interface Subscription {
 export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children }: SubscriptionGateProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { starterPlans, proPlans } = useDbPlans();
+  const { localPlans } = useDbPlans();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
@@ -254,37 +254,23 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
             </DialogHeader>
             
             {!selectedPlan ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Starter Column */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-lg">🟢 Starter</h3>
-                  {starterPlans.map(plan => (
-                    <div key={plan.id} className="p-3 rounded-lg border border-border cursor-pointer hover:border-green-500 transition-all" onClick={() => handleSelectPlan(plan)}>
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <div className="font-medium">{plan.duration} months</div>
-                          <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
-                        </div>
-                        <div className="text-lg font-bold">₹{plan.price.toLocaleString()}</div>
-                      </div>
+              <div className="grid grid-cols-1 gap-4">
+                {/* Local (only plan offered) */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-lg">Local</h3>
+              <p className="text-sm text-muted-foreground">Offline pharmacy software — data stays on your computer</p>
+              {localPlans.map(plan => (
+                <div key={plan.id} className="p-3 rounded-lg border border-border cursor-pointer hover:border-primary transition-all" onClick={() => handleSelectPlan(plan)}>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="font-medium">{plan.duration} months</div>
+                      <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
                     </div>
-                  ))}
+                    <div className="text-xl font-bold">₹{plan.price.toLocaleString()}</div>
+                  </div>
                 </div>
-                {/* Pro Column */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-lg flex items-center gap-2">🟣 Pro <Crown className="w-4 h-4 text-primary" /></h3>
-                  {proPlans.map(plan => (
-                    <div key={plan.id} className="p-3 rounded-lg border border-border cursor-pointer hover:border-primary transition-all" onClick={() => handleSelectPlan(plan)}>
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <div className="font-medium">{plan.duration} months</div>
-                          <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
-                        </div>
-                        <div className="text-lg font-bold">₹{plan.price.toLocaleString()}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              ))}
+            </div>
               </div>
             ) : (
               <div className="space-y-6">
@@ -293,7 +279,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
                     <div>
                       <h4 className="font-semibold">{selectedPlan.name} Plan - {selectedPlan.duration} months</h4>
                       <Badge variant="secondary">
-                        {selectedPlan.tier === "pro" ? "🟣 Pro" : "🟢 Starter"}
+                        {selectedPlan.tier === "local" ? "Local" : selectedPlan.tier === "pro" ? "Pro" : "Starter"}
                       </Badge>
                     </div>
                     <div className="text-2xl font-bold">₹{selectedPlan.price.toLocaleString()}</div>

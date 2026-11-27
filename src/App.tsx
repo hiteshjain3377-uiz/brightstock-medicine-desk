@@ -33,13 +33,11 @@ const DigitalCatalog = lazyWithRetry(() => import("./pages/DigitalMenu"));
 const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
-const AddonCheckout = lazyWithRetry(() => import("./pages/AddonCheckout"));
 const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
 const StoreSignupPaymentCallback = lazyWithRetry(() => import("./pages/StoreSignupPaymentCallback"));
 const StoreSignupPay = lazyWithRetry(() => import("./pages/StoreSignupPay"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
-const AddonsShowcase = lazyWithRetry(() => import("./pages/AddonsShowcase"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
 const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
@@ -89,14 +87,14 @@ const App = () => (
               <Route path="/checkout/subscription" element={<SubscriptionCheckout />} />
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
-              <Route path="/checkout/addons" element={<AddonCheckout />} />
-              <Route path="/subscription/addons" element={<AddonCheckout />} />
+              <Route path="/checkout/addons" element={<Navigate to="/subscription" replace />} />
+              <Route path="/subscription/addons" element={<Navigate to="/subscription" replace />} />
               <Route path="/create-store" element={<CreateStore />} />
               <Route path="/store-signup" element={<StoreSignupGate><StoreSignup /></StoreSignupGate>} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
-              <Route path="/addons" element={<AddonsShowcase />} />
+              <Route path="/addons" element={<Navigate to="/" replace />} />
               
               <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />

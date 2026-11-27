@@ -311,27 +311,7 @@ const SuperAdminAnalytics = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-orange-800 dark:text-orange-200">Starter Plans</CardTitle>
-            <Users className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-900 dark:text-orange-100">{data.starterPlanStores}</div>
-            <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">Stores on Starter plan</p>
-          </CardContent>
-        </Card>
 
-        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-purple-800 dark:text-purple-200">Pro Plans</CardTitle>
-            <TrendingUp className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">{data.proPlanStores}</div>
-            <p className="text-xs text-purple-600 dark:text-purple-400 mt-1">Stores on Pro plan</p>
-          </CardContent>
-        </Card>
       </div>
 
       <Card>
@@ -358,30 +338,6 @@ const SuperAdminAnalytics = () => {
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Store className="w-5 h-5" />Store Plan Distribution</CardTitle>
-          <CardDescription>Total stores and plan breakdown</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center mb-6">
-            <div className="text-4xl font-bold text-foreground">{data.totalStores}</div>
-            <div className="text-sm text-muted-foreground">Total Stores</div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 text-center">
-              <div className="text-2xl font-bold text-orange-900 dark:text-orange-100">{data.starterPlanStores + data.proPlanStores > 0 ? Math.round((data.starterPlanStores / (data.starterPlanStores + data.proPlanStores)) * 100) : 0}%</div>
-              <div className="text-sm text-orange-700 dark:text-orange-300">Starter Plan</div>
-              <div className="text-xs text-orange-600 dark:text-orange-400 mt-1">{data.starterPlanStores} stores</div>
-            </div>
-            <div className="p-4 rounded-lg bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 text-center">
-              <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">{data.starterPlanStores + data.proPlanStores > 0 ? Math.round((data.proPlanStores / (data.starterPlanStores + data.proPlanStores)) * 100) : 0}%</div>
-              <div className="text-sm text-purple-700 dark:text-purple-300">Pro Plan</div>
-              <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">{data.proPlanStores} stores</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
@@ -424,13 +380,6 @@ const SuperAdminAnalytics = () => {
                 <div className="text-sm text-blue-600 dark:text-blue-400">Based on active subscriptions</div>
               </div>
               <div className="text-xl font-bold text-blue-900 dark:text-blue-100">₹{data.totalStores > 0 ? Math.round(data.totalRevenue / data.totalStores).toLocaleString() : '0'}</div>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-r from-amber-50 to-amber-100 dark:from-amber-950 dark:to-amber-900">
-              <div>
-                <div className="font-medium text-amber-900 dark:text-amber-100">Plan Conversion</div>
-                <div className="text-sm text-amber-600 dark:text-amber-400">Pro vs Starter ratio</div>
-              </div>
-              <div className="text-xl font-bold text-amber-900 dark:text-amber-100">{data.totalStores > 0 ? Math.round((data.proPlanStores / (data.starterPlanStores + data.proPlanStores)) * 100) : 0}%</div>
             </div>
           </CardContent>
         </Card>

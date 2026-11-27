@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -27,6 +28,7 @@ function safeEqual(a, b) {
     return d === 0;
 }
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS")
         return new Response(null, { headers: corsHeaders });
     try {

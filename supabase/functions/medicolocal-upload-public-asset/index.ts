@@ -1,3 +1,5 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 const corsHeaders = {
@@ -25,16 +27,13 @@ function safeName(name) {
     return name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120);
 }
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === 'OPTIONS')
         return new Response(null, { headers: corsHeaders });
     if (req.method !== 'POST')
         return json({ error: 'method_not_allowed' }, 405);
-    const hostUrl = Deno.env.get('NEW_HOST_SUPABASE_URL') ??
-        Deno.env.get('HOST_SUPABASE_URL') ??
-        Deno.env.get('SUPABASE_URL');
-    const hostKey = Deno.env.get('NEW_HOST_SERVICE_ROLE_KEY') ??
-        Deno.env.get('HOST_SERVICE_ROLE_KEY') ??
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const hostUrl = getHostUrl();
+    const hostKey = getHostServiceRoleKey();
     if (!hostUrl || !hostKey)
         return json({ error: 'server_misconfigured' }, 500);
     let body;

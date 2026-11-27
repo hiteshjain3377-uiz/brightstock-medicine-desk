@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
 import { createHostClient } from '../_shared/medicolocal/host-client.ts';
@@ -21,6 +22,7 @@ const Schema = z.object({
 });
 const json = (data:unknown,status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 Deno.serve(async req => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
   if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
   try {
     const parsed=Schema.safeParse(await req.json());

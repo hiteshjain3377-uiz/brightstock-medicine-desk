@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Creates a Razorpay Payment Link for a store signup and stores the pending
 // signup data. Razorpay emails the payment link to the customer automatically
@@ -11,6 +12,7 @@ const corsHeaders = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
     }

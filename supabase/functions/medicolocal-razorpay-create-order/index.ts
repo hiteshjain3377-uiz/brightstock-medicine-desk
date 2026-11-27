@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Creates a Razorpay order for a subscription plan purchase.
 // Returns: { orderId, amount, currency, keyId }
@@ -7,6 +8,7 @@ const corsHeaders = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
     }

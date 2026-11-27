@@ -9,7 +9,7 @@
 -- menufy_, salezy_, crm_ or platform-managed objects. No DROP TABLE / DELETE.
 -- ==========================================================================
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- PostgreSQL 13+ provides gen_random_uuid(); no shared extension changes needed.
 
 -- ---------- shared helpers ----------
 CREATE OR REPLACE FUNCTION public.medicolocal_touch_updated_at()

@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Creates a store in the shared project on behalf of a verified Head Admin.
 import { createHostClient } from "../_shared/medicolocal/host-client.ts";
@@ -17,6 +18,7 @@ function fallbackCode(name) {
     return l + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
 }
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS")
         return new Response(null, { headers: corsHeaders });
     try {

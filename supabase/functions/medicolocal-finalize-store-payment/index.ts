@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Finalizes a store-signup payment. Called by the public payment-callback
 // page with a pending_id. Verifies the Razorpay payment link status; if paid,
@@ -28,6 +29,7 @@ function generateAccessCodeFallback(storeName) {
     return `${letters}${digits}`;
 }
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
     }
@@ -60,14 +62,6 @@ Deno.serve(async (req) => {
         }
         // Already finalized — return basic info, but not credentials.
         if (pending.status === "paid" && pending.created_store_id) {
-            // Retry the persisted creation event safely; managed idempotency prevents duplicates.
-            const emailResponse = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE_ROLE}` },
-                body: JSON.stringify({ templateName: "welcome", idempotencyKey: `welcome-${pending.created_store_id}` }),
-            });
-            if (!emailResponse.ok)
-                console.error("Store email retry failed:", emailResponse.status, await emailResponse.text());
             return json({
                 status: "paid",
                 alreadyActivated: true,
@@ -103,6 +97,7 @@ Deno.serve(async (req) => {
         }
         // ---- Create store from signup data ----
         const sd = pending.signup_data;
+        if (!['local_3','local_6','local_12'].includes(sd?.selectedPlan?.id) || sd?.selectedAddonPlans?.length) return json({error:'Only Local plans are supported'},400);
         const storeName = String(sd.storeName || "").trim();
         const storeEmail = String(sd.storeEmail || pending.store_email).trim().toLowerCase();
         let accessCode = "";
@@ -129,7 +124,8 @@ Deno.serve(async (req) => {
             owner_contact_number: sd.ownerContactNumber || null,
             owner_whatsapp_number: sd.ownerWhatsappNumber || null,
             contact_number: sd.storeContactNumber || null,
-            business_whatsapp_number: sd.storeWhatsappNumber || null,
+            whatsapp_number: sd.storeWhatsappNumber || null,
+            storage_mode: "local",
             ...storeRegistrationDetails(sd.gst_number, sd.address_state),
             second_owner_name: sd.secondOwnerName || null,
             second_owner_email: sd.secondOwnerEmail
@@ -187,25 +183,6 @@ Deno.serve(async (req) => {
                 .single();
             createdSubscriptionId = newSub?.id ?? null;
         }
-        // Add-ons
-        if (Array.isArray(sd.selectedAddonPlans) && sd.selectedAddonPlans.length > 0) {
-            const addonStart = new Date();
-            const addonRows = sd.selectedAddonPlans.map((p) => {
-                const end = new Date(addonStart);
-                end.setMonth(end.getMonth() + (p.duration_months || 1));
-                return {
-                    store_id: newStore.id,
-                    addon_key: p.addon_key,
-                    addon_plan_id: p.id,
-                    amount: p.adjustedPrice ?? p.price,
-                    start_date: addonStart.toISOString(),
-                    end_date: end.toISOString(),
-                    payment_status: "completed",
-                    upi_transaction_id: paymentId,
-                };
-            });
-            await hostSupabase.from("medicolocal_store_addon_subscriptions").insert(addonRows);
-        }
         // Registration request audit row
         await hostSupabase.from("medicolocal_store_registration_requests").insert({
             store_name: storeName,
@@ -216,7 +193,7 @@ Deno.serve(async (req) => {
             owner_whatsapp_number: storeRow.owner_whatsapp_number,
             store_email: storeEmail,
             store_contact_number: storeRow.contact_number,
-            store_whatsapp_number: storeRow.business_whatsapp_number,
+            store_whatsapp_number: storeRow.whatsapp_number,
             second_owner_name: storeRow.second_owner_name,
             second_owner_email: storeRow.second_owner_email,
             second_owner_contact_number: storeRow.second_owner_contact_number,
@@ -257,7 +234,7 @@ Deno.serve(async (req) => {
                 return `${String(d.getDate()).padStart(2, "0")} ${months[d.getMonth()]} ${d.getFullYear()}`;
             };
             const planId = String(sd.selectedPlan.id || "");
-            const tierLabel = planId.startsWith("pro_") ? "Pro" : planId.startsWith("local_") ? "Local" : "Starter";
+            const tierLabel = "Local";
             const durationMonths = Number(sd.selectedPlan.duration) || 0;
             const planLabel = durationMonths > 0
                 ? `${tierLabel} — ${durationMonths} Months`
@@ -291,9 +268,7 @@ Deno.serve(async (req) => {
             paid: true,
             storeId: newStore.id,
             storeName,
-            accessCode,
-            password,
-            ownerEmail: storeRow.owner_email || storeEmail,
+
         });
     }
     catch (err) {

@@ -1,3 +1,5 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Verify a Local-plan desktop install's license.
 //
@@ -13,6 +15,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const GRACE_DAYS = 7;
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response("ok", { headers: corsHeaders });
     }
@@ -26,12 +29,8 @@ Deno.serve(async (req) => {
         if (install_id.length > 64 || license_key.length > 128) {
             return json({ error: "input too long" }, 400);
         }
-        const supabaseUrl = Deno.env.get("NEW_HOST_SUPABASE_URL") ||
-            Deno.env.get("HOST_SUPABASE_URL") ||
-            Deno.env.get("SUPABASE_URL");
-        const serviceRoleKey = Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
-            Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
-            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+        const supabaseUrl = getHostUrl();
+        const serviceRoleKey = getHostServiceRoleKey();
         if (!supabaseUrl || !serviceRoleKey) {
             return json({ error: "server misconfigured" }, 500);
         }

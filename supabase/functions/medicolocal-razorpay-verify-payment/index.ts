@@ -1,10 +1,12 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Verifies a Razorpay payment signature and activates the subscription.
 // Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature,
 //         storeId, planId, amount, durationMonths, startDateIso }
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-const SUBSCRIPTION_TABLES = ["medicolocal_store_subscriptions", "store_subscriptions"];
+const SUBSCRIPTION_TABLES = ["medicolocal_store_subscriptions"];
 const isMissingTableError = (error) => error?.code === "PGRST205" || error?.code === "42P01" || error?.message?.includes("Could not find the table");
 async function hmacSha256Hex(key, message) {
     const enc = new TextEncoder();
@@ -15,17 +17,14 @@ async function hmacSha256Hex(key, message) {
         .join("");
 }
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
     }
     try {
         const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-        const SUPABASE_URL = Deno.env.get("NEW_HOST_SUPABASE_URL") ||
-            Deno.env.get("HOST_SUPABASE_URL") ||
-            Deno.env.get("SUPABASE_URL");
-        const SERVICE_KEY = Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
-            Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
-            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+        const SUPABASE_URL = getHostUrl();
+        const SERVICE_KEY = getHostServiceRoleKey();
         if (!RAZORPAY_KEY_SECRET || !SUPABASE_URL || !SERVICE_KEY) {
             return new Response(JSON.stringify({ error: "Server not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }

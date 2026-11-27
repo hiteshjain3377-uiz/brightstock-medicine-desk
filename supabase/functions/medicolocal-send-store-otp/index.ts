@@ -1,7 +1,8 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { sendLovableEmail } from "npm:@lovable.dev/email-js@0.4.0";
+import { sendLovableEmail } from "npm:@lovable.dev/email-js@0.8.0";
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -15,6 +16,7 @@ const WINDOW_MINUTES = 60; // Rolling window for max sends
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const handler = async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
     }
@@ -67,18 +69,6 @@ const handler = async (req) => {
             }
             resolvedStoreId = rawStoreId;
         }
-        const emailBackendUrl = Deno.env.get("SUPABASE_URL") || "";
-        const emailServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-        if (!emailBackendUrl || !emailServiceRoleKey) {
-            console.error("Missing email backend credentials", {
-                hasUrl: Boolean(emailBackendUrl),
-                hasServiceRoleKey: Boolean(emailServiceRoleKey),
-            });
-            throw new Error("Email service is not configured");
-        }
-        const emailSupabase = createClient(emailBackendUrl, emailServiceRoleKey, {
-            auth: { persistSession: false },
-        });
         // ---- Rate limiting ----
         const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
         const { data: recentOtps, error: recentError } = await hostSupabase
@@ -88,7 +78,7 @@ const handler = async (req) => {
             .gte("created_at", windowStart)
             .order("created_at", { ascending: false });
         if (recentError) {
-            console.error("Error checking rate limit:", recentError);
+            throw new Error("Could not verify OTP rate limit");
         }
         const sendsInWindow = recentOtps?.length ?? 0;
         const lastSentAt = recentOtps?.[0]?.created_at ? new Date(recentOtps[0].created_at).getTime() : 0;
@@ -113,7 +103,8 @@ const handler = async (req) => {
             }), { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } });
         }
         // Generate 6-digit OTP
-        const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const random = new Uint32Array(1); crypto.getRandomValues(random);
+        const otpCode = String(100000 + random[0] % 900000);
         // Keep existing unexpired codes valid until they expire. Email delivery can be
         // delayed/out-of-order, so deleting the previous row can make the code the user
         // just received look "incorrect" if a newer code was generated meanwhile.
@@ -225,43 +216,6 @@ If you did not request this, please ignore this email.
 — The MEDIco Team
 medico.bisionn.in`;
         const normalizedEmail = email.trim().toLowerCase();
-        const generateToken = () => {
-            const bytes = new Uint8Array(32);
-            crypto.getRandomValues(bytes);
-            return Array.from(bytes)
-                .map((byte) => byte.toString(16).padStart(2, "0"))
-                .join("");
-        };
-        const { data: existingToken, error: tokenLookupError } = await emailSupabase
-            .from("email_unsubscribe_tokens")
-            .select("token, used_at")
-            .eq("email", normalizedEmail)
-            .maybeSingle();
-        if (tokenLookupError) {
-            console.error("Error looking up unsubscribe token:", tokenLookupError);
-            throw new Error("Failed to prepare verification email");
-        }
-        let unsubscribeToken = existingToken?.used_at ? null : existingToken?.token ?? null;
-        if (!unsubscribeToken) {
-            const candidateToken = generateToken();
-            const { error: tokenInsertError } = await emailSupabase
-                .from("email_unsubscribe_tokens")
-                .upsert({ email: normalizedEmail, token: candidateToken }, { onConflict: "email" });
-            if (tokenInsertError) {
-                console.error("Error storing unsubscribe token:", tokenInsertError);
-                throw new Error("Failed to prepare verification email");
-            }
-            const { data: storedToken, error: tokenReadError } = await emailSupabase
-                .from("email_unsubscribe_tokens")
-                .select("token")
-                .eq("email", normalizedEmail)
-                .maybeSingle();
-            if (tokenReadError || !storedToken?.token) {
-                console.error("Error confirming unsubscribe token:", tokenReadError);
-                throw new Error("Failed to prepare verification email");
-            }
-            unsubscribeToken = storedToken.token;
-        }
         // Send directly through Lovable's managed email API (the old queue
         // dispatcher pointed at a retired backend, so queued emails never left).
         const messageId = crypto.randomUUID();
@@ -279,20 +233,12 @@ medico.bisionn.in`;
                 purpose: "transactional",
                 label: "store_admin_otp",
                 idempotency_key: `store-otp-${normalizedEmail}-${otpCode}`,
-                unsubscribe_token: unsubscribeToken,
-                message_id: messageId,
             }, { apiKey, sendUrl: Deno.env.get("LOVABLE_SEND_URL") });
         }
         catch (sendError) {
             console.error("Error sending OTP email:", sendError);
             throw new Error("Failed to send verification email");
         }
-        await emailSupabase.from("email_send_log").insert({
-            message_id: messageId,
-            template_name: "store_admin_otp",
-            recipient_email: normalizedEmail,
-            status: "sent",
-        });
         console.log("Store OTP sent successfully for", email);
         return new Response(JSON.stringify({
             success: true,

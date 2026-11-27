@@ -12,3 +12,6 @@
 # Batch restocking
 - Receive stock through medicine-stock-service with stable request IDs, server-scoped atomic receipts or device-local transactions; preserving batch metadata and separate conflict lots prevents stale edits and MRP changes from corrupting stock history.
 - Daily fresh stock observes the existing medicine batch ledger and never adds a sale deduction or expiry override; verified idempotent close commands and enrollment snapshots keep module visibility independent of pharmacy stock safeguards.
+# MEDIco Local namespace cutover
+- Route prefixed platform reads/writes through the verified medicolocal bridge only after explicit deployment acceptance; unmapped pharmacy resources must never fall through to online tables. The cutover switch is configuration, never authorization.
+- Preserve IndexedDB names and auth storage keys across namespace upgrades; adapter aliases and native SQLite migration keep existing records discoverable.

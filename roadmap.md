@@ -1,8 +1,9 @@
-# medicolocal namespace and complete installation package — approval first
-- [x] Review the current host installer, staged pharmacy updates, service routing and native SQLite boundaries; prepare a scoped migration/deployment plan.
-- [ ] Obtain approval before generating installation SQL or switching application/service references.
-- [ ] After approval, inventory dependencies and deliver separate shared-host administration SQL, native SQLite upgrades, prefixed service source/deployment and storage setup, migration verification and setup instructions; preserve existing records and other products.
-- [ ] Validate fresh install, repeat install and existing-record migration on disposable databases; live shared-host cutover requires authorized destination access and validated migration scope.
+# medicolocal namespace and complete installation package
+- [x] Approval received; user confirmed a fresh empty installation. Existing MEDIco and other products remain untouched; no record-copy script shipped.
+- [x] Deliver tested Local-only online platform SQL (20 tables), grants/RLS/functions/triggers, storage API setup/policies, private admin bootstrap, resource map, native v3 medicolocal file/backup upgrade and guarded frontend/service sources.
+- [x] Verify isolated PostgreSQL fresh/repeat install and rule assertions; native suite and 36 frontend/Local/pharmacy regressions pass. No connected-host mutation or payment initiated.
+- [ ] Activate shared host and verify authorised real account/admin/payment flows — waits on destination installation and new admin/country/pricing configuration. Staged services and frontend cutover remain OFF.
+- [ ] Complete secure fresh signup/payment finalisation, recovery/session/private-bridge parity and desktop network/release acceptance before enabling cutover; staged sources are not a production release, blockers are documented in docs/medicolocal/README.md.
 
 # Local desktop database redesign — approval first
 - [x] Review uploaded folder-based SQLite reference and existing browser/desktop adapters; prepare an isolated Local-plan redesign with future module upgrades and no pharmacy-data cloud sync.

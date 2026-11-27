@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -359,6 +360,7 @@ const getEmailHtml = (type, employeeName, details) => {
     }
 };
 const handler = async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     console.log("send-notification-email function called");
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });

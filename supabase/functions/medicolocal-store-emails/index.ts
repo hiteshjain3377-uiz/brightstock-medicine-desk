@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 // Sends MEDIco store-creation and subscription-confirmation emails for
 // browser-triggered flows. Recipients and credentials always come from the
@@ -26,6 +27,7 @@ const safeOrigin = (v) => {
     }
 };
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS")
         return new Response("ok", { headers: corsHeaders });
     try {

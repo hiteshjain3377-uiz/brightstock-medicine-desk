@@ -35,5 +35,6 @@ export function medicolocalSelection(selection: string): string {
   return selection.replace(/\bmedico_([a-z0-9_]+)/g, 'medicolocal_$1');
 }
 export function medicolocalNamespaceEnabled(): boolean {
-  return import.meta.env.VITE_MEDICOLOCAL_NAMESPACE === 'enabled';
+  return import.meta.env.VITE_MEDICOLOCAL_NAMESPACE === 'enabled' &&
+    import.meta.env.VITE_MEDICOLOCAL_CUTOVER_VERIFIED === 'true';
 }

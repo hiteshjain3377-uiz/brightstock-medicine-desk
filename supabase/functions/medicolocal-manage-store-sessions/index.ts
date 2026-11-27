@@ -1,3 +1,4 @@
+import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { createHostClient } from "../_shared/medicolocal/host-client.ts";
 const cors = {
@@ -7,6 +8,7 @@ const cors = {
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const uuidRe = /^[0-9a-f-]{36}$/i;
 Deno.serve(async (req) => {
+    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === "OPTIONS")
         return new Response("ok", { headers: cors });
     try {

@@ -1,5 +1,5 @@
 import { supabase as managedClient } from '../integrations/supabase/client';
-import { medicolocalNamespaceEnabled, medicolocalService, medicolocalTable } from './medicolocal-namespace';
+import { MEDICOLOCAL_ACCEPTED_SERVICES, medicolocalService, medicolocalTable } from './medicolocal-namespace';
 
 /** Leave auth on the managed client; route ONLY app-owned service names at cutover. */
 export const supabase: typeof managedClient = new Proxy(managedClient, {
@@ -8,11 +8,10 @@ export const supabase: typeof managedClient = new Proxy(managedClient, {
       return new Proxy(target.functions, {
         get(functions, key) {
           if (key === 'invoke') return (name: string, options?: Record<string, unknown>) => {
-            if (!medicolocalNamespaceEnabled()) return functions.invoke(name, options);
             // Managed email/auth preview hooks retain their platform-configured endpoint names.
             if (['preview-transactional-email', 'auth-email-hook'].includes(name)) return functions.invoke(name, options);
-            const prefixed = medicolocalService(name);
-            if (!prefixed) return Promise.resolve({ data: null, error: new Error('This online action is not available for MEDIco Local.') });
+            const prefixed = name === 'medicolocal-platform-data' ? name : medicolocalService(name);
+            if (!prefixed || !MEDICOLOCAL_ACCEPTED_SERVICES.has(prefixed)) return Promise.resolve({ data: null, error: new Error('This action is not activated for MEDIco Local yet. No other software account will be used.') });
             const body = options?.body;
             const payload = body && typeof body === 'object' && !Array.isArray(body)
               ? { ...body as Record<string, unknown> } : body;

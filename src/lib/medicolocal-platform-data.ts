@@ -1,5 +1,6 @@
 import { supabase as managedClient } from '../integrations/supabase/client';
 import { getHeadAdminCreds } from './head-admin-session';
+import { isMedicolocalPlatformTable, medicolocalSelection } from './medicolocal-namespace';
 
 type Result = { data: unknown; error: unknown; count?: number | null };
 type Filter = { column: string; op: string; value: unknown };
@@ -7,15 +8,27 @@ type Filter = { column: string; op: string; value: unknown };
  * browser role flags are never sent or accepted as authorization.
  */
 export function medicolocalPlatformFrom(table: string) {
+  if (!table.startsWith('medicolocal_') || !isMedicolocalPlatformTable(table)) {
+    // Reject before transport: even a rejected online request must not carry stock/bills.
+    const result={data:null,error:{message:'This record is not available online in MEDIco Local. Use the pharmacy computer.'},count:null};
+    const denied: unknown = new Proxy({}, {get:(_target,key)=>key==='then'
+      ? (resolve:(value:Result)=>unknown,reject?:(reason:unknown)=>unknown)=>Promise.resolve(result).then(resolve,reject)
+      : ()=>denied});
+    return denied as ReturnType<typeof buildPlatformQuery>;
+  }
+  return buildPlatformQuery(table);
+}
+function buildPlatformQuery(table:string) {
   const state = { table, operation: 'select', selection: '*', payload: undefined as unknown,
+    onConflict: undefined as string | undefined,
     filters: [] as Filter[], sort: undefined as { column: string; ascending: boolean } | undefined,
     limit: 5000, single: false, maybeSingle: false, returning: false,
     range: undefined as [number, number] | undefined };
   const builder = {
-    select(selection = '*') { state.selection = selection; state.returning = true; return builder; },
+    select(selection = '*') { state.selection = medicolocalSelection(selection); state.returning = true; return builder; },
     insert(payload: unknown) { state.operation = 'insert'; state.payload = payload; return builder; },
     update(payload: unknown) { state.operation = 'update'; state.payload = payload; return builder; },
-    upsert(payload: unknown) { state.operation = 'upsert'; state.payload = payload; return builder; },
+    upsert(payload: unknown,options?:{onConflict?:string}) { state.operation = 'upsert'; state.payload = payload; state.onConflict=options?.onConflict; return builder; },
     delete() { state.operation = 'delete'; return builder; },
     eq(column: string, value: unknown) { return filter(column, 'eq', value); },
     neq(column: string, value: unknown) { return filter(column, 'neq', value); },

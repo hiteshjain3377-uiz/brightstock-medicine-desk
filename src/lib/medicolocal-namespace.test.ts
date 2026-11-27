@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { medicolocalTable, medicolocalService, medicolocalSelection, isMedicolocalPlatformTable } from './medicolocal-namespace';
+import { medicolocalTable, medicolocalService, medicolocalSelection, isMedicolocalPlatformTable, medicolocalNamespaceEnabled, MEDICOLOCAL_ACCEPTED_SERVICES } from './medicolocal-namespace';
 describe('medicolocal namespace boundary', () => {
+  it('always isolates this software even without old cutover flags', () => {
+    expect(medicolocalNamespaceEnabled()).toBe(true);
+  });
+  it('keeps unaccepted payment and recovery actions blocked', () => {
+    expect(MEDICOLOCAL_ACCEPTED_SERVICES.has('medicolocal-verify-head-admin-login')).toBe(true);
+    for (const name of ['medicolocal-finalize-store-payment','medicolocal-head-admin-password-reset','medicolocal-get-head-admin-access-code']) expect(MEDICOLOCAL_ACCEPTED_SERVICES.has(name)).toBe(false);
+  });
   it('maps application tables without touching other products', () => {
     expect(medicolocalTable('medico_stores')).toBe('medicolocal_stores');
     for (const name of ['menufy_stores','salezy_stores','crm_contacts','auth.users']) expect(medicolocalTable(name)).toBe(name);

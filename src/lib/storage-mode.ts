@@ -43,6 +43,8 @@ function writeLs(storeId: string, mode: StorageMode) {
  * keeps existing Starter/Pro stores behaving exactly as today.
  */
 export async function getStorageMode(storeId: string): Promise<StorageMode> {
+  return 'local';
+  /* Retained legacy resolver; this software no longer has online pharmacy plans.
   if (!storeId) return "cloud";
   const mem = memCache.get(storeId);
   if (mem) return mem;
@@ -54,9 +56,12 @@ export async function getStorageMode(storeId: string): Promise<StorageMode> {
     return ls;
   }
   return refreshStorageMode(storeId);
+  */
 }
 
 export async function refreshStorageMode(storeId: string): Promise<StorageMode> {
+  return 'local';
+  /* Retained legacy resolver; namespace selection does not grant a licence.
   try {
     const { data, error } = await sharedBackendClient
       .from("medico_store_subscriptions")
@@ -79,12 +84,12 @@ export async function refreshStorageMode(storeId: string): Promise<StorageMode> 
   } catch {
     return memCache.get(storeId) ?? readLs(storeId) ?? "cloud";
   }
+  */
 }
 
 /** Synchronous read of the last-known mode. Returns "cloud" if unknown. */
 export function getStorageModeSync(storeId: string): StorageMode {
-  if (!storeId) return "cloud";
-  return memCache.get(storeId) ?? readLs(storeId) ?? "cloud";
+  return 'local';
 }
 
 export function clearStorageModeCache(storeId?: string) {

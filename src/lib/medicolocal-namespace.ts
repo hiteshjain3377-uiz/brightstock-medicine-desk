@@ -1,5 +1,5 @@
-/** Explicit cutover boundary: inactive until the shared host and services are verified.
- * Namespace selection is NOT an authorization decision.
+/** This software always uses its own namespace. Service acceptance is separate
+ * from namespace selection and never permits fallback to another product.
  */
 export const MEDICOLOCAL_PLATFORM_TABLES = [
   'head_admin_settings', 'supported_countries', 'subscription_plans', 'stores',
@@ -35,6 +35,10 @@ export function medicolocalSelection(selection: string): string {
   return selection.replace(/\bmedico_([a-z0-9_]+)/g, 'medicolocal_$1');
 }
 export function medicolocalNamespaceEnabled(): boolean {
-  return import.meta.env.VITE_MEDICOLOCAL_NAMESPACE === 'enabled' &&
-    import.meta.env.VITE_MEDICOLOCAL_CUTOVER_VERIFIED === 'true';
+  return true;
 }
+export const MEDICOLOCAL_ACCEPTED_SERVICES = new Set([
+  'medicolocal-verify-head-admin-login', 'medicolocal-platform-data',
+  'medicolocal-manage-banners', 'medicolocal-update-head-admin-password',
+  'medicolocal-upload-public-asset',
+]);

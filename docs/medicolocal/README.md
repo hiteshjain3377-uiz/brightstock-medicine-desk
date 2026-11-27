@@ -1,12 +1,14 @@
 # MEDIco Local — medicolocal migration package
 
-## Status: tested schema + native upgrade; live cutover is NOT activated
+## Status: software-only platform routing and Head Admin activated; paid signup and desktop release remain gated
+
+The app now always routes platform records to `medicolocal_*` through the verified Cloud bridge. Real Head Admin login, dashboard/tab reads, unchanged company-settings save/readback, public homepage and denied cross-product/anonymous requests were checked on 2026-11-27. Only login, platform data, banner management, Head Admin password change and Head Admin website-image upload services are accepted. Unverified recovery, signup/payment, licence and store-upload services stay blocked; old services, buckets and records are not fallbacks. See `ISOLATION-AUDIT.md` for coverage and remaining limits.
 
 This is a **fresh, separate installation**, as requested. It never copies or changes an existing MEDIco, MENUfy, SALEzy or CRM store. No existing-store copy script is included.
 
 The PostgreSQL installation below is complete for the **new Local-only online platform schema** defined in this package and passes fresh/repeat installation tests. It is not a replacement for the pharmacy computer's SQLite database or a claim that all desktop/payment/onboarding release gates are finished.
 
-The included prefixed service sources are **staged compatibility sources**. A release gate returns 503 until validated; do not enable the release flag merely to bypass it. They have not been deployed or tested on your shared host. Existing app routing is retained until both cutover switches are deliberately enabled after acceptance. This is how the existing software is kept working while the new schema is prepared.
+Unaccepted prefixed service sources remain **staged compatibility sources**. Their release gate is retained; do not enable the global release flag to bypass it. Accepted Head Admin services use the shared host exclusively and are deployed individually. Namespace isolation is unconditional and separate from service acceptance.
 
 ## Two databases, two responsibilities
 
@@ -34,7 +36,7 @@ No new online pharmacy orders, catalog, customers, wallets, stock, cash, expense
 6. Create online platform asset buckets with `node setup-storage.mjs`, using the same private host environment. It creates only `medicolocal-website-assets` and `medicolocal-store-logos` through the Storage API. Run `medicolocal_storage_policies.sql` afterwards. Public files open by direct URL; browsers get no listing/upload permissions. Old assets are not copied or deleted. Offline pharmacy attachments/logos must use local files, not these online platform buckets.
 7. Review the staged service sources under `supabase/functions/medicolocal-*`, the shared `medicolocal` helpers and the existing managed email template dependencies. Resolve the release blockers below **before** deployment/activation.
 8. Deploy only the accepted prefixed account/platform services to the managed Cloud function project used by the app. The SQL host and function host are currently separate; running SQL on the shared host does not deploy those services. Preserve the scaffolded managed email/auth hooks and sender configuration.
-9. Only after end-to-end acceptance may deployment set `MEDICOLOCAL_RELEASE_VALIDATED=true` and the frontend set **both** `VITE_MEDICOLOCAL_NAMESPACE=enabled` and `VITE_MEDICOLOCAL_CUTOVER_VERIFIED=true`. These are deployment switches, never permission checks. Do not enable them now.
+9. The frontend no longer uses legacy cutover switches to permit another product's tables. Add each remaining service to the accepted list only after its own end-to-end acceptance. Do not set `MEDICOLOCAL_RELEASE_VALIDATED=true` for unaccepted staged services.
 10. Ship the native SQLite v3 upgrade with the Windows release only after the desktop release gates pass. Do not paste SQLite statements into PostgreSQL.
 
 ## Native upgrade included
@@ -75,7 +77,7 @@ Retired Starter/Pro/add-on fields already in local files are retained, not delet
 
 ## Release blockers — do not activate yet
 
-1. **External destination acceptance:** the actual shared host was not modified or verified here. Run the SQL, initialise new credentials/settings and verify its permissions/types using authorised destination access before any cutover.
+1. **External destination acceptance:** the installed platform tables and new Head Admin were reachable and verified on 2026-11-27. New-store/payment flows, country/company/pricing configuration and asset bucket acceptance remain pending.
 2. **Fresh signup/payment acceptance:** legacy signup pages still perform some direct store/subscription writes. Those must be replaced by a server-owned, atomic create-store/payment-finalisation path before the new strict platform policies can support paid signup. The staged generic bridge deliberately does not grant anonymous paid-account creation.
 3. **Payment contract:** the copied Razorpay create/verify/payment-link sources need a server-owned quote, captured-payment/order/amount/currency/plan/store binding and idempotent activation acceptance. A signature alone must not allow client-provided pricing or duration to activate a plan. No charge has been initiated. These sources remain gated, not a secure payment release.
 4. **Legacy account recovery/session sources:** some copied recovery/signup/password-reset code still references old local-host assumptions and fallback defaults. Review/replace these with host-only verified account operations before setting the release flag. Do not deploy a shared default signup password or allow a caller-created session token to prove administrator identity.

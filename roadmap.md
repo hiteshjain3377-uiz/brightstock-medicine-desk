@@ -1,8 +1,14 @@
+# Current software-only medicolocal activation
+- [x] Route this app's platform tables/services exclusively to medicolocal; reject device/business data before transport, disable legacy storage/realtime/integration fallbacks and retain Local adapters.
+- [x] Activate and verify the new Head Admin login, scoped dashboard/tab reads and unchanged settings save/readback; keep unaccepted payment/recovery/desktop actions safely blocked.
+- [x] Document acceptance limits and verify 19 isolation/Local tests, real Head Admin flow, public homepage and denied cross-product/anonymous requests; zero runtime errors.
+- [ ] Complete remaining paid signup/payment, account recovery, licence and desktop acceptance — existing staged implementations need security/parity work and Windows/printer acceptance; they remain unavailable rather than using another product.
+
 # medicolocal namespace and complete installation package
 - [x] Approval received; user confirmed a fresh empty installation. Existing MEDIco and other products remain untouched; no record-copy script shipped.
 - [x] Deliver tested Local-only online platform SQL (20 tables), grants/RLS/functions/triggers, storage API setup/policies, private admin bootstrap, resource map, native v3 medicolocal file/backup upgrade and guarded frontend/service sources.
 - [x] Verify isolated PostgreSQL fresh/repeat install and rule assertions; native suite and 36 frontend/Local/pharmacy regressions pass. No connected-host mutation or payment initiated.
-- [ ] Activate shared host and verify authorised real account/admin/payment flows — waits on destination installation and new admin/country/pricing configuration. Staged services and frontend cutover remain OFF.
+- [ ] Verify remaining account/payment flows — Head Admin and software-only routing are active and verified; country/company/pricing configuration and unaccepted account/payment services remain pending.
 - [ ] Complete secure fresh signup/payment finalisation, recovery/session/private-bridge parity and desktop network/release acceptance before enabling cutover; staged sources are not a production release, blockers are documented in docs/medicolocal/README.md.
 
 # Local desktop database redesign — approval first

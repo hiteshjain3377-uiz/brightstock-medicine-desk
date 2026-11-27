@@ -26,6 +26,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
   const lastRunAt = useRef<Record<string, number>>({});
 
   useEffect(() => {
+    if (!getSyncConfig(configStoreId)) return;
     // Heavier debounce (5s) collapses bursts; tracks lastRunAt so the periodic
     // fallback can skip when realtime already ran a sync recently.
     const debouncedSync = (key: string, fn: () => Promise<void>, delay = 5000) => {

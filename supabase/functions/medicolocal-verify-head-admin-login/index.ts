@@ -1,64 +1,17 @@
-import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
-import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
-// Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-Deno.serve(async (req) => {
-    const staged = stagedReleaseResponse(req); if (staged) return staged;
-    if (req.method === 'OPTIONS') {
-        return new Response(null, { headers: corsHeaders });
-    }
-    let accessCode = '';
-    let password = '';
-    try {
-        const body = await req.json();
-        accessCode = String(body.accessCode || '').trim();
-        password = String(body.password || '').trim();
-    }
-    catch {
-        return new Response(JSON.stringify({ valid: false }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-    }
-    const hostUrl = getHostUrl();
-    const hostKey = getHostServiceRoleKey();
-    if (!hostUrl || !hostKey) {
-        return new Response(JSON.stringify({ valid: false }), {
-            status: 500,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-    }
-    const supabase = createClient(hostUrl, hostKey, { auth: { persistSession: false } });
-    const { data: settings, error } = await supabase
-        .from('medicolocal_head_admin_settings')
-        .select('access_code, password')
-        .limit(1)
-        .maybeSingle();
-    if (error || !settings) {
-        console.error('head admin settings lookup failed', { host: hostUrl, error: error?.message, found: !!settings });
-        return new Response(JSON.stringify({ valid: false, reason: error ? 'lookup_error' : 'not_found', detail: error?.message ?? null }), {
-            status: 200,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-    }
-    if (accessCode !== settings.access_code) {
-        return new Response(JSON.stringify({ valid: false, reason: 'access_code' }), {
-            status: 200,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-    }
-    if (password !== settings.password) {
-        return new Response(JSON.stringify({ valid: false, reason: 'password' }), {
-            status: 200,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-    }
-    return new Response(JSON.stringify({ valid: true }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3.25.76';
+import { createHostClient } from '../_shared/medicolocal/host-client.ts';
+const schema = z.object({accessCode:z.string().trim().min(1).max(256),password:z.string().trim().min(1).max(256)});
+const json = (body:unknown,status=200) => new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
+Deno.serve(async req => {
+  if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
+  if(req.method!=='POST') return json({valid:false},405);
+  try {
+    const input=schema.safeParse(await req.json());
+    if(!input.success) return json({valid:false},400);
+    const {data,error}=await createHostClient().from('medicolocal_head_admin_settings').select('access_code,password').limit(1).maybeSingle();
+    if(error||!data) return json({valid:false,reason:'setup_required'});
+    if(input.data.accessCode!==data.access_code||input.data.password!==data.password) return json({valid:false,reason:'credentials'});
+    return json({valid:true});
+  } catch {return json({valid:false,reason:'service_unavailable'},500);}
 });

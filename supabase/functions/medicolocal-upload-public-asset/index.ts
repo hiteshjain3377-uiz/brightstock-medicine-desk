@@ -1,4 +1,3 @@
-import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
 // Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -6,7 +5,7 @@ const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-const ALLOWED_BUCKETS = new Set(['store-logos', 'software-logos']);
+const ALLOWED_BUCKETS = new Set(['software-logos']);
 const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml', 'image/gif']);
 function json(body, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -27,7 +26,6 @@ function safeName(name) {
     return name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120);
 }
 Deno.serve(async (req) => {
-    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === 'OPTIONS')
         return new Response(null, { headers: corsHeaders });
     if (req.method !== 'POST')
@@ -64,6 +62,7 @@ Deno.serve(async (req) => {
     }
     if (bytes.byteLength === 0)
         return json({ error: 'empty_file' }, 400);
+    if(bytes.byteLength>10*1024*1024)return json({error:'image_too_large'},400);
     // Validate WebP uploads without changing generated payment QR PNG support.
     if (contentType === 'image/webp' || /\.webp$/i.test(fileName)) {
         const signature = (offset, length) => String.fromCharCode(...bytes.slice(offset, offset + length));

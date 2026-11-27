@@ -50,6 +50,11 @@ const HeadAdminLogin = () => {
       }
 
       if (!data?.valid) {
+        if(data?.reason==='credentials') {
+          toast({title:'Invalid credentials',description:'The Head Admin access code or password is incorrect.',variant:'destructive'});
+          setIsLoading(false);
+          return;
+        }
         toast({ title: "Error", description: "Could not verify credentials.", variant: "destructive" });
         setIsLoading(false);
         return;

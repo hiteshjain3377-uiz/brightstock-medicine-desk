@@ -44,6 +44,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   });
   const [loadingGst, setLoadingGst] = useState(true);
   const [savingGst, setSavingGst] = useState(false);
+  const [settingsId, setSettingsId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -52,11 +53,12 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
         const { data } = await supabase
           .from("medico_head_admin_settings" as any)
           .select(
-            "company_name, company_address, company_city, company_country, company_pincode, company_email, company_gst_number, company_state, gst_tax_type, invoice_sac_code, subscription_gst_percent"
+            "id, company_name, company_address, company_city, company_country, company_pincode, company_email, company_gst_number, company_state, gst_tax_type, invoice_sac_code, subscription_gst_percent"
           )
           .maybeSingle();
         if (active && data) {
           const d = data as any;
+          setSettingsId(d.id);
           setCompany({
             company_name: d.company_name ?? "",
             company_address: d.company_address ?? "",
@@ -84,6 +86,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     setCompany((prev) => ({ ...prev, [key]: value }));
 
   const handleSaveGst = async () => {
+    if (!settingsId) return;
     setSavingGst(true);
     try {
       const { error } = await supabase
@@ -102,7 +105,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
           subscription_gst_percent: Number(company.subscription_gst_percent) || 0,
           updated_at: new Date().toISOString(),
         } as any)
-        .not("id", "is", null);
+        .eq('id', settingsId);
       if (error) throw error;
       toast({ title: "Invoice details saved", description: "New invoices will use these company and tax details." });
     } catch {

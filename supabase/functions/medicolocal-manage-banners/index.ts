@@ -1,27 +1,24 @@
-import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
-import { getHostUrl, getHostServiceRoleKey } from "../_shared/medicolocal/host-client.ts";
-// Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { createHostClient } from '../_shared/medicolocal/host-client.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3.25.76';
+const inputSchema=z.object({accessCode:z.string().min(1).max(256),password:z.string().min(1).max(256),action:z.enum(['list','set_section','insert','update','delete']),table:z.string().max(100),payload:z.record(z.unknown()).optional(),id:z.string().uuid().optional()});
 const ALLOWED_TABLES = new Set(['medicolocal_hero_banners', 'medicolocal_dashboard_banners', 'medicolocal_testimonials', 'medicolocal_trusted_showcase', 'medicolocal_homepage_sections']);
 Deno.serve(async (req) => {
-    const staged = stagedReleaseResponse(req); if (staged) return staged;
     if (req.method === 'OPTIONS')
         return new Response(null, { headers: corsHeaders });
-    const hostUrl = getHostUrl();
-    const hostKey = getHostServiceRoleKey();
-    const supabase = createClient(hostUrl, hostKey, { auth: { persistSession: false } });
+    const supabase = createHostClient();
     let body;
     try {
-        body = await req.json();
+        const parsed=inputSchema.safeParse(await req.json());
+        if(!parsed.success)return json({error:'invalid_request'},400);
+        body = parsed.data;
     }
     catch {
         return json({ error: 'invalid_json' }, 400);
     }
     const { accessCode, password, action, table, payload, id } = body ?? {};
+    if(['update','delete'].includes(action)&&!id)return json({error:'missing_id'},400);
+    if(['insert','update','set_section'].includes(action)&&!payload)return json({error:'missing_payload'},400);
     if (!ALLOWED_TABLES.has(String(table)))
         return json({ error: 'invalid_table' }, 400);
     if (!accessCode || !password)

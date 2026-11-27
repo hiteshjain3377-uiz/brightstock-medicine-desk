@@ -1,19 +1,16 @@
-import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
+import { allowedPlatformSelection, platformSuffixes as suffixes, stripPlatformSecrets } from '../_shared/medicolocal/platform-policy.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
 import { createHostClient } from '../_shared/medicolocal/host-client.ts';
 
-const suffixes = ['head_admin_settings','supported_countries','subscription_plans','stores','store_subscriptions',
-  'store_signup_gate_settings','registration_promo_codes','pending_store_payments','store_registration_requests',
-  'store_admin_otp','store_admin_sessions','hero_banners','dashboard_banners','testimonials','trusted_showcase',
-  'homepage_sections','contact_queries','contact_query_comments','support_tickets','ticket_replies'];
 const publicReads = new Set(['supported_countries','subscription_plans','hero_banners','dashboard_banners',
   'testimonials','trusted_showcase','homepage_sections']);
 const Name = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
 const Schema = z.object({
   table: z.string().max(100), operation: z.enum(['select','insert','update','upsert','delete']),
-  selection: z.string().max(1000).regex(/^[a-zA-Z0-9_, *]+$/).default('*'),
+  selection: z.string().max(1000).refine(allowedPlatformSelection).default('*'),
   payload: z.union([z.record(z.unknown()),z.array(z.record(z.unknown())).max(1000)]).optional(),
+  onConflict:z.string().regex(/^[a-z][a-z0-9_,]{0,127}$/).optional(),
   filters: z.array(z.object({column:Name,op:z.enum(['eq','neq','gt','gte','lt','lte','in','is','like','ilike']),value:z.unknown()})).max(30).default([]),
   sort:z.object({column:Name,ascending:z.boolean()}).optional(), limit:z.number().int().min(1).max(10000).default(5000),
   range:z.tuple([z.number().int().min(0),z.number().int().min(0)]).optional(),
@@ -22,7 +19,6 @@ const Schema = z.object({
 });
 const json = (data:unknown,status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 Deno.serve(async req => {
-    const staged = stagedReleaseResponse(req); if (staged) return staged;
   if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
   try {
     const parsed=Schema.safeParse(await req.json());
@@ -37,8 +33,9 @@ Deno.serve(async req => {
       if(error) throw new Error('Platform setup is incomplete');
       headAdmin=Boolean(settings&&settings.access_code===s.credentials.accessCode&&settings.password===s.credentials.password);
     }
-    const isPublic=s.operation==='select'&&publicReads.has(suffix);
+    const isPublic=!headAdmin&&s.operation==='select'&&publicReads.has(suffix);
     const isContact=s.operation==='insert'&&suffix==='contact_queries';
+    if(isPublic&&s.selection.includes('('))return json({data:null,error:{message:'Public requests cannot embed private records.'}},403);
     let storeId:string|undefined;
     if(!headAdmin&&!isPublic&&!isContact) {
       // A real validated host-auth identity, not user metadata or role flags.
@@ -66,6 +63,10 @@ Deno.serve(async req => {
     if(['update','delete'].includes(s.operation)&&!s.filters.length) return json({data:null,error:{message:'A scoped record filter is required.'}},400);
     // Never expose passwords or OTPs through the generic table bridge, even to Head Admin.
     if(['store_admin_otp','store_admin_sessions'].includes(suffix)) return json({data:null,error:{message:'Use the dedicated account verification service.'}},403);
+    if(suffix==='head_admin_settings'&&s.operation!=='select'&&
+      (s.operation!=='update'||!s.payload||Array.isArray(s.payload)||
+       Object.keys(s.payload).some(k=>!['admin_name','registration_fee','subscription_gst_percent','gst_tax_type','invoice_sac_code','company_name','company_address','company_city','company_state','company_country','company_pincode','company_email','company_gst_number','updated_at'].includes(k))))
+      return json({data:null,error:{message:'Use the dedicated Head Admin credential service.'}},403);
     let q:any=db.from(s.table);
     switch(s.operation) {
       case 'select':q=q.select(s.selection,{count:'exact'});break;
@@ -78,7 +79,7 @@ Deno.serve(async req => {
           q=q.insert(payload);break;
         }
         q=q.insert(s.payload);break;
-      case 'upsert':q=q.upsert(s.payload);break;
+      case 'upsert':q=q.upsert(s.payload,{onConflict:s.onConflict});break;
       case 'update':q=q.update(s.payload);break;
       case 'delete':q=q.delete();break;
     }
@@ -97,11 +98,6 @@ Deno.serve(async req => {
     if(s.single)q=q.single();else if(s.maybeSingle)q=q.maybeSingle();
     const result=await q;
     if(result.error)return json({data:null,error:{message:result.error.message},count:null});
-    const strip=(row:unknown)=> {
-      if(!row||typeof row!=='object')return row;
-      const safe={...row as Record<string,unknown>};delete safe.password;delete safe.admin_password;delete safe.otp_code;delete safe.session_token;
-      return safe;
-    };
-    return json({data:Array.isArray(result.data)?result.data.map(strip):strip(result.data),error:null,count:result.count});
+    return json({data:stripPlatformSecrets(result.data,s.table),error:null,count:result.count});
   } catch {return json({data:null,error:{message:'The medicolocal platform is not ready for this request.'}},500);}
 });

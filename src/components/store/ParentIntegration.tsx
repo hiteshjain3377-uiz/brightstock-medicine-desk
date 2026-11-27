@@ -412,4 +412,6 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
   );
 };
 
-export default ParentIntegration;
+// This fresh software installation cannot read/reuse another product's integration.
+const DisabledParentIntegration = (_props: ParentIntegrationProps) => null;
+export default DisabledParentIntegration;

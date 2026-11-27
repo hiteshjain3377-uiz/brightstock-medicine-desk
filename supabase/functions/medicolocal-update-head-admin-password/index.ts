@@ -1,49 +1,20 @@
-import { stagedReleaseResponse } from '../_shared/medicolocal/release-gate.ts';
-// Generated prefixed source. See docs/medicolocal/README.md for deployment gates.
-import { createClient } from "npm:@supabase/supabase-js@2";
-const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-Deno.serve(async (req) => {
-    const staged = stagedReleaseResponse(req); if (staged) return staged;
-    if (req.method === "OPTIONS")
-        return new Response(null, { headers: corsHeaders });
-    try {
-        const body = await req.json().catch(() => ({}));
-        const accessCode = String(body.accessCode || "").trim();
-        const currentPassword = String(body.currentPassword || "").trim();
-        const newPassword = String(body.newPassword || "").trim();
-        if (!accessCode || !currentPassword || !newPassword)
-            return json({ ok: false, error: "missing_fields" }, 400);
-        if (newPassword.length < 6 || newPassword.length > 128)
-            return json({ ok: false, error: "invalid_length" }, 400);
-        const url = Deno.env.get("NEW_HOST_SUPABASE_URL") || Deno.env.get("HOST_SUPABASE_URL");
-        const key = Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") || Deno.env.get("HOST_SERVICE_ROLE_KEY");
-        const client = createClient(url, key, { auth: { persistSession: false } });
-        const { data, error } = await client
-            .from("medicolocal_head_admin_settings")
-            .select("id, access_code, password")
-            .limit(1)
-            .maybeSingle();
-        if (error)
-            throw error;
-        if (!data)
-            return json({ ok: false, error: "not_found" }, 404);
-        if (accessCode !== data.access_code)
-            return json({ ok: false, error: "unauthorized" });
-        if (currentPassword !== data.password)
-            return json({ ok: false, error: "wrong_current" });
-        const { error: upErr } = await client
-            .from("medicolocal_head_admin_settings")
-            .update({ password: newPassword, updated_at: new Date().toISOString() })
-            .eq("id", data.id);
-        if (upErr)
-            throw upErr;
-        return json({ ok: true });
-    }
-    catch (e) {
-        return json({ ok: false, error: e.message }, 500);
-    }
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3.25.76';
+import { createHostClient } from '../_shared/medicolocal/host-client.ts';
+const schema=z.object({accessCode:z.string().trim().min(1).max(256),currentPassword:z.string().min(1).max(256),newPassword:z.string().min(6).max(128)});
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
+Deno.serve(async req=>{
+  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
+  if(req.method!=='POST')return json({ok:false},405);
+  try {
+    const parsed=schema.safeParse(await req.json());
+    if(!parsed.success)return json({ok:false,error:'invalid_length'},400);
+    const db=createHostClient();
+    const {data,error}=await db.from('medicolocal_head_admin_settings').select('id,access_code,password').limit(1).maybeSingle();
+    if(error||!data)return json({ok:false,error:'not_found'},404);
+    if(data.access_code!==parsed.data.accessCode||data.password!==parsed.data.currentPassword)return json({ok:false,error:'wrong_current'});
+    const saved=await db.from('medicolocal_head_admin_settings').update({password:parsed.data.newPassword}).eq('id',data.id).eq('password',parsed.data.currentPassword).select('id').maybeSingle();
+    if(saved.error||!saved.data)return json({ok:false,error:'save_failed'},409);
+    return json({ok:true});
+  }catch{return json({ok:false,error:'service_unavailable'},500);}
 });

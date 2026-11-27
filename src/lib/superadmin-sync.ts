@@ -50,6 +50,9 @@ const STORE_SYNC_FIELDS = [
 ].join(", ");
 
 export function getSyncConfig(storeId: string): SyncConfig | null {
+  // This fresh installation must never reuse another product's integration.
+  return null;
+  /* Legacy integration configuration is retained, but never activated here.
   try {
     const raw = localStorage.getItem(`parent_integration_${storeId}`);
     if (!raw) return null;
@@ -61,6 +64,7 @@ export function getSyncConfig(storeId: string): SyncConfig | null {
   } catch {
     return null;
   }
+  */
 }
 
 export function notifySyncConfigUpdated(storeId: string) {

@@ -108,7 +108,6 @@ const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "directory", label: "Store Directory", icon: Building },
   { key: "tickets", label: "Support Tickets", icon: Ticket },
   { key: "queries", label: "Leads / Queries", icon: MessageSquare },
-  { key: "softwares", label: "Softwares", icon: AppWindow },
   { key: "banners", label: "Hero Banners", icon: ImageIcon },
   { key: "testimonials", label: "Testimonials", icon: MessageSquare },
   { key: "settings", label: "Settings", icon: Settings },
@@ -163,6 +162,9 @@ const HeadAdminDashboard = () => {
   }, [activeTab]);
 
   useEffect(() => {
+    const refresh = setInterval(() => {
+      if (document.visibilityState === 'visible') { void fetchStores(); void fetchDashboardUpdates(); }
+    }, 60_000);
     const channel = supabase
       .channel('head-admin-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_stores' }, () => fetchStores())
@@ -170,7 +172,7 @@ const HeadAdminDashboard = () => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_contact_queries' }, () => fetchDashboardUpdates())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'medico_support_tickets' }, () => fetchDashboardUpdates())
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => { clearInterval(refresh); supabase.removeChannel(channel); };
   }, []);
 
   const fetchStores = async () => {

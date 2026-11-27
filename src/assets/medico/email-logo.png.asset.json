@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c7e044a2-7542-46c0-a52d-081919e3357f",
-  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
-  "url": "/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png",
-  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png",
-  "original_filename": "medico-email-logo.png",
-  "size": 195963,
   "content_type": "image/png",
-  "created_at": "2026-11-17T10:04:24Z"
+  "created_at": "2026-11-17T10:04:24Z",
+  "original_filename": "medico-email-logo.png",
+  "project_id": "d0399ed5-1004-47ba-a75b-808983306014",
+  "r2_key": "a/v1/d0399ed5-1004-47ba-a75b-808983306014/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png",
+  "size": 195963,
+  "url": "/__l5e/assets-v1/c7e044a2-7542-46c0-a52d-081919e3357f/medico-email-logo.png",
+  "version": 1
 }

@@ -1,20 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1794846255157,
-      "tag": "0000_medico_membership_plan_minimums",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1794913574600,
-      "tag": "0001_medico_store_round_off",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

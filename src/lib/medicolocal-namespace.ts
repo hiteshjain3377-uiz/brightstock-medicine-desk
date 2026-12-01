@@ -40,5 +40,5 @@ export function medicolocalNamespaceEnabled(): boolean {
 export const MEDICOLOCAL_ACCEPTED_SERVICES = new Set([
   'medicolocal-verify-head-admin-login', 'medicolocal-platform-data',
   'medicolocal-manage-banners', 'medicolocal-update-head-admin-password',
-  'medicolocal-upload-public-asset',
+  'medicolocal-upload-public-asset', 'medicolocal-create-head-admin-store',
 ]);

@@ -18,6 +18,8 @@ import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { getHeadAdminCreds } from "@/lib/head-admin-session";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
+import { useDbPlans } from "@/hooks/useDbPlans";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 
@@ -43,11 +45,13 @@ export const CreateStoreDialog = ({
   open,
   onOpenChange,
   title = "Create Your Store",
-  description = "Register your business on MEDIco. Fill in the details below and enjoy 3 months free trial.",
+  description = "Enter the pharmacy details and assign a Local subscription.",
   successDescription = "Save your credentials below. You'll need them to access your store dashboard.",
   onStoreCreated,
 }: CreateStoreDialogProps) => {
   const { toast } = useToast();
+  const { localPlans } = useDbPlans();
+  const [planKey, setPlanKey] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -84,6 +88,7 @@ export const CreateStoreDialog = ({
 
   const resetForm = () => {
     setStep("form");
+    setPlanKey("");
     // reset form fields
     setStoreName("");
     setStoreEmail("");
@@ -159,6 +164,10 @@ export const CreateStoreDialog = ({
   };
 
   const validateForm = () => {
+    if (!localPlans.some(p => p.id === planKey)) {
+      toast({ title: "Select a Local subscription plan", variant: "destructive" });
+      return false;
+    }
     if (!storeName.trim()) {
       toast({ title: "Store name is required", variant: "destructive" });
       return false;
@@ -197,6 +206,7 @@ export const CreateStoreDialog = ({
         body: {
           accessCode: creds.accessCode,
           password: creds.password,
+          planKey,
           store: {
             name: storeName.trim(),
             email: storeEmail.trim().toLowerCase(),
@@ -215,7 +225,7 @@ export const CreateStoreDialog = ({
       });
 
       const result = resp as { ok?: boolean; storeId?: string; accessCode?: string; password?: string; error?: string } | null;
-      if (error || !result?.ok || !result.storeId) {
+      if (error || !result?.ok || !result.storeId || !result.accessCode || !result.password) {
         console.error("Store creation error:", error || result?.error);
         toast({
           title: "Store creation failed",
@@ -227,8 +237,8 @@ export const CreateStoreDialog = ({
         setIsSubmitting(false);
         return;
       }
-      const accessCode = result.accessCode!;
-      const password = result.password!;
+      const accessCode = result.accessCode;
+      const password = result.password;
       const newStore = { id: result.storeId };
 
       // Sync store to Hub
@@ -346,11 +356,12 @@ export const CreateStoreDialog = ({
         {step === "form" && (
           <ScrollArea className="max-h-[60vh] pr-4">
             <div className="space-y-6">
-              <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
-                <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                  <Sparkles className="w-4 h-4" />
-                  <span className="text-sm font-medium">3 Months Free Trial!</span>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="new-store-plan">Local Subscription *</Label>
+                <Select value={planKey} onValueChange={setPlanKey}>
+                  <SelectTrigger id="new-store-plan"><SelectValue placeholder="Select a Local plan" /></SelectTrigger>
+                  <SelectContent>{localPlans.map(plan => <SelectItem key={plan.id} value={plan.id}>Local — {plan.duration} months — ₹{plan.price.toLocaleString()}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
 
 

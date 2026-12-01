@@ -145,7 +145,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     }
 
     setSubscription(null);
-    setCanAccessDashboard(!isExpired && (store as any)?.status !== "frozen");
+    setCanAccessDashboard(false);
 
     setIsLoading(false);
   };

@@ -171,8 +171,8 @@ const CreateStore = () => {
 
   const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
-  const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
-  const isFreeTrial = selectedPlan?.id === "starter_3";
+  const selectedPlan = localPlans.find(plan => plan.id === selectedPlanId) || null;
+  const isFreeTrial = false;
 
   // Country-based currency & price adjustment
   const selectedCountry = supportedCountries.find((c: any) => c.id === selectedCountryId);
@@ -1041,7 +1041,7 @@ const CreateStore = () => {
               <div className="text-center mb-8">
                 <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Choose Your Plan</h1>
                 <p className="text-muted-foreground mt-2">
-                  Select a plan to start with, or continue with just the free trial.
+                  Choose a 3-, 6-, or 12-month Local subscription.
                 </p>
               </div>
 

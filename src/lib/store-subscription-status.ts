@@ -13,6 +13,7 @@ const ACTIVE_PAYMENT_STATUSES = ["completed", "paid"];
 
 export const isActiveMainSubscription = (subscription: MainSubscriptionStatus) => {
   if (!ACTIVE_PAYMENT_STATUSES.includes(subscription.payment_status)) return false;
+  if (new Date(subscription.start_date) > new Date()) return false;
   if (!subscription.end_date) return true;
   return new Date(subscription.end_date) > new Date();
 };

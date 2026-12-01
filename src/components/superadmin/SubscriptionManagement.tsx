@@ -40,6 +40,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DialogTrigger } from "@/components/ui/dialog";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
@@ -81,24 +83,7 @@ import {
 } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 
-// All plans including free trial for assignment (order: Local, Starter, Pro)
-const FREE_TRIAL_PLAN = {
-  id: "starter_3",
-  name: "Free Trial (Starter)",
-  duration: FREE_TRIAL_MONTHS,
-  price: 0,
-  perMonth: 0,
-  savings: null,
-  description: "First 3 months free",
-  isTrial: true,
-  tier: "starter" as const,
-};
-const SUBSCRIPTION_PLANS = [
-  FREE_TRIAL_PLAN,
-  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
-  ...ALL_PLANS.filter(p => p.tier === "starter").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
-  ...ALL_PLANS.filter(p => p.tier === "pro").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
-];
+const SUBSCRIPTION_PLANS = ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, isTrial: false }));
 
 const SubscriptionManagement = () => {
   const { toast } = useToast();
@@ -295,56 +280,19 @@ const SubscriptionManagement = () => {
 
     setAssigningSubscription(true);
     try {
-      const startDate = new Date();
-      const endDate = addMonths(startDate, plan.duration);
-      const isLocalPlan = plan.id.startsWith("local_");
-
-      const { data: newSubscription, error } = await supabase
-        .from("medico_store_subscriptions")
-        .insert({
-          store_id: selectedStore.id,
-          plan_type: getStorageSafePlanType(plan.id),
-          amount: plan.price,
-          start_date: startDate.toISOString(),
-          end_date: endDate.toISOString(),
-          payment_status: "completed",
-          upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
-        })
-        .select("id")
-        .single();
-
-      if (error) {
-        toast({
-          title: "Error assigning subscription",
-          description: error.message,
-          variant: "destructive",
-        });
-        return;
+      const creds = getHeadAdminCreds();
+      if (!creds) throw new Error("Please sign in to Head Admin again.");
+      const { data: result, error } = await edgeClient.functions.invoke("medicolocal-create-head-admin-store", {
+        body: { ...creds, storeId: selectedStore.id, planKey: plan.id },
+      });
+      if (error || !result?.ok) {
+        let message = result?.error || "Unable to assign the Local subscription. Please retry.";
+        if (error?.context instanceof Response) {
+          const detail = await error.context.json().catch(() => null);
+          message = detail?.error || message;
+        }
+        throw new Error(message);
       }
-
-      await supabase
-        .from("medico_stores")
-        .update({ status: "active" })
-        .eq("id", selectedStore.id);
-
-      if (newSubscription?.id) {
-        void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
-        sendSubscriptionConfirmationEmail({
-          subscriptionId: newSubscription.id,
-          recipientEmail: selectedStore.email,
-          ownerName: selectedStore.owner_name,
-          storeName: selectedStore.name,
-          planLabel: buildPlanLabel(plan.id, plan.name),
-          tierLabel: getPlanTierLabel(plan.id),
-          durationMonths: plan.duration,
-          startDate,
-          endDate,
-          amount: plan.price,
-          paymentMethod: "Admin Assigned",
-          loginUrl: `${window.location.origin}/admin/login`,
-        });
-      }
-      void syncStoreById("head-admin", selectedStore.id);
 
       toast({
         title: "Subscription assigned!",
@@ -355,6 +303,8 @@ const SubscriptionManagement = () => {
       setSelectedStore(null);
       setSelectedPlan("");
       fetchData();
+    } catch (error) {
+      toast({ title: "Error assigning subscription", description: error instanceof Error ? error.message : "Please retry.", variant: "destructive" });
     } finally {
       setAssigningSubscription(false);
     }
@@ -503,8 +453,7 @@ const SubscriptionManagement = () => {
   const getStoreEffectiveStatus = (store: Store) => {
     const sub = getStoreSubscription(store.id);
     if (sub) return getSubscriptionStatus(sub).status;
-    const freeTrialEnd = addMonths(new Date(store.created_at), FREE_TRIAL_MONTHS);
-    return new Date() < freeTrialEnd ? "active" : "expired";
+    return "expired";
   };
 
   const activeCount = stores.filter(s => getStoreEffectiveStatus(s) === "active").length;
@@ -637,8 +586,8 @@ const SubscriptionManagement = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-semibold text-foreground truncate">{store.name}</h3>
                         {status && <Badge variant={status.variant}>{status.label}</Badge>}
-                        {!sub && effectiveStatus === "active" && (
-                          <Badge className="bg-blue-500/20 text-blue-500 border-blue-500/30">Free Trial</Badge>
+                        {!sub && (
+                          <Badge variant="secondary">No subscription</Badge>
                         )}
                         {tier && (
                           <Badge variant="outline" className="text-[10px]">

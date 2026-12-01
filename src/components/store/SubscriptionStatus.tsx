@@ -61,40 +61,12 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
 
-    // Treat the end date as inclusive — access stays valid through the end of that day.
-    const endOfDay = (iso: string) => {
-      const d = new Date(iso);
-      d.setHours(23, 59, 59, 999);
-      return d;
-    };
-
-    if (subs && subs.length > 0) {
-      const activeSub = subs.find(s => {
-        if (!s.end_date) return true;
-        return endOfDay(s.end_date) >= new Date();
-      });
-      
-      if (activeSub) {
-        setSubscription(activeSub);
-        setIsLoading(false);
-        return;
-      }
-    }
-
-    const storeCreated = new Date(storeCreatedAt);
-    const freeTrialEnd = addMonths(storeCreated, FREE_TRIAL_MONTHS);
-    freeTrialEnd.setHours(23, 59, 59, 999);
-    if (new Date() <= freeTrialEnd) {
-      setSubscription({
-        id: "free_trial",
-        plan_type: "starter_3",
-        start_date: storeCreated.toISOString(),
-        end_date: freeTrialEnd.toISOString(),
-        payment_status: "completed",
-        amount: 0,
-      });
-    }
-
+    const now = Date.now();
+    const active = (subs || []).find(s =>
+      ["completed", "paid"].includes(s.payment_status) &&
+      new Date(s.start_date).getTime() <= now &&
+      (!s.end_date || new Date(s.end_date).getTime() > now));
+    setSubscription(active || null);
 
     setIsLoading(false);
   };
@@ -107,7 +79,6 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
     const endDate = new Date(subscription.end_date);
     const today = new Date();
     const endOfEndDate = new Date(endDate);
-    endOfEndDate.setHours(23, 59, 59, 999);
     const totalDays = Math.max(1, differenceInDays(endOfEndDate, startDate));
     const daysUsed = differenceInDays(today, startDate);
     // Inclusive: same calendar day as end_date counts as 1 day left, not 0.

@@ -88,8 +88,8 @@ const AdminLogin = () => {
             .maybeSingle();
           
           if (data && data.status !== "frozen") {
-            // Valid session - redirect to dashboard
-            navigate("/admin/dashboard");
+            const activeMainSubscription = await getActiveMainSubscription(data.id);
+            navigate(activeMainSubscription ? "/admin/dashboard" : "/subscription");
             return;
           } else if (data && data.status === "frozen") {
             const activeMainSubscription = await activateStoreIfMainPlanActive(data.id);
@@ -135,18 +135,8 @@ const AdminLogin = () => {
       return;
     }
 
-    if (store.status !== "frozen") {
-      setSubscription(null);
-      setSubscriptionStatus({
-        active: true,
-        daysLeft: null,
-        isFreeTrial: false,
-      });
-      setIsCheckingSubscription(false);
-      return;
-    }
-
-    // Only stores that are explicitly frozen are sent to the subscription page.
+    setSubscription(null);
+    // Store creation alone is not a subscription or a trial.
     setSubscriptionStatus({
       active: false,
       daysLeft: 0,

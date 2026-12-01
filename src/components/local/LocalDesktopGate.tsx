@@ -31,7 +31,7 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
   }, [desktop, isLocal, storeId]);
 
   if (!desktop) return <>{children}</>;
-  if (!isLocal) return <Shell><p className="text-sm">MEDIco Local on this computer is only for Local-plan pharmacies. Starter and Pro stores use the MEDIco website or installed web app.</p></Shell>;
+  if (!isLocal) return <Shell><p className="text-sm">An active Local subscription is required. Ask your Head Admin to assign a 3-, 6-, or 12-month Local plan, then sign in again.</p></Shell>;
 
   const run = async (job: () => Promise<void>) => {
     setBusy(true); setError("");

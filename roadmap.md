@@ -1,3 +1,7 @@
+# Head Admin Local subscriptions
+- [x] Fix Local assignment and require a 3/6/12-month subscription during Add Store, without a free trial.
+- [x] Verify real Head Admin assignment/readback, disposable new-store subscription and store login; PHARMA LOCAL assigned the owner-selected 3-month plan. Windows installer must be rebuilt; native/licence release gates remain below.
+
 # Current software-only medicolocal activation
 - [x] Route this app's platform tables/services exclusively to medicolocal; reject device/business data before transport, disable legacy storage/realtime/integration fallbacks and retain Local adapters.
 - [x] Activate and verify the new Head Admin login, scoped dashboard/tab reads and unchanged settings save/readback; keep unaccepted payment/recovery/desktop actions safely blocked.

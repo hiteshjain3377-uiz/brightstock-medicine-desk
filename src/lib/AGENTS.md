@@ -15,3 +15,6 @@
 # MEDIco Local namespace cutover
 - Route prefixed platform reads/writes through the verified medicolocal bridge only after explicit deployment acceptance; unmapped pharmacy resources must never fall through to online tables. The cutover switch is configuration, never authorization.
 - Preserve IndexedDB names and auth storage keys across namespace upgrades; adapter aliases and native SQLite migration keep existing records discoverable.
+
+# Branding
+- Bundle software logo/icon as real imported files in src/lib/brand.ts and keep src-tauri/icons derived from the MEDIco icon; CDN asset URLs do not load inside the offline desktop app.

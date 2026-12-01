@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     const { data: admin } = await db.from('medicolocal_head_admin_settings').select('access_code,password').limit(1).maybeSingle();
     if (!admin || admin.access_code !== accessCode || admin.password !== password) return json({ ok: false, error: 'unauthorized' }, 401);
     const row: Record<string, unknown> = { status: 'active' };
-    for (const [k, v] of Object.entries(store)) if (v !== undefined) row[k] = v === '' ? null : v;
+    for (const [k, v] of Object.entries(store)) if (v !== undefined) row[k === 'business_whatsapp_number' ? 'whatsapp_number' : k] = v === '' ? null : v;
     let code = '';
     const { data: rpc } = await db.rpc('medicolocal_generate_store_access_code', { _store_name: store.name });
     if (typeof rpc === 'string' && rpc) code = rpc;

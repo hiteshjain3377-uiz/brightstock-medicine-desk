@@ -16,6 +16,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { issueOrderStaffSession } from "@/lib/order-staff-session";
+import { saveStoreSession } from "@/lib/medicolocal-store-session";
 import { activateStoreIfMainPlanActive, getActiveMainSubscription } from "@/lib/store-subscription-status";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
@@ -178,41 +179,26 @@ const AdminLogin = () => {
 
     setIsLoading(true);
 
-    // Look up store by access code
-    const { data: store, error } = await supabase
-      .from("medico_stores")
-      .select("id, name, email, status, access_code, admin_password, created_at")
-      .eq("access_code", storeCode.toUpperCase())
-      .maybeSingle();
-
+    // The server checks code and password against this software's stores only.
+    const { data: result, error } = await supabase.functions.invoke("verify-store-login", {
+      body: { accessCode: storeCode.trim(), password },
+    });
+    const store = result?.valid ? ({ ...result.store, admin_password: null } as StoreData) : null;
     if (error || !store) {
       setIsLoading(false);
+      const unavailable = !!error || result?.reason === "service_unavailable";
       toast({
-        title: "Invalid store code",
-        description: "Please check your access code and try again.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // If store is frozen, allow login but redirect to subscription page
-    // (handled after authentication via checkSubscription)
-
-    // Verify password (default is access_code if not set)
-    const expectedPassword = store.admin_password || store.access_code;
-    if (password !== expectedPassword) {
-      setIsLoading(false);
-      toast({
-        title: "Invalid password",
-        description: "The password is incorrect. Please try again.",
+        title: unavailable ? "Sign-in unavailable" : "Invalid access code or password",
+        description: unavailable ? "Please check your internet connection and try again." : "Please check your store access code and password.",
         variant: "destructive",
       });
       return;
     }
 
     // Authorize sensitive order actions once, at sign-in, on the server.
-    try { await issueOrderStaffSession(store.id, "admin", password); }
-    catch { setIsLoading(false); toast({ title: "Sign-in verification unavailable", description: "Please try again.", variant: "destructive" }); return; }
+    saveStoreSession(result.session);
+    // Order-deletion proofs are not offered in MEDIco Local yet; sign-in continues without one.
+    try { await issueOrderStaffSession(store.id, "admin", password); } catch { /* not available in Local */ }
     // Store authenticated, now check subscription
     setAuthenticatedStore(store);
     setIsLoading(false);

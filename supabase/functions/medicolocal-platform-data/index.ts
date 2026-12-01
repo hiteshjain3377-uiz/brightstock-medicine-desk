@@ -2,6 +2,7 @@ import { allowedPlatformSelection, platformSuffixes as suffixes, stripPlatformSe
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
 import { createHostClient } from '../_shared/medicolocal/host-client.ts';
+import { verifyStoreSession } from '../_shared/medicolocal/store-session.ts';
 
 const publicReads = new Set(['supported_countries','subscription_plans','hero_banners','dashboard_banners',
   'testimonials','trusted_showcase','homepage_sections']);
@@ -15,6 +16,7 @@ const Schema = z.object({
   sort:z.object({column:Name,ascending:z.boolean()}).optional(), limit:z.number().int().min(1).max(10000).default(5000),
   range:z.tuple([z.number().int().min(0),z.number().int().min(0)]).optional(),
   single:z.boolean().default(false),maybeSingle:z.boolean().default(false),returning:z.boolean().default(false),
+  storeSession:z.string().max(512).nullish(),
   credentials:z.object({accessCode:z.string().max(256),password:z.string().max(256)}).nullish(),
 });
 const json = (data:unknown,status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -47,6 +49,10 @@ Deno.serve(async req => {
           storeId=store?.id;
         }
       }
+      if(!storeId&&s.storeSession) {
+        const sid=await verifyStoreSession(s.storeSession);
+        if(sid){const {data:store}=await db.from('medicolocal_stores').select('id').eq('id',sid).maybeSingle();storeId=store?.id;}
+      }
       // Legacy admin login binds access code AND actual saved password server-side.
       if(!storeId&&suffix==='stores'&&s.operation==='select') {
         const code=s.filters.find(f=>f.column==='access_code'&&f.op==='eq')?.value;
@@ -67,13 +73,32 @@ Deno.serve(async req => {
       (s.operation!=='update'||!s.payload||Array.isArray(s.payload)||
        Object.keys(s.payload).some(k=>!['admin_name','registration_fee','subscription_gst_percent','gst_tax_type','invoice_sac_code','company_name','company_address','company_city','company_state','company_country','company_pincode','company_email','company_gst_number','updated_at'].includes(k))))
       return json({data:null,error:{message:'Use the dedicated Head Admin credential service.'}},403);
+    // Older screens may ask for optional columns this software's records do not have yet;
+    // read without them (they come back absent) instead of failing the whole screen.
+    if(s.operation==='select'&&!s.selection.includes('(')) {
+      for(let i=0;i<20;i++){
+        const r=await runQuery(db,s,storeId,isPublic,suffix);
+        const m=/column [a-z0-9_]+\.([a-z0-9_]+) does not exist/.exec(r.error?.message??'');
+        const cols=s.selection.split(',').map(c=>c.trim());
+        if(!m||!cols.includes(m[1])) return finish(r,s.table);
+        s.selection=cols.filter(c=>c!==m[1]).join(',')||'id';
+      }
+    }
+    return finish(await runQuery(db,s,storeId,isPublic,suffix,isContact),s.table);
+  } catch {return json({data:null,error:{message:'The medicolocal platform is not ready for this request.'}},500);}
+});
+function finish(result:any,table:string){
+  if(result.error)return json({data:null,error:{message:result.error.message},count:null},result.status??200);
+  return json({data:stripPlatformSecrets(result.data,table),error:null,count:result.count});
+}
+async function runQuery(db:any,s:z.infer<typeof Schema>,storeId:string|undefined,isPublic:boolean,suffix:string,isContact=false):Promise<any>{
     let q:any=db.from(s.table);
     switch(s.operation) {
       case 'select':q=q.select(s.selection,{count:'exact'});break;
       case 'insert':
-        if(!s.payload) return json({data:null,error:{message:'Missing record'}},400);
+        if(!s.payload) return {error:{message:'Missing record'},status:400};
         if(isContact) {
-          if(Array.isArray(s.payload)) return json({data:null,error:{message:'Submit one enquiry at a time.'}},400);
+          if(Array.isArray(s.payload)) return {error:{message:'Submit one enquiry at a time.'},status:400};
           const fields=['name','email','phone_number','city','business_name','message'];
           const payload=Object.fromEntries(fields.filter(k=>k in s.payload).map(k=>[k,(s.payload as Record<string,unknown>)[k]]));
           q=q.insert(payload);break;
@@ -85,7 +110,7 @@ Deno.serve(async req => {
     }
     if(s.operation!=='select'&&s.returning&&!isContact) q=q.select(s.selection);
     for(const f of s.filters) {
-      if(f.op==='in') {if(!Array.isArray(f.value)||f.value.length>1000)return json({data:null,error:{message:'Invalid filter'}},400);q=q.in(f.column,f.value);}
+      if(f.op==='in') {if(!Array.isArray(f.value)||f.value.length>1000)return {error:{message:'Invalid filter'},status:400};q=q.in(f.column,f.value);}
       else if(f.op==='is') q=q.is(f.column,f.value);
       else q=q.filter(f.column,f.op,f.value);
     }
@@ -93,11 +118,8 @@ Deno.serve(async req => {
     if(isPublic&&suffix!=='homepage_sections')q=q.eq('is_active',true);
     if(isPublic&&suffix==='subscription_plans')q=q.eq('plan_tier','local');
     if(s.sort)q=q.order(s.sort.column,{ascending:s.sort.ascending});
-    if(s.range) {if(s.range[1]<s.range[0]||s.range[1]-s.range[0]>10000)return json({data:null,error:{message:'Invalid range'}},400);q=q.range(...s.range);}
+    if(s.range) {if(s.range[1]<s.range[0]||s.range[1]-s.range[0]>10000)return {error:{message:'Invalid range'},status:400};q=q.range(...s.range);}
     q=q.limit(s.limit);
     if(s.single)q=q.single();else if(s.maybeSingle)q=q.maybeSingle();
-    const result=await q;
-    if(result.error)return json({data:null,error:{message:result.error.message},count:null});
-    return json({data:stripPlatformSecrets(result.data,s.table),error:null,count:result.count});
-  } catch {return json({data:null,error:{message:'The medicolocal platform is not ready for this request.'}},500);}
-});
+    return await q;
+}

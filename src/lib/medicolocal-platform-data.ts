@@ -1,5 +1,6 @@
 import { supabase as managedClient } from '../integrations/supabase/client';
 import { getHeadAdminCreds } from './head-admin-session';
+import { getStoreSessionToken } from './medicolocal-store-session';
 import { isMedicolocalPlatformTable, medicolocalSelection } from './medicolocal-namespace';
 
 type Result = { data: unknown; error: unknown; count?: number | null };
@@ -48,7 +49,7 @@ function buildPlatformQuery(table:string) {
     maybeSingle() { state.maybeSingle = true; return builder; },
     then(resolve: (result: Result) => unknown, reject?: (error: unknown) => unknown) {
       return managedClient.functions.invoke('medicolocal-platform-data', {
-        body: {...state, credentials: getHeadAdminCreds()},
+        body: {...state, credentials: getHeadAdminCreds(), storeSession: getStoreSessionToken()},
       }).then(({data,error}) => error ? {data:null,error} : data as Result).then(resolve, reject);
     },
   };

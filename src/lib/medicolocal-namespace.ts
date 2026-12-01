@@ -16,7 +16,7 @@ export const MEDICOLOCAL_SERVICE_NAMES = [
   'recover-access-codes', 'manage-store-signup-gate', 'send-notification-email',
   'store-emails', 'razorpay-create-order', 'razorpay-verify-payment',
   'pending-store-checkout', 'finalize-store-payment', 'create-store-payment-link',
-  'manage-banners', 'verify-local-license', 'upload-public-asset', 'manage-store-sessions',
+  'manage-banners', 'verify-local-license', 'verify-store-login', 'upload-public-asset', 'manage-store-sessions',
 ] as const;
 export function medicolocalTable(table: string): string {
   if (table.startsWith('medicolocal_')) return table;
@@ -41,4 +41,5 @@ export const MEDICOLOCAL_ACCEPTED_SERVICES = new Set([
   'medicolocal-verify-head-admin-login', 'medicolocal-platform-data',
   'medicolocal-manage-banners', 'medicolocal-update-head-admin-password',
   'medicolocal-upload-public-asset', 'medicolocal-create-head-admin-store',
+  'medicolocal-verify-store-login',
 ]);

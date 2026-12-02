@@ -17,6 +17,7 @@ import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { FREE_TRIAL_MONTHS, getTierFromPlanType, getEffectivePlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { SubscriptionRenewDialog } from "@/components/local/SubscriptionRenewDialog";
 
 interface SubscriptionStatusProps {
   storeId: string;
@@ -47,6 +48,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showRechargeDialog, setShowRechargeDialog] = useState(false);
+  const [showRenewDialog, setShowRenewDialog] = useState(false);
 
   useEffect(() => {
     fetchSubscription();
@@ -205,7 +207,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
               )}
 
               <Button 
-                onClick={() => navigate("/subscription")} 
+                onClick={() => setShowRenewDialog(true)}
                 className="w-full"
                 variant={progressInfo.isExpiringSoon ? "destructive" : "default"}
               >
@@ -220,6 +222,15 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
           )}
         </CardContent>
       </Card>
+
+      <SubscriptionRenewDialog
+        open={showRenewDialog}
+        onOpenChange={setShowRenewDialog}
+        storeId={storeId}
+        plans={localPlans}
+        currencySymbol={currencySymbol}
+        onRenewed={fetchSubscription}
+      />
 
       <Dialog open={showRechargeDialog} onOpenChange={setShowRechargeDialog}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">

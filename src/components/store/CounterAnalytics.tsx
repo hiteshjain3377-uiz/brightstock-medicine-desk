@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { orderPaymentAllocation, duesPaymentAllocation } from "@/lib/split-payment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import * as XLSX from "xlsx";
 import { useToast } from "@/hooks/use-toast";
 import { CounterExpense, fetchCounterExpenses, groupExpensesBy, sumExpenses } from "@/lib/counter-expenses";
 import { Receipt } from "lucide-react";
+import { getIstDateString } from "@/lib/business-day";
 
 interface CounterAnalyticsProps {
   storeId: string;
@@ -74,6 +75,9 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   const [topItems, setTopItems] = useState<Record<string, TopItem[]>>({});
   const [counters, setCounters] = useState<string[]>([]);
   const [expenses, setExpenses] = useState<CounterExpense[]>([]);
+  // Each fetch gets a sequence number; slower, older responses (common on mobile
+  // networks) are ignored so they can't overwrite the KPIs for the newest filter.
+  const requestSeq = useRef(0);
 
   useEffect(() => {
     if (isPro) fetchAnalytics();
@@ -82,6 +86,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
 
   const fetchAnalytics = async () => {
     if (!isPro) return;
+    const seq = ++requestSeq.current;
     setIsLoading(true);
 
     let startIso: string;
@@ -101,13 +106,14 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     }
 
     // Counter cash expenses for the same window
-    setExpenses(
-      await fetchCounterExpenses({
-        storeId,
-        fromDate: startIso.slice(0, 10),
-        toDate: endIso.slice(0, 10),
-      }),
-    );
+    // Use store (IST) calendar days, matching how the bills above are windowed.
+    const expenseRows = await fetchCounterExpenses({
+      storeId,
+      fromDate: getIstDateString(new Date(startIso)),
+      toDate: getIstDateString(new Date(new Date(endIso).getTime() - 1)),
+    });
+    if (seq !== requestSeq.current) return;
+    setExpenses(expenseRows);
 
     // Include every order tagged with a counter_name. Legacy rows may not have
     // the is_counter_origin flag set, but any order with a counter assigned
@@ -121,6 +127,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
       .not("counter_name", "is", null);
 
+    if (seq !== requestSeq.current) return;
     const orders = (rawOrders || []).filter((o: any) => o.counter_name && String(o.counter_name).trim() !== "");
 
     if (orders.length === 0) {
@@ -176,6 +183,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       }
     });
     const { data: splitDues } = await (supabase as any).from("medico_dues_audit_log").select("*").eq("store_id", storeId).gte("created_at", startIso).lt("created_at", endIso).gt("previous_dues_cleared", 0);
+    if (seq !== requestSeq.current) return;
     for (const repayment of (splitDues || []) as any[]) {
       if (!repayment.actor_counter || !repayment.payment_breakdown) continue;
       const row = ensure(repayment.actor_counter);
@@ -219,6 +227,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       .select("order_id, item_name, quantity, total_price")
       .in("order_id", orderIds.slice(0, 500));
 
+    if (seq !== requestSeq.current) return;
     const itemMap: Record<string, Record<string, TopItem>> = {};
     orderItems?.forEach(oi => {
       const cn = orderCounterMap[oi.order_id] || "Unknown";

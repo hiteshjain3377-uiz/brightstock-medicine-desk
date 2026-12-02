@@ -386,7 +386,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
             </p>
           </div>
           <Button 
-            variant="outline" 
+            variant="outline"
+            className="w-full lg:w-auto"
             onClick={exportToExcel}
             disabled={records.length === 0 || isLoading}
           >

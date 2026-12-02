@@ -12,6 +12,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, endOfDay, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
 import { downloadCsv } from "@/lib/excel";
+import { DatePresetDropdown } from "./DatePresetDropdown";
 import { toast } from "@/hooks/use-toast";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -989,7 +990,25 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     <div className="space-y-6">
       {/* Date Range Filter & Export */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <DatePresetDropdown
+            options={[
+              { key: "today", label: "Today" },
+              { key: "yesterday", label: "Yesterday" },
+              { key: "week", label: "Last 7 Days" },
+              { key: "month", label: "This Month" },
+              { key: "year", label: "This Year" },
+            ]}
+            activeKey={activePreset ?? ""}
+            triggerLabel={({ today: "Today", yesterday: "Yesterday", week: "Last 7 Days", month: "This Month", year: "This Year" } as Record<string, string>)[activePreset ?? ""] ?? selectedRangeLabel}
+            onSelect={(key) => setPresetRange(key as 'today' | 'yesterday' | 'week' | 'month' | 'year')}
+            custom={{
+              from: dateRange.from,
+              to: dateRange.to,
+              onApply: (from, to) => { setActivePreset('custom'); setDateRange({ from, to: endOfDay(to) }); },
+            }}
+          />
+          <div className="hidden lg:flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Quick:</span>
           <Button variant={activePreset === 'today' ? "default" : "outline"} size="sm" onClick={() => setPresetRange('today')}>Today</Button>
           <Button variant={activePreset === 'yesterday' ? "default" : "outline"} size="sm" onClick={() => setPresetRange('yesterday')}>Yesterday</Button>
@@ -1027,9 +1046,10 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
               </div>
             </PopoverContent>
           </Popover>
+          </div>
         </div>
 
-        <Button onClick={exportToExcel} className="gap-2">
+        <Button onClick={exportToExcel} className="gap-2 w-full lg:w-auto">
           <FileSpreadsheet className="w-4 h-4" />
           Export to Excel
         </Button>

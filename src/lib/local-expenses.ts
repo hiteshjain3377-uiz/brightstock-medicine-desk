@@ -419,6 +419,31 @@ export async function deleteInventoryPurchase(storeId: string, id: string): Prom
   await removeRow(storeId, "inventory_purchases", id);
 }
 
+/**
+ * Records a payment made to a vendor and applies it to that vendor's open
+ * purchases, oldest first. Only `amount_paid` changes; stock is not touched.
+ * Returns the amount actually applied.
+ */
+export async function recordVendorPayment(storeId: string, vendorId: string, amount: number): Promise<number> {
+  const db = await openExpenseDb(storeId);
+  const all = (await db.getAll("inventory_purchases")) as InventoryPurchase[];
+  const open = all
+    .filter((p) => p.vendor_id === vendorId && purchaseDues(p) > 0)
+    .sort((a, b) => a.purchase_date.localeCompare(b.purchase_date) || a.created_at.localeCompare(b.created_at));
+  const now = new Date().toISOString();
+  let left = round2(amount);
+  let applied = 0;
+  for (const p of open) {
+    if (left <= 0) break;
+    const pay = Math.min(purchaseDues(p), left);
+    const paid = round2((p.amount_paid ?? purchaseTotal(p)) + pay);
+    await db.put("inventory_purchases", { ...p, amount_paid: paid, updated_at: now });
+    left = round2(left - pay);
+    applied = round2(applied + pay);
+  }
+  return applied;
+}
+
 // Stock items (Inventory > Stock Items). Stock is always counted in base units
 // (tablets, ml...). A pack holds `units_per_pack` base units.
 

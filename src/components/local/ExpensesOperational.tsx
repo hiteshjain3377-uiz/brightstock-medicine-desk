@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
+import { CalendarClock, CheckCircle2, Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -91,6 +91,21 @@ const blankForm = (): ExpenseForm => ({
   notes: "",
 });
 
+interface PendingRecurring {
+  key: string;
+  latest: OperationalExpense;
+  dueDate: string;
+}
+
+/** Next due date (YYYY-MM-DD): one month, quarter or year after the last posting. */
+function nextDueDate(lastDate: string, recurrence: string): string {
+  const months = recurrence === "yearly" ? 12 : recurrence === "quarterly" ? 3 : 1;
+  const [y, m, d] = lastDate.split("-").map(Number);
+  const next = new Date(y, m - 1 + months, d);
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
+}
+
 const DIALOG_TABS = [
   { value: "basics", label: "Basics" },
   { value: "vendor", label: "Vendor & Payment" },
@@ -114,6 +129,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const [customTo, setCustomTo] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [approveAmounts, setApproveAmounts] = useState<Record<string, string>>({});
 
   const refresh = async () => {
     const [expenses, vendorList] = await Promise.all([listOperationalExpenses(storeId), listVendors(storeId)]);
@@ -140,6 +156,23 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
     [rows, rangeFrom, rangeTo, categoryFilter, search],
   );
   const filteredTotal = useMemo(() => round2(visible.reduce((sum, r) => sum + r.amount, 0)), [visible]);
+
+  // Recurring series whose next period has arrived. Approving posts that period as a new entry.
+  const pendingRecurring = useMemo<PendingRecurring[]>(() => {
+    const series = new Map<string, OperationalExpense[]>();
+    for (const r of rows) {
+      if (!r.is_recurring) continue;
+      const key = [r.category, (r.payee || "").toLowerCase(), (r.note || "").toLowerCase(), r.recurrence || "monthly"].join("||");
+      series.set(key, [...(series.get(key) ?? []), r]);
+    }
+    const pending: PendingRecurring[] = [];
+    series.forEach((arr, key) => {
+      const latest = arr.reduce((a, b) => (b.expense_date > a.expense_date ? b : a));
+      const dueDate = nextDueDate(latest.expense_date, latest.recurrence || "monthly");
+      if (dueDate <= today) pending.push({ key, latest, dueDate });
+    });
+    return pending.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }, [rows, today]);
 
   const kpis = useMemo(() => {
     const month = today.slice(0, 7);
@@ -187,6 +220,44 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
     });
     setDialogTab("basics");
     setDialogOpen(true);
+  };
+
+  const approvePending = async (p: PendingRecurring) => {
+    const amount = Number(approveAmounts[p.key] ?? p.latest.amount);
+    if (!(amount > 0)) {
+      toast({ title: "Enter an amount greater than zero.", variant: "destructive" });
+      return;
+    }
+    try {
+      await saveOperationalExpense(storeId, {
+        expense_date: p.dueDate,
+        category: p.latest.category,
+        amount: round2(amount),
+        payee: p.latest.payee ?? "",
+        payment_mode: p.latest.payment_mode || "Cash",
+        note: p.latest.note ?? "",
+        invoice_number: "",
+        invoice_date: "",
+        gstin: "",
+        has_gst_bill: false,
+        gst_rate: 0,
+        tax_amount: 0,
+        is_recurring: true,
+        recurrence: p.latest.recurrence || "monthly",
+        is_reimbursable: false,
+        receipt_url: "",
+        notes: "",
+      });
+      setApproveAmounts((m) => {
+        const next = { ...m };
+        delete next[p.key];
+        return next;
+      });
+      toast({ title: "Recurring expense approved" });
+      await refresh();
+    } catch (err) {
+      toast({ title: "Could not approve expense", description: String(err), variant: "destructive" });
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -321,6 +392,51 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
         ))}
       </div>
 
+      {pendingRecurring.length > 0 && (
+        <Card className="min-w-0 border-primary/40 bg-primary/5">
+          <CardContent className="min-w-0 space-y-3 pt-6">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <CalendarClock className="h-4 w-4 text-primary" />
+              Pending recurring approvals
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">{pendingRecurring.length}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              These recurring expenses are due this period. Approve to post them (edit the amount if needed).
+            </p>
+            {pendingRecurring.map((p) => (
+              <div
+                key={p.key}
+                className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium">{p.latest.category}</p>
+                  <p className="break-words text-xs text-muted-foreground">
+                    {p.latest.payee ? `${p.latest.payee} · ` : ""}
+                    {p.latest.recurrence || "monthly"} · Due {p.dueDate} · Last posted {p.latest.expense_date}
+                  </p>
+                </div>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    aria-label="Amount to approve"
+                    className="w-full text-base sm:w-32"
+                    value={approveAmounts[p.key] ?? String(p.latest.amount)}
+                    onChange={(e) => setApproveAmounts((m) => ({ ...m, [p.key]: e.target.value }))}
+                  />
+                  <Button onClick={() => approvePending(p)} className="shrink-0">
+                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                    Approve
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent className="min-w-0 space-y-4 pt-6">
           <div className="relative min-w-0">
@@ -409,7 +525,9 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     <TableHead>Vendor / Payee</TableHead>
                     <TableHead>Mode</TableHead>
                     <TableHead>Invoice</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-right">Base Amount</TableHead>
+                    <TableHead className="text-right">GST Amount</TableHead>
+                    <TableHead className="text-right">Total Amount</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -424,6 +542,10 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{r.payment_mode}</TableCell>
                       <TableCell className="break-words">{r.invoice_number || "-"}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.amount - (r.tax_amount ?? 0))}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right text-muted-foreground">
+                        {r.tax_amount ? formatINR(r.tax_amount) : "-"}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.amount)}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="icon" aria-label="Edit expense" onClick={() => openEdit(r)}>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
+import { Download, Pencil, Plus, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,7 @@ import {
   listInventoryPurchases,
   listOperationalExpenses,
   listVendors,
+  recordVendorPayment,
   round2,
   saveVendor,
   todayISO,
@@ -90,6 +91,10 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   const [form, setForm] = useState<VendorForm>(blankForm);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ExpenseVendor | null>(null);
+  const [duesFilter, setDuesFilter] = useState<"all" | "with" | "without">("all");
+  const [payTarget, setPayTarget] = useState<{ vendor: ExpenseVendor; dues: number } | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [paying, setPaying] = useState(false);
 
   const refresh = async () => {
     const [list, ops, buys] = await Promise.all([
@@ -125,6 +130,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
         };
       })
       .filter((r) => statusFilter === "all" || r.status === statusFilter)
+      .filter((r) => duesFilter === "all" || (duesFilter === "with" ? r.dues > 0 : r.dues <= 0))
       .filter(
         (r) =>
           !q ||
@@ -132,7 +138,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
             s.toLowerCase().includes(q),
           ),
       );
-  }, [vendors, operational, purchases, statusFilter, search]);
+  }, [vendors, operational, purchases, statusFilter, duesFilter, search]);
 
   const summary = useMemo(
     () => ({
@@ -204,6 +210,35 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
       await refresh();
     } catch (err) {
       toast({ title: "Could not update status", description: String(err), variant: "destructive" });
+    }
+  };
+
+  const openPay = (row: { vendor: ExpenseVendor; dues: number }) => {
+    setPayTarget(row);
+    setPayAmount(String(row.dues));
+  };
+
+  const confirmPayment = async () => {
+    if (!payTarget) return;
+    const amount = round2(Number(payAmount));
+    if (!(amount > 0)) {
+      toast({ title: "Enter an amount greater than zero.", variant: "destructive" });
+      return;
+    }
+    if (amount > payTarget.dues + 0.005) {
+      toast({ title: "Amount is more than the dues", description: `Dues are ${formatINR(payTarget.dues)}.`, variant: "destructive" });
+      return;
+    }
+    setPaying(true);
+    try {
+      const applied = await recordVendorPayment(storeId, payTarget.vendor.id, amount);
+      toast({ title: "Payment recorded", description: `${formatINR(applied)} applied to open purchases.` });
+      setPayTarget(null);
+      await refresh();
+    } catch (err) {
+      toast({ title: "Could not record payment", description: String(err), variant: "destructive" });
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -303,7 +338,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
           </div>
         </CardHeader>
         <CardContent className="min-w-0 space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[200px_200px_1fr]">
             <div className="min-w-0 space-y-1.5">
               <Label>Status</Label>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as "all" | VendorStatus)}>
@@ -317,6 +352,19 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                       {s.label}
                     </SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label>Dues</Label>
+              <Select value={duesFilter} onValueChange={(v) => setDuesFilter(v as "all" | "with" | "without")}>
+                <SelectTrigger className="w-full text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All dues</SelectItem>
+                  <SelectItem value="with">With dues</SelectItem>
+                  <SelectItem value="without">No dues</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -386,7 +434,23 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">{entries}</TableCell>
                       <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(total)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right">{formatINR(dues)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {dues > 0 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 px-2 text-xs"
+                              aria-label={`Pay dues to ${v.name}`}
+                              onClick={() => openPay({ vendor: v, dues })}
+                            >
+                              <Wallet className="mr-1 h-3 w-3" />
+                              Pay
+                            </Button>
+                          )}
+                          <span className={dues > 0 ? "font-semibold text-destructive" : ""}>{formatINR(dues)}</span>
+                        </div>
+                      </TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="icon" aria-label="Edit vendor" onClick={() => openEdit(v)}>
                           <Pencil className="h-4 w-4" />
@@ -503,6 +567,43 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!payTarget} onOpenChange={(open) => !open && setPayTarget(null)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record Payment</DialogTitle>
+          </DialogHeader>
+          <div className="min-w-0 space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {payTarget?.vendor.name} is owed {formatINR(payTarget?.dues ?? 0)}. The payment is applied to the oldest
+              open purchases first.
+            </p>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="vendor-pay-amount">Amount paid (₹)</Label>
+              <Input
+                id="vendor-pay-amount"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                className="w-full text-base"
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="outline" onClick={() => setPayTarget(null)}>
+              <X className="mr-2 h-4 w-4" />
+              Cancel
+            </Button>
+            <Button type="button" onClick={confirmPayment} disabled={paying}>
+              <Wallet className="mr-2 h-4 w-4" />
+              Record Payment
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

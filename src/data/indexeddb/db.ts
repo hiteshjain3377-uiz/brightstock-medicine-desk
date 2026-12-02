@@ -197,7 +197,7 @@ export function uuid(): string {
 export async function dumpLocalDb(storeId: string): Promise<Record<string, unknown[]>> {
   const db = await getLocalDb(storeId);
   const out: Record<string, unknown[]> = {};
-  for (const name of Array.from(db.objectStoreNames)) {
+  for (const name of Array.from(db.objectStoreNames) as string[]) {
     out[name] = await db.getAll(name);
   }
   return out;

@@ -79,7 +79,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
       const book = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheet = book.Sheets[book.SheetNames[0]];
       if (!sheet) throw new Error("The template is empty.");
-      const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "", raw: false });
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false }) as unknown[][];
       const result = validateCustomerRows(rows, existingPhones);
       if (!result.entries.length && !result.errors.length && !result.skipped) throw new Error("The template has no customers.");
       setPreview(result);

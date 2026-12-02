@@ -14,7 +14,7 @@ export interface LocalDesktopStatus {
 export async function localDesktopCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   if (!isLocalDesktopRuntime()) throw new Error("Open MEDIco Local on your pharmacy computer.");
   const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>(command, args);
+  return (invoke as (command: string, args?: Record<string, unknown>) => Promise<unknown>)(command, args) as Promise<T>;
 }
 export async function chooseLocalDirectory(): Promise<string | null> {
   return localDesktopCommand<string | null>("local_pick_folder");

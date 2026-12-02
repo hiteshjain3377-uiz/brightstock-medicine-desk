@@ -15,7 +15,7 @@ export async function hydrateFromDesktopFile(storeId: string): Promise<{ importe
   let imported = 0;
   if (Object.keys(dump).length === 0) {
     const changes: MirrorChange[] = [];
-    for (const name of Array.from(existing.objectStoreNames)) {
+    for (const name of Array.from(existing.objectStoreNames) as string[]) {
       const keyPath = existing.transaction(name).store.keyPath;
       for (const row of (await existing.getAll(name)) as Record<string, unknown>[]) {
         const key = typeof keyPath === "string" ? row[keyPath] : undefined;
@@ -29,7 +29,7 @@ export async function hydrateFromDesktopFile(storeId: string): Promise<{ importe
   } else {
     const names = Object.keys(dump);
     const db = await ensureLocalStore(storeId, names[0], names);
-    const all = Array.from(db.objectStoreNames);
+    const all = Array.from(db.objectStoreNames) as string[];
     const tx = db.transaction(all, "readwrite");
     for (const name of all) {
       const store = tx.objectStore(name);

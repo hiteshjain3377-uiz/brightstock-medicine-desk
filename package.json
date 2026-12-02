@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:icons": "tauri icon src-tauri/icons/source.png",
+    "tauri:build": "tauri icon src-tauri/icons/source.png && tauri build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

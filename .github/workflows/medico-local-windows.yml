@@ -23,6 +23,8 @@ jobs:
       - run: npm ci || npm install
       - name: Test pharmacy data file
         run: cargo test --manifest-path src-tauri/local-core/Cargo.toml
+      - name: Generate MEDIco app icons (taskbar, installer, shortcuts)
+        run: npx tauri icon src-tauri/icons/source.png
       - name: Build installer
         run: npx tauri build --bundles nsis msi
       - uses: actions/upload-artifact@v4

@@ -544,13 +544,37 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await cq(ck(storeId, "store:settings"), () => withStoreDrugLicense(supabase
+      const primary: any = await cq(ck(storeId, "store:settings"), () => withStoreDrugLicense(supabase
         .from("medico_stores")
         .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, operations_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, catalog_link_password, inventory_link_password, orders_link_password, operations_link_password, reservation_link_password, customer_link_password, catalog_primary_color, catalog_bg_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle(), storeId), { fresh: true });
 
-      if (error) throw error;
+      let data: any = primary.data;
+      if (primary.error || !data) {
+        // Some hosts lack newer columns, or the device has no cloud session
+        // (Local app). Retry with core columns, then fall back to the store
+        // already loaded by the dashboard so Settings always opens.
+        try {
+          const basic: any = await (supabase as any)
+            .from("medico_stores")
+            .select("name, tagline, address, contact_number, gst_percentage, currency, logo_url")
+            .eq("id", storeId)
+            .maybeSingle();
+          if (basic?.data) data = basic.data;
+        } catch {
+          /* ignore, use fallback below */
+        }
+        if (!data) {
+          let storedName = "";
+          try {
+            storedName = JSON.parse(localStorage.getItem("currentStore") || "{}")?.name || "";
+          } catch {
+            storedName = "";
+          }
+          data = { name: storedName };
+        }
+      }
 
       if (data) {
         savedDrugLicense.current = normalizeDrugLicense(data.drug_license_number);

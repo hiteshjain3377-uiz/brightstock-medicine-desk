@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle, Pencil } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, BookUser, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle, Pencil } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ import { ReminderTemplatesDialog } from "./ReminderTemplatesDialog";
 import { SendReminderDialog } from "./SendReminderDialog";
 import { DEFAULT_TEMPLATES, loadReminderTemplates, type ReminderTemplate } from "@/lib/reminder-templates";
 import { CustomerInsights, type VisitEntry } from "./CustomerInsights";
+import { CustomerDirectory } from "./CustomerDirectory";
 
 const formatVisitDate = (iso: string) => new Date(iso).toLocaleDateString();
 const visitAgo = (iso: string) => {
@@ -103,7 +104,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const [customers, setCustomers] = useState<Customer[]>([]);
-  const [view, setView] = useState<"list" | "insights">("list");
+  const [view, setView] = useState<"list" | "insights" | "directory">("list");
   const [visitLog, setVisitLog] = useState<VisitEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -811,7 +812,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Customers</h2>
-          <p className="text-sm text-muted-foreground">{view === "list" ? "Customer data from bills" : "Visit trends and customer activity"}</p>
+          <p className="text-sm text-muted-foreground">{view === "list" ? "Customer data from bills" : view === "insights" ? "Visit trends and customer activity" : "Every customer with their latest service"}</p>
         </div>
       </div>
 
@@ -822,6 +823,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <button type="button" role="tab" aria-selected={view === "insights"} data-state={view === "insights" ? "active" : "inactive"} onClick={() => setView("insights")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
           <TrendingUp className="w-4 h-4" />Customer Insights
         </button>
+        <button type="button" role="tab" aria-selected={view === "directory"} data-state={view === "directory" ? "active" : "inactive"} onClick={() => setView("directory")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+          <BookUser className="w-4 h-4" />Customer Directory
+        </button>
       </div>
 
       {view === "insights" && (
@@ -829,6 +833,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           <CustomerInsights customers={customers} visits={visitLog} onRemind={(c) => { const full = customers.find((x) => x.phone === c.phone); if (full) openReminder(full); }} />
         </>
       )}
+
+      {view === "directory" && <CustomerDirectory storeId={storeId} />}
 
       <div className={view === "list" ? "space-y-6" : "hidden"}>
       <div role="toolbar" aria-label="Customer actions" className="flex w-full min-w-0 items-center justify-between gap-2 overflow-x-auto pb-1">

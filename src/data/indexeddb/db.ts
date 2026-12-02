@@ -41,7 +41,10 @@ export type LocalStoreName =
   | "khata_entries"
   | "cash_register"
   | "settings"
-  | "bill_records";
+  | "bill_records"
+  | "operational_expenses"
+  | "expense_vendors"
+  | "inventory_purchases";
 
 const handles = new Map<string, Promise<IDBPDatabase>>();
 const upgradeLocks = new Map<string, Promise<IDBPDatabase>>();

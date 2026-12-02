@@ -43,6 +43,7 @@ import { HelpAndGuide } from "@/components/store/HelpAndGuide";
 import { SoftwareManager } from "@/components/store/SoftwareManager";
 
 import { ExpensesAggregation } from "@/components/store/ExpensesAggregation";
+import { ExpensesTab } from "@/components/local/ExpensesTab";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";
@@ -115,9 +116,11 @@ const AdminDashboard = () => {
   ];
 
   // Presentation-only hiding: keep the modules intact for future restoration.
-  const hiddenAdminTabs = ["qrcodes", "expenses", "discounts", "repeat-customers"];
+  const hiddenAdminTabs = ["qrcodes", "discounts", "repeat-customers"];
   const navItems = allNavItems
     .filter(item => !hiddenAdminTabs.includes(item.id))
+    // Expenses is shown only on the Local plan; other plans keep it hidden.
+    .filter(item => item.id !== "expenses" || isLocal)
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,
@@ -390,7 +393,9 @@ const AdminDashboard = () => {
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register"]} isPro={isPro} />;
       case "expenses":
-        return <ExpensesAggregation storeId={storeData.id} storeName={storeData.name} />;
+        return isLocal
+          ? <ExpensesTab storeId={storeData.id} />
+          : <ExpensesAggregation storeId={storeData.id} storeName={storeData.name} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "softwares":

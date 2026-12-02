@@ -1093,19 +1093,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             {activeTab === "counters" ? "Manage billing counters and cashier reconciliation" : activeTab === "history" ? "View past cash register records" : "Daily closing and payment breakdown"}
           </p>
         </div>
-        {activeTab !== "counters" && activeTab !== "history" && activeTab !== "analytics" && (
-          <div className="flex w-full lg:w-auto shrink-0 items-center gap-2 sm:ml-auto [&>button]:flex-1 lg:[&>button]:flex-none">
-            {activeTab === "register" && (
-              <Button size="sm" className="h-9" onClick={exportToExcel} disabled={isLoading || !summary}>
-                <FileSpreadsheet className="w-4 h-4 mr-2" />
-                Export Excel
-              </Button>
-            )}
-            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            </Button>
-          </div>
-        )}
       </div>
 
       {/* Main Tabs: Register, Counters, History */}
@@ -1142,8 +1129,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         )}
 
         {/* Analytics toolbar (right side) */}
-        {activeTab === "analytics" && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
+        {(activeTab === "analytics" || activeTab === "register") && (
+          <div className={`flex min-w-0 flex-wrap items-center gap-2 ${activeTab === "register" ? "w-full justify-between" : "sm:ml-auto sm:justify-end"}`}>
             {(() => {
               const yesterdayStr = shiftBusinessDate(storeBusinessDate, -1);
               const options = [
@@ -1187,15 +1174,19 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 />
               );
             })()}
-            <Button variant="outline" size="icon" className="h-8 w-8 rounded-xl" aria-label="Refresh cash register"
-              onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
-              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
-            </Button>
-            <Button variant="default" size="sm" className="h-9 gap-2 rounded-xl px-4 font-medium shadow-[0_4px_14px_-4px_hsl(var(--primary)/0.45)]"
-              onClick={() => window.dispatchEvent(new CustomEvent("counter-analytics-export"))}>
-              <FileSpreadsheet className="w-4 h-4" />
-              Export Excel
-            </Button>
+            <div className="flex items-center gap-2 sm:ml-auto">
+              <Button variant="outline" size="sm" className="h-9 gap-2 rounded-xl px-4 font-medium" aria-label="Refresh cash register"
+                onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
+                <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+                Refresh
+              </Button>
+              <Button variant="default" size="sm" className="h-9 gap-2 rounded-xl px-4 font-medium shadow-[0_4px_14px_-4px_hsl(var(--primary)/0.45)]"
+                disabled={activeTab === "register" && (isLoading || !summary)}
+                onClick={() => (activeTab === "register" ? exportToExcel() : window.dispatchEvent(new CustomEvent("counter-analytics-export")))}>
+                <FileSpreadsheet className="w-4 h-4" />
+                Export Excel
+              </Button>
+            </div>
           </div>
         )}
         </div>

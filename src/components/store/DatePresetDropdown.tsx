@@ -62,10 +62,10 @@ export function DatePresetDropdown({
   };
 
   return (
-    <div className={cn("lg:hidden w-full", className)}>
+    <div className={cn("w-full lg:w-auto", className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="w-full h-11 justify-between rounded-xl px-3 text-base font-normal">
+          <Button variant="outline" className="w-full lg:w-56 h-11 lg:h-9 justify-between rounded-xl px-3 text-base font-normal">
             <span className="flex items-center gap-2 min-w-0">
               <CalendarIcon className="w-4 h-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{triggerLabel}</span>

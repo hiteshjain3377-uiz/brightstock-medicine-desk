@@ -93,7 +93,7 @@ export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; on
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <p className="text-sm text-muted-foreground">Items customers bring back. Kept separate from Stock Out History.</p>
         <div className="flex gap-2 w-full lg:w-auto [&>button]:flex-1 lg:[&>button]:flex-none">
-          <Button variant="outline" onClick={exportXlsx} disabled={!filtered.length}><Download className="w-4 h-4 mr-1" />Export Excel</Button>
+          <Button size="sm" className="h-9 w-full lg:w-auto" onClick={exportXlsx} disabled={!filtered.length}><Download className="w-4 h-4 mr-1" />Export Excel</Button>
           <Button onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-1" />New Return</Button>
         </div>
       </div>

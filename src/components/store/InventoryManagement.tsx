@@ -945,7 +945,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </div>
         <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="flex gap-2 flex-wrap order-2 lg:order-1">
-          <Button variant="outline" size="sm" className="w-full lg:w-auto" onClick={exportInventoryToExcel}>
+          <Button size="sm" className="h-9 w-full lg:w-auto" onClick={exportInventoryToExcel}>
             <Download className="w-4 h-4 mr-1" /> Export Excel
           </Button>
           <Button variant="outline" size="sm" onClick={downloadExcelTemplate}>

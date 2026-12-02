@@ -1095,7 +1095,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         {activeTab !== "counters" && activeTab !== "history" && activeTab !== "analytics" && (
           <div className="flex w-full lg:w-auto shrink-0 items-center gap-2 sm:ml-auto [&>button]:flex-1 lg:[&>button]:flex-none">
             {activeTab === "register" && (
-              <Button variant="outline" size="sm" className="h-8" onClick={exportToExcel} disabled={isLoading || !summary}>
+              <Button size="sm" className="h-9" onClick={exportToExcel} disabled={isLoading || !summary}>
                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                 Export Excel
               </Button>

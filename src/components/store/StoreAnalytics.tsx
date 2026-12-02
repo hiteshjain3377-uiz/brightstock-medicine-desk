@@ -1008,7 +1008,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
               onApply: (from, to) => { setActivePreset('custom'); setDateRange({ from, to: endOfDay(to) }); },
             }}
           />
-          <div className="hidden lg:flex flex-wrap items-center gap-2">
+          <div className="hidden">
           <span className="text-sm text-muted-foreground">Quick:</span>
           <Button variant={activePreset === 'today' ? "default" : "outline"} size="sm" onClick={() => setPresetRange('today')}>Today</Button>
           <Button variant={activePreset === 'yesterday' ? "default" : "outline"} size="sm" onClick={() => setPresetRange('yesterday')}>Yesterday</Button>
@@ -1049,7 +1049,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
           </div>
         </div>
 
-        <Button onClick={exportToExcel} className="gap-2 w-full lg:w-auto">
+        <Button size="sm" onClick={exportToExcel} className="h-9 gap-2 w-full lg:w-auto">
           <FileSpreadsheet className="w-4 h-4" />
           Export to Excel
         </Button>

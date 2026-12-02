@@ -7,6 +7,7 @@ import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-ret
 import { useState, useEffect, useRef } from "react";
 import { receiptPaymentLabel } from "@/lib/receipt-payment-label";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
+import { ChevronDown, Check } from "lucide-react";
 import { Search, Filter, Clock, ShoppingBag, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText, FileSpreadsheet } from "lucide-react";
 import { exportGstReturn } from "@/lib/gst-export";
 import { Button } from "@/components/ui/button";
@@ -148,6 +149,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [dateFrom, setDateFrom] = useState<Date>(startOfDay(subDays(new Date(), 7)));
   const [dateTo, setDateTo] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showMobileDates, setShowMobileDates] = useState(false);
+  const [showMobileCustom, setShowMobileCustom] = useState(false);
+  const MOBILE_DATE_OPTIONS = [
+    { key: "today", label: "Today" },
+    { key: "yesterday", label: "Yesterday" },
+    { key: "7days", label: "Last 7 Days" },
+    { key: "month", label: "This Month" },
+    { key: "year", label: "This Year" },
+  ];
 
   // Receipt state
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
@@ -911,9 +921,119 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         </div>
       </div>
 
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Input
+            placeholder="Search by bill number, customer..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="pl-10 text-base rounded-xl bg-background h-11"
+          />
+        </div>
+        <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
+          <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <SelectTrigger className="flex-1 min-w-0 sm:w-40 sm:flex-none h-11 rounded-xl text-base sm:text-sm">
+              <SelectValue placeholder="Platform" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Platforms</SelectItem>
+              <SelectItem value="instore">In-Store</SelectItem>
+              <SelectItem value="amazon">Amazon</SelectItem>
+              <SelectItem value="flipkart">Flipkart</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="flex-1 min-w-0 sm:w-40 sm:flex-none h-11 rounded-xl text-base sm:text-sm">
+              <SelectValue placeholder="Bill Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="dine_in">Without Packaging</SelectItem>
+              <SelectItem value="takeaway">With Packaging</SelectItem>
+              <SelectItem value="delivery">Delivery</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       {/* Date Filters + actions in same line */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto pb-1">
+        <div className="lg:hidden w-full">
+          <Popover open={showMobileDates} onOpenChange={setShowMobileDates}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="w-full h-11 justify-between rounded-xl px-3 text-base font-normal">
+                <span className="flex items-center gap-2 min-w-0">
+                  <CalendarIcon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                  <span className="truncate">
+                    {datePreset === "custom"
+                      ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
+                      : (MOBILE_DATE_OPTIONS.find(o => o.key === datePreset)?.label ?? "Today")}
+                  </span>
+                </span>
+                <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] max-h-[70dvh] overflow-y-auto p-2 rounded-xl">
+              <p className="px-3 pt-1 pb-2 text-xs font-medium text-muted-foreground">Date range</p>
+              <div className="flex flex-col gap-0.5">
+                {MOBILE_DATE_OPTIONS.map(opt => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => { handleDatePreset(opt.key); setShowMobileDates(false); }}
+                    className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${datePreset === opt.key ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+                  >
+                    {opt.label}
+                    {datePreset === opt.key && <Check className="w-4 h-4" />}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowMobileCustom(v => !v)}
+                  className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${datePreset === "custom" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+                >
+                  Custom Range
+                  <ChevronDown className={`w-4 h-4 transition-transform ${showMobileCustom ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+              {showMobileCustom && (
+                <div className="mt-2 pt-2 border-t flex flex-col items-center">
+                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1">From</p>
+                  <Calendar
+                    mode="single"
+                    selected={dateFrom}
+                    onSelect={(d) => d && setDateFrom(startOfDay(d))}
+                  />
+                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1 mt-2">To</p>
+                  <Calendar
+                    mode="single"
+                    selected={dateTo}
+                    onSelect={(d) => {
+                      if (d) {
+                        const end = new Date(d);
+                        end.setHours(23, 59, 59, 999);
+                        setDateTo(end);
+                      }
+                    }}
+                  />
+                  <Button
+                    className="w-full mt-2"
+                    onClick={() => {
+                      setDatePreset("custom");
+                      setShowMobileDates(false);
+                      setShowMobileCustom(false);
+                    }}
+                  >
+                    Apply
+                  </Button>
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="hidden lg:flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <span className="text-sm font-medium text-muted-foreground shrink-0">Quick:</span>
           {[
             { key: "today", label: "Today" },
@@ -978,12 +1098,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
             </PopoverContent>
           </Popover>
         </div>
-        <div className="flex gap-2 shrink-0 sm:ml-auto">
+        <div className="flex gap-2 w-full lg:w-auto shrink-0 lg:ml-auto [&>button]:flex-1 lg:[&>button]:flex-none">
           <Button
             onClick={exportGstBills}
             disabled={gstExporting}
             size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 ring-4 ring-primary/30 shadow-lg font-semibold"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg font-semibold"
           >
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             {gstExporting ? "Exporting..." : "Export Orders"}
@@ -992,43 +1112,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0 max-w-full overflow-visible px-1 py-1">
-        <div className="relative flex-1 min-w-0 overflow-visible">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder="Search by bill number, customer..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="pl-10 text-base rounded-xl bg-background focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:border-teal-600"
-          />
-        </div>
-        <div className="flex gap-2 w-full sm:w-auto">
-          <Select value={platformFilter} onValueChange={setPlatformFilter}>
-            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
-              <SelectValue placeholder="Platform" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Platforms</SelectItem>
-              <SelectItem value="instore">In-Store</SelectItem>
-              <SelectItem value="amazon">Amazon</SelectItem>
-              <SelectItem value="flipkart">Flipkart</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
-              <SelectValue placeholder="Bill Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="dine_in">Without Packaging</SelectItem>
-              <SelectItem value="takeaway">With Packaging</SelectItem>
-              <SelectItem value="delivery">Delivery</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 

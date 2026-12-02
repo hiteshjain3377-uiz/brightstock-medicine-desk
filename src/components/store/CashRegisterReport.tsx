@@ -6,6 +6,7 @@ import {
   Plus, Users, Trash2, Share2, Copy, ExternalLink, Receipt, Lock, Eye, EyeOff, Crown, TrendingUp, Coins, BookMarked, Inbox, AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DatePresetDropdown } from "./DatePresetDropdown";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1143,32 +1144,49 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         {/* Analytics toolbar (right side) */}
         {activeTab === "analytics" && (
           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
-            <span className="text-sm text-muted-foreground">Quick:</span>
-            <Button
-              variant={analyticsPreset === "none" && selectedDate === storeBusinessDate ? "default" : "outline"}
-              size="sm" className="h-8 rounded-[10px]"
-              onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(storeBusinessDate); }}
-            >Today</Button>
-            <Button
-              variant={analyticsPreset === "none" && selectedDate === shiftBusinessDate(storeBusinessDate, -1) ? "default" : "outline"}
-              size="sm" className="h-8 rounded-[10px]"
-              onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(shiftBusinessDate(storeBusinessDate, -1)); }}
-            >Yesterday</Button>
-            <Input
-              type="date" value={selectedDate}
-              onChange={(e) => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(e.target.value); }}
-              className="w-40 max-w-full h-8 rounded-[10px]" aria-label="Report date"
-            />
-            <Select value={analyticsPreset} onValueChange={setAnalyticsPreset}>
-              <SelectTrigger className="w-[150px] h-8"><SelectValue placeholder="Range" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Single day</SelectItem>
-                <SelectItem value="last7">Last 7 days</SelectItem>
-                <SelectItem value="thisMonth">This month</SelectItem>
-                <SelectItem value="lastMonth">Last month</SelectItem>
-                <SelectItem value="thisYear">This year</SelectItem>
-              </SelectContent>
-            </Select>
+            {(() => {
+              const yesterdayStr = shiftBusinessDate(storeBusinessDate, -1);
+              const options = [
+                { key: "today", label: "Today" },
+                { key: "yesterday", label: "Yesterday" },
+                { key: "last7", label: "Last 7 days" },
+                { key: "thisMonth", label: "This month" },
+                { key: "lastMonth", label: "Last month" },
+                { key: "thisYear", label: "This year" },
+              ];
+              const activeKey = analyticsPreset !== "none"
+                ? analyticsPreset
+                : selectedDate === storeBusinessDate ? "today"
+                : selectedDate === yesterdayStr ? "yesterday" : "custom";
+              const label = options.find((o) => o.key === activeKey)?.label
+                ?? format(new Date(`${selectedDate}T00:00:00`), "MMM d, yyyy");
+              return (
+                <DatePresetDropdown
+                  options={options}
+                  activeKey={activeKey}
+                  triggerLabel={label}
+                  customLabel="Custom Date"
+                  onSelect={(key) => {
+                    if (key === "today" || key === "yesterday") {
+                      setAnalyticsPreset("none");
+                      setDateTouched(true);
+                      setSelectedDate(key === "today" ? storeBusinessDate : yesterdayStr);
+                    } else {
+                      setAnalyticsPreset(key);
+                    }
+                  }}
+                  custom={{
+                    mode: "single",
+                    from: new Date(`${selectedDate}T00:00:00`),
+                    onApply: (d) => {
+                      setAnalyticsPreset("none");
+                      setDateTouched(true);
+                      setSelectedDate(format(d, "yyyy-MM-dd"));
+                    },
+                  }}
+                />
+              );
+            })()}
             <Button variant="outline" size="icon" className="h-8 w-8 rounded-xl" aria-label="Refresh cash register"
               onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />

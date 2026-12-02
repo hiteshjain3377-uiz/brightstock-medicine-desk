@@ -12,6 +12,8 @@ export interface DatePresetOption {
 }
 
 export interface DatePresetCustom {
+  /** "range" picks From and To; "single" picks one day. Defaults to "range". */
+  mode?: "range" | "single";
   from: Date;
   to?: Date;
   onApply: (from: Date, to: Date) => void;
@@ -56,8 +58,12 @@ export function DatePresetDropdown({
 
   const applyCustom = () => {
     if (!custom) return;
-    const [start, end] = draftFrom <= draftTo ? [draftFrom, draftTo] : [draftTo, draftFrom];
-    custom.onApply(start, end);
+    if (custom.mode === "single") {
+      custom.onApply(draftFrom, draftFrom);
+    } else {
+      const [start, end] = draftFrom <= draftTo ? [draftFrom, draftTo] : [draftTo, draftFrom];
+      custom.onApply(start, end);
+    }
     setOpen(false);
   };
 
@@ -103,10 +109,16 @@ export function DatePresetDropdown({
           </div>
           {custom && showCustom && (
             <div className="mt-2 pt-2 border-t flex flex-col items-center">
-              <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1">From</p>
+              <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1">
+                {custom.mode === "single" ? "Date" : "From"}
+              </p>
               <Calendar mode="single" selected={draftFrom} onSelect={(d) => d && setDraftFrom(startOfDay(d))} />
-              <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1 mt-2">To</p>
-              <Calendar mode="single" selected={draftTo} onSelect={(d) => d && setDraftTo(startOfDay(d))} />
+              {custom.mode !== "single" && (
+                <>
+                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1 mt-2">To</p>
+                  <Calendar mode="single" selected={draftTo} onSelect={(d) => d && setDraftTo(startOfDay(d))} />
+                </>
+              )}
               <Button className="w-full mt-2" onClick={applyCustom}>
                 Apply
               </Button>

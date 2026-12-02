@@ -10,7 +10,7 @@ import { LocalDesktopGate } from "@/components/local/LocalDesktopGate";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat, Boxes
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat, Boxes, Briefcase, Truck
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -44,6 +44,9 @@ import { SoftwareManager } from "@/components/store/SoftwareManager";
 
 import { ExpensesAggregation } from "@/components/store/ExpensesAggregation";
 import { ExpensesTab } from "@/components/local/ExpensesTab";
+import { ExpensesOperational } from "@/components/local/ExpensesOperational";
+import { ExpensesInventory } from "@/components/local/ExpensesInventory";
+import { ExpensesVendors } from "@/components/local/ExpensesVendors";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";
@@ -111,6 +114,9 @@ const AdminDashboard = () => {
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
     { id: "expenses", label: "Expenses", icon: Receipt },
+    { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
+    { id: "inventory-expenses", label: "Inventory Expenses", icon: Package },
+    { id: "vendors", label: "Vendors", icon: Truck },
     { id: "discounts", label: "Discounts", icon: Percent },
     { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
   ];
@@ -121,6 +127,8 @@ const AdminDashboard = () => {
     .filter(item => !hiddenAdminTabs.includes(item.id))
     // Expenses is shown only on the Local plan; other plans keep it hidden.
     .filter(item => item.id !== "expenses" || isLocal)
+    // Operational, inventory and vendor expenses are Local-plan only, like the Expenses tab.
+    .filter(item => !["operational-expenses", "inventory-expenses", "vendors"].includes(item.id) || isLocal)
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,
@@ -394,8 +402,14 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register"]} isPro={isPro} />;
       case "expenses":
         return isLocal
-          ? <ExpensesTab storeId={storeData.id} />
+          ? <ExpensesTab onNavigate={setActiveTab} />
           : <ExpensesAggregation storeId={storeData.id} storeName={storeData.name} />;
+      case "operational-expenses":
+        return <ExpensesOperational storeId={storeData.id} />;
+      case "inventory-expenses":
+        return <ExpensesInventory storeId={storeData.id} />;
+      case "vendors":
+        return <ExpensesVendors storeId={storeData.id} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "softwares":

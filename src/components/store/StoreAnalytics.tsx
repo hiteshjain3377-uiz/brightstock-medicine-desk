@@ -11,6 +11,8 @@ import { TrendingUp, TrendingDown, ShoppingBag, Clock, Utensils, CalendarIcon, D
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area, ComposedChart } from "recharts";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, endOfDay, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
+import { downloadCsv } from "@/lib/excel";
+import { toast } from "@/hooks/use-toast";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
@@ -879,28 +881,21 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
   };
 
   const exportDuesCsv = () => {
-    const rangeLabel = selectedRangeFileLabel;
-    const header = ['Date', 'Outstanding', 'Added', 'Cleared'];
-    const rows = duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]);
+    if (duesTrend.length === 0) {
+      toast({ title: "Nothing to export", description: "No dues data in this period." });
+      return;
+    }
     const totals = duesTrend.reduce(
       (acc, d) => ({ added: acc.added + d.added, cleared: acc.cleared + d.cleared }),
       { added: 0, cleared: 0 },
     );
-    const csv = [
-      header.join(','),
-      ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')),
-      '',
-      `"Totals","","${totals.added}","${totals.cleared}"`,
-      `"Outstanding (current)","${duesStats.outstanding}","",""`,
-      `"Recovered (range)","${duesStats.recovered}","",""`,
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `outstanding_dues_${rangeLabel}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`outstanding_dues_${selectedRangeFileLabel}`, ['Date', 'Outstanding', 'Added', 'Cleared'], [
+      ...duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+      [],
+      ['Totals', '', totals.added, totals.cleared],
+      ['Outstanding (current)', duesStats.outstanding, '', ''],
+      ['Recovered (range)', duesStats.recovered, '', ''],
+    ]);
   };
 
   const exportDuesPdf = async () => {

@@ -9,7 +9,7 @@ import { Search, PackageX, Download, Printer } from "lucide-react";
 import { BarcodeGraphic } from "./BarcodeGraphic";
 import { BarcodePrintDialog, type BarcodePrintItem } from "./BarcodePrintDialog";
 import { Button } from "@/components/ui/button";
-import * as XLSX from "xlsx";
+import { downloadCsvRecords } from "@/lib/excel";
 
 interface UniqueItem {
   name: string;
@@ -199,10 +199,7 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
       "HSN Code": item.hsn_code || "—",
     }));
 
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Unique Items");
-    XLSX.writeFile(wb, "unique_items_inventory.csv");
+    downloadCsvRecords(`unique_items_inventory_${new Date().toISOString().slice(0, 10)}`, exportData);
   };
 
   const filtered = items.filter(item =>

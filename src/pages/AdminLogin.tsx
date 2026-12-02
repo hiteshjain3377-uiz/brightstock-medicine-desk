@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { issueOrderStaffSession } from "@/lib/order-staff-session";
 import { saveStoreSession } from "@/lib/medicolocal-store-session";
+import { rememberLoginPassword } from "@/lib/desktop-unlock-cache";
 import { activateStoreIfMainPlanActive, getActiveMainSubscription } from "@/lib/store-subscription-status";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
@@ -187,6 +188,8 @@ const AdminLogin = () => {
 
     // Authorize sensitive order actions once, at sign-in, on the server.
     saveStoreSession(result.session);
+    // Desktop only: the verified password opens this computer's pharmacy data, so no second password is asked.
+    await rememberLoginPassword(store.id, password).catch(() => undefined);
     // Order-deletion proofs are not offered in MEDIco Local yet; sign-in continues without one.
     try { await issueOrderStaffSession(store.id, "admin", password); } catch { /* not available in Local */ }
     // Store authenticated, now check subscription

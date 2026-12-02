@@ -1,33 +1,66 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Database, FolderOpen, FolderPlus, LockKeyhole } from "lucide-react";
+import { Database, FolderOpen, FolderPlus, LockKeyhole, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { chooseLocalDirectory, isLocalDesktopRuntime, localDesktopCommand, type LocalDesktopStatus } from "@/lib/local-desktop";
 import { currentDesktopStatus, hydrateFromDesktopFile } from "@/lib/local-desktop-session";
+import { getDesktopUnlock, rememberDataPassword, type DesktopUnlock } from "@/lib/desktop-unlock-cache";
 import { onDesktopMirrorFailure, setDesktopMirrorActive } from "@/data/indexeddb/desktop-mirror";
 
-type Phase = "checking" | "setup" | "unlock" | "ready";
+type Phase = "checking" | "setup" | "unlock" | "relogin" | "ready";
 
-/** Desktop-only: the pharmacy's data file must be chosen and unlocked before Local screens open. */
+/** Passwords to try, most specific first: a data password remembered from an older data file, then the store password. */
+const secretsFor = (entry: DesktopUnlock | null): string[] =>
+  [entry?.dataPassword, entry?.loginPassword].filter((p): p is string => !!p);
+
+/** Desktop-only: the pharmacy data file opens with the store password verified at sign-in. No separate data password. */
 export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: string; isLocal: boolean; children: ReactNode }) {
   const desktop = isLocalDesktopRuntime();
   const [phase, setPhase] = useState<Phase>("checking");
   const [status, setStatus] = useState<LocalDesktopStatus | null>(null);
+  const [saved, setSaved] = useState<DesktopUnlock | null>(null);
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
+  const finish = async (s: LocalDesktopStatus) => {
+    setStatus(s);
+    const r = await hydrateFromDesktopFile(storeId);
+    setNotice(r.imported ? `${r.imported} existing records from this computer were copied into your data file.` : "");
+    setPassword("");
+    setPhase("ready");
+  };
+
   useEffect(() => {
     if (!desktop || !isLocal) return;
     onDesktopMirrorFailure(setSaveError);
-    void currentDesktopStatus().then((s) => {
-      if (s && s.store_id === storeId) { setStatus(s); setPhase("unlock"); } else setPhase("setup");
-    });
-    return () => { onDesktopMirrorFailure(null); setDesktopMirrorActive(false); };
+    let cancelled = false;
+    void (async () => {
+      const entry = (await getDesktopUnlock(storeId)) ?? null;
+      const s = await currentDesktopStatus();
+      if (cancelled) return;
+      setSaved(entry);
+      setStatus(s);
+      if (!entry) { setPhase("relogin"); return; }
+      if (!s || s.store_id !== storeId) { setPhase("setup"); return; }
+      if (s.unlocked) {
+        try { await finish(s); } catch (e) { setError(e instanceof Error ? e.message : String(e)); setPhase("unlock"); }
+        return;
+      }
+      let unlocked = false;
+      for (const secret of secretsFor(entry)) {
+        try { await localDesktopCommand("local_unlock", { password: secret }); unlocked = true; break; } catch { /* try the next saved password */ }
+      }
+      if (cancelled) return;
+      if (unlocked) {
+        try { await finish(await localDesktopCommand<LocalDesktopStatus>("local_status")); }
+        catch (e) { setError(e instanceof Error ? e.message : String(e)); setPhase("unlock"); }
+      } else setPhase("unlock");
+    })();
+    return () => { cancelled = true; onDesktopMirrorFailure(null); setDesktopMirrorActive(false); };
   }, [desktop, isLocal, storeId]);
 
   if (!desktop) return <>{children}</>;
@@ -37,28 +70,31 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
     setBusy(true); setError("");
     try { await job(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
-  const finish = async (s: LocalDesktopStatus) => {
-    setStatus(s);
-    const r = await hydrateFromDesktopFile(storeId);
-    setNotice(r.imported ? `${r.imported} existing records from this computer were copied into your data file.` : "");
-    setPassword(""); setConfirm(""); setPhase("ready");
-  };
-  const create = () => run(async () => {
-    if (password.length < 10) throw new Error("Use a password of at least 10 characters.");
-    if (password !== confirm) throw new Error("The passwords do not match.");
+  const createData = () => run(async () => {
+    if (!saved) throw new Error("Sign in again to set up your pharmacy data.");
     const folder = await chooseLocalDirectory();
     if (!folder) return;
-    await finish(await localDesktopCommand<LocalDesktopStatus>("local_create", { folder, storeId, password }));
+    await finish(await localDesktopCommand<LocalDesktopStatus>("local_create", { folder, storeId, password: saved.loginPassword }));
   });
   const openExisting = () => run(async () => {
     const folder = await chooseLocalDirectory();
     if (!folder) return;
-    await finish(await localDesktopCommand<LocalDesktopStatus>("local_open", { folder, storeId, password }));
+    let opened: LocalDesktopStatus | null = null;
+    for (const secret of secretsFor(saved)) {
+      try { opened = await localDesktopCommand<LocalDesktopStatus>("local_open", { folder, storeId, password: secret }); break; } catch { /* try the next saved password */ }
+    }
+    if (!opened) throw new Error("This data folder does not match this store's password. Choose the folder used for this pharmacy, or create new data.");
+    await finish(opened);
   });
   const unlock = () => run(async () => {
     await localDesktopCommand("local_unlock", { password });
+    await rememberDataPassword(storeId, password);
     await finish(await localDesktopCommand<LocalDesktopStatus>("local_status"));
   });
+  const signInAgain = () => {
+    localStorage.removeItem("currentStore");
+    window.location.assign("/admin/login");
+  };
 
   if (phase === "ready") return <>
     {saveError && <div role="alert" className="sticky top-0 z-50 bg-destructive px-4 py-2 text-sm text-destructive-foreground">Your last change could not be saved to the pharmacy data file: {saveError}. Do not close MEDIco; make a backup and contact support.</div>}
@@ -67,22 +103,24 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
   </>;
 
   return <Shell>
-    {phase === "checking" && <p className="text-sm text-muted-foreground">Checking this computer…</p>}
+    {phase === "checking" && <p className="text-sm text-muted-foreground">Opening your pharmacy data…</p>}
+    {phase === "relogin" && <section className="space-y-4">
+      <h2 className="text-xl font-semibold">Sign in again</h2>
+      <p className="text-sm text-muted-foreground">Sign in with your store access code and password once, so MEDico Local can open your pharmacy data on this computer.</p>
+      <Button onClick={signInAgain}><LogIn className="mr-2 h-4 w-4" />Go to sign in</Button>
+    </section>}
     {phase === "unlock" && <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Unlock your pharmacy data</h2>
+      <h2 className="text-xl font-semibold">Confirm your pharmacy data password</h2>
+      <p className="text-sm text-muted-foreground">Your data folder was created with an older data password. Enter it once; after that you will not be asked again.</p>
       <p className="text-sm text-muted-foreground">Data folder: {status?.folder}</p>
-      <div className="max-w-sm"><Label htmlFor="local-unlock-password">Data password</Label><Input id="local-unlock-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && password && void unlock()} /></div>
-      <div className="flex flex-wrap gap-2"><Button disabled={busy || !password} onClick={() => void unlock()}><LockKeyhole className="mr-2 h-4 w-4" />{busy ? "Unlocking…" : "Unlock"}</Button><Button variant="outline" disabled={busy} onClick={() => setPhase("setup")}>Use another folder</Button></div>
+      <div className="max-w-sm"><Label htmlFor="local-unlock-password">Data password</Label><Input id="local-unlock-password" type="password" className="text-base" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && password && void unlock()} /></div>
+      <div className="flex flex-wrap gap-2"><Button disabled={busy || !password} onClick={() => void unlock()}><LockKeyhole className="mr-2 h-4 w-4" />{busy ? "Opening…" : "Continue"}</Button><Button variant="outline" disabled={busy} onClick={() => setPhase("setup")}>Use another folder</Button></div>
     </section>}
     {phase === "setup" && <section className="space-y-6">
-      <div className="space-y-2"><h2 className="text-xl font-semibold">Set up pharmacy data on this computer</h2><p className="text-sm text-muted-foreground">Bills, medicines and stock are saved only in the folder you choose, for example D:\MEDIco Data. Keep this password safe — it cannot be recovered online.</p></div>
-      <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-        <div><Label htmlFor="local-new-password">Data password</Label><Input id="local-new-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-        <div><Label htmlFor="local-confirm-password">Confirm password (new data only)</Label><Input id="local-confirm-password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></div>
-      </div>
+      <div className="space-y-2"><h2 className="text-xl font-semibold">Set up pharmacy data on this computer</h2><p className="text-sm text-muted-foreground">Bills, medicines and stock are saved only in the folder you choose, for example D:\MEDIco Data. The folder opens with your store password, so you are not asked for a separate data password.</p></div>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy || !password} onClick={() => void create()}><FolderPlus className="mr-2 h-4 w-4" />Create new data in a folder</Button>
-        <Button variant="outline" disabled={busy || !password} onClick={() => void openExisting()}><FolderOpen className="mr-2 h-4 w-4" />Open existing data folder</Button>
+        <Button disabled={busy} onClick={() => void createData()}><FolderPlus className="mr-2 h-4 w-4" />Create new data in a folder</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void openExisting()}><FolderOpen className="mr-2 h-4 w-4" />Open existing data folder</Button>
       </div>
     </section>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -95,4 +133,3 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">{children}</div>
   </main>;
 }
-

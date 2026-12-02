@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { format } from "date-fns";
+import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { Calendar, CalendarDays, Download, Filter, Pencil, Plus, Save, Search, Trash2, Wallet, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -276,43 +278,27 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 space-y-1.5">
               <Label>Period</Label>
-              <Select value={period} onValueChange={(v) => setPeriod(v as ExpensePeriod)}>
-                <SelectTrigger className="w-full text-base">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {EXPENSE_PERIODS.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>
-                      {p.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <DatePresetDropdown
+                className="sm:w-full"
+                options={EXPENSE_PERIODS.filter((p) => p.value !== "custom").map((p) => ({ key: p.value, label: p.label }))}
+                activeKey={period}
+                triggerLabel={
+                  period === "custom" && customFrom && customTo
+                    ? `${customFrom} - ${customTo}`
+                    : (EXPENSE_PERIODS.find((p) => p.value === period)?.label ?? "Today")
+                }
+                onSelect={(k) => setPeriod(k as ExpensePeriod)}
+                custom={{
+                  from: customFrom ? new Date(`${customFrom}T00:00:00`) : new Date(),
+                  to: customTo ? new Date(`${customTo}T00:00:00`) : new Date(),
+                  onApply: (f, t) => {
+                    setCustomFrom(format(f, "yyyy-MM-dd"));
+                    setCustomTo(format(t, "yyyy-MM-dd"));
+                    setPeriod("custom");
+                  },
+                }}
+              />
             </div>
-            {period === "custom" && (
-              <>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="inv-filter-from">From</Label>
-                  <Input
-                    id="inv-filter-from"
-                    type="date"
-                    className="w-full text-base"
-                    value={customFrom}
-                    onChange={(e) => setCustomFrom(e.target.value)}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="inv-filter-to">To</Label>
-                  <Input
-                    id="inv-filter-to"
-                    type="date"
-                    className="w-full text-base"
-                    value={customTo}
-                    onChange={(e) => setCustomTo(e.target.value)}
-                  />
-                </div>
-              </>
-            )}
             <div className="min-w-0 space-y-1.5">
               <Label>Vendor</Label>
               <Select value={vendorFilter} onValueChange={setVendorFilter}>

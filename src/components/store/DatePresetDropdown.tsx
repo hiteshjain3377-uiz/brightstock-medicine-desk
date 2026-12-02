@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { startOfDay } from "date-fns";
+import { format, startOfDay } from "date-fns";
 import { CalendarIcon, Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -25,62 +25,76 @@ interface DatePresetDropdownProps {
   triggerLabel: string;
   onSelect: (key: string) => void;
   custom?: DatePresetCustom;
+  /** Heading of the From / To section. */
   customLabel?: string;
   className?: string;
 }
 
-/** Phone/tablet date filter: one dropdown, same look as the Bills tab. Hidden from lg up. */
+const toStr = (d: Date) => format(d, "yyyy-MM-dd");
+const toDate = (s: string) => startOfDay(new Date(`${s}T00:00:00`));
+
+/** Shared date filter: presets plus a From / To section with an Apply button. Works on phone, tablet and desktop. */
 export function DatePresetDropdown({
   options,
   activeKey,
   triggerLabel,
   onSelect,
   custom,
-  customLabel = "Custom Range",
+  customLabel = "From / To",
   className,
 }: DatePresetDropdownProps) {
   const [open, setOpen] = useState(false);
-  const [showCustom, setShowCustom] = useState(false);
-  const [draftFrom, setDraftFrom] = useState<Date>(startOfDay(new Date()));
-  const [draftTo, setDraftTo] = useState<Date>(startOfDay(new Date()));
-  const isCustomActive = activeKey === "custom";
+  const [draftFrom, setDraftFrom] = useState(toStr(new Date()));
+  const [draftTo, setDraftTo] = useState(toStr(new Date()));
+  const [error, setError] = useState("");
+  const single = custom?.mode === "single";
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (next) {
-      setShowCustom(false);
+      setError("");
       if (custom) {
-        setDraftFrom(startOfDay(custom.from));
-        setDraftTo(startOfDay(custom.to ?? custom.from));
+        setDraftFrom(toStr(custom.from));
+        setDraftTo(toStr(custom.to ?? custom.from));
       }
     }
   };
 
   const applyCustom = () => {
     if (!custom) return;
-    if (custom.mode === "single") {
-      custom.onApply(draftFrom, draftFrom);
+    if (!draftFrom || (!single && !draftTo)) {
+      setError(single ? "Pick a date." : "Pick both a From and a To date.");
+      return;
+    }
+    if (single) {
+      custom.onApply(toDate(draftFrom), toDate(draftFrom));
     } else {
-      const [start, end] = draftFrom <= draftTo ? [draftFrom, draftTo] : [draftTo, draftFrom];
-      custom.onApply(start, end);
+      const [a, b] = draftFrom <= draftTo ? [draftFrom, draftTo] : [draftTo, draftFrom];
+      custom.onApply(toDate(a), toDate(b));
     }
     setOpen(false);
   };
 
   return (
-    <div className={cn("w-full lg:w-auto", className)}>
+    <div className={cn("w-full min-w-0 sm:w-auto", className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="w-full lg:w-56 h-11 lg:h-9 justify-between rounded-xl px-3 text-base font-normal">
-            <span className="flex items-center gap-2 min-w-0">
-              <CalendarIcon className="w-4 h-4 shrink-0 text-muted-foreground" />
+          <Button
+            variant="outline"
+            className="h-11 w-full min-w-0 justify-between rounded-xl px-3 text-base font-normal sm:w-64 lg:h-9"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{triggerLabel}</span>
             </span>
-            <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] max-h-[70dvh] overflow-y-auto p-2 rounded-xl">
-          <p className="px-3 pt-1 pb-2 text-xs font-medium text-muted-foreground">Date range</p>
+        <PopoverContent
+          align="start"
+          className="max-h-[75dvh] w-[var(--radix-popover-trigger-width)] min-w-[17rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2"
+        >
+          <p className="px-3 pb-2 pt-1 text-xs font-medium text-muted-foreground">Date range</p>
           <div className="flex flex-col gap-0.5">
             {options.map((opt) => {
               const active = activeKey === opt.key;
@@ -88,39 +102,61 @@ export function DatePresetDropdown({
                 <button
                   key={opt.key}
                   type="button"
-                  onClick={() => { onSelect(opt.key); setOpen(false); }}
-                  className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+                  onClick={() => {
+                    onSelect(opt.key);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "flex h-10 items-center justify-between rounded-lg px-3 text-left text-sm transition-colors",
+                    active ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+                  )}
                 >
                   {opt.label}
-                  {active && <Check className="w-4 h-4" />}
+                  {active && <Check className="h-4 w-4" />}
                 </button>
               );
             })}
-            {custom && (
-              <button
-                type="button"
-                onClick={() => setShowCustom((v) => !v)}
-                className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${isCustomActive ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-              >
-                {customLabel}
-                <ChevronDown className={`w-4 h-4 transition-transform ${showCustom ? "rotate-180" : ""}`} />
-              </button>
-            )}
           </div>
-          {custom && showCustom && (
-            <div className="mt-2 pt-2 border-t flex flex-col items-center">
-              <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1">
-                {custom.mode === "single" ? "Date" : "From"}
-              </p>
-              <Calendar mode="single" selected={draftFrom} onSelect={(d) => d && setDraftFrom(startOfDay(d))} />
-              {custom.mode !== "single" && (
-                <>
-                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1 mt-2">To</p>
-                  <Calendar mode="single" selected={draftTo} onSelect={(d) => d && setDraftTo(startOfDay(d))} />
-                </>
+          {custom && (
+            <div className="mt-2 flex flex-col gap-2 border-t px-1 pt-3">
+              <p className="text-xs font-medium text-muted-foreground">{single ? "Date" : customLabel}</p>
+              <div className={cn("grid gap-2", single ? "grid-cols-1" : "grid-cols-2")}>
+                <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground">
+                  {single ? "Pick a date" : "From"}
+                  <Input
+                    type="date"
+                    value={draftFrom}
+                    max={!single && draftTo ? draftTo : undefined}
+                    onChange={(e) => {
+                      setDraftFrom(e.target.value);
+                      setError("");
+                    }}
+                    className="h-10 w-full min-w-0 text-base text-foreground"
+                  />
+                </label>
+                {!single && (
+                  <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground">
+                    To
+                    <Input
+                      type="date"
+                      value={draftTo}
+                      min={draftFrom || undefined}
+                      onChange={(e) => {
+                        setDraftTo(e.target.value);
+                        setError("");
+                      }}
+                      className="h-10 w-full min-w-0 text-base text-foreground"
+                    />
+                  </label>
+                )}
+              </div>
+              {error && (
+                <p role="alert" className="text-xs text-destructive">
+                  {error}
+                </p>
               )}
-              <Button className="w-full mt-2" onClick={applyCustom}>
-                Apply
+              <Button type="button" className="h-10 w-full rounded-xl" onClick={applyCustom}>
+                {single ? "Apply date" : "Apply range"}
               </Button>
             </div>
           )}

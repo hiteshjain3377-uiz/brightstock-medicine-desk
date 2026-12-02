@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeftRight, Clock, Download, Package, Pencil, Plus, Receipt, ReceiptText, Save, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, Clock, Download, Package, Pencil, Plus, Receipt, ReceiptText, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ import {
   listInventoryPurchases,
   listVendors,
   periodRange,
+  purchaseDues,
   purchaseTotal,
   round2,
   saveInventoryPurchase,
@@ -45,6 +46,8 @@ interface PurchaseForm {
   unit_cost: string;
   vendor_id: string; // "none" = no vendor
   invoice_number: string;
+  qty_mode: string; // "units" | "packs"
+  amount_paid: string; // blank = fully paid
 }
 
 const NO_VENDOR = "none";
@@ -56,6 +59,8 @@ const blankForm = (): PurchaseForm => ({
   unit_cost: "",
   vendor_id: NO_VENDOR,
   invoice_number: "",
+  qty_mode: "units",
+  amount_paid: "",
 });
 
 export function ExpensesInventory({ storeId }: { storeId: string }) {
@@ -71,6 +76,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [vendorFilter, setVendorFilter] = useState("all");
+  const [search, setSearch] = useState("");
 
   const refresh = async () => {
     const [purchases, vendorList] = await Promise.all([listInventoryPurchases(storeId), listVendors(storeId)]);
@@ -90,14 +96,16 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     () =>
       rows.filter((r) => {
         if (!inDateRange(r.purchase_date, rangeFrom, rangeTo)) return false;
-        if (vendorFilter === "all") return true;
-        if (vendorFilter === NO_VENDOR) return !r.vendor_id;
-        return r.vendor_id === vendorFilter;
+        if (vendorFilter === NO_VENDOR && r.vendor_id) return false;
+        if (vendorFilter !== "all" && vendorFilter !== NO_VENDOR && r.vendor_id !== vendorFilter) return false;
+        const q = search.trim().toLowerCase();
+        return !q || [r.item_name, r.vendor_name, r.invoice_number].some((v) => (v || "").toLowerCase().includes(q));
       }),
-    [rows, rangeFrom, rangeTo, vendorFilter],
+    [rows, rangeFrom, rangeTo, vendorFilter, search],
   );
   const totalSpend = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseTotal(r), 0)), [visible]);
   const totalUnits = useMemo(() => round2(visible.reduce((sum, r) => sum + r.quantity, 0)), [visible]);
+  const totalDues = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseDues(r), 0)), [visible]);
 
   // Receipt History: purchases grouped by the invoice / receipt number they were saved with.
   const receipts = useMemo(() => {
@@ -146,6 +154,8 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
       unit_cost: String(r.unit_cost),
       vendor_id: r.vendor_id ?? NO_VENDOR,
       invoice_number: r.invoice_number,
+      qty_mode: r.in_packs ? "packs" : "units",
+      amount_paid: r.amount_paid == null ? "" : String(r.amount_paid),
     });
     setDialogOpen(true);
   };
@@ -154,6 +164,8 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     e.preventDefault();
     const quantity = Number(form.quantity);
     const unitCost = Number(form.unit_cost);
+    const lineTotal = round2(quantity * unitCost);
+    const paidAmount = form.amount_paid.trim() === "" ? lineTotal : Number(form.amount_paid);
     const problem = !form.purchase_date
       ? "Pick a date."
       : !form.item_name.trim()
@@ -162,7 +174,9 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           ? "Enter a quantity greater than zero."
           : form.unit_cost.trim() === "" || !(unitCost >= 0)
             ? "Enter a unit cost."
-            : "";
+            : form.amount_paid.trim() !== "" && !(paidAmount >= 0 && paidAmount <= lineTotal)
+              ? "Amount paid must be between 0 and the line total."
+              : "";
     if (problem) {
       toast({ title: "Check the purchase", description: problem, variant: "destructive" });
       return;
@@ -170,7 +184,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     const vendor = vendors.find((v) => v.id === form.vendor_id);
     setSaving(true);
     try {
-      await saveInventoryPurchase(
+      const saved = await saveInventoryPurchase(
         storeId,
         {
           purchase_date: form.purchase_date,
@@ -180,10 +194,17 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           vendor_id: vendor ? vendor.id : null,
           vendor_name: vendor ? vendor.name : "",
           invoice_number: form.invoice_number.trim(),
+          amount_paid: round2(paidAmount),
+          in_packs: form.qty_mode === "packs",
         },
         editingId ?? undefined,
       );
-      toast({ title: editingId ? "Purchase updated" : "Purchase added" });
+      toast({
+        title: editingId ? "Purchase updated" : "Purchase added",
+        description: saved.stock_item_id
+          ? "Stock updated for this item."
+          : "No stock item has this name, so stock was not changed.",
+      });
       setDialogOpen(false);
       setEditingId(null);
       await refresh();
@@ -269,11 +290,12 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { label: "Purchases", value: String(visible.length) },
               { label: "Units", value: String(totalUnits) },
               { label: "Total Spend", value: formatINR(totalSpend) },
+              { label: "Dues", value: formatINR(totalDues) },
             ].map((card) => (
               <Card key={card.label} className="min-w-0">
                 <CardContent className="space-y-1 p-4">
@@ -286,6 +308,16 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
 
           <Card>
             <CardContent className="min-w-0 space-y-4 pt-6">
+              <div className="relative min-w-0">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search item, vendor or invoice..."
+                  aria-label="Search purchases"
+                  className="w-full pl-9 text-base"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="min-w-0 space-y-1.5">
                   <Label>Period</Label>
@@ -546,6 +578,32 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
                   className="w-full text-base"
                   value={form.unit_cost}
                   onChange={(e) => update("unit_cost", e.target.value)}
+                />
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label>Quantity in</Label>
+                <Select value={form.qty_mode} onValueChange={(v) => update("qty_mode", v)}>
+                  <SelectTrigger className="w-full text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="units">Units</SelectItem>
+                    <SelectItem value="packs">Packs</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="inv-paid">Amount paid (₹)</Label>
+                <Input
+                  id="inv-paid"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  placeholder="Blank = fully paid"
+                  className="w-full text-base"
+                  value={form.amount_paid}
+                  onChange={(e) => update("amount_paid", e.target.value)}
                 />
               </div>
               <p className="text-sm text-muted-foreground sm:col-span-2">Line total: {formatINR(liveLineTotal)}</p>

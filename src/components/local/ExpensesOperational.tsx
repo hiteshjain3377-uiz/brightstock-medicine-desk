@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -113,6 +113,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [search, setSearch] = useState("");
 
   const refresh = async () => {
     const [expenses, vendorList] = await Promise.all([listOperationalExpenses(storeId), listVendors(storeId)]);
@@ -130,12 +131,13 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
 
   const visible = useMemo(
     () =>
-      rows.filter(
-        (r) =>
-          inDateRange(r.expense_date, rangeFrom, rangeTo) &&
-          (categoryFilter === "all" || r.category === categoryFilter),
-      ),
-    [rows, rangeFrom, rangeTo, categoryFilter],
+      rows.filter((r) => {
+        if (!inDateRange(r.expense_date, rangeFrom, rangeTo)) return false;
+        if (categoryFilter !== "all" && r.category !== categoryFilter) return false;
+        const q = search.trim().toLowerCase();
+        return !q || [r.note, r.payee, r.category, r.invoice_number].some((v) => (v || "").toLowerCase().includes(q));
+      }),
+    [rows, rangeFrom, rangeTo, categoryFilter, search],
   );
   const filteredTotal = useMemo(() => round2(visible.reduce((sum, r) => sum + r.amount, 0)), [visible]);
 
@@ -321,6 +323,16 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
 
       <Card>
         <CardContent className="min-w-0 space-y-4 pt-6">
+          <div className="relative min-w-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search description, payee, category or invoice..."
+              aria-label="Search expenses"
+              className="w-full pl-9 text-base"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 space-y-1.5">
               <Label>Period</Label>

@@ -199,9 +199,17 @@ export interface InventoryPurchase {
   invoice_number: string;
   created_at: string;
   updated_at: string;
+  // Optional: added with payments and stock tracking. Absent on older rows.
+  amount_paid?: number; // what was paid so far; absent = fully paid
+  in_packs?: boolean; // quantity counted in packs (units_per_pack base units each)
+  stock_item_id?: string | null; // stock item this purchase added stock to
+  stock_added?: number; // base units added to that stock item
 }
 
-export type InventoryPurchaseInput = Omit<InventoryPurchase, "id" | "store_id" | "created_at" | "updated_at">;
+export type InventoryPurchaseInput = Omit<
+  InventoryPurchase,
+  "id" | "store_id" | "created_at" | "updated_at" | "stock_item_id" | "stock_added"
+>;
 
 export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -244,10 +252,17 @@ export function purchaseTotal(p: Pick<InventoryPurchase, "quantity" | "unit_cost
   return round2(p.quantity * p.unit_cost);
 }
 
+/** Amount still owed to the vendor on one purchase. Rows without amount_paid count as fully paid. */
+export function purchaseDues(p: Pick<InventoryPurchase, "quantity" | "unit_cost" | "amount_paid">): number {
+  const paid = p.amount_paid ?? purchaseTotal(p);
+  return round2(Math.max(0, purchaseTotal(p) - paid));
+}
+
 export interface VendorSpend {
   purchases: number;
   payments: number;
   total: number;
+  dues: number;
 }
 
 /**
@@ -268,10 +283,14 @@ export function vendorSpend(
     const paid = operational
       .filter((e) => (e.payee || "").trim().toLowerCase() === key)
       .reduce((sum, e) => sum + e.amount, 0);
+    const dues = purchases
+      .filter((p) => p.vendor_id === v.id)
+      .reduce((sum, p) => sum + purchaseDues(p), 0);
     out[v.id] = {
       purchases: round2(purchased),
       payments: round2(paid),
       total: round2(purchased + paid),
+      dues: round2(dues),
     };
   }
   return out;
@@ -359,12 +378,45 @@ export async function listInventoryPurchases(storeId: string): Promise<Inventory
   return sortNewestFirst(rows, (r) => r.purchase_date);
 }
 
-export function saveInventoryPurchase(storeId: string, input: InventoryPurchaseInput, id?: string) {
-  return saveRow<InventoryPurchase>(storeId, "inventory_purchases", input, id);
+/** Adds (or takes away, when negative) base units on a stock item. A missing item is skipped. */
+async function adjustStockItem(storeId: string, itemId: string, delta: number): Promise<void> {
+  if (!itemId || !delta) return;
+  const db = await openExpenseDb(storeId);
+  const item = (await db.get("stock_items", itemId)) as StockItem | undefined;
+  if (!item) return;
+  await db.put("stock_items", { ...item, stock: round2(item.stock + delta), updated_at: new Date().toISOString() });
 }
 
-export function deleteInventoryPurchase(storeId: string, id: string) {
-  return removeRow(storeId, "inventory_purchases", id);
+/**
+ * Saves a stock purchase and keeps stock in sync: the stock item with the same
+ * name (case-insensitive) gets the purchased base units added. Editing first
+ * takes back what the old entry added, so stock is never counted twice.
+ */
+export async function saveInventoryPurchase(storeId: string, input: InventoryPurchaseInput, id?: string) {
+  const db = await openExpenseDb(storeId);
+  const prev = id ? ((await db.get("inventory_purchases", id)) as InventoryPurchase | undefined) : undefined;
+  if (prev?.stock_item_id && prev.stock_added) {
+    await adjustStockItem(storeId, prev.stock_item_id, -prev.stock_added);
+  }
+  const key = input.item_name.trim().toLowerCase();
+  const match = (await listStockItems(storeId)).find((it) => it.name.trim().toLowerCase() === key);
+  const stockAdded = match ? round2(input.quantity * (input.in_packs ? match.units_per_pack || 1 : 1)) : 0;
+  if (match && stockAdded) await adjustStockItem(storeId, match.id, stockAdded);
+  return saveRow<InventoryPurchase>(
+    storeId,
+    "inventory_purchases",
+    { ...input, stock_item_id: match ? match.id : null, stock_added: stockAdded },
+    id,
+  );
+}
+
+export async function deleteInventoryPurchase(storeId: string, id: string): Promise<void> {
+  const db = await openExpenseDb(storeId);
+  const prev = (await db.get("inventory_purchases", id)) as InventoryPurchase | undefined;
+  if (prev?.stock_item_id && prev.stock_added) {
+    await adjustStockItem(storeId, prev.stock_item_id, -prev.stock_added);
+  }
+  await removeRow(storeId, "inventory_purchases", id);
 }
 
 // Stock items (Inventory > Stock Items). Stock is always counted in base units

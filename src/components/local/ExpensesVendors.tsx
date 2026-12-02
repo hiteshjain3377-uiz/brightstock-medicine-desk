@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
+import { Download, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { exportSheetsToExcel } from "@/lib/excel";
 import {
   GSTIN_PATTERN,
   VENDOR_STATUSES,
@@ -30,6 +31,7 @@ import {
   listVendors,
   round2,
   saveVendor,
+  todayISO,
   vendorSpend,
   type ExpenseVendor,
   type InventoryPurchase,
@@ -114,7 +116,13 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
         const entries =
           purchases.filter((p) => p.vendor_id === v.id).length +
           operational.filter((e) => (e.payee || "").trim().toLowerCase() === key).length;
-        return { vendor: v, status: (v.status ?? "active") as VendorStatus, total: spend[v.id]?.total ?? 0, entries };
+        return {
+          vendor: v,
+          status: (v.status ?? "active") as VendorStatus,
+          total: spend[v.id]?.total ?? 0,
+          dues: spend[v.id]?.dues ?? 0,
+          entries,
+        };
       })
       .filter((r) => statusFilter === "all" || r.status === statusFilter)
       .filter(
@@ -132,6 +140,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
       active: vendors.filter((v) => (v.status ?? "active") === "active").length,
       entries: rows.reduce((sum, r) => sum + r.entries, 0),
       spent: round2(rows.reduce((sum, r) => sum + r.total, 0)),
+      dues: round2(rows.reduce((sum, r) => sum + r.dues, 0)),
     }),
     [vendors, rows],
   );
@@ -210,6 +219,47 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
     }
   };
 
+  const exportExcel = () => {
+    if (rows.length === 0) {
+      toast({ title: "Nothing to export", description: "No vendors match your filters." });
+      return;
+    }
+    exportSheetsToExcel(
+      [
+        {
+          name: "Vendors",
+          data: rows.map(({ vendor: v, status, total, dues, entries }) => ({
+            Code: v.vendor_code ?? "",
+            Vendor: v.name,
+            Type: VENDOR_TYPES.find((t) => t.value === v.vendor_type)?.label ?? "",
+            Phone: v.phone ?? "",
+            Email: v.email ?? "",
+            GSTIN: v.gstin ?? "",
+            Address: v.address ?? "",
+            Status: status,
+            Entries: entries,
+            "Total Spent": total,
+            Dues: dues,
+          })),
+          cols: [
+            { wch: 12 },
+            { wch: 26 },
+            { wch: 24 },
+            { wch: 14 },
+            { wch: 24 },
+            { wch: 18 },
+            { wch: 30 },
+            { wch: 10 },
+            { wch: 9 },
+            { wch: 12 },
+            { wch: 12 },
+          ],
+        },
+      ],
+      `vendors-${todayISO()}`,
+    );
+  };
+
   return (
     <div className="min-w-0 space-y-4">
       <div>
@@ -221,7 +271,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
         {[
           { label: "Total Vendors", value: String(summary.total) },
           { label: "Active Vendors", value: String(summary.active) },
-          { label: "Total Expense Entries", value: String(summary.entries) },
+          { label: "Total Dues", value: formatINR(summary.dues) },
           { label: "Total Spent", value: formatINR(summary.spent) },
         ].map((card) => (
           <Card key={card.label} className="min-w-0">
@@ -240,10 +290,16 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
               <Users className="h-4 w-4" />
               Vendor Directory
             </CardTitle>
-            <Button onClick={openCreate} className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Vendor
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
+                <Download className="mr-2 h-4 w-4" />
+                Export Excel
+              </Button>
+              <Button onClick={openCreate} className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Vendor
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="min-w-0 space-y-4">
@@ -297,11 +353,12 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Entries</TableHead>
                     <TableHead className="text-right">Total Spent</TableHead>
+                    <TableHead className="text-right">Dues</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rows.map(({ vendor: v, status, total, entries }) => (
+                  {rows.map(({ vendor: v, status, total, dues, entries }) => (
                     <TableRow key={v.id}>
                       <TableCell className="whitespace-nowrap font-mono text-xs">{v.vendor_code || "-"}</TableCell>
                       <TableCell className="break-words font-medium">{v.name}</TableCell>
@@ -329,6 +386,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">{entries}</TableCell>
                       <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(total)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(dues)}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="icon" aria-label="Edit vendor" onClick={() => openEdit(v)}>
                           <Pencil className="h-4 w-4" />

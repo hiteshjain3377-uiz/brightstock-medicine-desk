@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Calendar, CalendarDays, Download, Filter, Pencil, Plus, ReceiptText, Save, Search, Trash2, Wallet, X } from "lucide-react";
+import { Calendar, CalendarDays, Download, Filter, Pencil, Plus, Save, Search, Trash2, Wallet, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,7 +37,6 @@ import {
   type ExpenseVendor,
   type InventoryPurchase,
 } from "@/lib/local-expenses";
-import { ExpensesStockItems } from "@/components/local/ExpensesStockItems";
 
 interface PurchaseForm {
   purchase_date: string;
@@ -114,32 +113,6 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     [rows, monthPrefix],
   );
   const allTotal = useMemo(() => round2(rows.reduce((sum, r) => sum + purchaseTotal(r), 0)), [rows]);
-
-  // Receipt History: purchases grouped by the invoice / receipt number they were saved with.
-  const receipts = useMemo(() => {
-    const map = new Map<
-      string,
-      { key: string; invoice: string; vendor: string; date: string; items: number; total: number }
-    >();
-    for (const r of rows) {
-      const invoice = (r.invoice_number || "").trim();
-      if (!invoice) continue;
-      const key = `${invoice.toLowerCase()}|${r.vendor_id ?? r.vendor_name ?? ""}`;
-      const entry = map.get(key) ?? {
-        key,
-        invoice,
-        vendor: r.vendor_name || "-",
-        date: r.purchase_date,
-        items: 0,
-        total: 0,
-      };
-      entry.items += 1;
-      entry.total = round2(entry.total + purchaseTotal(r));
-      if (r.purchase_date > entry.date) entry.date = r.purchase_date;
-      map.set(key, entry);
-    }
-    return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
-  }, [rows]);
 
   const qtyNum = Number(form.quantity) || 0;
   const costNum = Number(form.unit_cost) || 0;
@@ -430,52 +403,6 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           )}
         </CardContent>
       </Card>
-
-      <section className="min-w-0 space-y-3">
-        <h4 className="text-base font-semibold tracking-tight">Stock Items</h4>
-        <ExpensesStockItems storeId={storeId} />
-      </section>
-
-      <section className="min-w-0 space-y-3">
-        <h4 className="text-base font-semibold tracking-tight">Receipt History</h4>
-        <Card>
-          <CardContent className="min-w-0 space-y-4 pt-6">
-            {receipts.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-10 text-center">
-                <ReceiptText className="h-8 w-8 text-muted-foreground opacity-50" />
-                <p className="max-w-md text-sm text-muted-foreground">
-                  No receipts yet. Add an invoice number to a purchase and it appears here, grouped by receipt.
-                </p>
-              </div>
-            ) : (
-              <div className="min-w-0 max-w-full overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Invoice</TableHead>
-                      <TableHead>Latest date</TableHead>
-                      <TableHead>Vendor</TableHead>
-                      <TableHead className="text-right">Items</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {receipts.map((r) => (
-                      <TableRow key={r.key}>
-                        <TableCell className="break-words font-medium">{r.invoice}</TableCell>
-                        <TableCell className="whitespace-nowrap">{r.date}</TableCell>
-                        <TableCell className="break-words">{r.vendor}</TableCell>
-                        <TableCell className="whitespace-nowrap text-right">{r.items}</TableCell>
-                        <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.total)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">

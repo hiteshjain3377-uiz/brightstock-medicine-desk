@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeftRight, Clock, Download, Pencil, Plus, Receipt, ReceiptText, Save, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, Clock, Download, Package, Pencil, Plus, Receipt, ReceiptText, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,7 @@ import {
   type ExpenseVendor,
   type InventoryPurchase,
 } from "@/lib/local-expenses";
+import { ExpensesStockItems } from "@/components/local/ExpensesStockItems";
 
 interface PurchaseForm {
   purchase_date: string;
@@ -231,6 +232,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   };
 
   const SUB_TABS = [
+    { value: "stock", label: "Stock Items", icon: Package },
     { value: "purchases", label: "Purchase Expenses", icon: Receipt },
     { value: "movement", label: "Stock Movement", icon: ArrowLeftRight },
     { value: "receipts", label: "Receipt History", icon: ReceiptText },
@@ -244,7 +246,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Stock purchases, receipts and stock movement</p>
       </div>
 
-      <Tabs defaultValue="purchases" className="min-w-0">
+      <Tabs defaultValue="stock" className="min-w-0">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           {SUB_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className="gap-2">
@@ -253,6 +255,10 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
             </TabsTrigger>
           ))}
         </TabsList>
+
+        <TabsContent value="stock" className="mt-4 min-w-0">
+          <ExpensesStockItems storeId={storeId} />
+        </TabsContent>
 
         <TabsContent value="purchases" className="mt-4 min-w-0 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -10,7 +10,7 @@
 import { openDB, type IDBPDatabase } from "idb";
 import { withDesktopMirror } from "./desktop-mirror";
 
-export const LOCAL_DB_VERSION = 1;
+export const LOCAL_DB_VERSION = 2;
 
 export type LocalStoreName =
   | "orders"
@@ -44,7 +44,8 @@ export type LocalStoreName =
   | "bill_records"
   | "operational_expenses"
   | "expense_vendors"
-  | "inventory_purchases";
+  | "inventory_purchases"
+  | "stock_items";
 
 const handles = new Map<string, Promise<IDBPDatabase>>();
 const upgradeLocks = new Map<string, Promise<IDBPDatabase>>();

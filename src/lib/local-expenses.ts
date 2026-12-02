@@ -9,7 +9,7 @@
  */
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
 
-export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases"] as const;
+export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases", "stock_items"] as const;
 export type ExpenseStore = (typeof EXPENSE_STORES)[number];
 
 export const OPERATIONAL_CATEGORY_GROUPS: { label: string; items: string[] }[] = [
@@ -365,4 +365,151 @@ export function saveInventoryPurchase(storeId: string, input: InventoryPurchaseI
 
 export function deleteInventoryPurchase(storeId: string, id: string) {
   return removeRow(storeId, "inventory_purchases", id);
+}
+
+// Stock items (Inventory > Stock Items). Stock is always counted in base units
+// (tablets, ml...). A pack holds `units_per_pack` base units.
+
+export const STOCK_CATEGORIES: string[] = [
+  "Tablet",
+  "Capsule",
+  "Syrup",
+  "Injection",
+  "Ointment & Cream",
+  "Drops",
+  "Powder",
+  "Inhaler",
+  "Surgical & Consumables",
+  "Other",
+];
+export const BASE_UNIT_OPTIONS: string[] = ["Smallest unit", "Piece", "Tablet", "Capsule", "ml", "g", "Unit"];
+export const PACK_UNIT_OPTIONS: string[] = ["Pack", "Strip", "Box", "Bottle", "Carton", "Vial", "Tube", "Sachet"];
+export const PURCHASE_UNIT_OPTIONS: string[] = ["Unit", ...PACK_UNIT_OPTIONS];
+export const CONTENT_UNIT_OPTIONS: string[] = ["ml", "L", "mg", "g", "kg", "mcg", "IU"];
+export const GST_RATE_OPTIONS: number[] = [0, 5, 12, 18, 28];
+export const TAX_MODE_OPTIONS = [
+  { value: "exclusive", label: "Exclusive" },
+  { value: "inclusive", label: "Inclusive" },
+] as const;
+export type TaxMode = (typeof TAX_MODE_OPTIONS)[number]["value"];
+export const DEFAULT_LOW_STOCK = 10;
+export const STOCK_STATUS_OPTIONS = [
+  { value: "all", label: "All stock" },
+  { value: "in", label: "In stock" },
+  { value: "low", label: "Low stock" },
+  { value: "out", label: "Out of stock" },
+] as const;
+export type StockStatus = "in" | "low" | "out";
+export type StockFilter = (typeof STOCK_STATUS_OPTIONS)[number]["value"];
+
+export interface StockItem {
+  id: string;
+  store_id: string;
+  name: string;
+  category: string;
+  manufacturer: string;
+  rack_location: string;
+  base_unit: string;
+  pack_unit: string;
+  units_per_pack: number;
+  content_size: number | null;
+  content_size_unit: string;
+  allow_loose_sale: boolean;
+  mrp: number;
+  cost_price: number;
+  selling_price: number;
+  gst_rate: number;
+  tax_mode: TaxMode;
+  hsn_code: string;
+  purchase_unit: string;
+  vendor_name: string;
+  invoice_number: string;
+  batch_number: string;
+  manufacture_date: string;
+  expiry_date: string;
+  sku: string;
+  barcode: string;
+  stock: number; // base units on hand
+  min_stock: number; // low-stock alert level, in base units
+  is_available: boolean;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type StockItemInput = Omit<StockItem, "id" | "store_id" | "created_at" | "updated_at">;
+
+export function stockStatus(item: Pick<StockItem, "stock" | "min_stock">): StockStatus {
+  if (item.stock <= 0) return "out";
+  if (item.stock <= item.min_stock) return "low";
+  return "in";
+}
+
+/** "2 Strips + 5 tablets" style label. Falls back to plain base units when there is no pack size. */
+export function formatStockLabel(
+  item: Pick<StockItem, "stock" | "units_per_pack" | "pack_unit" | "base_unit">,
+): string {
+  const base = item.base_unit === "Smallest unit" ? "units" : item.base_unit.toLowerCase();
+  const stock = round2(item.stock);
+  const upp = Number.isInteger(item.units_per_pack) && item.units_per_pack > 1 ? item.units_per_pack : 0;
+  if (!upp || !Number.isInteger(stock)) return `${stock} ${base}`;
+  const packs = Math.floor(stock / upp);
+  const loose = stock % upp;
+  const pack = item.pack_unit.toLowerCase();
+  const parts: string[] = [];
+  if (packs > 0) parts.push(`${packs} ${packs === 1 ? pack : `${pack}s`}`);
+  if (loose > 0 || packs === 0) parts.push(`${loose} ${base}`);
+  return parts.join(" + ");
+}
+
+export function filterStockItems(
+  items: StockItem[],
+  f: { search: string; category: string; status: StockFilter },
+): StockItem[] {
+  const q = f.search.trim().toLowerCase();
+  return items.filter((it) => {
+    if (f.category !== "all" && it.category !== f.category) return false;
+    if (f.status !== "all" && stockStatus(it) !== f.status) return false;
+    if (!q) return true;
+    return [it.name, it.manufacturer, it.sku, it.barcode, it.batch_number, it.hsn_code].some((v) =>
+      (v || "").toLowerCase().includes(q),
+    );
+  });
+}
+
+export function stockTotals(items: StockItem[]) {
+  let inStock = 0;
+  let low = 0;
+  let out = 0;
+  let costValue = 0;
+  let sellingValue = 0;
+  for (const it of items) {
+    const status = stockStatus(it);
+    if (status === "out") out += 1;
+    else if (status === "low") low += 1;
+    else inStock += 1;
+    costValue += it.cost_price * it.stock;
+    sellingValue += it.selling_price * it.stock;
+  }
+  return {
+    count: items.length,
+    inStock,
+    low,
+    out,
+    costValue: round2(costValue),
+    sellingValue: round2(sellingValue),
+  };
+}
+
+export async function listStockItems(storeId: string): Promise<StockItem[]> {
+  const rows = await listRows<StockItem>(storeId, "stock_items");
+  return [...rows].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function saveStockItem(storeId: string, input: StockItemInput, id?: string) {
+  return saveRow<StockItem>(storeId, "stock_items", input, id);
+}
+
+export function deleteStockItem(storeId: string, id: string) {
+  return removeRow(storeId, "stock_items", id);
 }

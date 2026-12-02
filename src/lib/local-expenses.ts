@@ -3,27 +3,144 @@
  *
  * Operational expenses, vendors and inventory (stock purchase) entries are
  * stored in the store's IndexedDB on this device. Nothing here calls Lovable Cloud.
+ *
+ * Rows are schemaless in IndexedDB, so newer optional fields are simply absent
+ * on rows saved by earlier versions. Those rows keep working.
  */
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
 
 export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases"] as const;
 export type ExpenseStore = (typeof EXPENSE_STORES)[number];
 
-export const OPERATIONAL_CATEGORIES = [
-  "Rent",
-  "Electricity",
-  "Water",
-  "Salaries & Wages",
-  "Internet & Phone",
-  "Transport",
-  "Packaging",
-  "Repairs & Maintenance",
-  "Marketing",
-  "Taxes & Licences",
-  "Miscellaneous",
+export const OPERATIONAL_CATEGORY_GROUPS: { label: string; items: string[] }[] = [
+  {
+    label: "Occupancy & Utilities",
+    items: [
+      "Rent / Lease",
+      "Electricity",
+      "Water",
+      "Gas / LPG / PNG",
+      "Internet & Wi-Fi",
+      "Phone / Mobile Bills",
+      "Property Tax",
+      "Society / Maintenance Charges",
+    ],
+  },
+  {
+    label: "Raw Material & Kitchen",
+    items: [
+      "Raw Materials / Groceries",
+      "Vegetables & Fruits",
+      "Dairy & Bakery",
+      "Meat / Poultry / Seafood",
+      "Beverages (Tea, Coffee, Juices)",
+      "Packaging Materials",
+      "Disposables & Tissues",
+      "Kitchen Consumables",
+    ],
+  },
+  {
+    label: "Staff & Payroll",
+    items: [
+      "Salaries & Wages",
+      "Staff Incentives / Bonus",
+      "Staff Food & Meals",
+      "Staff Uniform",
+      "Staff Accommodation",
+      "PF / ESI / Statutory Dues",
+      "Training & Recruitment",
+    ],
+  },
+  {
+    label: "Cleaning & Maintenance",
+    items: [
+      "Housekeeping Supplies",
+      "Pest Control",
+      "Equipment Repair & Maintenance",
+      "AC / Refrigeration Service",
+      "Plumbing & Electrical Repairs",
+      "Furniture Repair",
+    ],
+  },
+  {
+    label: "Marketing & Sales",
+    items: [
+      "Social Media Ads (Meta / Google)",
+      "Influencer / Promotions",
+      "Printing (flyers, menus, standees)",
+      "Photography / Videography",
+      "Loyalty & Discount Costs",
+      "Aggregator Commissions (Zomato / Swiggy)",
+    ],
+  },
+  {
+    label: "Fees, Licenses & Compliance",
+    items: [
+      "FSSAI License",
+      "Trade License / Shop Act",
+      "GST & Tax Filing Fees",
+      "CA / Accounting Fees",
+      "Legal / Consultancy Fees",
+      "Insurance (fire, liability, staff)",
+    ],
+  },
+  {
+    label: "Software & Subscriptions",
+    items: ["POS / Billing Software", "Add-on Subscriptions", "Music Licensing", "CCTV / Security Subscription", "Payment Gateway Charges"],
+  },
+  {
+    label: "Logistics & Delivery",
+    items: ["Fuel / Vehicle Expenses", "Delivery Rider Payouts", "Courier / Shipping", "Vehicle Maintenance"],
+  },
+  {
+    label: "Financial",
+    items: ["Bank Charges", "Loan EMI / Interest", "Payment Processing Fees", "Cash Handling / Deposit Fees"],
+  },
+  {
+    label: "Miscellaneous",
+    items: [
+      "Guest Complimentary / Wastage",
+      "Decor & Ambience",
+      "Festival / Event Expenses",
+      "Office Stationery",
+      "Travel & Conveyance",
+      "Donations / CSR",
+      "Other / Uncategorized",
+    ],
+  },
+];
+
+export const OPERATIONAL_CATEGORIES: string[] = OPERATIONAL_CATEGORY_GROUPS.flatMap((g) => g.items);
+
+export const PAYMENT_MODES = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque"] as const;
+
+export const RECURRENCE_OPTIONS = ["monthly", "quarterly", "yearly"] as const;
+
+export const VENDOR_TYPES = [
+  { value: "inventory", label: "Inventory / Raw Materials" },
+  { value: "operational", label: "Operational / Services" },
+  { value: "utility", label: "Utility (Electricity/Water)" },
+  { value: "other", label: "Other" },
 ] as const;
 
-export const PAYMENT_MODES = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"] as const;
+export const VENDOR_STATUSES = [
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+  { value: "blocked", label: "Blocked" },
+] as const;
+export type VendorStatus = (typeof VENDOR_STATUSES)[number]["value"];
+
+/** Same GSTIN format check the rest of the app uses. */
+export const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+export const EXPENSE_PERIODS = [
+  { value: "all", label: "All time" },
+  { value: "today", label: "Today" },
+  { value: "month", label: "This month" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "custom", label: "Custom range" },
+] as const;
+export type ExpensePeriod = (typeof EXPENSE_PERIODS)[number]["value"];
 
 export interface OperationalExpense {
   id: string;
@@ -33,9 +150,21 @@ export interface OperationalExpense {
   amount: number;
   payee: string;
   payment_mode: string;
-  note: string;
+  note: string; // description
   created_at: string;
   updated_at: string;
+  // Optional: added after the first release, absent on older rows.
+  notes?: string;
+  invoice_number?: string;
+  invoice_date?: string;
+  gstin?: string;
+  has_gst_bill?: boolean;
+  gst_rate?: number;
+  tax_amount?: number;
+  is_recurring?: boolean;
+  recurrence?: string;
+  is_reimbursable?: boolean;
+  receipt_url?: string;
 }
 
 export type OperationalExpenseInput = Omit<OperationalExpense, "id" | "store_id" | "created_at" | "updated_at">;
@@ -49,6 +178,11 @@ export interface ExpenseVendor {
   address: string;
   created_at: string;
   updated_at: string;
+  // Optional: added after the first release, absent on older rows.
+  vendor_code?: string;
+  email?: string;
+  vendor_type?: string;
+  status?: VendorStatus;
 }
 
 export type ExpenseVendorInput = Omit<ExpenseVendor, "id" | "store_id" | "created_at" | "updated_at">;
@@ -84,6 +218,21 @@ export function todayISO(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Start and end (YYYY-MM-DD) for a period preset. Empty strings mean open-ended. */
+export function periodRange(period: ExpensePeriod, customFrom: string, customTo: string): [string, string] {
+  const today = todayISO();
+  if (period === "today") return [today, today];
+  if (period === "month") return [`${today.slice(0, 7)}-01`, today];
+  if (period === "30d") {
+    const d = new Date();
+    d.setDate(d.getDate() - 29);
+    const pad = (v: number) => String(v).padStart(2, "0");
+    return [`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today];
+  }
+  if (period === "custom") return [customFrom, customTo];
+  return ["", ""];
+}
+
 /** Empty `from` / `to` means open-ended. Dates are YYYY-MM-DD strings, so string compare works. */
 export function inDateRange(date: string, from: string, to: string): boolean {
   if (from && date < from) return false;
@@ -117,7 +266,7 @@ export function vendorSpend(
       .filter((p) => p.vendor_id === v.id)
       .reduce((sum, p) => sum + purchaseTotal(p), 0);
     const paid = operational
-      .filter((e) => e.payee.trim().toLowerCase() === key)
+      .filter((e) => (e.payee || "").trim().toLowerCase() === key)
       .reduce((sum, e) => sum + e.amount, 0);
     out[v.id] = {
       purchases: round2(purchased),

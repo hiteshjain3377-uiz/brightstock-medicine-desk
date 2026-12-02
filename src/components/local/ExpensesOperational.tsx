@@ -1,55 +1,123 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { Download, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { exportSheetsToExcel } from "@/lib/excel";
 import {
+  EXPENSE_PERIODS,
+  GSTIN_PATTERN,
   OPERATIONAL_CATEGORIES,
+  OPERATIONAL_CATEGORY_GROUPS,
   PAYMENT_MODES,
+  RECURRENCE_OPTIONS,
   deleteOperationalExpense,
   formatINR,
   inDateRange,
   listOperationalExpenses,
+  listVendors,
+  periodRange,
   round2,
   saveOperationalExpense,
   todayISO,
+  type ExpensePeriod,
+  type ExpenseVendor,
   type OperationalExpense,
 } from "@/lib/local-expenses";
 
 interface ExpenseForm {
   expense_date: string;
-  category: string;
   amount: string;
-  payee: string;
+  category: string;
+  note: string; // description
+  payee: string; // vendor / payee
   payment_mode: string;
-  note: string;
+  invoice_number: string;
+  invoice_date: string;
+  gstin: string;
+  has_gst_bill: boolean;
+  gst_rate: string;
+  tax_amount: string;
+  is_recurring: boolean;
+  recurrence: string;
+  is_reimbursable: boolean;
+  receipt_url: string;
+  notes: string;
 }
 
 const blankForm = (): ExpenseForm => ({
   expense_date: todayISO(),
-  category: "",
   amount: "",
+  category: "",
+  note: "",
   payee: "",
   payment_mode: "Cash",
-  note: "",
+  invoice_number: "",
+  invoice_date: "",
+  gstin: "",
+  has_gst_bill: false,
+  gst_rate: "0",
+  tax_amount: "",
+  is_recurring: false,
+  recurrence: "monthly",
+  is_reimbursable: false,
+  receipt_url: "",
+  notes: "",
 });
+
+const DIALOG_TABS = [
+  { value: "basics", label: "Basics" },
+  { value: "vendor", label: "Vendor & Payment" },
+  { value: "invoice", label: "Invoice & GST" },
+  { value: "options", label: "Options" },
+  { value: "attachment", label: "Attachment & Notes" },
+];
 
 export function ExpensesOperational({ storeId }: { storeId: string }) {
   const { toast } = useToast();
   const [rows, setRows] = useState<OperationalExpense[]>([]);
+  const [vendors, setVendors] = useState<ExpenseVendor[]>([]);
   const [form, setForm] = useState<ExpenseForm>(blankForm);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogTab, setDialogTab] = useState("basics");
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<OperationalExpense | null>(null);
+  const [period, setPeriod] = useState<ExpensePeriod>("all");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   const refresh = async () => {
-    setRows(await listOperationalExpenses(storeId));
+    const [expenses, vendorList] = await Promise.all([listOperationalExpenses(storeId), listVendors(storeId)]);
+    setRows(expenses);
+    setVendors(vendorList);
   };
 
   useEffect(() => {
@@ -57,40 +125,83 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeId]);
 
-  const visible = useMemo(() => rows.filter((r) => inDateRange(r.expense_date, from, to)), [rows, from, to]);
-  const total = useMemo(() => round2(visible.reduce((sum, r) => sum + r.amount, 0)), [visible]);
+  const today = todayISO();
+  const [rangeFrom, rangeTo] = periodRange(period, customFrom, customTo);
 
-  const update = (key: keyof ExpenseForm, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const visible = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          inDateRange(r.expense_date, rangeFrom, rangeTo) &&
+          (categoryFilter === "all" || r.category === categoryFilter),
+      ),
+    [rows, rangeFrom, rangeTo, categoryFilter],
+  );
+  const filteredTotal = useMemo(() => round2(visible.reduce((sum, r) => sum + r.amount, 0)), [visible]);
 
-  const resetForm = () => {
-    setForm(blankForm());
+  const kpis = useMemo(() => {
+    const month = today.slice(0, 7);
+    let todayTotal = 0;
+    let monthTotal = 0;
+    let total = 0;
+    for (const r of rows) {
+      total += r.amount;
+      if (r.expense_date === today) todayTotal += r.amount;
+      if (r.expense_date.startsWith(month)) monthTotal += r.amount;
+    }
+    return { todayTotal: round2(todayTotal), monthTotal: round2(monthTotal), total: round2(total) };
+  }, [rows, today]);
+
+  const update = <K extends keyof ExpenseForm>(key: K, value: ExpenseForm[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const openCreate = () => {
     setEditingId(null);
+    setForm(blankForm());
+    setDialogTab("basics");
+    setDialogOpen(true);
   };
 
-  const startEdit = (r: OperationalExpense) => {
+  const openEdit = (r: OperationalExpense) => {
     setEditingId(r.id);
     setForm({
       expense_date: r.expense_date,
-      category: r.category,
       amount: String(r.amount),
-      payee: r.payee,
-      payment_mode: r.payment_mode,
-      note: r.note,
+      category: r.category,
+      note: r.note ?? "",
+      payee: r.payee ?? "",
+      payment_mode: r.payment_mode || "Cash",
+      invoice_number: r.invoice_number ?? "",
+      invoice_date: r.invoice_date ?? "",
+      gstin: r.gstin ?? "",
+      has_gst_bill: !!r.has_gst_bill,
+      gst_rate: String(r.gst_rate ?? 0),
+      tax_amount: r.tax_amount != null ? String(r.tax_amount) : "",
+      is_recurring: !!r.is_recurring,
+      recurrence: r.recurrence || "monthly",
+      is_reimbursable: !!r.is_reimbursable,
+      receipt_url: r.receipt_url ?? "",
+      notes: r.notes ?? "",
     });
+    setDialogTab("basics");
+    setDialogOpen(true);
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const amount = Number(form.amount);
-    const problem = !form.expense_date
+    const gstin = form.gstin.trim().toUpperCase();
+    const basicsProblem = !form.expense_date
       ? "Pick a date."
       : !form.category
         ? "Choose a category."
         : !(amount > 0)
           ? "Enter an amount greater than zero."
           : "";
-    if (problem) {
-      toast({ title: "Check the expense", description: problem, variant: "destructive" });
+    const gstinProblem = gstin && !GSTIN_PATTERN.test(gstin) ? "GSTIN must be a valid 15-character GSTIN." : "";
+    if (basicsProblem || gstinProblem) {
+      setDialogTab(basicsProblem ? "basics" : "invoice");
+      toast({ title: "Check the expense", description: basicsProblem || gstinProblem, variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -104,11 +215,23 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
           payee: form.payee.trim(),
           payment_mode: form.payment_mode,
           note: form.note.trim(),
+          invoice_number: form.invoice_number.trim(),
+          invoice_date: form.invoice_date,
+          gstin,
+          has_gst_bill: form.has_gst_bill,
+          gst_rate: Number(form.gst_rate) || 0,
+          tax_amount: round2(Number(form.tax_amount) || 0),
+          is_recurring: form.is_recurring,
+          recurrence: form.is_recurring ? form.recurrence : "",
+          is_reimbursable: form.is_reimbursable,
+          receipt_url: form.receipt_url.trim(),
+          notes: form.notes.trim(),
         },
         editingId ?? undefined,
       );
       toast({ title: editingId ? "Expense updated" : "Expense added" });
-      resetForm();
+      setDialogOpen(false);
+      setEditingId(null);
       await refresh();
     } catch (err) {
       toast({ title: "Could not save expense", description: String(err), variant: "destructive" });
@@ -117,41 +240,135 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
     }
   };
 
-  const handleDelete = async (r: OperationalExpense) => {
-    if (!window.confirm("Delete this expense?")) return;
-    await deleteOperationalExpense(storeId, r.id);
-    if (editingId === r.id) resetForm();
-    toast({ title: "Expense deleted" });
-    await refresh();
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteOperationalExpense(storeId, deleteTarget.id);
+      toast({ title: "Expense deleted" });
+      setDeleteTarget(null);
+      await refresh();
+    } catch (err) {
+      toast({ title: "Could not delete expense", description: String(err), variant: "destructive" });
+    }
+  };
+
+  const exportExcel = () => {
+    if (visible.length === 0) {
+      toast({ title: "Nothing to export", description: "No expenses in this period." });
+      return;
+    }
+    exportSheetsToExcel(
+      [
+        {
+          name: "Operational Expenses",
+          data: visible.map((r) => ({
+            Date: r.expense_date,
+            Category: r.category,
+            "Vendor / Payee": r.payee || "",
+            Description: r.note || "",
+            "Payment Mode": r.payment_mode,
+            "Invoice No": r.invoice_number ?? "",
+            GSTIN: r.gstin ?? "",
+            "Tax Amount": r.tax_amount ?? 0,
+            Amount: r.amount,
+          })),
+          cols: [
+            { wch: 12 },
+            { wch: 28 },
+            { wch: 24 },
+            { wch: 30 },
+            { wch: 14 },
+            { wch: 16 },
+            { wch: 18 },
+            { wch: 12 },
+            { wch: 12 },
+          ],
+        },
+      ],
+      `operational-expenses-${today}`,
+    );
   };
 
   return (
     <div className="min-w-0 space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold tracking-tight">Operational Expenses</h3>
+          <p className="text-sm text-muted-foreground">Track and manage business expenses</p>
+        </div>
+        <Button onClick={openCreate} className="w-full sm:w-auto">
+          <Plus className="mr-2 h-4 w-4" />
+          Add Expense
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { label: "Today", value: formatINR(kpis.todayTotal), hint: undefined as string | undefined },
+          { label: "This Month", value: formatINR(kpis.monthTotal), hint: undefined },
+          { label: "Total", value: formatINR(kpis.total), hint: undefined },
+          { label: "Filtered", value: formatINR(filteredTotal), hint: `${visible.length} entries` },
+        ].map((card) => (
+          <Card key={card.label} className="min-w-0">
+            <CardContent className="space-y-1 p-4">
+              <p className="text-sm text-muted-foreground">{card.label}</p>
+              <p className="break-words text-xl font-bold">{card.value}</p>
+              {card.hint && <p className="text-xs text-muted-foreground">{card.hint}</p>}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {editingId ? "Edit operational expense" : "Add operational expense"}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="min-w-0 space-y-4 pt-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="op-expense-date">Date</Label>
-              <Input
-                id="op-expense-date"
-                type="date"
-                className="w-full text-base"
-                value={form.expense_date}
-                onChange={(e) => update("expense_date", e.target.value)}
-              />
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label>Category</Label>
-              <Select value={form.category} onValueChange={(v) => update("category", v)}>
+              <Label>Period</Label>
+              <Select value={period} onValueChange={(v) => setPeriod(v as ExpensePeriod)}>
                 <SelectTrigger className="w-full text-base">
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  {EXPENSE_PERIODS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>
+                      {p.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {period === "custom" && (
+              <>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-filter-from">From</Label>
+                  <Input
+                    id="op-filter-from"
+                    type="date"
+                    className="w-full text-base"
+                    value={customFrom}
+                    onChange={(e) => setCustomFrom(e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-filter-to">To</Label>
+                  <Input
+                    id="op-filter-to"
+                    type="date"
+                    className="w-full text-base"
+                    value={customTo}
+                    onChange={(e) => setCustomTo(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
+            <div className="min-w-0 space-y-1.5">
+              <Label>Category</Label>
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-full text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
                   {OPERATIONAL_CATEGORIES.map((c) => (
                     <SelectItem key={c} value={c}>
                       {c}
@@ -160,153 +377,345 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="op-expense-amount">Amount (₹)</Label>
-              <Input
-                id="op-expense-amount"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                className="w-full text-base"
-                value={form.amount}
-                onChange={(e) => update("amount", e.target.value)}
-              />
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="op-expense-payee">Payee</Label>
-              <Input
-                id="op-expense-payee"
-                placeholder="Who was paid"
-                className="w-full text-base"
-                value={form.payee}
-                onChange={(e) => update("payee", e.target.value)}
-              />
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label>Payment mode</Label>
-              <Select value={form.payment_mode} onValueChange={(v) => update("payment_mode", v)}>
-                <SelectTrigger className="w-full text-base">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_MODES.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="min-w-0 space-y-1.5 sm:col-span-2 lg:col-span-3">
-              <Label htmlFor="op-expense-note">Note</Label>
-              <Textarea
-                id="op-expense-note"
-                rows={2}
-                placeholder="Optional details"
-                className="w-full text-base"
-                value={form.note}
-                onChange={(e) => update("note", e.target.value)}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
-              <Button type="submit" disabled={saving}>
-                {editingId ? <Save className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-                {editingId ? "Save changes" : "Add expense"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" onClick={resetForm}>
-                  <X className="mr-2 h-4 w-4" />
-                  Cancel
-                </Button>
-              )}
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="min-w-0 space-y-4 pt-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="op-filter-from">From</Label>
-              <Input
-                id="op-filter-from"
-                type="date"
-                className="w-full text-base"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="op-filter-to">To</Label>
-              <Input
-                id="op-filter-to"
-                type="date"
-                className="w-full text-base"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!from && !to}
-              onClick={() => {
-                setFrom("");
-                setTo("");
-              }}
-            >
-              Clear dates
+          </div>
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
+              <Download className="mr-2 h-4 w-4" />
+              Export Excel
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
-            <span className="text-muted-foreground">{visible.length} entries in range</span>
-            <span className="font-semibold">Total: {formatINR(total)}</span>
-          </div>
-
           {visible.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">No operational expenses yet.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">No operational expenses in this period.</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Payee</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visible.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="whitespace-nowrap">{r.expense_date}</TableCell>
-                    <TableCell className="break-words">{r.category}</TableCell>
-                    <TableCell className="break-words">
-                      {r.payee || "-"}
-                      {r.note && <span className="block text-xs text-muted-foreground">{r.note}</span>}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{r.payment_mode}</TableCell>
-                    <TableCell className="whitespace-nowrap text-right">{formatINR(r.amount)}</TableCell>
-                    <TableCell className="whitespace-nowrap text-right">
-                      <Button variant="ghost" size="icon" aria-label="Edit expense" onClick={() => startEdit(r)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" aria-label="Delete expense" onClick={() => handleDelete(r)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </TableCell>
+            <div className="min-w-0 max-w-full overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Vendor / Payee</TableHead>
+                    <TableHead>Mode</TableHead>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {visible.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="whitespace-nowrap">{r.expense_date}</TableCell>
+                      <TableCell className="break-words">{r.category}</TableCell>
+                      <TableCell className="break-words">
+                        {r.payee || "-"}
+                        {r.note && <span className="block text-xs text-muted-foreground">{r.note}</span>}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">{r.payment_mode}</TableCell>
+                      <TableCell className="break-words">{r.invoice_number || "-"}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.amount)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">
+                        <Button variant="ghost" size="icon" aria-label="Edit expense" onClick={() => openEdit(r)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Delete expense"
+                          onClick={() => setDeleteTarget(r)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
+
+      <datalist id="op-vendor-options">
+        {vendors.map((v) => (
+          <option key={v.id} value={v.name} />
+        ))}
+      </datalist>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{editingId ? "Edit Expense" : "Add Expense"}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="min-w-0">
+            <Tabs value={dialogTab} onValueChange={setDialogTab} className="min-w-0">
+              <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+                {DIALOG_TABS.map((t) => (
+                  <TabsTrigger key={t.value} value={t.value} className="text-xs sm:text-sm">
+                    {t.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value="basics" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-expense-date">Date</Label>
+                  <Input
+                    id="op-expense-date"
+                    type="date"
+                    className="w-full text-base"
+                    value={form.expense_date}
+                    onChange={(e) => update("expense_date", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-expense-amount">Total Amount (₹) *</Label>
+                  <Input
+                    id="op-expense-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    className="w-full text-base"
+                    value={form.amount}
+                    onChange={(e) => update("amount", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                  <Label>Category *</Label>
+                  <Select value={form.category} onValueChange={(v) => update("category", v)}>
+                    <SelectTrigger className="w-full text-base">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {OPERATIONAL_CATEGORY_GROUPS.map((g) => (
+                        <SelectGroup key={g.label}>
+                          <SelectLabel>{g.label}</SelectLabel>
+                          {g.items.map((c) => (
+                            <SelectItem key={c} value={c}>
+                              {c}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="op-expense-note">Description</Label>
+                  <Textarea
+                    id="op-expense-note"
+                    rows={3}
+                    placeholder="What was this expense for?"
+                    className="w-full text-base"
+                    value={form.note}
+                    onChange={(e) => update("note", e.target.value)}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="vendor" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-expense-payee">Vendor / Payee</Label>
+                  <Input
+                    id="op-expense-payee"
+                    list="op-vendor-options"
+                    placeholder="Who was paid"
+                    className="w-full text-base"
+                    value={form.payee}
+                    onChange={(e) => update("payee", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label>Payment mode</Label>
+                  <Select value={form.payment_mode} onValueChange={(v) => update("payment_mode", v)}>
+                    <SelectTrigger className="w-full text-base">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAYMENT_MODES.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="invoice" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-invoice-number">Invoice number</Label>
+                  <Input
+                    id="op-invoice-number"
+                    placeholder="Optional"
+                    className="w-full text-base"
+                    value={form.invoice_number}
+                    onChange={(e) => update("invoice_number", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-invoice-date">Invoice date</Label>
+                  <Input
+                    id="op-invoice-date"
+                    type="date"
+                    className="w-full text-base"
+                    value={form.invoice_date}
+                    onChange={(e) => update("invoice_date", e.target.value)}
+                  />
+                </div>
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border p-3 sm:col-span-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">Has GST bill</p>
+                    <p className="text-xs text-muted-foreground">Turn on when the bill shows GST</p>
+                  </div>
+                  <Switch
+                    aria-label="Has GST bill"
+                    checked={form.has_gst_bill}
+                    onCheckedChange={(checked) => update("has_gst_bill", checked)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-gst-rate">GST rate (%)</Label>
+                  <Input
+                    id="op-gst-rate"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    className="w-full text-base"
+                    value={form.gst_rate}
+                    onChange={(e) => update("gst_rate", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-tax-amount">Tax amount (₹)</Label>
+                  <Input
+                    id="op-tax-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    className="w-full text-base"
+                    value={form.tax_amount}
+                    onChange={(e) => update("tax_amount", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="op-gstin">GSTIN</Label>
+                  <Input
+                    id="op-gstin"
+                    placeholder="15-character GSTIN (optional)"
+                    maxLength={15}
+                    className="w-full text-base uppercase"
+                    value={form.gstin}
+                    onChange={(e) => update("gstin", e.target.value)}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="options" className="mt-4 space-y-4">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">Recurring expense</p>
+                    <p className="text-xs text-muted-foreground">Rent, subscriptions and other repeat costs</p>
+                  </div>
+                  <Switch
+                    aria-label="Recurring expense"
+                    checked={form.is_recurring}
+                    onCheckedChange={(checked) => update("is_recurring", checked)}
+                  />
+                </div>
+                {form.is_recurring && (
+                  <div className="min-w-0 space-y-1.5">
+                    <Label>Repeats</Label>
+                    <Select value={form.recurrence} onValueChange={(v) => update("recurrence", v)}>
+                      <SelectTrigger className="w-full text-base">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {RECURRENCE_OPTIONS.map((r) => (
+                          <SelectItem key={r} value={r} className="capitalize">
+                            {r}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">Reimbursable</p>
+                    <p className="text-xs text-muted-foreground">Paid by staff and to be paid back</p>
+                  </div>
+                  <Switch
+                    aria-label="Reimbursable"
+                    checked={form.is_reimbursable}
+                    onCheckedChange={(checked) => update("is_reimbursable", checked)}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="attachment" className="mt-4 space-y-4">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-receipt-url">Receipt link</Label>
+                  <Input
+                    id="op-receipt-url"
+                    type="url"
+                    placeholder="https://"
+                    className="w-full text-base"
+                    value={form.receipt_url}
+                    onChange={(e) => update("receipt_url", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-expense-notes">Notes</Label>
+                  <Textarea
+                    id="op-expense-notes"
+                    rows={3}
+                    placeholder="Internal notes"
+                    className="w-full text-base"
+                    value={form.notes}
+                    onChange={(e) => update("notes", e.target.value)}
+                  />
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row">
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                <X className="mr-2 h-4 w-4" />
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {editingId ? <Save className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
+                {editingId ? "Save changes" : "Save Expense"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this expense?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the expense from this device. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

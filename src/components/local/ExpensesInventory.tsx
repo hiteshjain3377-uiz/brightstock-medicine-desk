@@ -71,7 +71,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<InventoryPurchase | null>(null);
-  const [period, setPeriod] = useState<ExpensePeriod>("all");
+  const [period, setPeriod] = useState<ExpensePeriod>("today");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [vendorFilter, setVendorFilter] = useState("all");

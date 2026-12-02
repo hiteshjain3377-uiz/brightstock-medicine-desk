@@ -65,10 +65,10 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
   const [records, setRecords] = useState<CashRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>({
-    from: subDays(new Date(), 7),
+    from: new Date(new Date().setHours(0, 0, 0, 0)),
     to: new Date()
   });
-  const [activePreset, setActivePreset] = useState<string>("last7");
+  const [activePreset, setActivePreset] = useState<string>("today");
   const { businessDate, resetTime, loaded: businessDayLoaded } = useStoreBusinessDay(storeId);
 
   useEffect(() => {

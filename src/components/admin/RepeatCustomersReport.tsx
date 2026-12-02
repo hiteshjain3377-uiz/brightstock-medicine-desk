@@ -68,7 +68,7 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
   const symbol = useCurrency(storeId);
   const fmt = (n: number) => fmtMoney(n, symbol);
 
-  const [rangeId, setRangeId] = useState<string>("30d");
+  const [rangeId, setRangeId] = useState<string>("today");
   const [customFrom, setCustomFrom] = useState<Date | undefined>();
   const [customTo, setCustomTo] = useState<Date | undefined>();
   const [threshold, setThreshold] = useState<number>(2);

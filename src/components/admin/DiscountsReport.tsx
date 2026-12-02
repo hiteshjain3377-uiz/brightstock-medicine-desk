@@ -58,7 +58,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
   const symbol = useCurrency(storeId);
   const fmt = (n: number) => fmtMoney(n, symbol);
 
-  const [rangeId, setRangeId] = useState<string>("30d");
+  const [rangeId, setRangeId] = useState<string>("today");
   const [customFrom, setCustomFrom] = useState<Date | undefined>(undefined);
   const [customTo, setCustomTo] = useState<Date | undefined>(undefined);
   const [sourceFilter, setSourceFilter] = useState<Set<SourceKey>>(new Set(SOURCES.map((s) => s.key)));

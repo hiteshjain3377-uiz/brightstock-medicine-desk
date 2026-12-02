@@ -82,7 +82,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const { toast } = useToast();
   const cs = useCurrency(storeId);
 
-  const [rangeKey, setRangeKey] = useState<string>("all");
+  const [rangeKey, setRangeKey] = useState<string>("today");
   const [customFrom, setCustomFrom] = useState<string>(format(startOfMonth(new Date()), "yyyy-MM-dd"));
   const [customTo, setCustomTo] = useState<string>(format(endOfMonth(new Date()), "yyyy-MM-dd"));
 

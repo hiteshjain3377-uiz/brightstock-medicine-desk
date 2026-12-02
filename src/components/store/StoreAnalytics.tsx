@@ -245,9 +245,9 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
   const [weeklyTrend, setWeeklyTrend] = useState<TrendData[]>([]);
   const [monthlyTrend, setMonthlyTrend] = useState<TrendData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState<string | null>("today");
   const [dateRange, setDateRange] = useState<DateRange>({
-    from: subDays(new Date(), 30),
+    from: new Date(new Date().setHours(0, 0, 0, 0)),
     to: new Date()
   });
   const [allOrders, setAllOrders] = useState<any[]>([]);

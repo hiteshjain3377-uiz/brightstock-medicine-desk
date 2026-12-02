@@ -124,7 +124,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const [dialogTab, setDialogTab] = useState("basics");
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<OperationalExpense | null>(null);
-  const [period, setPeriod] = useState<ExpensePeriod>("all");
+  const [period, setPeriod] = useState<ExpensePeriod>("today");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");

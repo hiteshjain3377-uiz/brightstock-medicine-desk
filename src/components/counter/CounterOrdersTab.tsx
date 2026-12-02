@@ -114,8 +114,8 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [platformFilter, setPlatformFilter] = useState<string>("all");
-  const [datePreset, setDatePreset] = useState<string>("7days");
-  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(subDays(new Date(), 7)));
+  const [datePreset, setDatePreset] = useState<string>("today");
+  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(new Date()));
   const [dateTo, setDateTo] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
 

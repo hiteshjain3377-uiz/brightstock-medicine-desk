@@ -27,7 +27,7 @@ const PRESETS = [
 export function CustomerReturnsTab({ storeId, onChanged }: { storeId: string; onChanged?: () => void }) {
   const cs = useCurrency(storeId);
   const { resetTime } = useStoreBusinessDay(storeId);
-  const [preset, setPreset] = useState("7days");
+  const [preset, setPreset] = useState("today");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
   const [reason, setReason] = useState("all"); const [mode, setMode] = useState("all"); const [cond, setCond] = useState("all");
   const [search, setSearch] = useState("");

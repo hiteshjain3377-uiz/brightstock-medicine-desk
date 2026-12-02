@@ -145,8 +145,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
-  const [datePreset, setDatePreset] = useState<string>("7days");
-  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(subDays(new Date(), 7)));
+  const [datePreset, setDatePreset] = useState<string>("today");
+  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(new Date()));
   const [dateTo, setDateTo] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showMobileDates, setShowMobileDates] = useState(false);

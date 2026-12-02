@@ -67,7 +67,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   const CurrencyIcon = getCurrencyIcon(cs);
   const { toast } = useToast();
 
-  const [period, setPeriod] = useState("7");
+  const [period, setPeriod] = useState("1");
   const [isLoading, setIsLoading] = useState(true);
   const [counterPerf, setCounterPerf] = useState<CounterPerformance[]>([]);
   const [hourlyData, setHourlyData] = useState<HourlyData[]>([]);

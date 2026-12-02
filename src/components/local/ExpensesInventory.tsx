@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeftRight, Clock, Download, Package, Pencil, Plus, Receipt, ReceiptText, Save, Search, Trash2, X } from "lucide-react";
+import { Calendar, CalendarDays, Download, Filter, Pencil, Plus, ReceiptText, Save, Search, Trash2, Wallet, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -90,6 +90,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   }, [storeId]);
 
   const today = todayISO();
+  const monthPrefix = today.slice(0, 7);
   const [rangeFrom, rangeTo] = periodRange(period, customFrom, customTo);
 
   const visible = useMemo(
@@ -103,9 +104,16 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
       }),
     [rows, rangeFrom, rangeTo, vendorFilter, search],
   );
-  const totalSpend = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseTotal(r), 0)), [visible]);
-  const totalUnits = useMemo(() => round2(visible.reduce((sum, r) => sum + r.quantity, 0)), [visible]);
-  const totalDues = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseDues(r), 0)), [visible]);
+  const filteredTotal = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseTotal(r), 0)), [visible]);
+  const todayTotal = useMemo(
+    () => round2(rows.filter((r) => r.purchase_date === today).reduce((sum, r) => sum + purchaseTotal(r), 0)),
+    [rows, today],
+  );
+  const monthTotal = useMemo(
+    () => round2(rows.filter((r) => r.purchase_date.startsWith(monthPrefix)).reduce((sum, r) => sum + purchaseTotal(r), 0)),
+    [rows, monthPrefix],
+  );
+  const allTotal = useMemo(() => round2(rows.reduce((sum, r) => sum + purchaseTotal(r), 0)), [rows]);
 
   // Receipt History: purchases grouped by the invoice / receipt number they were saved with.
   const receipts = useMemo(() => {
@@ -252,252 +260,222 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     );
   };
 
-  const SUB_TABS = [
-    { value: "stock", label: "Stock Items", icon: Package },
-    { value: "purchases", label: "Purchase Expenses", icon: Receipt },
-    { value: "movement", label: "Stock Movement", icon: ArrowLeftRight },
-    { value: "receipts", label: "Receipt History", icon: ReceiptText },
-    { value: "dead", label: "Dead / Slow-Moving Stock", icon: Clock },
-  ] as const;
+  const summaryCards = [
+    { label: "Today", value: formatINR(todayTotal), icon: CalendarDays, badge: null },
+    { label: "This Month", value: formatINR(monthTotal), icon: Calendar, badge: null },
+    { label: "All Time", value: formatINR(allTotal), icon: Wallet, badge: null },
+    { label: "Filtered", value: formatINR(filteredTotal), icon: Filter, badge: String(visible.length) },
+  ];
 
   return (
     <div className="min-w-0 space-y-4">
-      <div>
-        <h3 className="text-lg font-semibold tracking-tight">Inventory Expenses</h3>
-        <p className="text-sm text-muted-foreground">Stock purchases, receipts and stock movement</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold tracking-tight">Inventory Expenses</h3>
+          <p className="text-sm text-muted-foreground">Track inventory purchase spend</p>
+        </div>
+        <Button onClick={openCreate} className="w-full sm:w-auto">
+          <Plus className="mr-2 h-4 w-4" />
+          Add Purchase
+        </Button>
       </div>
 
-      <Tabs defaultValue="stock" className="min-w-0">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
-          {SUB_TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value} className="gap-2">
-              <t.icon className="h-4 w-4" />
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {summaryCards.map((card) => (
+          <Card key={card.label} className="min-w-0">
+            <CardContent className="space-y-2 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">{card.label}</p>
+                {card.badge !== null ? (
+                  <Badge variant="secondary">{card.badge}</Badge>
+                ) : (
+                  <card.icon className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+              <p className="break-words text-xl font-bold">{card.value}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-        <TabsContent value="stock" className="mt-4 min-w-0">
-          <ExpensesStockItems storeId={storeId} />
-        </TabsContent>
+      <Card>
+        <CardContent className="min-w-0 space-y-4 pt-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="min-w-0 space-y-1.5">
+              <Label>Period</Label>
+              <Select value={period} onValueChange={(v) => setPeriod(v as ExpensePeriod)}>
+                <SelectTrigger className="w-full text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXPENSE_PERIODS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>
+                      {p.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {period === "custom" && (
+              <>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-filter-from">From</Label>
+                  <Input
+                    id="inv-filter-from"
+                    type="date"
+                    className="w-full text-base"
+                    value={customFrom}
+                    onChange={(e) => setCustomFrom(e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-filter-to">To</Label>
+                  <Input
+                    id="inv-filter-to"
+                    type="date"
+                    className="w-full text-base"
+                    value={customTo}
+                    onChange={(e) => setCustomTo(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
+            <div className="min-w-0 space-y-1.5">
+              <Label>Vendor</Label>
+              <Select value={vendorFilter} onValueChange={setVendorFilter}>
+                <SelectTrigger className="w-full text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All vendors</SelectItem>
+                  <SelectItem value={NO_VENDOR}>No vendor</SelectItem>
+                  {vendors.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-        <TabsContent value="purchases" className="mt-4 min-w-0 space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">Record what you bought for stock, with vendor and invoice</p>
-            <Button onClick={openCreate} className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Purchase
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search item, vendor or invoice..."
+                aria-label="Search purchases"
+                className="w-full pl-9 text-base"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
+              <Download className="mr-2 h-4 w-4" />
+              Export Excel
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              { label: "Purchases", value: String(visible.length) },
-              { label: "Units", value: String(totalUnits) },
-              { label: "Total Spend", value: formatINR(totalSpend) },
-              { label: "Dues", value: formatINR(totalDues) },
-            ].map((card) => (
-              <Card key={card.label} className="min-w-0">
-                <CardContent className="space-y-1 p-4">
-                  <p className="text-sm text-muted-foreground">{card.label}</p>
-                  <p className="break-words text-xl font-bold">{card.value}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {visible.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">No purchase expenses in this period.</p>
+          ) : (
+            <div className="min-w-0 max-w-full overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead className="text-right">Qty</TableHead>
+                    <TableHead className="text-right">Unit cost</TableHead>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visible.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="whitespace-nowrap">{r.purchase_date}</TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge variant="secondary">Inventory Purchase</Badge>
+                      </TableCell>
+                      <TableCell className="min-w-[12rem] break-words">{r.item_name}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{r.quantity}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.unit_cost)}</TableCell>
+                      <TableCell className="break-words">{r.vendor_name || "-"}</TableCell>
+                      <TableCell className="break-words">{r.invoice_number || "-"}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right font-semibold">
+                        {formatINR(purchaseTotal(r))}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right">
+                        <Button variant="ghost" size="icon" aria-label="Edit purchase" onClick={() => openEdit(r)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Delete purchase"
+                          onClick={() => setDeleteTarget(r)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-          <Card>
-            <CardContent className="min-w-0 space-y-4 pt-6">
-              <div className="relative min-w-0">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search item, vendor or invoice..."
-                  aria-label="Search purchases"
-                  className="w-full pl-9 text-base"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="min-w-0 space-y-1.5">
-                  <Label>Period</Label>
-                  <Select value={period} onValueChange={(v) => setPeriod(v as ExpensePeriod)}>
-                    <SelectTrigger className="w-full text-base">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EXPENSE_PERIODS.map((p) => (
-                        <SelectItem key={p.value} value={p.value}>
-                          {p.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                {period === "custom" && (
-                  <>
-                    <div className="min-w-0 space-y-1.5">
-                      <Label htmlFor="inv-filter-from">From</Label>
-                      <Input
-                        id="inv-filter-from"
-                        type="date"
-                        className="w-full text-base"
-                        value={customFrom}
-                        onChange={(e) => setCustomFrom(e.target.value)}
-                      />
-                    </div>
-                    <div className="min-w-0 space-y-1.5">
-                      <Label htmlFor="inv-filter-to">To</Label>
-                      <Input
-                        id="inv-filter-to"
-                        type="date"
-                        className="w-full text-base"
-                        value={customTo}
-                        onChange={(e) => setCustomTo(e.target.value)}
-                      />
-                    </div>
-                  </>
-                )}
-                <div className="min-w-0 space-y-1.5">
-                  <Label>Vendor</Label>
-                  <Select value={vendorFilter} onValueChange={setVendorFilter}>
-                    <SelectTrigger className="w-full text-base">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All vendors</SelectItem>
-                      <SelectItem value={NO_VENDOR}>No vendor</SelectItem>
-                      {vendors.map((v) => (
-                        <SelectItem key={v.id} value={v.id}>
-                          {v.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="flex justify-end">
-                <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
-                  <Download className="mr-2 h-4 w-4" />
-                  Export Excel
-                </Button>
-              </div>
+      <section className="min-w-0 space-y-3">
+        <h4 className="text-base font-semibold tracking-tight">Stock Items</h4>
+        <ExpensesStockItems storeId={storeId} />
+      </section>
 
-              {visible.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">No purchase expenses in this period.</p>
-              ) : (
-                <div className="min-w-0 max-w-full overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Item</TableHead>
-                        <TableHead className="text-right">Qty</TableHead>
-                        <TableHead className="text-right">Unit cost</TableHead>
-                        <TableHead>Vendor</TableHead>
-                        <TableHead>Invoice</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+      <section className="min-w-0 space-y-3">
+        <h4 className="text-base font-semibold tracking-tight">Receipt History</h4>
+        <Card>
+          <CardContent className="min-w-0 space-y-4 pt-6">
+            {receipts.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <ReceiptText className="h-8 w-8 text-muted-foreground opacity-50" />
+                <p className="max-w-md text-sm text-muted-foreground">
+                  No receipts yet. Add an invoice number to a purchase and it appears here, grouped by receipt.
+                </p>
+              </div>
+            ) : (
+              <div className="min-w-0 max-w-full overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Invoice</TableHead>
+                      <TableHead>Latest date</TableHead>
+                      <TableHead>Vendor</TableHead>
+                      <TableHead className="text-right">Items</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {receipts.map((r) => (
+                      <TableRow key={r.key}>
+                        <TableCell className="break-words font-medium">{r.invoice}</TableCell>
+                        <TableCell className="whitespace-nowrap">{r.date}</TableCell>
+                        <TableCell className="break-words">{r.vendor}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right">{r.items}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.total)}</TableCell>
                       </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {visible.map((r) => (
-                        <TableRow key={r.id}>
-                          <TableCell className="whitespace-nowrap">{r.purchase_date}</TableCell>
-                          <TableCell className="break-words">{r.item_name}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right">{r.quantity}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right">{formatINR(r.unit_cost)}</TableCell>
-                          <TableCell className="break-words">{r.vendor_name || "-"}</TableCell>
-                          <TableCell className="break-words">{r.invoice_number || "-"}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right font-semibold">
-                            {formatINR(purchaseTotal(r))}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-right">
-                            <Button variant="ghost" size="icon" aria-label="Edit purchase" onClick={() => openEdit(r)}>
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label="Delete purchase"
-                              onClick={() => setDeleteTarget(r)}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="movement" className="mt-4">
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-              <ArrowLeftRight className="h-8 w-8 text-muted-foreground opacity-50" />
-              <p className="max-w-md text-sm text-muted-foreground">
-                Stock movement transfers items between connected MEDIco branches. It is not available on the Local plan.
-              </p>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="receipts" className="mt-4">
-          <Card>
-            <CardContent className="min-w-0 space-y-4 pt-6">
-              {receipts.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-10 text-center">
-                  <ReceiptText className="h-8 w-8 text-muted-foreground opacity-50" />
-                  <p className="max-w-md text-sm text-muted-foreground">
-                    No receipts yet. Add an invoice number to a purchase and it appears here, grouped by receipt.
-                  </p>
-                </div>
-              ) : (
-                <div className="min-w-0 max-w-full overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Invoice</TableHead>
-                        <TableHead>Latest date</TableHead>
-                        <TableHead>Vendor</TableHead>
-                        <TableHead className="text-right">Items</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {receipts.map((r) => (
-                        <TableRow key={r.key}>
-                          <TableCell className="break-words font-medium">{r.invoice}</TableCell>
-                          <TableCell className="whitespace-nowrap">{r.date}</TableCell>
-                          <TableCell className="break-words">{r.vendor}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right">{r.items}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.total)}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="dead" className="mt-4">
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-              <Clock className="h-8 w-8 text-muted-foreground opacity-50" />
-              <p className="max-w-md text-sm text-muted-foreground">
-                Dead and slow-moving stock is worked out from sales history. That report is not part of this Local
-                expenses view yet.
-              </p>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">

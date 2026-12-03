@@ -304,7 +304,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
 
       <Card>
         <CardContent className="min-w-0 space-y-4 pt-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 space-y-1.5">
               <Label>Period</Label>
               <DatePresetDropdown
@@ -331,7 +331,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
             <div className="min-w-0 space-y-1.5">
               <Label>Vendor</Label>
               <Select value={vendorFilter} onValueChange={setVendorFilter}>
-                <SelectTrigger className="w-full text-base">
+                <SelectTrigger className="h-11 w-full text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -345,20 +345,21 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search item, vendor or invoice..."
-                aria-label="Search purchases"
-                className="w-full pl-9 text-base"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="inv-search">Search</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="inv-search"
+                  placeholder="Item, vendor or invoice..."
+                  aria-label="Search purchases"
+                  className="h-11 w-full pl-9 text-base"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
             </div>
-            <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
+            <Button variant="outline" onClick={exportExcel} className="h-11 w-full">
               <Download className="mr-2 h-4 w-4" />
               Export Excel
             </Button>

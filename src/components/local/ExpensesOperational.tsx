@@ -448,17 +448,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
 
       <Card>
         <CardContent className="min-w-0 space-y-4 pt-6">
-          <div className="relative min-w-0">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search description, payee, category or invoice..."
-              aria-label="Search expenses"
-              className="w-full pl-9 text-base"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="min-w-0 space-y-1.5">
               <Label>Period</Label>
               <DatePresetDropdown
@@ -485,7 +475,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
             <div className="min-w-0 space-y-1.5">
               <Label>Category</Label>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-full text-base">
+                <SelectTrigger className="h-11 w-full text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -498,9 +488,21 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="flex justify-end">
-            <Button variant="outline" onClick={exportExcel} className="w-full sm:w-auto">
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="op-search">Search</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="op-search"
+                  placeholder="Description, payee, category or invoice..."
+                  aria-label="Search expenses"
+                  className="h-11 w-full pl-9 text-base"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <Button variant="outline" onClick={exportExcel} className="h-11 w-full">
               <Download className="mr-2 h-4 w-4" />
               Export Excel
             </Button>
@@ -581,7 +583,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <Input
                     id="op-expense-date"
                     type="date"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.expense_date}
                     onChange={(e) => update("expense_date", e.target.value)}
                   />
@@ -589,7 +591,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                 <div className="min-w-0 space-y-1.5">
                   <Label>Category *</Label>
                   <Select value={form.category} onValueChange={(v) => update("category", v)}>
-                    <SelectTrigger className="h-10 w-full text-base">
+                    <SelectTrigger className="h-11 w-full text-base">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -638,7 +640,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     id="op-expense-payee"
                     list="op-vendor-options"
                     placeholder="Who was paid"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.payee}
                     onChange={(e) => update("payee", e.target.value)}
                   />
@@ -646,7 +648,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                 <div className="min-w-0 space-y-1.5">
                   <Label>Payment mode</Label>
                   <Select value={form.payment_mode} onValueChange={(v) => update("payment_mode", v)}>
-                    <SelectTrigger className="h-10 w-full text-base">
+                    <SelectTrigger className="h-11 w-full text-base">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -663,7 +665,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <Input
                     id="op-invoice-number"
                     placeholder="Optional"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.invoice_number}
                     onChange={(e) => update("invoice_number", e.target.value)}
                   />
@@ -673,7 +675,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <Input
                     id="op-invoice-date"
                     type="date"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.invoice_date}
                     onChange={(e) => update("invoice_date", e.target.value)}
                   />
@@ -684,7 +686,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     id="op-gstin"
                     placeholder="15-character GSTIN (optional)"
                     maxLength={15}
-                    className="h-10 w-full text-base uppercase"
+                    className="h-11 w-full text-base uppercase"
                     value={form.gstin}
                     onChange={(e) => update("gstin", e.target.value)}
                   />
@@ -698,7 +700,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     id="op-base-amount"
                     readOnly
                     tabIndex={-1}
-                    className="h-10 w-full bg-muted text-base"
+                    className="h-11 w-full bg-muted text-base"
                     value={Math.max(0, (Number(form.amount) || 0) - (Number(form.tax_amount) || 0)).toFixed(2)}
                   />
                 </div>
@@ -711,7 +713,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     min="0"
                     step="0.01"
                     placeholder="0.00"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.tax_amount}
                     onChange={(e) => update("tax_amount", e.target.value)}
                   />
@@ -725,7 +727,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     min="0"
                     step="0.01"
                     placeholder="0.00"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.amount}
                     onChange={(e) => update("amount", e.target.value)}
                   />
@@ -738,7 +740,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.gst_rate}
                     onChange={(e) => update("gst_rate", e.target.value)}
                   />
@@ -772,7 +774,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <div className="min-w-0 space-y-1.5">
                     <Label>Repeats</Label>
                     <Select value={form.recurrence} onValueChange={(v) => update("recurrence", v)}>
-                      <SelectTrigger className="h-10 w-full text-base">
+                      <SelectTrigger className="h-11 w-full text-base">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -805,7 +807,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     id="op-receipt-url"
                     type="url"
                     placeholder="https://"
-                    className="h-10 w-full text-base"
+                    className="h-11 w-full text-base"
                     value={form.receipt_url}
                     onChange={(e) => update("receipt_url", e.target.value)}
                   />

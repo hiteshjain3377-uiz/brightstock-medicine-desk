@@ -535,20 +535,31 @@ input[type="number"] {
     height: 2rem;
   }
 
+  .admin-status-shell,
+  [data-admin-aligned] {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
   [data-admin-aligned] [data-admin-page-header] {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
     padding-right: 0;
+    margin-top: 0;
+    padding-top: 0;
   }
 
   [data-admin-aligned] [data-admin-page-header] > div {
     width: 100%;
+    margin-top: 0;
   }
 
   [data-admin-aligned] [data-admin-page-header] h1,
-  [data-admin-aligned] [data-admin-page-header] h2 {
+  [data-admin-aligned] [data-admin-page-header] h2,
+  [data-admin-aligned] [data-admin-page-header] h3 {
+    margin-top: 0;
     padding-right: var(--admin-status-space, 5rem);
   }
 }

@@ -504,11 +504,6 @@ input[type="number"] {
   appearance: textfield;
 }
 
-/* Scoped to the admin shell: shared counter pages keep their own layout. */
-.admin-status-shell:not([data-admin-aligned]) {
-  padding-top: 2.75rem;
-}
-
 [data-admin-aligned] [data-admin-page-header] {
   box-sizing: border-box;
   width: 100%;

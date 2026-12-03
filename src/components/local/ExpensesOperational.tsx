@@ -375,7 +375,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
 
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div data-admin-page-header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h3 className="text-lg font-semibold tracking-tight">Operational Expenses</h3>
           <p className="text-sm text-muted-foreground">Track and manage business expenses</p>

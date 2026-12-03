@@ -1017,7 +1017,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       {/* Table */}
-      <Card>
+      <CustomerDirectory storeId={storeId} />
+      <Card className="hidden">
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center justify-center py-12">

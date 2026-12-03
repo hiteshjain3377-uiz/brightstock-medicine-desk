@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
-import { Calendar, CalendarDays, Download, Filter, Search, Trash2, Wallet } from "lucide-react";
+import { ExpensesAnalytics } from "@/components/local/ExpensesAnalytics";
+import { BarChart3, Calendar, CalendarDays, Download, Filter, Package, Search, Trash2, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,6 +58,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [customTo, setCustomTo] = useState("");
   const [vendorFilter, setVendorFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [subTab, setSubTab] = useState<"expenses" | "analytics">("expenses");
 
   const refresh = async () => {
     const [expenseRows, vendorList] = await Promise.all([listInventoryExpenseRows(storeId), listVendors(storeId)]);
@@ -167,6 +169,29 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Medicines saved with Add Medicine appear here with their vendor, quantity, cost, GST and payment</p>
       </div>
 
+      <div className="inline-flex rounded-lg bg-muted p-1">
+        {([
+          { key: "expenses", label: "Expenses", Icon: Package },
+          { key: "analytics", label: "Analytics", Icon: BarChart3 },
+        ] as const).map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setSubTab(key)}
+            className={
+              "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
+              (subTab === key ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")
+            }
+          >
+            <Icon className="h-4 w-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {subTab === "analytics" && <ExpensesAnalytics kind="inventory" rows={rows} />}
+
+      <div className={subTab === "analytics" ? "hidden" : "min-w-0 space-y-4"}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaryCards.map((card) => (
           <Card key={card.label} className="min-w-0">
@@ -308,6 +333,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           )}
         </CardContent>
       </Card>
+      </div>
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>

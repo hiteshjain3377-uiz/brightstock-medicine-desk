@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatINR, round2, todayISO, type OperationalExpense } from "@/lib/local-expenses";
+import { formatINR, round2, todayISO, type InventoryExpenseRow, type OperationalExpense } from "@/lib/local-expenses";
 
 const COLORS = [
   "hsl(var(--primary))",
@@ -36,16 +36,53 @@ const MONTH_OPTIONS = [6, 12, 24];
 
 const tooltipStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 };
 
-/** Analytics for operational expenses, computed only from the expenses saved on this device. */
-export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
+type ExpensesAnalyticsProps =
+  | { kind?: "operational"; rows: OperationalExpense[] }
+  | { kind: "inventory"; rows: InventoryExpenseRow[] };
+
+interface AnalyticsEntry {
+  id: string;
+  date: string;
+  group: string;
+  secondary: string;
+  amount: number;
+}
+
+/** Analytics for operational or inventory expenses, computed only from the expenses saved on this device. */
+export function ExpensesAnalytics(props: ExpensesAnalyticsProps) {
+  const isInventory = props.kind === "inventory";
+  const entries = useMemo<AnalyticsEntry[]>(() => {
+    if (isInventory) {
+      return (props.rows as InventoryExpenseRow[]).map((r) => ({
+        id: r.key,
+        date: r.date,
+        group: (r.vendor_name || "").trim() || "No vendor",
+        secondary: r.item || "-",
+        amount: Number(r.total) || 0,
+      }));
+    }
+    return (props.rows as OperationalExpense[]).map((r) => ({
+      id: r.id,
+      date: r.expense_date,
+      group: (r.category || "Uncategorized").trim() || "Uncategorized",
+      secondary: r.payee || "-",
+      amount: Number(r.amount) || 0,
+    }));
+  }, [isInventory, props.rows]);
+
+  const groupLabel = isInventory ? "Vendor" : "Category";
+  const topGroupLabel = isInventory ? "Top vendor" : "Top category";
+  const emptyWindowText = isInventory ? "No inventory expenses in this window." : "No operational expenses in this window.";
+  const emptyGroupsText = isInventory ? "No vendors recorded." : "No categories recorded.";
+
   const [months, setMonths] = useState(12);
   const today = todayISO();
 
   const windowStartKey = useMemo(() => format(startOfMonth(subMonths(new Date(), months - 1)), "yyyy-MM"), [months]);
 
   const inWindow = useMemo(
-    () => rows.filter((r) => r.expense_date && r.expense_date.slice(0, 7) >= windowStartKey),
-    [rows, windowStartKey],
+    () => entries.filter((r) => r.date && r.date.slice(0, 7) >= windowStartKey),
+    [entries, windowStartKey],
   );
 
   const monthly = useMemo(() => {
@@ -54,9 +91,9 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
       map.set(format(startOfMonth(subMonths(new Date(), i)), "yyyy-MM"), { total: 0, count: 0 });
     }
     for (const r of inWindow) {
-      const b = map.get(r.expense_date.slice(0, 7));
+      const b = map.get(r.date.slice(0, 7));
       if (!b) continue;
-      b.total += Number(r.amount) || 0;
+      b.total += r.amount;
       b.count += 1;
     }
     return Array.from(map.entries()).map(([key, v]) => ({
@@ -68,8 +105,8 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
   }, [inWindow, months]);
 
   const todayTotal = useMemo(
-    () => round2(rows.filter((r) => r.expense_date === today).reduce((s, r) => s + r.amount, 0)),
-    [rows, today],
+    () => round2(entries.filter((r) => r.date === today).reduce((s, r) => s + r.amount, 0)),
+    [entries, today],
   );
 
   const withSpend = monthly.filter((m) => m.total > 0);
@@ -83,9 +120,9 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
   const categories = useMemo(() => {
     const map = new Map<string, { name: string; total: number; count: number }>();
     for (const r of inWindow) {
-      const name = (r.category || "Uncategorized").trim() || "Uncategorized";
+      const name = r.group;
       const e = map.get(name.toLowerCase()) ?? { name, total: 0, count: 0 };
-      e.total += Number(r.amount) || 0;
+      e.total += r.amount;
       e.count += 1;
       map.set(name.toLowerCase(), e);
     }
@@ -101,8 +138,8 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
     const cur = new Map<string, number>();
     const prev = new Map<string, number>();
     for (const r of inWindow) {
-      const k = r.expense_date.slice(0, 7);
-      const name = (r.category || "Uncategorized").trim() || "Uncategorized";
+      const k = r.date.slice(0, 7);
+      const name = r.group;
       if (k === thisMonth?.key) cur.set(name, (cur.get(name) || 0) + r.amount);
       else if (k === lastMonth?.key) prev.set(name, (prev.get(name) || 0) + r.amount);
     }
@@ -118,7 +155,7 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
   }, [inWindow, thisMonth, lastMonth]);
 
   const recent = useMemo(
-    () => [...inWindow].sort((a, b) => b.expense_date.localeCompare(a.expense_date)).slice(0, 10),
+    () => [...inWindow].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10),
     [inWindow],
   );
 
@@ -188,7 +225,7 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
         </CardHeader>
         <CardContent className="min-w-0">
           {totalSpend === 0 ? (
-            <div className="py-10 text-center text-sm text-muted-foreground">No operational expenses in this window.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">{emptyWindowText}</div>
           ) : (
             <div className="min-w-0 space-y-6">
               <div className="max-w-full overflow-x-auto">
@@ -196,21 +233,21 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Date</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Vendor</TableHead>
+                      <TableHead>{groupLabel}</TableHead>
+                      <TableHead>{isInventory ? "Item" : "Vendor"}</TableHead>
                       <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {recent.map((r) => (
                       <TableRow key={r.id}>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{r.expense_date}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{r.date}</TableCell>
                         <TableCell>
                           <Badge variant="secondary" className="font-medium">
-                            {r.category}
+                            {r.group}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{r.payee || "-"}</TableCell>
+                        <TableCell className="text-muted-foreground">{r.secondary}</TableCell>
                         <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">
                           {formatINR(r.amount)}
                         </TableCell>
@@ -240,17 +277,17 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
         <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <PieIcon className="h-4 w-4" /> Category Breakdown
+              <PieIcon className="h-4 w-4" /> {groupLabel} Breakdown
             </CardTitle>
           </CardHeader>
           <CardContent className="min-w-0">
             {categories.length === 0 ? (
-              <div className="py-10 text-center text-sm text-muted-foreground">No categories recorded.</div>
+              <div className="py-10 text-center text-sm text-muted-foreground">{emptyGroupsText}</div>
             ) : (
               <>
                 <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="min-w-0 rounded-lg border-2 border-primary bg-primary/5 p-3">
-                    <p className="text-xs font-medium text-primary">Top category</p>
+                    <p className="text-xs font-medium text-primary">{topGroupLabel}</p>
                     <p className="truncate font-semibold">{topCategory?.name}</p>
                     <p className="text-sm">
                       {formatINR(topCategory?.total ?? 0)} · {pctOf(topCategory?.total ?? 0).toFixed(1)}%
@@ -284,7 +321,7 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-16 text-center">
-                    <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Top category</span>
+                    <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{topGroupLabel}</span>
                     <span className="max-w-full truncate text-sm font-semibold">{topCategory?.name}</span>
                     <span className="text-lg font-bold text-primary">{pctOf(topCategory?.total ?? 0).toFixed(0)}%</span>
                   </div>
@@ -309,7 +346,7 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle className="text-base">Category Movement (this month vs last)</CardTitle>
+            <CardTitle className="text-base">{groupLabel} Movement (this month vs last)</CardTitle>
           </CardHeader>
           <CardContent className="min-w-0">
             {movement.length === 0 ? (
@@ -319,7 +356,7 @@ export function ExpensesAnalytics({ rows }: { rows: OperationalExpense[] }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Category</TableHead>
+                      <TableHead>{groupLabel}</TableHead>
                       <TableHead className="text-right">Last</TableHead>
                       <TableHead className="text-right">This</TableHead>
                       <TableHead className="text-right">Change</TableHead>

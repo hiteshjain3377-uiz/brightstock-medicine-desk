@@ -9,6 +9,7 @@ const empty = (): MedicineStockValue => ({
   base_unit: "Tablet", pack_unit: "Strip", units_per_pack: "10", packs_per_box: "",
   content_size_value: "", content_size_unit: "", allow_loose_sale: true,
   stock_mode: "pack", stock_qty: "", price: "", stock: "", purchase_unit: "",
+  cost_price: "", tax_mode: "exclusive",
   batches: [], pack_options: [],
 });
 

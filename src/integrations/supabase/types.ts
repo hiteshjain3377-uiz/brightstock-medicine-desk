@@ -1275,6 +1275,11 @@ export type Database = {
       }
       medico_catalog_items: {
         Row: {
+          gst_rate: number | null
+          hsn_code: string | null
+          purchase_unit: string | null
+          sku: string | null
+          tax_mode: string | null
           allow_loose_sale: boolean
           barcode: string | null
           base_unit: string | null
@@ -1348,6 +1353,11 @@ export type Database = {
           recommended_pairing?: string[] | null
           stock?: number | null
           store_id: string
+          gst_rate?: number | null
+          hsn_code?: string | null
+          purchase_unit?: string | null
+          sku?: string | null
+          tax_mode?: string | null
           tax_percentage?: number | null
           units_per_pack?: number
           updated_at?: string
@@ -1387,6 +1397,11 @@ export type Database = {
           recommended_pairing?: string[] | null
           stock?: number | null
           store_id?: string
+          gst_rate?: number | null
+          hsn_code?: string | null
+          purchase_unit?: string | null
+          sku?: string | null
+          tax_mode?: string | null
           tax_percentage?: number | null
           units_per_pack?: number
           updated_at?: string

@@ -47,7 +47,7 @@ import { type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { applyMedicineCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
-import { medicineDetails } from "@/lib/medicine-inventory";
+import { medicineDetails, medicineCommercialDetails } from "@/lib/medicine-inventory";
 import { MedicineNameInput } from "./MedicineNameInput";
 import { medicineNameKey, previousMedicineDetails } from "@/lib/medicine-suggestions";
 import { medicineCategoryChoices, defaultMedicineCategoryName } from "@/lib/medicine-categories";
@@ -105,6 +105,8 @@ const EMPTY_FORM = {
   item_type: "na" as ItemType,
   stock: "",
   purchase_unit: "",
+  cost_price: "",
+  tax_mode: "exclusive",
   price: "",
   barcode: "",
   hsn_code: "",
@@ -481,6 +483,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       manufacture_date: f.manufacture_date || null,
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
+      ...medicineCommercialDetails(f),
       minimum_stock: f.minimum_stock === "" ? null : Number(f.minimum_stock),
       minimum_stock_unit: f.minimum_stock_unit,
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
@@ -556,6 +559,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         ...source.form, category_id: pick(source.form.category_id, formData.category_id),
         stock: pick(source.form.stock, rows.length ? "0" : formData.stock), price: basePrice,
         purchase_unit: pick(source.form.purchase_unit, formData.purchase_unit),
+        cost_price: pick(source.form.cost_price, formData.cost_price),
         hsn_code: pick(source.form.hsn_code, formData.hsn_code), gst_rate: pick(source.form.gst_rate ?? "", formData.gst_rate),
       } });
     }
@@ -772,6 +776,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         minimum_stock_unit: d.minimum_stock_unit === "loose" || d.minimum_stock_unit === "box" ? d.minimum_stock_unit : "pack",
         manufacturer: d.manufacturer ?? "",
         rack_location: d.rack_location ?? "",
+        cost_price: d.cost_price == null ? "" : String(d.cost_price),
+        tax_mode: d.tax_mode === "inclusive" ? "inclusive" : "exclusive",
         batches: batchesFromRow(d), had_batches: batchesFromRow(d).length > 0,
         pack_options: packOptionsFromRow(d).map(o => ({ units: String(o.units), price: String(o.price), label: o.label })), had_pack_options: packOptionsFromRow(d).length > 0,
         ...(hasPackaging(d) ? (() => { const pk = packagingFromRow(d); return {

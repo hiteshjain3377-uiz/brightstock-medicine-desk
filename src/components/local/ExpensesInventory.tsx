@@ -428,6 +428,9 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editingId ? "Edit Purchase" : "Add Purchase"}</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              For restocking medicines that already exist. To add a new medicine with its vendor and payment, use Add Medicine in the Inventory tab.
+            </p>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
             <section className="min-w-0 space-y-3">

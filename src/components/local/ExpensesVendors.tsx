@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Eye, Pencil, Plus, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
+import { Download, Eye, History, Pencil, Plus, ReceiptText, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,9 @@ import { useToast } from "@/hooks/use-toast";
 import { exportSheetsToExcel } from "@/lib/excel";
 import {
   GSTIN_PATTERN,
+  PAYMENT_MODES,
+  listVendorSettlements,
+  type VendorSettlement,
   VENDOR_STATUSES,
   VENDOR_TYPES,
   deleteVendor,
@@ -50,9 +54,41 @@ interface VendorForm {
   vendor_type: string;
   address: string;
   status: VendorStatus;
+  preferred_payment_method: string;
+  bank_name: string;
+  bank_account_number: string;
+  bank_ifsc: string;
+  bank_account_holder: string;
+  upi_id: string;
+  credit_limit: string;
+  opening_balance: string;
+  rating: string;
+  contract_start_date: string;
+  contract_end_date: string;
+  lead_time_days: string;
+  default_tax_rate: string;
 }
 
+const EXTRA_BLANK = {
+  preferred_payment_method: "upi",
+  bank_name: "",
+  bank_account_number: "",
+  bank_ifsc: "",
+  bank_account_holder: "",
+  upi_id: "",
+  credit_limit: "0",
+  opening_balance: "0",
+  rating: "0",
+  contract_start_date: "",
+  contract_end_date: "",
+  lead_time_days: "0",
+  default_tax_rate: "0",
+};
+
+const numText = (n: number | undefined) => String(n ?? 0);
+
 const blankForm = (): VendorForm => ({
+  ...EXTRA_BLANK,
   name: "",
   vendor_code: "",
   phone: "",
@@ -64,6 +100,19 @@ const blankForm = (): VendorForm => ({
 });
 
 const toForm = (v: ExpenseVendor): VendorForm => ({
+  preferred_payment_method: v.preferred_payment_method ?? "upi",
+  bank_name: v.bank_name ?? "",
+  bank_account_number: v.bank_account_number ?? "",
+  bank_ifsc: v.bank_ifsc ?? "",
+  bank_account_holder: v.bank_account_holder ?? "",
+  upi_id: v.upi_id ?? "",
+  credit_limit: numText(v.credit_limit),
+  opening_balance: numText(v.opening_balance),
+  rating: numText(v.rating),
+  contract_start_date: v.contract_start_date ?? "",
+  contract_end_date: v.contract_end_date ?? "",
+  lead_time_days: numText(v.lead_time_days),
+  default_tax_rate: numText(v.default_tax_rate),
   name: v.name,
   vendor_code: v.vendor_code ?? "",
   phone: v.phone ?? "",
@@ -97,13 +146,21 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   const [payTarget, setPayTarget] = useState<{ vendor: ExpenseVendor; dues: number } | null>(null);
   const [payAmount, setPayAmount] = useState("");
   const [paying, setPaying] = useState(false);
+  const [payMethod, setPayMethod] = useState("Cash");
+  const [settlements, setSettlements] = useState<VendorSettlement[]>([]);
+  const [settlementSearch, setSettlementSearch] = useState("");
+  const [txSearch, setTxSearch] = useState("");
+  const [txVendor, setTxVendor] = useState("all");
+  const [txDue, setTxDue] = useState<"all" | "due" | "paid">("all");
 
   const refresh = async () => {
-    const [list, ops, lines] = await Promise.all([
+    const [list, ops, lines, setl] = await Promise.all([
       listVendors(storeId),
       listOperationalExpenses(storeId),
       listInventoryExpenseRows(storeId),
+      listVendorSettlements(storeId),
     ]);
+    setSettlements(setl);
     setVendors(list);
     setOperational(ops);
     setInventoryRows(lines);
@@ -142,16 +199,58 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
       );
   }, [vendors, operational, inventoryRows, statusFilter, duesFilter, search]);
 
-  const summary = useMemo(
-    () => ({
+  // KPI cards describe the whole vendor list, not the table filters.
+  const summary = useMemo(() => {
+    const spend = vendorSpend(vendors, operational, inventoryRows);
+    const all = vendors.map((v) => ({
+      v,
+      total: spend[v.id]?.total ?? 0,
+      dues: spend[v.id]?.dues ?? 0,
+      entries:
+        inventoryRows.filter((r) => rowBelongsToVendor(r, v)).length +
+        operational.filter((e) => (e.payee || "").trim().toLowerCase() === v.name.trim().toLowerCase()).length,
+    }));
+    return {
       total: vendors.length,
       active: vendors.filter((v) => (v.status ?? "active") === "active").length,
-      entries: rows.reduce((sum, r) => sum + r.entries, 0),
-      spent: round2(rows.reduce((sum, r) => sum + r.total, 0)),
-      dues: round2(rows.reduce((sum, r) => sum + r.dues, 0)),
-    }),
-    [vendors, rows],
-  );
+      entries: all.reduce((s, r) => s + r.entries, 0),
+      spent: round2(all.reduce((s, r) => s + r.total, 0)),
+      dues: round2(all.reduce((s, r) => s + r.dues, 0)),
+      withDues: all.filter((r) => r.dues > 0).length,
+    };
+  }, [vendors, operational, inventoryRows]);
+
+  const filteredSettlements = useMemo(() => {
+    const q = settlementSearch.trim().toLowerCase();
+    return settlements.filter(
+      (s) =>
+        !q ||
+        [s.vendor_name, s.description, s.method].some((x) => (x || "").toLowerCase().includes(q)),
+    );
+  }, [settlements, settlementSearch]);
+
+  // Vendor transactions: every purchase line plus every payment to a known vendor.
+  const transactions = useMemo(() => {
+    const q = txSearch.trim().toLowerCase();
+    return inventoryRows
+      .map((r) => {
+        const owner = vendors.find((v) => rowBelongsToVendor(r, v));
+        return { r, vendorName: owner?.name ?? r.vendor_name, vendorId: owner?.id ?? "" };
+      })
+      .filter((t) => t.vendorName)
+      .filter((t) => txVendor === "all" || t.vendorId === txVendor)
+      .filter((t) => txDue === "all" || (txDue === "due" ? t.r.due > 0 : t.r.due <= 0))
+      .filter(
+        (t) =>
+          !q || [t.vendorName, t.r.item, t.r.reference].some((x) => (x || "").toLowerCase().includes(q)),
+      );
+  }, [inventoryRows, vendors, txSearch, txVendor, txDue]);
+
+  const txTotals = useMemo(() => {
+    const amount = transactions.reduce((s, t) => s + t.r.total, 0);
+    const due = transactions.reduce((s, t) => s + t.r.due, 0);
+    return { count: transactions.length, amount: round2(amount), paid: round2(amount - due), due: round2(due) };
+  }, [transactions]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -191,6 +290,19 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
           vendor_type: form.vendor_type,
           address: form.address.trim(),
           status: form.status,
+          preferred_payment_method: form.preferred_payment_method,
+          bank_name: form.bank_name.trim(),
+          bank_account_number: form.bank_account_number.trim(),
+          bank_ifsc: form.bank_ifsc.trim().toUpperCase(),
+          bank_account_holder: form.bank_account_holder.trim(),
+          upi_id: form.upi_id.trim(),
+          credit_limit: Number(form.credit_limit) || 0,
+          opening_balance: Number(form.opening_balance) || 0,
+          rating: Math.min(5, Math.max(0, Number(form.rating) || 0)),
+          contract_start_date: form.contract_start_date,
+          contract_end_date: form.contract_end_date,
+          lead_time_days: Number(form.lead_time_days) || 0,
+          default_tax_rate: Number(form.default_tax_rate) || 0,
         },
         editingId ?? undefined,
       );
@@ -207,7 +319,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
 
   const changeStatus = async (v: ExpenseVendor, status: VendorStatus) => {
     try {
-      await saveVendor(storeId, { ...toForm(v), status }, v.id);
+      await saveVendor(storeId, { ...v, status }, v.id);
       toast({ title: "Status updated" });
       await refresh();
     } catch (err) {
@@ -217,6 +329,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
 
   const openPay = (row: { vendor: ExpenseVendor; dues: number }) => {
     setPayTarget(row);
+    setPayMethod("Cash");
     setPayAmount(String(row.dues));
   };
 
@@ -233,7 +346,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
     }
     setPaying(true);
     try {
-      const applied = await recordVendorPayment(storeId, payTarget.vendor.id, amount);
+      const applied = await recordVendorPayment(storeId, payTarget.vendor.id, amount, payMethod);
       toast({ title: "Payment recorded", description: `${formatINR(applied)} applied to open purchases.` });
       setPayTarget(null);
       await refresh();
@@ -306,22 +419,182 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Manage your suppliers and track spend per vendor</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: "Total Vendors", value: String(summary.total) },
-          { label: "Active Vendors", value: String(summary.active) },
-          { label: "Total Dues", value: formatINR(summary.dues) },
-          { label: "Total Spent", value: formatINR(summary.spent) },
+          { label: "Total Vendors", value: String(summary.total), danger: false },
+          { label: "Active Vendors", value: String(summary.active), danger: false },
+          { label: "Total Expense Entries", value: String(summary.entries), danger: false },
+          { label: "Total Spent", value: formatINR(summary.spent), danger: false },
+          { label: "Total Dues", value: formatINR(summary.dues), danger: summary.dues > 0 },
+          { label: "Vendors With Dues", value: String(summary.withDues), danger: summary.withDues > 0 },
         ].map((card) => (
           <Card key={card.label} className="min-w-0">
             <CardContent className="space-y-1 p-4">
               <p className="text-sm text-muted-foreground">{card.label}</p>
-              <p className="break-words text-xl font-bold">{card.value}</p>
+              <p className={`break-words text-xl font-bold ${card.danger ? "text-destructive" : ""}`}>{card.value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
+      <Tabs defaultValue="directory" className="min-w-0 space-y-4">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          <TabsTrigger value="directory" className="gap-2">
+            <Users className="h-4 w-4" /> Vendor Directory
+          </TabsTrigger>
+          <TabsTrigger value="settlements" className="gap-2">
+            <History className="h-4 w-4" /> Settlement History
+          </TabsTrigger>
+          <TabsTrigger value="transactions" className="gap-2">
+            <ReceiptText className="h-4 w-4" /> Vendor Transactions
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="settlements" className="min-w-0">
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <CardTitle className="text-base">Vendor Settlement History</CardTitle>
+                <Input
+                  placeholder="Search vendor, method..."
+                  className="w-full text-base sm:w-72"
+                  value={settlementSearch}
+                  onChange={(e) => setSettlementSearch(e.target.value)}
+                />
+              </div>
+            </CardHeader>
+            <CardContent className="min-w-0">
+              {filteredSettlements.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">No settlements recorded yet.</p>
+              ) : (
+                <div className="min-w-0 max-w-full overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Vendor</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead className="text-right">Amount Paid</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredSettlements.map((s) => (
+                        <TableRow key={s.id}>
+                          <TableCell className="whitespace-nowrap">{s.settled_date}</TableCell>
+                          <TableCell className="break-words font-medium">{s.vendor_name}</TableCell>
+                          <TableCell className="min-w-[10rem] break-words text-xs text-muted-foreground">{s.description}</TableCell>
+                          <TableCell>
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{s.method}</span>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(s.amount)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="transactions" className="min-w-0 space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { label: "Transactions", value: String(txTotals.count), danger: false },
+              { label: "Total Amount", value: formatINR(txTotals.amount), danger: false },
+              { label: "Total Paid", value: formatINR(txTotals.paid), danger: false },
+              { label: "Outstanding Dues", value: formatINR(txTotals.due), danger: txTotals.due > 0 },
+            ].map((c) => (
+              <Card key={c.label} className="min-w-0">
+                <CardContent className="space-y-1 p-4">
+                  <p className="text-sm text-muted-foreground">{c.label}</p>
+                  <p className={`break-words text-xl font-bold ${c.danger ? "text-destructive" : ""}`}>{c.value}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ReceiptText className="h-4 w-4" /> Vendor Transaction History
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="min-w-0 space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Input
+                  placeholder="Search vendor, item, reference..."
+                  className="w-full text-base"
+                  value={txSearch}
+                  onChange={(e) => setTxSearch(e.target.value)}
+                />
+                <Select value={txVendor} onValueChange={setTxVendor}>
+                  <SelectTrigger className="w-full text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All vendors</SelectItem>
+                    {vendors.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={txDue} onValueChange={(v) => setTxDue(v as "all" | "due" | "paid")}>
+                  <SelectTrigger className="w-full text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="due">With dues</SelectItem>
+                    <SelectItem value="paid">Fully paid</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {transactions.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">No transactions found.</p>
+              ) : (
+                <div className="min-w-0 max-w-full overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Vendor</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Payment</TableHead>
+                        <TableHead>Source</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                        <TableHead className="text-right">Paid</TableHead>
+                        <TableHead className="text-right">Due</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {transactions.map(({ r, vendorName }) => (
+                        <TableRow key={r.key}>
+                          <TableCell className="whitespace-nowrap">{r.date}</TableCell>
+                          <TableCell className="break-words font-medium">{vendorName}</TableCell>
+                          <TableCell className="min-w-[10rem] break-words">{r.item}</TableCell>
+                          <TableCell className="text-xs">{r.method}</TableCell>
+                          <TableCell className="whitespace-nowrap text-xs">
+                            {r.source === "medicine" ? "Add Medicine" : "Inventory"}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-right">{formatINR(r.total)}</TableCell>
+                          <TableCell className="whitespace-nowrap text-right">{formatINR(r.total - r.due)}</TableCell>
+                          <TableCell className={`whitespace-nowrap text-right ${r.due > 0 ? "font-semibold text-destructive" : ""}`}>
+                            {r.due > 0 ? formatINR(r.due) : "-"}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="directory" className="min-w-0">
       <Card>
         <CardHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -474,6 +747,8 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
@@ -562,6 +837,68 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                   onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
                 />
               </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label>Status</Label>
+                <Select value={form.status} onValueChange={(v) => setForm((f) => ({ ...f, status: v as VendorStatus }))}>
+                  <SelectTrigger className="w-full text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VENDOR_STATUSES.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label>Preferred Payment Method</Label>
+                <Select
+                  value={form.preferred_payment_method}
+                  onValueChange={(v) => setForm((f) => ({ ...f, preferred_payment_method: v }))}
+                >
+                  <SelectTrigger className="w-full text-base">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_MODES.map((m) => (
+                      <SelectItem key={m} value={m.toLowerCase()}>
+                        {m}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {(
+                [
+                  ["upi_id", "UPI ID", "text", "name@bank"],
+                  ["bank_name", "Bank Name", "text", ""],
+                  ["bank_account_holder", "Account Holder", "text", ""],
+                  ["bank_account_number", "Account Number", "text", ""],
+                  ["bank_ifsc", "IFSC Code", "text", "SBIN0001234"],
+                  ["credit_limit", "Credit Limit (₹)", "number", ""],
+                  ["opening_balance", "Opening Balance (₹)", "number", ""],
+                  ["rating", "Rating (0-5)", "number", ""],
+                  ["lead_time_days", "Lead Time (days)", "number", ""],
+                  ["default_tax_rate", "Default Tax Rate (%)", "number", ""],
+                  ["contract_start_date", "Contract Start", "date", ""],
+                  ["contract_end_date", "Contract End", "date", ""],
+                ] as const
+              ).map(([key, label, type, ph]) => (
+                <div key={key} className="min-w-0 space-y-1.5">
+                  <Label htmlFor={`vendor-${key}`}>{label}</Label>
+                  <Input
+                    id={`vendor-${key}`}
+                    type={type}
+                    inputMode={type === "number" ? "decimal" : undefined}
+                    placeholder={ph}
+                    className="w-full text-base"
+                    value={form[key]}
+                    onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                  />
+                </div>
+              ))}
             </div>
             <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
@@ -587,6 +924,21 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
               {payTarget?.vendor.name} is owed {formatINR(payTarget?.dues ?? 0)}. The payment is applied to the oldest
               open purchases first.
             </p>
+            <div className="min-w-0 space-y-1.5">
+              <Label>Payment method</Label>
+              <Select value={payMethod} onValueChange={setPayMethod}>
+                <SelectTrigger className="w-full text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAYMENT_MODES.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor="vendor-pay-amount">Amount paid (₹)</Label>
               <Input

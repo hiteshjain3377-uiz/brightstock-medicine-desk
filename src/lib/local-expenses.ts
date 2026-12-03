@@ -11,7 +11,7 @@ import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
 import { DEMO_STORE_ID, isDemoMode } from "@/lib/demo-supabase";
 import { PAYMENT_MODES as MEDICINE_PAYMENT_MODES } from "@/lib/medicine-inventory";
 
-export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases", "stock_items"] as const;
+export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases", "stock_items", "vendor_settlements"] as const;
 export type ExpenseStore = (typeof EXPENSE_STORES)[number];
 
 export const OPERATIONAL_CATEGORY_GROUPS: { label: string; items: string[] }[] = [
@@ -185,9 +185,38 @@ export interface ExpenseVendor {
   email?: string;
   vendor_type?: string;
   status?: VendorStatus;
+  preferred_payment_method?: string;
+  bank_name?: string;
+  bank_account_number?: string;
+  bank_ifsc?: string;
+  bank_account_holder?: string;
+  upi_id?: string;
+  credit_limit?: number;
+  opening_balance?: number;
+  rating?: number;
+  contract_start_date?: string;
+  contract_end_date?: string;
+  lead_time_days?: number;
+  default_tax_rate?: number;
 }
 
 export type ExpenseVendorInput = Omit<ExpenseVendor, "id" | "store_id" | "created_at" | "updated_at">;
+
+/** A payment made to a vendor against open purchase bills (Vendors > Settlement History). */
+export interface VendorSettlement {
+  id: string;
+  store_id: string;
+  vendor_id: string;
+  vendor_name: string;
+  amount: number;
+  method: string;
+  description: string;
+  settled_date: string; // YYYY-MM-DD
+  created_at: string;
+  updated_at: string;
+}
+
+export type VendorSettlementInput = Omit<VendorSettlement, "id" | "store_id" | "created_at" | "updated_at">;
 
 export interface InventoryPurchase {
   id: string;
@@ -320,6 +349,7 @@ interface DemoExpenseState {
   expense_vendors: ExpenseVendor[];
   inventory_purchases: InventoryPurchase[];
   stock_items: StockItem[];
+  vendor_settlements: VendorSettlement[];
   catalog_items: MedicinePurchaseSource[];
 }
 
@@ -366,6 +396,7 @@ function getDemoExpenseState(): DemoExpenseState {
     expense_vendors: vendors,
     inventory_purchases: [],
     stock_items: [],
+    vendor_settlements: [],
     catalog_items: catalogItems,
   };
   return demoExpenseState;
@@ -685,7 +716,11 @@ export async function deleteInventoryPurchase(storeId: string, id: string): Prom
  * purchases, oldest first. Only `amount_paid` changes; stock is not touched.
  * Returns the amount actually applied.
  */
-export async function recordVendorPayment(storeId: string, vendorId: string, amount: number): Promise<number> {
+async function applyVendorPayment(
+  storeId: string,
+  vendorId: string,
+  amount: number,
+): Promise<{ applied: number; dates: string[] }> {
   if (isDemoMode()) {
     const all = getDemoExpenseState().inventory_purchases;
     const open = all
@@ -694,6 +729,7 @@ export async function recordVendorPayment(storeId: string, vendorId: string, amo
     const now = new Date().toISOString();
     let left = round2(amount);
     let applied = 0;
+  const dates: string[] = [];
     for (const p of open) {
       if (left <= 0) break;
       const pay = Math.min(purchaseDues(p), left);
@@ -702,8 +738,9 @@ export async function recordVendorPayment(storeId: string, vendorId: string, amo
       if (idx >= 0) all[idx] = { ...p, amount_paid: paid, updated_at: now };
       left = round2(left - pay);
       applied = round2(applied + pay);
+    dates.push(p.purchase_date);
     }
-    return applied;
+    return { applied, dates };
   }
   const db = await openExpenseDb(storeId);
   const all = (await db.getAll("inventory_purchases")) as InventoryPurchase[];
@@ -713,6 +750,7 @@ export async function recordVendorPayment(storeId: string, vendorId: string, amo
   const now = new Date().toISOString();
   let left = round2(amount);
   let applied = 0;
+  const dates: string[] = [];
   for (const p of open) {
     if (left <= 0) break;
     const pay = Math.min(purchaseDues(p), left);
@@ -720,8 +758,37 @@ export async function recordVendorPayment(storeId: string, vendorId: string, amo
     await db.put("inventory_purchases", { ...p, amount_paid: paid, updated_at: now });
     left = round2(left - pay);
     applied = round2(applied + pay);
+    dates.push(p.purchase_date);
+  }
+  return { applied, dates };
+}
+
+/** Pays a vendor, applies it to the oldest open purchases and logs it in Settlement History. */
+export async function recordVendorPayment(
+  storeId: string,
+  vendorId: string,
+  amount: number,
+  method: string = "Cash",
+): Promise<number> {
+  const { applied, dates } = await applyVendorPayment(storeId, vendorId, amount);
+  if (applied > 0) {
+    const vendor = (await listVendors(storeId)).find((v) => v.id === vendorId);
+    const unique = Array.from(new Set(dates));
+    await saveRow<VendorSettlement>(storeId, "vendor_settlements", {
+      vendor_id: vendorId,
+      vendor_name: vendor?.name ?? "",
+      amount: applied,
+      method,
+      description: `Settlement for ${unique.length} bill${unique.length === 1 ? "" : "s"}: ${unique.join(", ")}`,
+      settled_date: todayISO(),
+    } satisfies VendorSettlementInput);
   }
   return applied;
+}
+
+export async function listVendorSettlements(storeId: string): Promise<VendorSettlement[]> {
+  const rows = await listRows<VendorSettlement>(storeId, "vendor_settlements");
+  return sortNewestFirst(rows, (r) => r.settled_date);
 }
 
 // Stock items (Inventory > Stock Items). Stock is always counted in base units

@@ -43,6 +43,9 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
 import { MedicineStockFields } from "./MedicineStockFields";
+import { MedicinePaymentFields } from "./MedicinePaymentFields";
+import { MedicineVendorFields } from "./MedicineVendorFields";
+import { medicinePurchasePayload } from "@/lib/medicine-inventory";
 import { type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
@@ -134,6 +137,15 @@ const EMPTY_FORM = {
   had_pack_options: false,
   minimum_stock: "",
   minimum_stock_unit: "pack" as MinimumStockUnit,
+  payment_status: "full",
+  payment_mode: "cash",
+  payment_reference: "",
+  payment_notes: "",
+  amount_paid: "",
+  vendor_name: "",
+  vendor_type: "",
+  receipt_number: "",
+  receipt_date: "",
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -174,7 +186,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   // New item form
   const [formData, setFormData] = useState<ItemForm>({ ...EMPTY_FORM });
   const [extraItems, setExtraItems] = useState<ItemForm[]>([]);
-  const [dialogTab, setDialogTab] = useState<"basics" | "extras">("basics");
+  const [dialogTab, setDialogTab] = useState<"basics" | "payment" | "vendor">("basics");
   const barcodeRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const nameLookups = useRef<Record<string, number>>({});
   const lookupTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -484,6 +496,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
       ...medicineCommercialDetails(f),
+      ...medicinePurchasePayload(f),
       minimum_stock: f.minimum_stock === "" ? null : Number(f.minimum_stock),
       minimum_stock_unit: f.minimum_stock_unit,
       ...(packed ? packagingPayload(formToPackaging(f)) : {}),
@@ -778,6 +791,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         rack_location: d.rack_location ?? "",
         cost_price: d.cost_price == null ? "" : String(d.cost_price),
         tax_mode: d.tax_mode === "inclusive" ? "inclusive" : "exclusive",
+        payment_status: d.payment_status ?? "full",
+        payment_mode: d.payment_mode ?? "cash",
+        payment_reference: d.payment_reference ?? "",
+        payment_notes: d.payment_notes ?? "",
+        amount_paid: d.amount_paid == null ? "" : String(Number(d.amount_paid)),
+        vendor_name: d.vendor_name ?? "",
+        vendor_type: d.vendor_type ?? "",
+        receipt_number: d.receipt_number ?? "",
+        receipt_date: d.receipt_date ?? "",
         batches: batchesFromRow(d), had_batches: batchesFromRow(d).length > 0,
         pack_options: packOptionsFromRow(d).map(o => ({ units: String(o.units), price: String(o.price), label: o.label })), had_pack_options: packOptionsFromRow(d).length > 0,
         ...(hasPackaging(d) ? (() => { const pk = packagingFromRow(d); return {
@@ -1284,6 +1306,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Medicine"}</DialogTitle>
           </DialogHeader>
+          <Tabs value={dialogTab} onValueChange={v => setDialogTab(v as typeof dialogTab)}>
+            <TabsList className="grid w-full grid-cols-3 h-auto">
+              <TabsTrigger value="basics" className="whitespace-normal text-xs sm:text-sm">Basics</TabsTrigger>
+              <TabsTrigger value="payment" className="whitespace-normal text-xs sm:text-sm">Payment</TabsTrigger>
+              <TabsTrigger value="vendor" className="whitespace-normal text-xs sm:text-sm">Vendor &amp; Receipt</TabsTrigger>
+            </TabsList>
+            <TabsContent value="basics">
           <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                 <div className="contents">
@@ -1424,8 +1453,17 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </>
               )}
           </div>
+            </TabsContent>
+            <TabsContent value="payment">
+              <MedicinePaymentFields value={formData} onChange={patch => setFormData(f => ({ ...f, ...patch }))} />
+            </TabsContent>
+            <TabsContent value="vendor">
+              <MedicineVendorFields value={formData} onChange={patch => setFormData(f => ({ ...f, ...patch }))} />
+            </TabsContent>
+          </Tabs>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>
+            {dialogTab !== "vendor" && <Button variant="secondary" onClick={() => setDialogTab(dialogTab === "basics" ? "payment" : "vendor")}>Next</Button>}
             <Button onClick={handleSaveItem}>{editItem ? "Update" : "Add Medicine"}</Button>
           </DialogFooter>
         </DialogContent>

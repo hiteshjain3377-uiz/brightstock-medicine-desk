@@ -1280,6 +1280,16 @@ export type Database = {
           purchase_unit: string | null
           sku: string | null
           tax_mode: string | null
+          amount_paid: number | null
+          payment_mode: string | null
+          payment_notes: string | null
+          payment_reference: string | null
+          payment_status: string | null
+          purchase_total: number | null
+          receipt_date: string | null
+          receipt_number: string | null
+          vendor_name: string | null
+          vendor_type: string | null
           allow_loose_sale: boolean
           barcode: string | null
           base_unit: string | null
@@ -1358,6 +1368,16 @@ export type Database = {
           purchase_unit?: string | null
           sku?: string | null
           tax_mode?: string | null
+          amount_paid?: number | null
+          payment_mode?: string | null
+          payment_notes?: string | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          purchase_total?: number | null
+          receipt_date?: string | null
+          receipt_number?: string | null
+          vendor_name?: string | null
+          vendor_type?: string | null
           tax_percentage?: number | null
           units_per_pack?: number
           updated_at?: string
@@ -1402,6 +1422,16 @@ export type Database = {
           purchase_unit?: string | null
           sku?: string | null
           tax_mode?: string | null
+          amount_paid?: number | null
+          payment_mode?: string | null
+          payment_notes?: string | null
+          payment_reference?: string | null
+          payment_status?: string | null
+          purchase_total?: number | null
+          receipt_date?: string | null
+          receipt_number?: string | null
+          vendor_name?: string | null
+          vendor_type?: string | null
           tax_percentage?: number | null
           units_per_pack?: number
           updated_at?: string

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users } from "lucide-react";
+import { ChevronDown, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/lib/supabase";
 import { customerKeyForOrder, isNameKey } from "@/lib/customer-name-key";
 import { fmtMoney } from "@/lib/money";
@@ -22,6 +24,11 @@ interface ItemRow {
   total_price: number | string | null;
 }
 
+interface LastItem {
+  name: string;
+  price: number;
+}
+
 interface DirectoryRow {
   key: string;
   name: string;
@@ -29,7 +36,7 @@ interface DirectoryRow {
   totalServices: number;
   lastVisit: string | null;
   totalSpent: number;
-  lastService: string;
+  lastItems: LastItem[];
   lastServiceValue: number;
 }
 
@@ -91,9 +98,9 @@ export const CustomerDirectory = ({ storeId }: { storeId: string }) => {
         }
 
         const built: DirectoryRow[] = Array.from(groups.values()).map((g) => {
-          const names = (itemsByOrder.get(g.last.id) || [])
-            .map((it) => String(it.item_name || "").trim())
-            .filter(Boolean);
+          const lastItems: LastItem[] = (itemsByOrder.get(g.last.id) || [])
+            .filter((it) => String(it.item_name || "").trim())
+            .map((it) => ({ name: String(it.item_name).trim(), price: Number(it.total_price) || 0 }));
           return {
             key: g.key,
             name: g.last.customer_name?.trim() || "Unknown",
@@ -101,7 +108,7 @@ export const CustomerDirectory = ({ storeId }: { storeId: string }) => {
             totalServices: g.count,
             lastVisit: g.last.created_at,
             totalSpent: g.spent,
-            lastService: names.length ? names.join(", ") : "—",
+            lastItems,
             lastServiceValue: Number(g.last.total_amount) || 0,
           };
         });
@@ -161,11 +168,11 @@ export const CustomerDirectory = ({ storeId }: { storeId: string }) => {
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Number</TableHead>
-                  <TableHead className="text-center">Total Services</TableHead>
+                  <TableHead className="text-center">Total Purchases</TableHead>
                   <TableHead className="text-center">Last Visit</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
-                  <TableHead>Last Service</TableHead>
-                  <TableHead className="text-right">Last Service Value</TableHead>
+                  <TableHead>Last Purchase</TableHead>
+                  <TableHead className="text-right">Last Purchase Value</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -181,7 +188,33 @@ export const CustomerDirectory = ({ storeId }: { storeId: string }) => {
                     </TableCell>
                     <TableCell className="text-right">{money(row.totalSpent)}</TableCell>
                     <TableCell>
-                      <span className="block max-w-[240px] truncate" title={row.lastService}>{row.lastService}</span>
+                      {row.lastItems.length === 0 ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : row.lastItems.length === 1 ? (
+                        <span className="block max-w-[240px] truncate" title={row.lastItems[0].name}>{row.lastItems[0].name}</span>
+                      ) : (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline" size="sm" className="h-7 max-w-[240px] gap-1 px-2 text-xs">
+                              <span className="truncate">{row.lastItems[0].name}</span>
+                              <span className="shrink-0 text-muted-foreground">+{row.lastItems.length - 1}</span>
+                              <ChevronDown className="w-3 h-3 shrink-0" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start" className="min-w-[220px]">
+                            {row.lastItems.map((item, i) => (
+                              <DropdownMenuItem
+                                key={`${item.name}-${i}`}
+                                onSelect={(e) => e.preventDefault()}
+                                className="flex cursor-default items-center justify-between gap-4"
+                              >
+                                <span>{item.name}</span>
+                                {money(item.price)}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">{money(row.lastServiceValue)}</TableCell>
                   </TableRow>

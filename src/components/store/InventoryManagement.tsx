@@ -1447,7 +1447,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               <MedicinePaymentFields value={formData} onChange={patch => setFormData(f => ({ ...f, ...patch }))} />
             </TabsContent>
             <TabsContent value="vendor">
-              <MedicineVendorFields value={formData} onChange={patch => setFormData(f => ({ ...f, ...patch }))} />
+              <MedicineVendorFields storeId={storeId} value={formData} onChange={patch => setFormData(f => ({ ...f, ...patch }))} />
             </TabsContent>
           </Tabs>
           <DialogFooter className="gap-2">

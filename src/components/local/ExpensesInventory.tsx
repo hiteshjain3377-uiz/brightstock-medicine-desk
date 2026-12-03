@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
+import { QuickVendorDialog } from "@/components/local/QuickVendorDialog";
 import { Calendar, CalendarDays, Download, Filter, Pencil, Plus, Save, Search, Trash2, Wallet, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [form, setForm] = useState<PurchaseForm>(blankForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [vendorDialogOpen, setVendorDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<InventoryExpenseRow | null>(null);
   const [period, setPeriod] = useState<ExpensePeriod>("today");
@@ -451,7 +453,19 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
                   />
                 </div>
                 <div className="min-w-0 space-y-1.5">
-                  <Label>Vendor</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label>Vendor</Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto px-2 py-1 text-primary"
+                      onClick={() => setVendorDialogOpen(true)}
+                    >
+                      <Plus className="mr-1 h-3.5 w-3.5" />
+                      Add vendor
+                    </Button>
+                  </div>
                   <Select value={form.vendor_id} onValueChange={(v) => update("vendor_id", v)}>
                     <SelectTrigger className="h-11 w-full text-base">
                       <SelectValue placeholder="Select vendor" />
@@ -554,6 +568,16 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
               </Button>
             </DialogFooter>
           </form>
+          <QuickVendorDialog
+            storeId={storeId}
+            open={vendorDialogOpen}
+            onOpenChange={setVendorDialogOpen}
+            defaultType="inventory"
+            onSaved={async (v) => {
+              await refresh();
+              setForm((f) => ({ ...f, vendor_id: v.id }));
+            }}
+          />
         </DialogContent>
       </Dialog>
 

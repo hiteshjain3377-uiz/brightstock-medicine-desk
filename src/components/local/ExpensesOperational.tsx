@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
+import { QuickVendorDialog } from "@/components/local/QuickVendorDialog";
 import { CalendarClock, CheckCircle2, Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -132,6 +133,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const [form, setForm] = useState<ExpenseForm>(blankForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [vendorDialogOpen, setVendorDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<OperationalExpense | null>(null);
   const [period, setPeriod] = useState<ExpensePeriod>("today");
@@ -619,7 +621,19 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
 
               <FormSection title="Vendor & payment">
                 <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="op-expense-payee">Vendor / Payee</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="op-expense-payee">Vendor / Payee</Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto px-2 py-1 text-primary"
+                      onClick={() => setVendorDialogOpen(true)}
+                    >
+                      <Plus className="mr-1 h-3.5 w-3.5" />
+                      Add vendor
+                    </Button>
+                  </div>
                   <Input
                     id="op-expense-payee"
                     list="op-vendor-options"
@@ -821,6 +835,16 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
               </Button>
             </DialogFooter>
           </form>
+          <QuickVendorDialog
+            storeId={storeId}
+            open={vendorDialogOpen}
+            onOpenChange={setVendorDialogOpen}
+            defaultType="operational"
+            onSaved={async (v) => {
+              await refresh();
+              setForm((f) => ({ ...f, payee: v.name }));
+            }}
+          />
         </DialogContent>
       </Dialog>
 

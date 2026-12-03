@@ -8,6 +8,7 @@
  * on rows saved by earlier versions. Those rows keep working.
  */
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
+import { PAYMENT_MODES as MEDICINE_PAYMENT_MODES } from "@/lib/medicine-inventory";
 
 export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases", "stock_items"] as const;
 export type ExpenseStore = (typeof EXPENSE_STORES)[number];
@@ -376,6 +377,129 @@ export function deleteVendor(storeId: string, id: string) {
 export async function listInventoryPurchases(storeId: string): Promise<InventoryPurchase[]> {
   const rows = await listRows<InventoryPurchase>(storeId, "inventory_purchases");
   return sortNewestFirst(rows, (r) => r.purchase_date);
+}
+
+/** One line on the Inventory Expenses table: a manual purchase, or a medicine saved with Add Medicine. */
+export interface InventoryExpenseRow {
+  key: string;
+  source: "purchase" | "medicine";
+  id: string;
+  date: string; // YYYY-MM-DD
+  item: string;
+  vendor_name: string;
+  reference: string; // invoice or receipt number
+  method: string;
+  gst_rate: number | null;
+  base: number;
+  gst: number;
+  total: number;
+  created_at: string;
+}
+
+/** Purchase fields Add Medicine saves on each medicine row. Older rows may not have them. */
+export interface MedicinePurchaseSource {
+  id: string;
+  store_id: string;
+  name: string;
+  base_unit?: string | null;
+  cost_price?: number | string | null;
+  gst_rate?: number | string | null;
+  tax_mode?: string | null;
+  purchase_total?: number | string | null;
+  payment_mode?: string | null;
+  vendor_name?: string | null;
+  receipt_number?: string | null;
+  receipt_date?: string | null;
+  created_at?: string;
+}
+
+const MEDICINE_PAYMENT_LABELS = new Map<string, string>(
+  MEDICINE_PAYMENT_MODES.map((m): [string, string] => [m.value, m.label]),
+);
+
+function localDayOf(iso: string | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function numOrNull(v: unknown): number | null {
+  if (v == null || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function purchaseExpenseRow(p: InventoryPurchase): InventoryExpenseRow {
+  const total = purchaseTotal(p);
+  return {
+    key: `purchase:${p.id}`,
+    source: "purchase",
+    id: p.id,
+    date: p.purchase_date,
+    item: p.item_name,
+    vendor_name: p.vendor_name || "",
+    reference: p.invoice_number || "",
+    method: "-",
+    gst_rate: null,
+    base: total,
+    gst: 0,
+    total,
+    created_at: p.created_at,
+  };
+}
+
+/**
+ * One expense row per medicine saved with Add Medicine that has a purchase cost.
+ * Base and GST are backed out of the saved total (the form stores only the total),
+ * so each purchase is counted once and nothing is stored twice.
+ */
+export function medicinePurchaseRows(storeId: string, items: MedicinePurchaseSource[]): InventoryExpenseRow[] {
+  const out: InventoryExpenseRow[] = [];
+  for (const it of items) {
+    if (it.store_id !== storeId) continue;
+    const cost = numOrNull(it.cost_price) ?? 0;
+    const total = round2(numOrNull(it.purchase_total) ?? 0);
+    if (cost <= 0 && total <= 0) continue;
+    const gstRate = numOrNull(it.gst_rate);
+    const rate = gstRate && gstRate > 0 ? gstRate : 0;
+    const base = round2(total / (1 + rate / 100));
+    const gst = round2(total - base);
+    // Exclusive: the line amount is the base. Inclusive: the line amount is the total.
+    const lineAmount = it.tax_mode === "inclusive" ? total : base;
+    const qty = cost > 0 ? round2(lineAmount / cost) : 0;
+    const unit = !it.base_unit || it.base_unit === "Smallest unit" ? "units" : it.base_unit.toLowerCase();
+    const mode = it.payment_mode ?? "";
+    const created = it.created_at ?? "";
+    out.push({
+      key: `medicine:${it.id}`,
+      source: "medicine",
+      id: it.id,
+      date: it.receipt_date || localDayOf(created) || todayISO(),
+      item: qty > 0 ? `${it.name} × ${qty} ${unit}` : it.name,
+      vendor_name: it.vendor_name || "",
+      reference: it.receipt_number || "",
+      method: MEDICINE_PAYMENT_LABELS.get(mode) ?? (mode || "-"),
+      gst_rate: gstRate,
+      base,
+      gst,
+      total,
+      created_at: created,
+    });
+  }
+  return out;
+}
+
+/** Manual purchases and Add Medicine purchases together, newest first. */
+export async function listInventoryExpenseRows(storeId: string): Promise<InventoryExpenseRow[]> {
+  const [purchases, db] = await Promise.all([
+    listInventoryPurchases(storeId),
+    ensureLocalStore(storeId, "catalog_items"),
+  ]);
+  const items = (await db.getAll("catalog_items")) as MedicinePurchaseSource[];
+  const rows = [...purchases.map(purchaseExpenseRow), ...medicinePurchaseRows(storeId, items)];
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
 }
 
 /** Adds (or takes away, when negative) base units on a stock item. A missing item is skipped. */

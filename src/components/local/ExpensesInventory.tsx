@@ -27,16 +27,16 @@ import {
   deleteInventoryPurchase,
   formatINR,
   inDateRange,
+  listInventoryExpenseRows,
   listInventoryPurchases,
   listVendors,
   periodRange,
-  purchaseDues,
-  purchaseTotal,
   round2,
   saveInventoryPurchase,
   todayISO,
   type ExpensePeriod,
   type ExpenseVendor,
+  type InventoryExpenseRow,
   type InventoryPurchase,
 } from "@/lib/local-expenses";
 
@@ -64,15 +64,20 @@ const blankForm = (): PurchaseForm => ({
   amount_paid: "",
 });
 
+function sumTotal(list: InventoryExpenseRow[]): number {
+  return round2(list.reduce((sum, r) => sum + r.total, 0));
+}
+
 export function ExpensesInventory({ storeId }: { storeId: string }) {
   const { toast } = useToast();
-  const [rows, setRows] = useState<InventoryPurchase[]>([]);
+  const [rows, setRows] = useState<InventoryExpenseRow[]>([]);
+  const [purchases, setPurchases] = useState<InventoryPurchase[]>([]);
   const [vendors, setVendors] = useState<ExpenseVendor[]>([]);
   const [form, setForm] = useState<PurchaseForm>(blankForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<InventoryPurchase | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<InventoryExpenseRow | null>(null);
   const [period, setPeriod] = useState<ExpensePeriod>("today");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -80,8 +85,13 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [search, setSearch] = useState("");
 
   const refresh = async () => {
-    const [purchases, vendorList] = await Promise.all([listInventoryPurchases(storeId), listVendors(storeId)]);
-    setRows(purchases);
+    const [expenseRows, purchaseList, vendorList] = await Promise.all([
+      listInventoryExpenseRows(storeId),
+      listInventoryPurchases(storeId),
+      listVendors(storeId),
+    ]);
+    setRows(expenseRows);
+    setPurchases(purchaseList);
     setVendors(vendorList);
   };
 
@@ -94,27 +104,28 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const monthPrefix = today.slice(0, 7);
   const [rangeFrom, rangeTo] = periodRange(period, customFrom, customTo);
 
+  // Vendors are matched by name, so Add Medicine rows (which store only the name) filter too.
+  const selectedVendorName =
+    vendorFilter === "all" || vendorFilter === NO_VENDOR
+      ? ""
+      : (vendors.find((v) => v.id === vendorFilter)?.name ?? "").trim().toLowerCase();
+
   const visible = useMemo(
     () =>
       rows.filter((r) => {
-        if (!inDateRange(r.purchase_date, rangeFrom, rangeTo)) return false;
-        if (vendorFilter === NO_VENDOR && r.vendor_id) return false;
-        if (vendorFilter !== "all" && vendorFilter !== NO_VENDOR && r.vendor_id !== vendorFilter) return false;
+        if (!inDateRange(r.date, rangeFrom, rangeTo)) return false;
+        const vendorKey = r.vendor_name.trim().toLowerCase();
+        if (vendorFilter === NO_VENDOR && vendorKey) return false;
+        if (vendorFilter !== "all" && vendorFilter !== NO_VENDOR && (!selectedVendorName || vendorKey !== selectedVendorName)) return false;
         const q = search.trim().toLowerCase();
-        return !q || [r.item_name, r.vendor_name, r.invoice_number].some((v) => (v || "").toLowerCase().includes(q));
+        return !q || [r.item, r.vendor_name, r.reference].some((v) => (v || "").toLowerCase().includes(q));
       }),
-    [rows, rangeFrom, rangeTo, vendorFilter, search],
+    [rows, rangeFrom, rangeTo, vendorFilter, selectedVendorName, search],
   );
-  const filteredTotal = useMemo(() => round2(visible.reduce((sum, r) => sum + purchaseTotal(r), 0)), [visible]);
-  const todayTotal = useMemo(
-    () => round2(rows.filter((r) => r.purchase_date === today).reduce((sum, r) => sum + purchaseTotal(r), 0)),
-    [rows, today],
-  );
-  const monthTotal = useMemo(
-    () => round2(rows.filter((r) => r.purchase_date.startsWith(monthPrefix)).reduce((sum, r) => sum + purchaseTotal(r), 0)),
-    [rows, monthPrefix],
-  );
-  const allTotal = useMemo(() => round2(rows.reduce((sum, r) => sum + purchaseTotal(r), 0)), [rows]);
+  const filteredTotal = useMemo(() => sumTotal(visible), [visible]);
+  const todayTotal = useMemo(() => sumTotal(rows.filter((r) => r.date === today)), [rows, today]);
+  const monthTotal = useMemo(() => sumTotal(rows.filter((r) => r.date.startsWith(monthPrefix))), [rows, monthPrefix]);
+  const allTotal = useMemo(() => sumTotal(rows), [rows]);
 
   const qtyNum = Number(form.quantity) || 0;
   const costNum = Number(form.unit_cost) || 0;
@@ -128,17 +139,19 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     setDialogOpen(true);
   };
 
-  const openEdit = (r: InventoryPurchase) => {
-    setEditingId(r.id);
+  const openEdit = (r: InventoryExpenseRow) => {
+    const p = purchases.find((x) => x.id === r.id);
+    if (!p) return;
+    setEditingId(p.id);
     setForm({
-      purchase_date: r.purchase_date,
-      item_name: r.item_name,
-      quantity: String(r.quantity),
-      unit_cost: String(r.unit_cost),
-      vendor_id: r.vendor_id ?? NO_VENDOR,
-      invoice_number: r.invoice_number,
-      qty_mode: r.in_packs ? "packs" : "units",
-      amount_paid: r.amount_paid == null ? "" : String(r.amount_paid),
+      purchase_date: p.purchase_date,
+      item_name: p.item_name,
+      quantity: String(p.quantity),
+      unit_cost: String(p.unit_cost),
+      vendor_id: p.vendor_id ?? NO_VENDOR,
+      invoice_number: p.invoice_number,
+      qty_mode: p.in_packs ? "packs" : "units",
+      amount_paid: p.amount_paid == null ? "" : String(p.amount_paid),
     });
     setDialogOpen(true);
   };
@@ -218,20 +231,34 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
     exportSheetsToExcel(
       [
         {
-          name: "Purchase Expenses",
+          name: "Inventory Expenses",
           data: visible.map((r) => ({
-            Date: r.purchase_date,
-            Item: r.item_name,
-            Quantity: r.quantity,
-            "Unit Cost": r.unit_cost,
+            Date: r.date,
+            Category: "Inventory Purchase",
+            Description: r.item,
             Vendor: r.vendor_name || "",
-            "Invoice No": r.invoice_number || "",
-            Total: purchaseTotal(r),
+            "Invoice / Receipt No": r.reference || "",
+            Method: r.method,
+            "GST %": r.gst_rate ?? "",
+            "Base Amount": r.base,
+            "GST Amount": r.gst,
+            "Total Amount": r.total,
           })),
-          cols: [{ wch: 12 }, { wch: 30 }, { wch: 10 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 12 }],
+          cols: [
+            { wch: 12 },
+            { wch: 20 },
+            { wch: 36 },
+            { wch: 24 },
+            { wch: 18 },
+            { wch: 10 },
+            { wch: 8 },
+            { wch: 14 },
+            { wch: 12 },
+            { wch: 14 },
+          ],
         },
       ],
-      `purchase-expenses-${today}`,
+      `inventory-expenses-${today}`,
     );
   };
 
@@ -247,7 +274,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h3 className="text-lg font-semibold tracking-tight">Inventory Expenses</h3>
-          <p className="text-sm text-muted-foreground">Track inventory purchase spend</p>
+          <p className="text-sm text-muted-foreground">Track inventory purchase spend, including medicines added with Add Medicine</p>
         </div>
         <Button onClick={openCreate} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
@@ -336,7 +363,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           </div>
 
           {visible.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">No purchase expenses in this period.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">No inventory expenses in this period.</p>
           ) : (
             <div className="min-w-0 max-w-full overflow-x-auto">
               <Table>
@@ -344,42 +371,46 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
                   <TableRow>
                     <TableHead>Date</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Item</TableHead>
-                    <TableHead className="text-right">Qty</TableHead>
-                    <TableHead className="text-right">Unit cost</TableHead>
+                    <TableHead>Description</TableHead>
                     <TableHead>Vendor</TableHead>
-                    <TableHead>Invoice</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead>GST</TableHead>
+                    <TableHead className="text-right">Base Amount</TableHead>
+                    <TableHead className="text-right">GST Amount</TableHead>
+                    <TableHead className="text-right">Total Amount</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {visible.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="whitespace-nowrap">{r.purchase_date}</TableCell>
+                    <TableRow key={r.key}>
+                      <TableCell className="whitespace-nowrap">{r.date}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         <Badge variant="secondary">Inventory Purchase</Badge>
                       </TableCell>
-                      <TableCell className="min-w-[12rem] break-words">{r.item_name}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right">{r.quantity}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.unit_cost)}</TableCell>
-                      <TableCell className="break-words">{r.vendor_name || "-"}</TableCell>
-                      <TableCell className="break-words">{r.invoice_number || "-"}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right font-semibold">
-                        {formatINR(purchaseTotal(r))}
+                      <TableCell className="min-w-[12rem] break-words">
+                        <span>{r.item}</span>
+                        {r.reference && <span className="block text-xs text-muted-foreground">Ref: {r.reference}</span>}
                       </TableCell>
+                      <TableCell className="break-words">{r.vendor_name || "-"}</TableCell>
+                      <TableCell className="whitespace-nowrap">{r.method}</TableCell>
+                      <TableCell className="whitespace-nowrap">{r.gst_rate == null ? "-" : `${r.gst_rate}%`}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.base)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right text-muted-foreground">{formatINR(r.gst)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.total)}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
-                        <Button variant="ghost" size="icon" aria-label="Edit purchase" onClick={() => openEdit(r)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Delete purchase"
-                          onClick={() => setDeleteTarget(r)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+                        {r.source === "purchase" ? (
+                          <>
+                            <Button variant="ghost" size="icon" aria-label="Edit purchase" onClick={() => openEdit(r)}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" aria-label="Delete purchase" onClick={() => setDeleteTarget(r)}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Add Medicine</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}

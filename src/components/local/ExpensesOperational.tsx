@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { CalendarClock, CheckCircle2, Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -108,13 +107,23 @@ function nextDueDate(lastDate: string, recurrence: string): string {
   return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
 }
 
-const DIALOG_TABS = [
-  { value: "basics", label: "Basics" },
-  { value: "vendor", label: "Vendor & Payment" },
-  { value: "invoice", label: "Invoice & GST" },
-  { value: "options", label: "Options" },
-  { value: "attachment", label: "Attachment & Notes" },
-];
+/** Labelled block of the Add Expense form. Fields sit on one grid: 2 columns on desktop, 1 on phones. */
+function FormSection({
+  title,
+  children,
+  cols = "sm:grid-cols-2",
+}: {
+  title: string;
+  children: ReactNode;
+  cols?: string;
+}) {
+  return (
+    <section className="min-w-0 space-y-3 rounded-lg border border-border p-4">
+      <h4 className="text-sm font-semibold">{title}</h4>
+      <div className={`grid grid-cols-1 gap-x-4 gap-y-4 ${cols}`}>{children}</div>
+    </section>
+  );
+}
 
 export function ExpensesOperational({ storeId }: { storeId: string }) {
   const { toast } = useToast();
@@ -123,7 +132,6 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const [form, setForm] = useState<ExpenseForm>(blankForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogTab, setDialogTab] = useState("basics");
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<OperationalExpense | null>(null);
   const [period, setPeriod] = useState<ExpensePeriod>("today");
@@ -195,7 +203,6 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
   const openCreate = () => {
     setEditingId(null);
     setForm(blankForm());
-    setDialogTab("basics");
     setDialogOpen(true);
   };
 
@@ -220,7 +227,6 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
       receipt_url: r.receipt_url ?? "",
       notes: r.notes ?? "",
     });
-    setDialogTab("basics");
     setDialogOpen(true);
   };
 
@@ -275,7 +281,6 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
           : "";
     const gstinProblem = gstin && !GSTIN_PATTERN.test(gstin) ? "GSTIN must be a valid 15-character GSTIN." : "";
     if (basicsProblem || gstinProblem) {
-      setDialogTab(basicsProblem ? "basics" : "invoice");
       toast({ title: "Check the expense", description: basicsProblem || gstinProblem, variant: "destructive" });
       return;
     }
@@ -567,44 +572,22 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
             <DialogTitle>{editingId ? "Edit Expense" : "Add Expense"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="min-w-0">
-            <Tabs value={dialogTab} onValueChange={setDialogTab} className="min-w-0">
-              <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
-                {DIALOG_TABS.map((t) => (
-                  <TabsTrigger key={t.value} value={t.value} className="text-xs sm:text-sm">
-                    {t.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-
-              <TabsContent value="basics" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-4">
+              <FormSection title="Expense details">
                 <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="op-expense-date">Date</Label>
                   <Input
                     id="op-expense-date"
                     type="date"
-                    className="w-full text-base"
+                    className="h-10 w-full text-base"
                     value={form.expense_date}
                     onChange={(e) => update("expense_date", e.target.value)}
                   />
                 </div>
                 <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="op-expense-amount">Total Amount (₹) *</Label>
-                  <Input
-                    id="op-expense-amount"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    className="w-full text-base"
-                    value={form.amount}
-                    onChange={(e) => update("amount", e.target.value)}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5 sm:col-span-2">
                   <Label>Category *</Label>
                   <Select value={form.category} onValueChange={(v) => update("category", v)}>
-                    <SelectTrigger className="w-full text-base">
+                    <SelectTrigger className="h-10 w-full text-base">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -632,16 +615,16 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     onChange={(e) => update("note", e.target.value)}
                   />
                 </div>
-              </TabsContent>
+              </FormSection>
 
-              <TabsContent value="vendor" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormSection title="Vendor & payment">
                 <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="op-expense-payee">Vendor / Payee</Label>
                   <Input
                     id="op-expense-payee"
                     list="op-vendor-options"
                     placeholder="Who was paid"
-                    className="w-full text-base"
+                    className="h-10 w-full text-base"
                     value={form.payee}
                     onChange={(e) => update("payee", e.target.value)}
                   />
@@ -649,7 +632,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                 <div className="min-w-0 space-y-1.5">
                   <Label>Payment mode</Label>
                   <Select value={form.payment_mode} onValueChange={(v) => update("payment_mode", v)}>
-                    <SelectTrigger className="w-full text-base">
+                    <SelectTrigger className="h-10 w-full text-base">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -661,15 +644,12 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     </SelectContent>
                   </Select>
                 </div>
-              </TabsContent>
-
-              <TabsContent value="invoice" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="op-invoice-number">Invoice number</Label>
                   <Input
                     id="op-invoice-number"
                     placeholder="Optional"
-                    className="w-full text-base"
+                    className="h-10 w-full text-base"
                     value={form.invoice_number}
                     onChange={(e) => update("invoice_number", e.target.value)}
                   />
@@ -679,9 +659,74 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <Input
                     id="op-invoice-date"
                     type="date"
-                    className="w-full text-base"
+                    className="h-10 w-full text-base"
                     value={form.invoice_date}
                     onChange={(e) => update("invoice_date", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="op-gstin">GSTIN</Label>
+                  <Input
+                    id="op-gstin"
+                    placeholder="15-character GSTIN (optional)"
+                    maxLength={15}
+                    className="h-10 w-full text-base uppercase"
+                    value={form.gstin}
+                    onChange={(e) => update("gstin", e.target.value)}
+                  />
+                </div>
+              </FormSection>
+
+              <FormSection title="Amounts & GST" cols="sm:grid-cols-3">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-base-amount">Base amount (₹)</Label>
+                  <Input
+                    id="op-base-amount"
+                    readOnly
+                    tabIndex={-1}
+                    className="h-10 w-full bg-muted text-base"
+                    value={Math.max(0, (Number(form.amount) || 0) - (Number(form.tax_amount) || 0)).toFixed(2)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-tax-amount">GST amount (₹)</Label>
+                  <Input
+                    id="op-tax-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    className="h-10 w-full text-base"
+                    value={form.tax_amount}
+                    onChange={(e) => update("tax_amount", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-expense-amount">Total amount (₹) *</Label>
+                  <Input
+                    id="op-expense-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    className="h-10 w-full text-base"
+                    value={form.amount}
+                    onChange={(e) => update("amount", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="op-gst-rate">GST rate (%)</Label>
+                  <Input
+                    id="op-gst-rate"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    className="h-10 w-full text-base"
+                    value={form.gst_rate}
+                    onChange={(e) => update("gst_rate", e.target.value)}
                   />
                 </div>
                 <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border p-3 sm:col-span-2">
@@ -695,48 +740,10 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     onCheckedChange={(checked) => update("has_gst_bill", checked)}
                   />
                 </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="op-gst-rate">GST rate (%)</Label>
-                  <Input
-                    id="op-gst-rate"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    className="w-full text-base"
-                    value={form.gst_rate}
-                    onChange={(e) => update("gst_rate", e.target.value)}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="op-tax-amount">Tax amount (₹)</Label>
-                  <Input
-                    id="op-tax-amount"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    className="w-full text-base"
-                    value={form.tax_amount}
-                    onChange={(e) => update("tax_amount", e.target.value)}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="op-gstin">GSTIN</Label>
-                  <Input
-                    id="op-gstin"
-                    placeholder="15-character GSTIN (optional)"
-                    maxLength={15}
-                    className="w-full text-base uppercase"
-                    value={form.gstin}
-                    onChange={(e) => update("gstin", e.target.value)}
-                  />
-                </div>
-              </TabsContent>
+              </FormSection>
 
-              <TabsContent value="options" className="mt-4 space-y-4">
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <FormSection title="Options">
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border p-3 sm:col-span-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">Recurring expense</p>
                     <p className="text-xs text-muted-foreground">Rent, subscriptions and other repeat costs</p>
@@ -751,7 +758,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                   <div className="min-w-0 space-y-1.5">
                     <Label>Repeats</Label>
                     <Select value={form.recurrence} onValueChange={(v) => update("recurrence", v)}>
-                      <SelectTrigger className="w-full text-base">
+                      <SelectTrigger className="h-10 w-full text-base">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -764,7 +771,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     </Select>
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border p-3 sm:col-span-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">Reimbursable</p>
                     <p className="text-xs text-muted-foreground">Paid by staff and to be paid back</p>
@@ -775,21 +782,21 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     onCheckedChange={(checked) => update("is_reimbursable", checked)}
                   />
                 </div>
-              </TabsContent>
+              </FormSection>
 
-              <TabsContent value="attachment" className="mt-4 space-y-4">
-                <div className="min-w-0 space-y-1.5">
+              <FormSection title="Receipt & notes">
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
                   <Label htmlFor="op-receipt-url">Receipt link</Label>
                   <Input
                     id="op-receipt-url"
                     type="url"
                     placeholder="https://"
-                    className="w-full text-base"
+                    className="h-10 w-full text-base"
                     value={form.receipt_url}
                     onChange={(e) => update("receipt_url", e.target.value)}
                   />
                 </div>
-                <div className="min-w-0 space-y-1.5">
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
                   <Label htmlFor="op-expense-notes">Notes</Label>
                   <Textarea
                     id="op-expense-notes"
@@ -800,8 +807,8 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
                     onChange={(e) => update("notes", e.target.value)}
                   />
                 </div>
-              </TabsContent>
-            </Tabs>
+              </FormSection>
+            </div>
 
             <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

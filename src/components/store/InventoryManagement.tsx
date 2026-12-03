@@ -1373,14 +1373,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </div>
 
                 <div className="contents">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Tax %</Label>
-                    <Input type="number" min="0" max="100" step="any" value={formData.gst_rate} onChange={e => setFormData(f => ({ ...f, gst_rate: e.target.value }))} placeholder="Store default" />
-                    <p className="text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
-                  </div>
-                </div>
-
-                <div className="contents">
                   {<div className="space-y-1.5">
                     <Label htmlFor="medicine-batch-number" className="text-xs">Batch Number{!editItem && " *"}</Label>
                     <Input id="medicine-batch-number" required={!editItem} value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
@@ -1420,14 +1412,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     </div>
                     <div className="space-y-1.5"><Label htmlFor={`manufacturer-${ex.form_key}`} className="text-xs">Manufacturer</Label><Input id={`manufacturer-${ex.form_key}`} value={ex.manufacturer} onChange={e => upd({ manufacturer: e.target.value })} placeholder="Manufacturer" /></div>
                     <div className="space-y-1.5"><Label htmlFor={`rack-${ex.form_key}`} className="text-xs">Rack / Location</Label><Input id={`rack-${ex.form_key}`} value={ex.rack_location} onChange={e => upd({ rack_location: e.target.value })} placeholder="e.g. A-12" /></div>
-                    <MedicineStockFields value={ex} onChange={patch => upd({ ...patch, packaging_touched: true })} />
+                    <MedicineStockFields value={ex} isExtra onChange={patch => upd({ ...patch, packaging_touched: true })} />
                     <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
                       <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">SKU Code</Label><Input value={ex.sku} onChange={e => upd({ sku: e.target.value })} placeholder="SKU" /></div>
-                    </div>
-                    <div className="contents">
-                      <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="contents">
                       {<div className="space-y-1.5"><Label htmlFor={`batch-${ex.form_key}`} className="text-xs">Batch Number *</Label><Input id={`batch-${ex.form_key}`} required value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="No." /></div>}

@@ -29,7 +29,7 @@ export const packagingBaseUnits = (f: PackagingFormValue) => toBaseUnits(Number(
 interface Props {
   value: PackagingFormValue;
   price: string;
-  priceInput: React.ReactNode;
+  priceInput?: React.ReactNode;
   editing: boolean;
   onChange: (patch: Partial<PackagingFormValue>) => void;
 }
@@ -99,10 +99,10 @@ export function MedicinePackagingFields({ value, price, priceInput, editing, onC
           <Input type="number" min="0" step="1" value={value.stock_qty} onChange={e => onChange({ stock_qty: e.target.value.replace(/[^\d]/g, "") })} placeholder="Qty" aria-label="Stock quantity" />
         </div>
       </div>
-      <div className="space-y-1.5">
+      {priceInput && <div className="space-y-1.5">
         <Label className="text-xs">MRP per {p.units_per_pack > 1 ? pack : base} (₹) *</Label>
         {priceInput}
-      </div>
+      </div>}
       <div className="space-y-1.5">
         <Label htmlFor={`${fieldId}-minimum`} className="text-xs">Minimum stock (optional)</Label>
         <Input id={`${fieldId}-minimum`} aria-label="Minimum stock" type="number" min="0" step="1" value={value.minimum_stock ?? ""} onChange={e => onChange({ minimum_stock: e.target.value })} placeholder="Use default threshold" />

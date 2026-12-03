@@ -1,12 +1,11 @@
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MEDICINE_UNITS, TAX_MODES, type TaxMode } from "@/lib/medicine-inventory";
-import { BASE_UNITS } from "@/lib/medicine-packaging";
 import { type MedicineBatch } from "@/lib/medicine-batches";
 import { MedicinePackOptionsFields, type PackOptionDraft } from "./MedicinePackOptionsFields";
-import { MedicinePackagingFields, type PackagingFormValue } from "./MedicinePackagingFields";
+import { MedicinePackagingFields, formToPackaging, type PackagingFormValue } from "./MedicinePackagingFields";
 
 export interface MedicineStockValue extends PackagingFormValue {
   price: string;
@@ -16,29 +15,28 @@ export interface MedicineStockValue extends PackagingFormValue {
   pack_options: PackOptionDraft[];
   cost_price: string;
   tax_mode: string;
+  gst_rate?: string;
 }
 
 interface Props {
   value: MedicineStockValue;
   editing?: boolean;
+  /** Extra items can inherit the GST % of the first item. */
+  isExtra?: boolean;
   onChange: (patch: Partial<MedicineStockValue>) => void;
 }
 
-/** Identical controls for every medicine draft; batches and packing never inherit another draft's data. */
-/** Base units first (the purchase unit normally matches the base unit), then older purchase-unit values so saved medicines still show. */
-const PURCHASE_UNIT_OPTIONS = [
-  ...BASE_UNITS.map(unit => ({ value: unit as string, label: unit as string })),
-  ...MEDICINE_UNITS.filter(unit => !(BASE_UNITS as readonly string[]).includes(unit.value)).map(unit => ({ value: unit.value as string, label: unit.label as string })),
-];
+const GST_RATES = ["5", "12", "18", "28"];
+const STORE_TAX = "store";
+const NO_TAX = "none";
 
-export function MedicineStockFields({ value, editing = false, onChange }: Props) {
+/** Identical controls for every medicine draft; batches and packing never inherit another draft's data. */
+export function MedicineStockFields({ value, editing = false, isExtra = false, onChange }: Props) {
   const fieldId = useId();
-  // Purchase unit follows the base unit: filled in when none is saved yet (e.g. edit mode).
-  useEffect(() => {
-    if (value.base_unit && !value.purchase_unit) onChange({ purchase_unit: value.base_unit });
-  }, [value.base_unit, value.purchase_unit]);
-  // Changing the base unit also sets the purchase unit to the same value.
-  const handlePackagingChange = (patch: Partial<MedicineStockValue>) => onChange(patch.base_unit ? { ...patch, purchase_unit: patch.base_unit } : patch);
+  const rate = value.gst_rate ?? "";
+  const taxChoice = rate === "" ? STORE_TAX : Number(rate) === 0 ? NO_TAX : rate;
+  const rateOptions = rate === "" || Number(rate) === 0 || GST_RATES.includes(rate) ? GST_RATES : [...GST_RATES, rate];
+  const sellUnit = formToPackaging(value).units_per_pack > 1 ? (value.pack_unit || "Pack") : (value.base_unit || "Unit");
   return <>
     {value.base_unit && <MedicinePackOptionsFields
       options={value.pack_options}
@@ -50,27 +48,42 @@ export function MedicineStockFields({ value, editing = false, onChange }: Props)
       value={value}
       price={value.price}
       editing={editing}
-      onChange={handlePackagingChange}
-      priceInput={<Input type="number" min="0" step="any" value={value.price} onChange={e => onChange({ price: e.target.value })} placeholder="Price" aria-label="MRP" />}
+      onChange={onChange}
     />
     <div className="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-border bg-muted/30 p-3">
-      <p className="col-span-full text-sm font-semibold">Purchase &amp; tax</p>
+      <p className="col-span-full text-sm font-semibold">Pricing &amp; tax</p>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${fieldId}-cost`} className="text-xs">Cost (₹)</Label>
+        <Input id={`${fieldId}-cost`} type="number" min="0" step="0.01" value={value.cost_price} onChange={e => onChange({ cost_price: e.target.value })} placeholder="Cost price" className="text-base" />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${fieldId}-selling`} className="text-xs">Selling (₹) *</Label>
+        <Input id={`${fieldId}-selling`} type="number" min="0" step="0.01" value={value.price} onChange={e => onChange({ price: e.target.value })} placeholder="Selling price" aria-label="Selling price" className="text-base" />
+        <p className="text-[11px] text-muted-foreground">Per {sellUnit}</p>
+      </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Purchase Unit</Label>
         <Select value={value.purchase_unit} onValueChange={v => onChange({ purchase_unit: v })}>
           <SelectTrigger aria-label="Purchase unit" className="text-base"><SelectValue placeholder="Unit" /></SelectTrigger>
-          <SelectContent>{PURCHASE_UNIT_OPTIONS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
+          <SelectContent>{MEDICINE_UNITS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
         </Select>
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor={`${fieldId}-cost`} className="text-xs">Cost (₹)</Label>
-        <Input id={`${fieldId}-cost`} type="number" min="0" step="0.01" value={value.cost_price} onChange={e => onChange({ cost_price: e.target.value })} placeholder="Price" className="text-base" />
       </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Tax Mode</Label>
         <Select value={value.tax_mode} onValueChange={v => onChange({ tax_mode: v as TaxMode })}>
           <SelectTrigger aria-label="Tax mode" className="text-base"><SelectValue /></SelectTrigger>
           <SelectContent>{TAX_MODES.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5">
+        <Label className="text-xs">GST %</Label>
+        <Select value={taxChoice} onValueChange={v => onChange({ gst_rate: v === STORE_TAX ? "" : v === NO_TAX ? "0" : v })}>
+          <SelectTrigger aria-label="GST percent" className="text-base"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={STORE_TAX}>{isExtra ? "Same as first item" : "Store default"}</SelectItem>
+            <SelectItem value={NO_TAX}>No GST</SelectItem>
+            {rateOptions.map(r => <SelectItem key={r} value={r}>{r}%</SelectItem>)}
+          </SelectContent>
         </Select>
       </div>
     </div>

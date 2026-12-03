@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Download, Pencil, Plus, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
+import { Download, Eye, Pencil, Plus, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,16 +26,17 @@ import {
   VENDOR_TYPES,
   deleteVendor,
   formatINR,
-  listInventoryPurchases,
+  listInventoryExpenseRows,
   listOperationalExpenses,
   listVendors,
   recordVendorPayment,
   round2,
+  rowBelongsToVendor,
   saveVendor,
   todayISO,
   vendorSpend,
   type ExpenseVendor,
-  type InventoryPurchase,
+  type InventoryExpenseRow,
   type OperationalExpense,
   type VendorStatus,
 } from "@/lib/local-expenses";
@@ -83,7 +84,8 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   const { toast } = useToast();
   const [vendors, setVendors] = useState<ExpenseVendor[]>([]);
   const [operational, setOperational] = useState<OperationalExpense[]>([]);
-  const [purchases, setPurchases] = useState<InventoryPurchase[]>([]);
+  const [inventoryRows, setInventoryRows] = useState<InventoryExpenseRow[]>([]);
+  const [linesVendor, setLinesVendor] = useState<ExpenseVendor | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | VendorStatus>("all");
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -97,14 +99,14 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   const [paying, setPaying] = useState(false);
 
   const refresh = async () => {
-    const [list, ops, buys] = await Promise.all([
+    const [list, ops, lines] = await Promise.all([
       listVendors(storeId),
       listOperationalExpenses(storeId),
-      listInventoryPurchases(storeId),
+      listInventoryExpenseRows(storeId),
     ]);
     setVendors(list);
     setOperational(ops);
-    setPurchases(buys);
+    setInventoryRows(lines);
   };
 
   useEffect(() => {
@@ -113,13 +115,13 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   }, [storeId]);
 
   const rows = useMemo(() => {
-    const spend = vendorSpend(vendors, operational, purchases);
+    const spend = vendorSpend(vendors, operational, inventoryRows);
     const q = search.trim().toLowerCase();
     return vendors
       .map((v) => {
         const key = v.name.trim().toLowerCase();
         const entries =
-          purchases.filter((p) => p.vendor_id === v.id).length +
+          inventoryRows.filter((r) => rowBelongsToVendor(r, v)).length +
           operational.filter((e) => (e.payee || "").trim().toLowerCase() === key).length;
         return {
           vendor: v,
@@ -138,7 +140,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
             s.toLowerCase().includes(q),
           ),
       );
-  }, [vendors, operational, purchases, statusFilter, duesFilter, search]);
+  }, [vendors, operational, inventoryRows, statusFilter, duesFilter, search]);
 
   const summary = useMemo(
     () => ({
@@ -294,6 +296,8 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
       `vendors-${todayISO()}`,
     );
   };
+
+  const vendorLines = linesVendor ? inventoryRows.filter((r) => rowBelongsToVendor(r, linesVendor)) : [];
 
   return (
     <div className="min-w-0 space-y-4">
@@ -452,6 +456,9 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
                         </div>
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">
+                        <Button variant="ghost" size="icon" aria-label={`View purchases from ${v.name}`} onClick={() => setLinesVendor(v)}>
+                          <Eye className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="icon" aria-label="Edit vendor" onClick={() => openEdit(v)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -604,6 +611,52 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
               Record Payment
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!linesVendor} onOpenChange={(open) => !open && setLinesVendor(null)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Purchases from {linesVendor?.name}</DialogTitle>
+          </DialogHeader>
+          {vendorLines.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">No purchases from this vendor yet.</p>
+          ) : (
+            <div className="min-w-0 max-w-full overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Source</TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead>Reference</TableHead>
+                    <TableHead className="text-right">Base</TableHead>
+                    <TableHead className="text-right">GST</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">Due</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {vendorLines.map((r) => (
+                    <TableRow key={r.key}>
+                      <TableCell className="whitespace-nowrap">{r.date}</TableCell>
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {r.source === "medicine" ? "Add Medicine" : "Inventory Purchase"}
+                      </TableCell>
+                      <TableCell className="min-w-[10rem] break-words">{r.item}</TableCell>
+                      <TableCell className="break-words text-xs">{r.reference || "-"}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.base)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">{formatINR(r.gst)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right font-semibold">{formatINR(r.total)}</TableCell>
+                      <TableCell className={`whitespace-nowrap text-right ${r.due > 0 ? "font-semibold text-destructive" : ""}`}>
+                        {formatINR(r.due)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

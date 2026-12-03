@@ -43,14 +43,6 @@ export const PAYMENT_MODES = [
   { value: "cheque", label: "Cheque" },
 ] as const;
 
-export const VENDOR_TYPES = [
-  { value: "distributor", label: "Distributor" },
-  { value: "manufacturer", label: "Manufacturer" },
-  { value: "wholesaler", label: "Wholesaler" },
-  { value: "retailer", label: "Retailer" },
-  { value: "other", label: "Other" },
-] as const;
-
 export interface PurchaseForm {
   payment_status: string;
   payment_mode: string;

@@ -267,26 +267,36 @@ export interface VendorSpend {
 }
 
 /**
- * Total spent per vendor = inventory purchases linked to the vendor
- * + operational expenses whose payee matches the vendor name.
+ * A line belongs to a vendor by vendor id when it is linked to one, otherwise by name.
+ * Add Medicine rows store only the vendor name, so they match by name.
+ */
+export function rowBelongsToVendor(
+  row: Pick<InventoryExpenseRow, "vendor_id" | "vendor_name">,
+  vendor: Pick<ExpenseVendor, "id" | "name">,
+): boolean {
+  if (row.vendor_id) return row.vendor_id === vendor.id;
+  const name = (row.vendor_name || "").trim().toLowerCase();
+  return name !== "" && name === vendor.name.trim().toLowerCase();
+}
+
+/**
+ * Total spent per vendor = inventory lines (manual purchases and Add Medicine rows)
+ * that belong to the vendor + operational expenses whose payee matches the vendor name.
  */
 export function vendorSpend(
   vendors: ExpenseVendor[],
   operational: OperationalExpense[],
-  purchases: InventoryPurchase[],
+  inventoryRows: InventoryExpenseRow[],
 ): Record<string, VendorSpend> {
   const out: Record<string, VendorSpend> = {};
   for (const v of vendors) {
     const key = v.name.trim().toLowerCase();
-    const purchased = purchases
-      .filter((p) => p.vendor_id === v.id)
-      .reduce((sum, p) => sum + purchaseTotal(p), 0);
+    const mine = inventoryRows.filter((r) => rowBelongsToVendor(r, v));
+    const purchased = mine.reduce((sum, r) => sum + r.total, 0);
     const paid = operational
       .filter((e) => (e.payee || "").trim().toLowerCase() === key)
       .reduce((sum, e) => sum + e.amount, 0);
-    const dues = purchases
-      .filter((p) => p.vendor_id === v.id)
-      .reduce((sum, p) => sum + purchaseDues(p), 0);
+    const dues = mine.reduce((sum, r) => sum + r.due, 0);
     out[v.id] = {
       purchases: round2(purchased),
       payments: round2(paid),
@@ -364,12 +374,22 @@ export async function listVendors(storeId: string): Promise<ExpenseVendor[]> {
   return [...rows].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function saveVendor(storeId: string, input: ExpenseVendorInput, id?: string) {
-  return saveRow<ExpenseVendor>(storeId, "expense_vendors", input, id);
+/** Fired after a vendor is added, edited or deleted, so every open vendor picker refreshes without a reload. */
+export const VENDORS_CHANGED_EVENT = "medico:vendors-changed";
+
+function notifyVendorsChanged(storeId: string): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(VENDORS_CHANGED_EVENT, { detail: storeId }));
 }
 
-export function deleteVendor(storeId: string, id: string) {
-  return removeRow(storeId, "expense_vendors", id);
+export async function saveVendor(storeId: string, input: ExpenseVendorInput, id?: string): Promise<ExpenseVendor> {
+  const row = await saveRow<ExpenseVendor>(storeId, "expense_vendors", input, id);
+  notifyVendorsChanged(storeId);
+  return row;
+}
+
+export async function deleteVendor(storeId: string, id: string): Promise<void> {
+  await removeRow(storeId, "expense_vendors", id);
+  notifyVendorsChanged(storeId);
 }
 
 // Inventory purchases
@@ -387,6 +407,8 @@ export interface InventoryExpenseRow {
   date: string; // YYYY-MM-DD
   item: string;
   vendor_name: string;
+  vendor_id: string | null; // null for Add Medicine rows (matched by name)
+  due: number; // still owed to the vendor on this line
   reference: string; // invoice or receipt number
   method: string;
   gst_rate: number | null;
@@ -406,6 +428,7 @@ export interface MedicinePurchaseSource {
   gst_rate?: number | string | null;
   tax_mode?: string | null;
   purchase_total?: number | string | null;
+  amount_paid?: number | string | null;
   payment_mode?: string | null;
   vendor_name?: string | null;
   receipt_number?: string | null;
@@ -440,6 +463,8 @@ export function purchaseExpenseRow(p: InventoryPurchase): InventoryExpenseRow {
     date: p.purchase_date,
     item: p.item_name,
     vendor_name: p.vendor_name || "",
+    vendor_id: p.vendor_id ?? null,
+    due: purchaseDues(p),
     reference: p.invoice_number || "",
     method: "-",
     gst_rate: null,
@@ -479,6 +504,8 @@ export function medicinePurchaseRows(storeId: string, items: MedicinePurchaseSou
       date: it.receipt_date || localDayOf(created) || todayISO(),
       item: qty > 0 ? `${it.name} × ${qty} ${unit}` : it.name,
       vendor_name: it.vendor_name || "",
+      vendor_id: null,
+      due: round2(Math.max(0, total - (numOrNull(it.amount_paid) ?? total))),
       reference: it.receipt_number || "",
       method: MEDICINE_PAYMENT_LABELS.get(mode) ?? (mode || "-"),
       gst_rate: gstRate,

@@ -6,4 +6,4 @@ import icon from "@/assets/medico/medico-icon-bundled.png";
 export const SOFTWARE_LOGO_URL = logo;
 export const SOFTWARE_ICON_URL = icon;
 export const SOFTWARE_PRIMARY_COLOR = "#01a0a6";
-export const SOFTWARE_SURFACE_COLOR = "#e3f8f9";
+export const SOFTWARE_SURFACE_COLOR = "#efefef";

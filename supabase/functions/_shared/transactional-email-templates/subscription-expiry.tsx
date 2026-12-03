@@ -26,7 +26,7 @@ const BISIONN_LOGO_URL =
 const ACCENT = '#01a0a6'
 const WARNING = '#01a0a6'
 const URGENT = '#01a0a6'
-const SOFT_BG = '#e3f8f9'
+const SOFT_BG = '#efefef'
 
 interface SubscriptionExpiryProps {
   ownerName?: string

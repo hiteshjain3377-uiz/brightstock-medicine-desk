@@ -167,7 +167,7 @@ const text = {
   margin: '0 0 20px',
 }
 const featureBox = {
-  backgroundColor: '#e3f8f9',
+  backgroundColor: '#efefef',
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '24px 0',

@@ -160,7 +160,7 @@ const handler = async (req) => {
             </tr>
             <tr>
               <td align="center" style="padding:28px 40px;">
-                <div style="display:inline-block;padding:20px 32px;background:#e3f8f9;border:2px dashed #01a0a6;border-radius:12px;">
+                <div style="display:inline-block;padding:20px 32px;background:#efefef;border:2px dashed #01a0a6;border-radius:12px;">
                   <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#01a0a6;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
                 </div>
               </td>

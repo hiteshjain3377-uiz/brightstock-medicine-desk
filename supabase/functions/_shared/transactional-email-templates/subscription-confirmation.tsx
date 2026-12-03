@@ -25,7 +25,7 @@ const BISIONN_LOGO_URL =
   'https://medico.bisionn.in/__l5e/assets-v1/30695e25-a0f7-4e55-b469-a8de31f9b60f/bisionn-email-footer.png'
 
 const ACCENT = '#01a0a6'
-const FOOTER_BG = '#e3f8f9'
+const FOOTER_BG = '#efefef'
 
 interface SubscriptionConfirmationProps {
   ownerName?: string

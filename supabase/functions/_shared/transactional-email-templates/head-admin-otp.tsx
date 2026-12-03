@@ -82,7 +82,7 @@ const text = {
   margin: '0 0 20px',
 }
 const otpBox = {
-  backgroundColor: '#e3f8f9',
+  backgroundColor: '#efefef',
   border: '1px solid #b3e6e8',
   borderRadius: '12px',
   padding: '24px',

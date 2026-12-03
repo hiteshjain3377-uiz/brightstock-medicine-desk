@@ -122,8 +122,8 @@ const AdminDashboard = () => {
   const hiddenAdminTabs = ["qrcodes", "discounts", "repeat-customers"];
   const navItems = allNavItems
     .filter(item => !hiddenAdminTabs.includes(item.id))
-    // Operational, inventory and vendor expenses are Local-plan only, like the Expenses tab.
-    .filter(item => !["operational-expenses", "inventory-expenses", "vendors"].includes(item.id) || isLocal)
+    // Operational, inventory and vendor expenses are Local-plan only (plus Demo Mode), like the Expenses tab.
+    .filter(item => !["operational-expenses", "inventory-expenses", "vendors"].includes(item.id) || isLocal || isDemoSession())
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,

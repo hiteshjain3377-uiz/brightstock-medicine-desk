@@ -8,6 +8,7 @@
  * on rows saved by earlier versions. Those rows keep working.
  */
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
+import { DEMO_STORE_ID, isDemoMode } from "@/lib/demo-supabase";
 import { PAYMENT_MODES as MEDICINE_PAYMENT_MODES } from "@/lib/medicine-inventory";
 
 export const EXPENSE_STORES = ["operational_expenses", "expense_vendors", "inventory_purchases", "stock_items"] as const;
@@ -307,6 +308,69 @@ export function vendorSpend(
   return out;
 }
 
+function daysAgoISO(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+interface DemoExpenseState {
+  operational_expenses: OperationalExpense[];
+  expense_vendors: ExpenseVendor[];
+  inventory_purchases: InventoryPurchase[];
+  stock_items: StockItem[];
+  catalog_items: MedicinePurchaseSource[];
+}
+
+let demoExpenseState: DemoExpenseState | null = null;
+
+function getDemoExpenseState(): DemoExpenseState {
+  if (demoExpenseState) return demoExpenseState;
+  const now = new Date().toISOString();
+  const storeId = DEMO_STORE_ID;
+
+  const vendors: ExpenseVendor[] = [
+    { id: "demo-vnd-1", store_id: storeId, name: "Cipla Distributors", vendor_code: "VND001", phone: "9820011223", email: "orders@cipladist.example", gstin: "27AAACC1234A1Z5", vendor_type: "inventory", address: "Andheri East, Mumbai", status: "active", created_at: now, updated_at: now },
+    { id: "demo-vnd-2", store_id: storeId, name: "Sun Pharma Wholesale", vendor_code: "VND002", phone: "9820044556", email: "billing@sunpharma.example", gstin: "27AAACS5678B1Z2", vendor_type: "inventory", address: "Lower Parel, Mumbai", status: "active", created_at: now, updated_at: now },
+    { id: "demo-vnd-3", store_id: storeId, name: "Apex Medical Supplies", vendor_code: "VND003", phone: "9820077889", email: "sales@apexmed.example", gstin: "27AAACA9012C1Z9", vendor_type: "inventory", address: "Bandra West, Mumbai", status: "active", created_at: now, updated_at: now },
+    { id: "demo-vnd-4", store_id: storeId, name: "Metro Power & Utilities", vendor_code: "VND004", phone: "9820099001", email: "support@metropower.example", gstin: "", vendor_type: "utility", address: "Mumbai", status: "active", created_at: now, updated_at: now },
+  ];
+
+  const operational: OperationalExpense[] = [
+    { id: "demo-op-1", store_id: storeId, expense_date: daysAgoISO(0), category: "Electricity", amount: 3450, payee: "Metro Power & Utilities", payment_mode: "UPI", note: "Monthly store electricity bill", created_at: now, updated_at: now },
+    { id: "demo-op-2", store_id: storeId, expense_date: daysAgoISO(2), category: "Packaging Materials", amount: 1850, payee: "Apex Medical Supplies", payment_mode: "Cash", note: "Paper bags & medicine pouches", created_at: now, updated_at: now },
+    { id: "demo-op-3", store_id: storeId, expense_date: daysAgoISO(5), category: "Rent / Lease", amount: 28000, payee: "Bandra Commercial Trust", payment_mode: "Bank Transfer", note: "Store monthly rent", created_at: now, updated_at: now },
+    { id: "demo-op-4", store_id: storeId, expense_date: daysAgoISO(8), category: "Salaries & Wages", amount: 42000, payee: "Staff Payroll", payment_mode: "Bank Transfer", note: "Pharmacist & counter staff", created_at: now, updated_at: now },
+    { id: "demo-op-5", store_id: storeId, expense_date: daysAgoISO(12), category: "Internet & Wi-Fi", amount: 1199, payee: "FiberNet", payment_mode: "UPI", note: "Broadband plan", created_at: now, updated_at: now },
+    { id: "demo-op-6", store_id: storeId, expense_date: daysAgoISO(34), category: "Rent / Lease", amount: 28000, payee: "Bandra Commercial Trust", payment_mode: "Bank Transfer", note: "Previous month rent", created_at: now, updated_at: now },
+    { id: "demo-op-7", store_id: storeId, expense_date: daysAgoISO(36), category: "Salaries & Wages", amount: 42000, payee: "Staff Payroll", payment_mode: "Bank Transfer", note: "Previous month payroll", created_at: now, updated_at: now },
+    { id: "demo-op-8", store_id: storeId, expense_date: daysAgoISO(40), category: "Electricity", amount: 3120, payee: "Metro Power & Utilities", payment_mode: "UPI", note: "Previous month electricity", created_at: now, updated_at: now },
+    { id: "demo-op-9", store_id: storeId, expense_date: daysAgoISO(65), category: "Rent / Lease", amount: 28000, payee: "Bandra Commercial Trust", payment_mode: "Bank Transfer", note: "Rent", created_at: now, updated_at: now },
+    { id: "demo-op-10", store_id: storeId, expense_date: daysAgoISO(70), category: "Equipment Repair & Maintenance", amount: 2400, payee: "CoolCare AC", payment_mode: "Card", note: "Cold storage fridge service", created_at: now, updated_at: now },
+  ];
+
+  const catalogItems: MedicinePurchaseSource[] = [
+    { id: "demo-med-exp-1", store_id: storeId, name: "Paracetamol 500mg Tablet", cost_price: 21, gst_rate: 12, tax_mode: "exclusive", purchase_total: 2352, amount_paid: 2352, payment_mode: "upi", vendor_name: "Cipla Distributors", receipt_number: "RCPT-1041", receipt_date: daysAgoISO(0), created_at: now },
+    { id: "demo-med-exp-2", store_id: storeId, name: "Amoxicillin 500mg Capsule", cost_price: 59.5, gst_rate: 12, tax_mode: "exclusive", purchase_total: 3332, amount_paid: 2000, payment_mode: "bank", vendor_name: "Sun Pharma Wholesale", receipt_number: "RCPT-1039", receipt_date: daysAgoISO(3), created_at: now },
+    { id: "demo-med-exp-3", store_id: storeId, name: "Metformin 500mg Tablet", cost_price: 31.5, gst_rate: 12, tax_mode: "exclusive", purchase_total: 5292, amount_paid: 5292, payment_mode: "bank", vendor_name: "Cipla Distributors", receipt_number: "RCPT-1032", receipt_date: daysAgoISO(9), created_at: now },
+    { id: "demo-med-exp-4", store_id: storeId, name: "Vitamin D3 60000 IU Capsule", cost_price: 63, gst_rate: 12, tax_mode: "exclusive", purchase_total: 3175.2, amount_paid: 3175.2, payment_mode: "card", vendor_name: "Apex Medical Supplies", receipt_number: "RCPT-1025", receipt_date: daysAgoISO(16), created_at: now },
+    { id: "demo-med-exp-5", store_id: storeId, name: "Omeprazole 20mg Capsule", cost_price: 38.5, gst_rate: 12, tax_mode: "exclusive", purchase_total: 4312, amount_paid: 4312, payment_mode: "upi", vendor_name: "Sun Pharma Wholesale", receipt_number: "RCPT-1018", receipt_date: daysAgoISO(33), created_at: now },
+    { id: "demo-med-exp-6", store_id: storeId, name: "Ambroxol 15mg/5ml Syrup", cost_price: 56, gst_rate: 12, tax_mode: "exclusive", purchase_total: 5017.6, amount_paid: 3500, payment_mode: "bank", vendor_name: "Cipla Distributors", receipt_number: "RCPT-1012", receipt_date: daysAgoISO(39), created_at: now },
+    { id: "demo-med-exp-7", store_id: storeId, name: "Mupirocin 2% Ointment", cost_price: 84, gst_rate: 12, tax_mode: "exclusive", purchase_total: 3763.2, amount_paid: 3763.2, payment_mode: "cash", vendor_name: "Apex Medical Supplies", receipt_number: "RCPT-1004", receipt_date: daysAgoISO(64), created_at: now },
+    { id: "demo-med-exp-8", store_id: storeId, name: "Lactulose Oral Solution", cost_price: 105, gst_rate: 12, tax_mode: "exclusive", purchase_total: 4116, amount_paid: 4116, payment_mode: "bank", vendor_name: "Sun Pharma Wholesale", receipt_number: "RCPT-0998", receipt_date: daysAgoISO(72), created_at: now },
+  ];
+
+  demoExpenseState = {
+    operational_expenses: operational,
+    expense_vendors: vendors,
+    inventory_purchases: [],
+    stock_items: [],
+    catalog_items: catalogItems,
+  };
+  return demoExpenseState;
+}
+
 async function openExpenseDb(storeId: string) {
   return ensureLocalStore(storeId, EXPENSE_STORES[0], [...EXPENSE_STORES]);
 }
@@ -319,6 +383,7 @@ interface Timestamped {
 }
 
 async function listRows<T>(storeId: string, store: ExpenseStore): Promise<T[]> {
+  if (isDemoMode()) return [...getDemoExpenseState()[store]] as unknown as T[];
   const db = await openExpenseDb(storeId);
   return (await db.getAll(store)) as T[];
 }
@@ -329,6 +394,25 @@ async function saveRow<T extends Timestamped>(
   input: object,
   id?: string,
 ): Promise<T> {
+  if (isDemoMode()) {
+    const bucket = getDemoExpenseState()[store] as unknown as T[];
+    const existing = id ? bucket.find((r) => r.id === id) : undefined;
+    const now = new Date().toISOString();
+    const row = {
+      ...input,
+      id: id ?? uuid(),
+      store_id: storeId,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    } as unknown as T;
+    if (existing) {
+      const idx = bucket.findIndex((r) => r.id === id);
+      if (idx >= 0) bucket[idx] = row;
+    } else {
+      bucket.push(row);
+    }
+    return row;
+  }
   const db = await openExpenseDb(storeId);
   const existing = id ? ((await db.get(store, id)) as T | undefined) : undefined;
   const now = new Date().toISOString();
@@ -344,6 +428,11 @@ async function saveRow<T extends Timestamped>(
 }
 
 async function removeRow(storeId: string, store: ExpenseStore, id: string): Promise<void> {
+  if (isDemoMode()) {
+    const state = getDemoExpenseState();
+    state[store] = (state[store] as Array<{ id: string }>).filter((r) => r.id !== id) as never;
+    return;
+  }
   const db = await openExpenseDb(storeId);
   await db.delete(store, id);
 }
@@ -525,6 +614,12 @@ export function medicinePurchaseRows(storeId: string, items: MedicinePurchaseSou
 
 /** Manual purchases and Add Medicine purchases together, newest first. */
 export async function listInventoryExpenseRows(storeId: string): Promise<InventoryExpenseRow[]> {
+  if (isDemoMode()) {
+    const purchases = await listInventoryPurchases(storeId);
+    const items = getDemoExpenseState().catalog_items;
+    const rows = [...purchases.map(purchaseExpenseRow), ...medicinePurchaseRows(storeId, items)];
+    return rows.sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
+  }
   const [purchases, db] = await Promise.all([
     listInventoryPurchases(storeId),
     ensureLocalStore(storeId, "catalog_items"),
@@ -537,6 +632,12 @@ export async function listInventoryExpenseRows(storeId: string): Promise<Invento
 /** Adds (or takes away, when negative) base units on a stock item. A missing item is skipped. */
 async function adjustStockItem(storeId: string, itemId: string, delta: number): Promise<void> {
   if (!itemId || !delta) return;
+  if (isDemoMode()) {
+    const items = getDemoExpenseState().stock_items;
+    const idx = items.findIndex((it) => it.id === itemId);
+    if (idx >= 0) items[idx] = { ...items[idx], stock: round2(items[idx].stock + delta), updated_at: new Date().toISOString() };
+    return;
+  }
   const db = await openExpenseDb(storeId);
   const item = (await db.get("stock_items", itemId)) as StockItem | undefined;
   if (!item) return;
@@ -549,8 +650,11 @@ async function adjustStockItem(storeId: string, itemId: string, delta: number): 
  * takes back what the old entry added, so stock is never counted twice.
  */
 export async function saveInventoryPurchase(storeId: string, input: InventoryPurchaseInput, id?: string) {
-  const db = await openExpenseDb(storeId);
-  const prev = id ? ((await db.get("inventory_purchases", id)) as InventoryPurchase | undefined) : undefined;
+  const prev = id
+    ? isDemoMode()
+      ? getDemoExpenseState().inventory_purchases.find((p) => p.id === id)
+      : ((await (await openExpenseDb(storeId)).get("inventory_purchases", id)) as InventoryPurchase | undefined)
+    : undefined;
   if (prev?.stock_item_id && prev.stock_added) {
     await adjustStockItem(storeId, prev.stock_item_id, -prev.stock_added);
   }
@@ -567,8 +671,9 @@ export async function saveInventoryPurchase(storeId: string, input: InventoryPur
 }
 
 export async function deleteInventoryPurchase(storeId: string, id: string): Promise<void> {
-  const db = await openExpenseDb(storeId);
-  const prev = (await db.get("inventory_purchases", id)) as InventoryPurchase | undefined;
+  const prev = isDemoMode()
+    ? getDemoExpenseState().inventory_purchases.find((p) => p.id === id)
+    : ((await (await openExpenseDb(storeId)).get("inventory_purchases", id)) as InventoryPurchase | undefined);
   if (prev?.stock_item_id && prev.stock_added) {
     await adjustStockItem(storeId, prev.stock_item_id, -prev.stock_added);
   }
@@ -581,6 +686,25 @@ export async function deleteInventoryPurchase(storeId: string, id: string): Prom
  * Returns the amount actually applied.
  */
 export async function recordVendorPayment(storeId: string, vendorId: string, amount: number): Promise<number> {
+  if (isDemoMode()) {
+    const all = getDemoExpenseState().inventory_purchases;
+    const open = all
+      .filter((p) => p.vendor_id === vendorId && purchaseDues(p) > 0)
+      .sort((a, b) => a.purchase_date.localeCompare(b.purchase_date) || a.created_at.localeCompare(b.created_at));
+    const now = new Date().toISOString();
+    let left = round2(amount);
+    let applied = 0;
+    for (const p of open) {
+      if (left <= 0) break;
+      const pay = Math.min(purchaseDues(p), left);
+      const paid = round2((p.amount_paid ?? purchaseTotal(p)) + pay);
+      const idx = all.findIndex((x) => x.id === p.id);
+      if (idx >= 0) all[idx] = { ...p, amount_paid: paid, updated_at: now };
+      left = round2(left - pay);
+      applied = round2(applied + pay);
+    }
+    return applied;
+  }
   const db = await openExpenseDb(storeId);
   const all = (await db.getAll("inventory_purchases")) as InventoryPurchase[];
   const open = all

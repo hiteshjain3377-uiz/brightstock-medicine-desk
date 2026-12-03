@@ -412,6 +412,8 @@ export interface InventoryExpenseRow {
   reference: string; // invoice or receipt number
   method: string;
   gst_rate: number | null;
+  quantity: number | null;
+  unit_cost: number | null;
   base: number;
   gst: number;
   total: number;
@@ -468,6 +470,8 @@ export function purchaseExpenseRow(p: InventoryPurchase): InventoryExpenseRow {
     reference: p.invoice_number || "",
     method: "-",
     gst_rate: null,
+    quantity: p.quantity,
+    unit_cost: p.unit_cost,
     base: total,
     gst: 0,
     total,
@@ -494,7 +498,6 @@ export function medicinePurchaseRows(storeId: string, items: MedicinePurchaseSou
     // Exclusive: the line amount is the base. Inclusive: the line amount is the total.
     const lineAmount = it.tax_mode === "inclusive" ? total : base;
     const qty = cost > 0 ? round2(lineAmount / cost) : 0;
-    const unit = !it.base_unit || it.base_unit === "Smallest unit" ? "units" : it.base_unit.toLowerCase();
     const mode = it.payment_mode ?? "";
     const created = it.created_at ?? "";
     out.push({
@@ -502,7 +505,9 @@ export function medicinePurchaseRows(storeId: string, items: MedicinePurchaseSou
       source: "medicine",
       id: it.id,
       date: it.receipt_date || localDayOf(created) || todayISO(),
-      item: qty > 0 ? `${it.name} × ${qty} ${unit}` : it.name,
+      item: it.name,
+      quantity: qty > 0 ? qty : null,
+      unit_cost: cost > 0 ? cost : null,
       vendor_name: it.vendor_name || "",
       vendor_id: null,
       due: round2(Math.max(0, total - (numOrNull(it.amount_paid) ?? total))),

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BookUser, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { customerKeyForOrder, isNameKey } from "@/lib/customer-name-key";
 import { fmtMoney } from "@/lib/money";
@@ -136,7 +136,6 @@ export const CustomerDirectory = ({ storeId }: { storeId: string }) => {
     <Card className="w-full max-w-full min-w-0">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <CardTitle className="text-lg flex items-center gap-2">
-          <BookUser className="w-5 h-5 text-primary" />
           All Customers
         </CardTitle>
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">

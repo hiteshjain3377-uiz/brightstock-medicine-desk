@@ -426,116 +426,129 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           <DialogHeader>
             <DialogTitle>{editingId ? "Edit Purchase" : "Add Purchase"}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="min-w-0">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-date">Date</Label>
-                <Input
-                  id="inv-date"
-                  type="date"
-                  className="w-full text-base"
-                  value={form.purchase_date}
-                  onChange={(e) => update("purchase_date", e.target.value)}
-                />
+          <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
+            <section className="min-w-0 space-y-3">
+              <h4 className="text-sm font-semibold text-muted-foreground">Purchase details</h4>
+              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-date">Date</Label>
+                  <Input
+                    id="inv-date"
+                    type="date"
+                    className="h-11 w-full text-base"
+                    value={form.purchase_date}
+                    onChange={(e) => update("purchase_date", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-item">Item *</Label>
+                  <Input
+                    id="inv-item"
+                    placeholder="Item purchased"
+                    className="h-11 w-full text-base"
+                    value={form.item_name}
+                    onChange={(e) => update("item_name", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label>Vendor</Label>
+                  <Select value={form.vendor_id} onValueChange={(v) => update("vendor_id", v)}>
+                    <SelectTrigger className="h-11 w-full text-base">
+                      <SelectValue placeholder="Select vendor" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_VENDOR}>No vendor</SelectItem>
+                      {vendors.map((v) => (
+                        <SelectItem key={v.id} value={v.id}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-invoice">Invoice number</Label>
+                  <Input
+                    id="inv-invoice"
+                    placeholder="Optional"
+                    className="h-11 w-full text-base"
+                    value={form.invoice_number}
+                    onChange={(e) => update("invoice_number", e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-item">Item *</Label>
-                <Input
-                  id="inv-item"
-                  placeholder="Item purchased"
-                  className="w-full text-base"
-                  value={form.item_name}
-                  onChange={(e) => update("item_name", e.target.value)}
-                />
+            </section>
+
+            <section className="min-w-0 space-y-3">
+              <h4 className="text-sm font-semibold text-muted-foreground">Quantity and cost</h4>
+              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-qty">Quantity *</Label>
+                  <Input
+                    id="inv-qty"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                    className="h-11 w-full text-base"
+                    value={form.quantity}
+                    onChange={(e) => update("quantity", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label>Quantity in</Label>
+                  <Select value={form.qty_mode} onValueChange={(v) => update("qty_mode", v)}>
+                    <SelectTrigger className="h-11 w-full text-base">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="units">Units</SelectItem>
+                      <SelectItem value="packs">Packs</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-cost">Unit cost (₹) *</Label>
+                  <Input
+                    id="inv-cost"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    className="h-11 w-full text-base"
+                    value={form.unit_cost}
+                    onChange={(e) => update("unit_cost", e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor="inv-paid">Amount paid (₹)</Label>
+                  <Input
+                    id="inv-paid"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder="Blank = fully paid"
+                    className="h-11 w-full text-base"
+                    value={form.amount_paid}
+                    onChange={(e) => update("amount_paid", e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label>Vendor</Label>
-                <Select value={form.vendor_id} onValueChange={(v) => update("vendor_id", v)}>
-                  <SelectTrigger className="w-full text-base">
-                    <SelectValue placeholder="Select vendor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NO_VENDOR}>No vendor</SelectItem>
-                    {vendors.map((v) => (
-                      <SelectItem key={v.id} value={v.id}>
-                        {v.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+                <span className="text-muted-foreground">Line total</span>
+                <span className="font-semibold">{formatINR(liveLineTotal)}</span>
               </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-invoice">Invoice number</Label>
-                <Input
-                  id="inv-invoice"
-                  placeholder="Optional"
-                  className="w-full text-base"
-                  value={form.invoice_number}
-                  onChange={(e) => update("invoice_number", e.target.value)}
-                />
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-qty">Quantity *</Label>
-                <Input
-                  id="inv-qty"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="any"
-                  placeholder="0"
-                  className="w-full text-base"
-                  value={form.quantity}
-                  onChange={(e) => update("quantity", e.target.value)}
-                />
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-cost">Unit cost (₹) *</Label>
-                <Input
-                  id="inv-cost"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  className="w-full text-base"
-                  value={form.unit_cost}
-                  onChange={(e) => update("unit_cost", e.target.value)}
-                />
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label>Quantity in</Label>
-                <Select value={form.qty_mode} onValueChange={(v) => update("qty_mode", v)}>
-                  <SelectTrigger className="w-full text-base">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="units">Units</SelectItem>
-                    <SelectItem value="packs">Packs</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="inv-paid">Amount paid (₹)</Label>
-                <Input
-                  id="inv-paid"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="0.01"
-                  placeholder="Blank = fully paid"
-                  className="w-full text-base"
-                  value={form.amount_paid}
-                  onChange={(e) => update("amount_paid", e.target.value)}
-                />
-              </div>
-              <p className="text-sm text-muted-foreground sm:col-span-2">Line total: {formatINR(liveLineTotal)}</p>
-            </div>
-            <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row">
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+            </section>
+
+            <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setDialogOpen(false)}>
                 <X className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" disabled={saving} className="w-full sm:w-auto">
                 {editingId ? <Save className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
                 {editingId ? "Save changes" : "Add Purchase"}
               </Button>

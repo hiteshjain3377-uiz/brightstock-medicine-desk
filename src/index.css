@@ -535,6 +535,10 @@ input[type="number"] {
     height: 2rem;
   }
 
+}
+
+/* Admin page titles: phone-only spacing (desktop keeps its original layout) */
+@media (max-width: 767px) {
   .admin-status-shell,
   [data-admin-aligned] {
     margin-top: 0;

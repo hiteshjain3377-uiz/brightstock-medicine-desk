@@ -34,7 +34,7 @@ const DemoDashboard = () => {
 
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] flex justify-center px-2 pt-2 lg:top-3 lg:pt-0">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] flex justify-center px-2 pt-2 md:static md:px-0 md:pt-2">
         <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 rounded-full border border-black/10 dark:border-white/10 bg-white/85 dark:bg-black/85 backdrop-blur-xl px-3 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)] text-[11px] sm:text-xs text-foreground">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />

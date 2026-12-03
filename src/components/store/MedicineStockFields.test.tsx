@@ -62,6 +62,18 @@ function PaymentHarness() {
   return <MedicinePaymentFields value={value} onChange={patch => setValue(current => ({ ...current, ...patch }))} />;
 }
 
+function PurchaseUnitHarness() {
+  const [value, setValue] = useState(empty());
+  return <MedicineStockFields value={value} onChange={patch => setValue(current => ({ ...current, ...patch }))} />;
+}
+
+describe("purchase unit follows the base unit", () => {
+  it("selects tablet as the purchase unit when the base unit is tablet", () => {
+    render(<PurchaseUnitHarness />);
+    expect(screen.getByRole("combobox", { name: "Purchase unit" })).toHaveTextContent("Tablet");
+  });
+});
+
 describe("purchase payment and tax totals", () => {
   it("adds GST on top of the cost when tax is exclusive", () => {
     const totals = medicinePurchaseTotals(purchase());

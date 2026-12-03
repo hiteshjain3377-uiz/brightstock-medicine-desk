@@ -35,6 +35,7 @@ import { supabase } from "@/lib/supabase";
 import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
+import { DatePresetDropdown } from "./DatePresetDropdown";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -148,16 +149,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [datePreset, setDatePreset] = useState<string>("today");
   const [dateFrom, setDateFrom] = useState<Date>(startOfDay(new Date()));
   const [dateTo, setDateTo] = useState<Date>(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showMobileDates, setShowMobileDates] = useState(false);
-  const [showMobileCustom, setShowMobileCustom] = useState(false);
-  const MOBILE_DATE_OPTIONS = [
-    { key: "today", label: "Today" },
-    { key: "yesterday", label: "Yesterday" },
-    { key: "7days", label: "Last 7 Days" },
-    { key: "month", label: "This Month" },
-    { key: "year", label: "This Year" },
-  ];
 
   // Receipt state
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
@@ -960,144 +951,31 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
       {/* Date Filters + actions in same line */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="lg:hidden w-full">
-          <Popover open={showMobileDates} onOpenChange={setShowMobileDates}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="w-full h-11 justify-between rounded-xl px-3 text-base font-normal">
-                <span className="flex items-center gap-2 min-w-0">
-                  <CalendarIcon className="w-4 h-4 shrink-0 text-muted-foreground" />
-                  <span className="truncate">
-                    {datePreset === "custom"
-                      ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
-                      : (MOBILE_DATE_OPTIONS.find(o => o.key === datePreset)?.label ?? "Today")}
-                  </span>
-                </span>
-                <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] max-h-[70dvh] overflow-y-auto p-2 rounded-xl">
-              <p className="px-3 pt-1 pb-2 text-xs font-medium text-muted-foreground">Date range</p>
-              <div className="flex flex-col gap-0.5">
-                {MOBILE_DATE_OPTIONS.map(opt => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => { handleDatePreset(opt.key); setShowMobileDates(false); }}
-                    className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${datePreset === opt.key ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-                  >
-                    {opt.label}
-                    {datePreset === opt.key && <Check className="w-4 h-4" />}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setShowMobileCustom(v => !v)}
-                  className={`flex items-center justify-between h-10 px-3 rounded-lg text-sm text-left transition-colors ${datePreset === "custom" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-                >
-                  Custom Range
-                  <ChevronDown className={`w-4 h-4 transition-transform ${showMobileCustom ? "rotate-180" : ""}`} />
-                </button>
-              </div>
-              {showMobileCustom && (
-                <div className="mt-2 pt-2 border-t flex flex-col items-center">
-                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1">From</p>
-                  <Calendar
-                    mode="single"
-                    selected={dateFrom}
-                    onSelect={(d) => d && setDateFrom(startOfDay(d))}
-                  />
-                  <p className="self-start px-3 text-xs font-medium text-muted-foreground mb-1 mt-2">To</p>
-                  <Calendar
-                    mode="single"
-                    selected={dateTo}
-                    onSelect={(d) => {
-                      if (d) {
-                        const end = new Date(d);
-                        end.setHours(23, 59, 59, 999);
-                        setDateTo(end);
-                      }
-                    }}
-                  />
-                  <Button
-                    className="w-full mt-2"
-                    onClick={() => {
-                      setDatePreset("custom");
-                      setShowMobileDates(false);
-                      setShowMobileCustom(false);
-                    }}
-                  >
-                    Apply
-                  </Button>
-                </div>
-              )}
-            </PopoverContent>
-          </Popover>
-        </div>
-        <div className="hidden lg:flex flex-wrap items-center gap-2 flex-1 min-w-0">
-          <span className="text-sm font-medium text-muted-foreground shrink-0">Quick:</span>
-          {[
+        <DatePresetDropdown
+          options={[
             { key: "today", label: "Today" },
             { key: "yesterday", label: "Yesterday" },
             { key: "7days", label: "Last 7 Days" },
             { key: "month", label: "This Month" },
             { key: "year", label: "This Year" },
-          ].map(p => (
-            <Button
-              key={p.key}
-              variant={datePreset === p.key ? "default" : "outline"}
-              size="sm"
-              className="shrink-0"
-              onClick={() => handleDatePreset(p.key)}
-            >
-              {p.label}
-            </Button>
-          ))}
-          <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
-            <PopoverTrigger asChild>
-              <Button variant={datePreset === "custom" ? "default" : "outline"} size="sm" className="gap-1.5 shrink-0">
-                <CalendarIcon className="w-3.5 h-3.5" />
-                {datePreset === "custom"
-                  ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
-                  : "Custom Range"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <div className="flex flex-col sm:flex-row">
-                <div className="p-3 border-b sm:border-b-0 sm:border-r">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">From</p>
-                  <Calendar
-                    mode="single"
-                    selected={dateFrom}
-                    onSelect={(d) => d && setDateFrom(startOfDay(d))}
-                    initialFocus
-                  />
-                </div>
-                <div className="p-3">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">To</p>
-                  <Calendar
-                    mode="single"
-                    selected={dateTo}
-                    onSelect={(d) => {
-                      if (d) {
-                        const end = new Date(d);
-                        end.setHours(23, 59, 59, 999);
-                        setDateTo(end);
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="p-3 border-t flex justify-end">
-                <Button size="sm" onClick={() => {
-                  setDatePreset("custom");
-                  setShowDatePicker(false);
-                }}>
-                  Apply
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
+          ]}
+          activeKey={datePreset}
+          triggerLabel={datePreset === "custom"
+            ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
+            : ({ today: "Today", yesterday: "Yesterday", "7days": "Last 7 Days", month: "This Month", year: "This Year" } as Record<string, string>)[datePreset] ?? "Today"}
+          onSelect={handleDatePreset}
+          custom={{
+            from: dateFrom,
+            to: dateTo,
+            onApply: (from, to) => {
+              const end = new Date(to);
+              end.setHours(23, 59, 59, 999);
+              setDatePreset("custom");
+              setDateFrom(startOfDay(from));
+              setDateTo(end);
+            },
+          }}
+        />
         <div className="flex gap-2 w-full lg:w-auto shrink-0 lg:ml-auto [&>button]:flex-1 lg:[&>button]:flex-none">
           <Button
             onClick={exportGstBills}

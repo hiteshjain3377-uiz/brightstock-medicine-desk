@@ -53,11 +53,13 @@ export interface SaleOrder {
   payment_method?: string | null;
   amount_paid?: number | null;
   due_amount?: number | null;
+  customer_gst_number?: string | null;
 }
 
 export interface SaleItem {
   id: string;
   order_id: string;
+  hsn_code?: string | null;
   catalog_item_id?: string | null;
   item_name?: string | null;
   quantity?: number | null;
@@ -106,6 +108,8 @@ export interface LedgerData {
   /** Cash received against customer dues (excludes dues cleared by a return adjustment). */
   dueClears: { created_at: string; amount: number }[];
   costByItem: Map<string, number>;
+  /** HSN and unit per catalog item, used when a bill line has no HSN of its own. */
+  hsnByItem: Map<string, { hsn: string; unit: string }>;
   /** Current value of medicine stock at purchase cost (active batches, or stock x cost). */
   medicineStockValue: number;
   /** Current value of stock items at cost. */
@@ -240,10 +244,15 @@ export async function loadLedgerData(storeId: string): Promise<LedgerData> {
   }
 
   const costByItem = new Map<string, number>();
+  const hsnByItem = new Map<string, { hsn: string; unit: string }>();
   let medicineStockValue = 0;
   for (const c of catalog) {
     const cost = Math.max(0, num(c.cost_price));
     costByItem.set(c.id, cost);
+    hsnByItem.set(c.id, {
+      hsn: String(c.hsn_code ?? "").trim(),
+      unit: String(c.unit ?? c.base_unit ?? "").trim(),
+    });
     medicineStockValue += medicineValue(c, cost);
   }
 
@@ -259,7 +268,7 @@ export async function loadLedgerData(storeId: string): Promise<LedgerData> {
     .map((r) => ({ created_at: r.created_at, amount: num(r.amount) }));
 
   return {
-    orders, itemsByOrder, returns, dueClears, costByItem,
+    orders, itemsByOrder, returns, dueClears, costByItem, hsnByItem,
     medicineStockValue: round2(medicineStockValue),
     stockItemValue: round2(stockItemValue),
     purchases, opex, vendors,
@@ -530,6 +539,14 @@ export interface GstLine {
   rate: number;
   taxable: number;
   tax: number;
+  hsn?: string;
+  unit?: string;
+  qty?: number;
+  name?: string;
+  /** Customer GSTIN (sales and credit notes); empty for unregistered customers. */
+  gstin?: string;
+  /** Rate stored on the line is 0 but tax was charged. */
+  nilWithTax?: boolean;
 }
 
 export interface GstBucket { rate: number; taxable: number; tax: number }
@@ -572,6 +589,9 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
   const issues: GstIssue[] = [];
   const salesLines: GstLine[] = [];
   const mismatched: string[] = [];
+  const gstinOf = (v: unknown) => String(v ?? "").trim().toUpperCase();
+  const gstinByNumber = new Map<string, string>();
+  for (const o of d.orders) if (o.order_number) gstinByNumber.set(o.order_number, gstinOf(o.customer_gst_number));
   let billTaxable = 0;
   let billOutputGst = 0;
   let missingNumber = 0;
@@ -589,18 +609,27 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
     const items = d.itemsByOrder.get(o.id) ?? [];
     const itemTax = round2(items.reduce((s, i) => s + num(i.tax_amount), 0));
 
+    const gstin = gstinOf(o.customer_gst_number);
+
     if (items.length > 0 && Math.abs(itemTax - f.tax) <= 0.05) {
       items.forEach((it, idx) => {
         const tax = round2(num(it.tax_amount));
         const gross = round2(num(it.total_price));
+        // The rate saved on the bill line wins, so old bills keep the rate they were sold at.
         const rate = snapRate(it.gst_rate, tax, gross - tax);
         const taxable = rate > 0 ? round2((tax * 100) / rate) : round2(gross - tax);
-        salesLines.push({ key: `${o.id}-${idx}`, kind: "sale", date, doc, party, rate, taxable, tax });
+        const meta = d.hsnByItem.get(it.catalog_item_id ?? "");
+        salesLines.push({
+          key: `${o.id}-${idx}`, kind: "sale", date, doc, party, rate, taxable, tax,
+          hsn: String(it.hsn_code ?? "").trim() || meta?.hsn || "", unit: meta?.unit || "",
+          qty: num(it.quantity), name: it.item_name || "", gstin,
+          nilWithTax: it.gst_rate != null && Number(it.gst_rate) === 0 && tax > 0.005,
+        });
       });
     } else {
       if (items.length > 0) mismatched.push(doc);
       const rate = snapRate(null, f.tax, f.taxable);
-      salesLines.push({ key: o.id, kind: "sale", date, doc, party, rate, taxable: f.taxable, tax: f.tax });
+      salesLines.push({ key: o.id, kind: "sale", date, doc, party, rate, taxable: f.taxable, tax: f.tax, hsn: "", qty: 0, name: "Bill total", gstin });
     }
   }
 
@@ -615,6 +644,7 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
     returnTaxable += f.taxable;
     returnTax += f.tax;
     if (!r.order_number) creditNoteNoRef += 1;
+    const rmeta = d.hsnByItem.get(r.catalog_item_id ?? "");
     returnLines.push({
       key: r.id, kind: "return", date,
       doc: r.credit_note_number || r.id.slice(0, 8),
@@ -622,6 +652,8 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
       rate: snapRate(r.gst_rate, f.tax, f.taxable),
       taxable: -f.taxable,
       tax: -f.tax,
+      hsn: rmeta?.hsn || "", unit: rmeta?.unit || "", qty: -num(r.quantity), name: r.item_name || "",
+      gstin: gstinByNumber.get(r.order_number || "") || "",
     });
   }
 
@@ -691,5 +723,217 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
     itcCarried: round2(Math.max(0, inTax - outTax)),
     issues,
     reconciled,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// GSTR-1, HSN summary, documents issued, extra checks and tie-out
+// ---------------------------------------------------------------------------
+
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9A-Z]{1}Z[0-9A-Z]{1}$/;
+export const isValidGstin = (v: string) => GSTIN_RE.test(v);
+
+export interface HsnRow {
+  hsn: string;
+  description: string;
+  uqc: string;
+  qty: number;
+  value: number;
+  taxable: number;
+  rate: number;
+  tax: number;
+}
+
+/** HSN summary. `segment` splits B2B (customer has a GSTIN) from B2C like the GST portal does. */
+export function buildHsnSummary(g: GstReport, digits: number, segment: "b2b" | "b2c"): HsnRow[] {
+  const lines = [...g.salesLines, ...g.returnLines].filter((l) => (segment === "b2b") === isValidGstin(l.gstin || ""));
+  const m = new Map<string, HsnRow>();
+  for (const l of lines) {
+    const full = (l.hsn || "").replace(/\s/g, "");
+    const hsn = full ? full.slice(0, digits) : "NA";
+    const key = `${hsn}|${l.rate}`;
+    const cur = m.get(key) ?? { hsn, description: l.name || "", uqc: "NOS", qty: 0, value: 0, taxable: 0, rate: l.rate, tax: 0 };
+    cur.qty = round2(cur.qty + (l.qty ?? 0));
+    cur.taxable = round2(cur.taxable + l.taxable);
+    cur.tax = round2(cur.tax + l.tax);
+    cur.value = round2(cur.taxable + cur.tax);
+    m.set(key, cur);
+  }
+  return [...m.values()].sort((a, b) => a.hsn.localeCompare(b.hsn) || a.rate - b.rate);
+}
+
+export interface InvoiceRow { doc: string; date: string; gstin: string; party: string; rate: number; taxable: number; tax: number }
+
+function groupByDocRate(lines: GstLine[]): InvoiceRow[] {
+  const m = new Map<string, InvoiceRow>();
+  for (const l of lines) {
+    const key = `${l.doc}|${l.rate}`;
+    const cur = m.get(key) ?? { doc: l.doc, date: l.date, gstin: l.gstin || "", party: l.party, rate: l.rate, taxable: 0, tax: 0 };
+    cur.taxable = round2(cur.taxable + l.taxable);
+    cur.tax = round2(cur.tax + l.tax);
+    m.set(key, cur);
+  }
+  return [...m.values()].sort((a, b) => a.date.localeCompare(b.date) || a.doc.localeCompare(b.doc));
+}
+
+export interface DocSeries { prefix: string; from: string; to: string; total: number; cancelled: number; gaps: string[]; duplicates: string[] }
+
+export interface Gstr1Report {
+  b2b: InvoiceRow[];
+  b2cByRate: GstBucket[];
+  cdnr: InvoiceRow[];
+  cdnur: InvoiceRow[];
+  docs: DocSeries[];
+  b2bTaxable: number;
+  b2cTaxable: number;
+}
+
+export function buildGstr1(d: LedgerData, g: GstReport, from: string, to: string): Gstr1Report {
+  const registered = (l: GstLine) => isValidGstin(l.gstin || "");
+  const b2b = groupByDocRate(g.salesLines.filter(registered));
+  const b2cLines = g.salesLines.filter((l) => !registered(l));
+  const cdnr = groupByDocRate(g.returnLines.filter(registered));
+  // Unregistered credit notes reduce the consolidated B2C figures in the same period.
+  const cdnur = groupByDocRate(g.returnLines.filter((l) => !registered(l)));
+  const b2cByRate = bucketize([...b2cLines, ...g.returnLines.filter((l) => !registered(l))]);
+
+  // Documents issued: every bill number in the period, cancelled ones included.
+  const series = new Map<string, { nums: number[]; width: number; cancelled: number; seen: Map<number, number> }>();
+  for (const o of d.orders) {
+    if (!inPeriod(dayOf(o.created_at), from, to) || !o.order_number) continue;
+    const m = /^(.*?)(\d+)$/.exec(o.order_number);
+    if (!m) continue;
+    const s = series.get(m[1]) ?? { nums: [], width: m[2].length, cancelled: 0, seen: new Map() };
+    const n = Number(m[2]);
+    s.nums.push(n);
+    s.seen.set(n, (s.seen.get(n) ?? 0) + 1);
+    if (!isCountedSale(o)) s.cancelled += 1;
+    series.set(m[1], s);
+  }
+  const docs: DocSeries[] = [...series.entries()].map(([prefix, s]) => {
+    const uniq = [...new Set(s.nums)].sort((a, b) => a - b);
+    const pad = (n: number) => `${prefix}${String(n).padStart(s.width, "0")}`;
+    const gaps: string[] = [];
+    for (let i = 1; i < uniq.length; i++) {
+      for (let n = uniq[i - 1] + 1; n < uniq[i] && gaps.length < 50; n++) gaps.push(pad(n));
+    }
+    const duplicates = [...s.seen.entries()].filter(([, c]) => c > 1).map(([n]) => pad(n));
+    return {
+      prefix, from: pad(uniq[0]), to: pad(uniq[uniq.length - 1]),
+      total: s.nums.length, cancelled: s.cancelled, gaps, duplicates,
+    };
+  });
+
+  return {
+    b2b, b2cByRate, cdnr, cdnur, docs,
+    b2bTaxable: round2(g.salesLines.filter(registered).reduce((a, l) => a + l.taxable, 0)),
+    b2cTaxable: round2(b2cLines.reduce((a, l) => a + l.taxable, 0)),
+  };
+}
+
+export interface CheckItem { level: "error" | "warn"; title: string; detail: string }
+
+/** Pharmacy checks on top of the basic validation (rate snapshot, HSN, GSTIN, numbering, tax maths). */
+export function buildChecks(d: LedgerData, g: GstReport, r1: Gstr1Report, digits: number): CheckItem[] {
+  const out: CheckItem[] = [];
+  const list = (a: string[]) => `${a.slice(0, 6).join(", ")}${a.length > 6 ? "..." : ""}`;
+
+  const noHsn = [...new Set(g.salesLines.filter((l) => !l.hsn).map((l) => l.doc))];
+  if (noHsn.length) out.push({ level: "warn", title: "Missing HSN on bill lines", detail: `${noHsn.length} bill(s): ${list(noHsn)}. Add the HSN in Inventory for those medicines.` });
+
+  const badHsn = [...new Set(g.salesLines.filter((l) => l.hsn && !/^\d{4,8}$/.test(l.hsn)).map((l) => `${l.name || l.doc} (${l.hsn})`))];
+  if (badHsn.length) out.push({ level: "warn", title: "Invalid HSN", detail: `HSN must be 4 to 8 digits: ${list(badHsn)}.` });
+
+  const short = [...new Set(g.salesLines.filter((l) => /^\d{4,8}$/.test(l.hsn || "") && (l.hsn || "").length < digits).map((l) => l.name || l.doc))];
+  if (short.length) out.push({ level: "warn", title: `HSN shorter than ${digits} digits`, detail: list(short) });
+
+  const noRate = [...new Set(g.salesLines.filter((l) => l.rate === 0 && !l.nilWithTax && l.taxable > 0 && !l.hsn).map((l) => l.name || l.doc))];
+  if (noRate.length) out.push({ level: "warn", title: "Lines with no GST rate", detail: `Sold at 0% with no HSN: ${list(noRate)}. Confirm they are really nil-rated.` });
+
+  const nilTax = [...new Set(g.salesLines.filter((l) => l.nilWithTax).map((l) => l.doc))];
+  if (nilTax.length) out.push({ level: "error", title: "GST charged on a nil-rated item", detail: `${nilTax.length} bill(s): ${list(nilTax)}.` });
+
+  const badGstin = [...new Set(g.salesLines.filter((l) => l.gstin && !isValidGstin(l.gstin)).map((l) => l.doc))];
+  if (badGstin.length) out.push({ level: "error", title: "Invalid customer GSTIN", detail: `Reported as B2C until fixed: ${list(badGstin)}.` });
+
+  const badMath = [...new Set([...g.salesLines, ...g.returnLines].filter((l) => l.rate > 0 && Math.abs(Math.abs(l.tax) - (Math.abs(l.taxable) * l.rate) / 100) > 0.05).map((l) => l.doc))];
+  if (badMath.length) out.push({ level: "error", title: "Tax is not taxable value x rate", detail: list(badMath) });
+
+  for (const s of r1.docs) {
+    if (s.gaps.length) out.push({ level: "warn", title: `Invoice number gap in series ${s.prefix || "(no prefix)"}`, detail: `Missing: ${list(s.gaps)}.` });
+    if (s.duplicates.length) out.push({ level: "error", title: `Duplicate invoice numbers in series ${s.prefix || "(no prefix)"}`, detail: list(s.duplicates) });
+  }
+  return out;
+}
+
+export interface TieOutRow { label: string; a: number; b: number; aName: string; bName: string; ok: boolean }
+
+/** Ties the GST report to the P&L and to the Balance Sheet movement for the same period. */
+export function buildTieOut(d: LedgerData, g: GstReport, from: string, to: string): TieOutRow[] {
+  const pnl = buildPnl(d, from, to);
+  const bsEnd = buildBalanceSheet(d, 0, to);
+  const bsStart = buildBalanceSheet(d, 0, addDaysISO(from, -1));
+  const row = (label: string, a: number, aName: string, b: number, bName: string, tol = 0.05): TieOutRow =>
+    ({ label, a: round2(a), b: round2(b), aName, bName, ok: Math.abs(a - b) <= tol });
+  return [
+    row("Taxable sales", g.outTaxable, "GST report", pnl.netRevenue, "P&L net revenue", 1),
+    row("Output GST", g.outTax, "GST report", pnl.gstOutput, "P&L"),
+    row("Output GST", g.outTax, "GST report", bsEnd.gstOutput - bsStart.gstOutput, "Balance Sheet movement"),
+    row("Input tax credit", g.inTax, "GST report", pnl.gstInput, "P&L"),
+    row("Input tax credit", g.inTax, "GST report", bsEnd.gstInput - bsStart.gstInput, "Balance Sheet movement"),
+  ];
+}
+
+/** GSTN-style GSTR-1 JSON for the offline upload tool. */
+export function gstr1Json(r1: Gstr1Report, hsnB2b: HsnRow[], hsnB2c: HsnRow[], opts: { gstin: string; stateCode: string; from: string; to: string }) {
+  const [y, m] = opts.to.split("-");
+  const pos = opts.stateCode.padStart(2, "0");
+  const itm = (r: { rate: number; taxable: number; tax: number }, i: number) => ({
+    num: i + 1,
+    itm_det: { rt: r.rate, txval: Math.abs(r.taxable), camt: round2(Math.abs(r.tax) / 2), samt: round2(Math.abs(r.tax) - round2(Math.abs(r.tax) / 2)), iamt: 0, csamt: 0 },
+  });
+  const docRows = (rows: InvoiceRow[]) => {
+    const m2 = new Map<string, InvoiceRow[]>();
+    for (const r of rows) m2.set(`${r.gstin}|${r.doc}`, [...(m2.get(`${r.gstin}|${r.doc}`) ?? []), r]);
+    return [...m2.values()];
+  };
+  const dt = (iso: string) => iso.split("-").reverse().join("-");
+  const b2bByCtin = new Map<string, unknown[]>();
+  for (const parts of docRows(r1.b2b)) {
+    const f = parts[0];
+    const inv = {
+      inum: f.doc, idt: dt(f.date), val: round2(parts.reduce((a, p) => a + p.taxable + p.tax, 0)),
+      pos, rchrg: "N", inv_typ: "R", itms: parts.map(itm),
+    };
+    b2bByCtin.set(f.gstin, [...(b2bByCtin.get(f.gstin) ?? []), inv]);
+  }
+  const nt = (rows: InvoiceRow[]) => docRows(rows).map((parts) => ({
+    nt_num: parts[0].doc, nt_dt: dt(parts[0].date), ntty: "C", val: round2(parts.reduce((a, p) => a + Math.abs(p.taxable + p.tax), 0)),
+    pos, rchrg: "N", itms: parts.map(itm),
+  }));
+  const cdnrByCtin = new Map<string, unknown[]>();
+  for (const n of docRows(r1.cdnr)) {
+    const ctin = n[0].gstin;
+    cdnrByCtin.set(ctin, [...(cdnrByCtin.get(ctin) ?? []), ...nt(n)]);
+  }
+  const hsnRow = (h: HsnRow, i: number, typ: string) => ({
+    num: i + 1, hsn_sc: h.hsn, desc: h.description, uqc: h.uqc, qty: h.qty, txval: h.taxable,
+    rt: h.rate, camt: round2(h.tax / 2), samt: round2(h.tax - round2(h.tax / 2)), iamt: 0, csamt: 0, typ,
+  });
+  return {
+    gstin: opts.gstin, fp: `${m}${y}`,
+    b2b: [...b2bByCtin.entries()].map(([ctin, inv]) => ({ ctin, inv })),
+    b2cs: r1.b2cByRate.map((b) => ({
+      sply_ty: "INTRA", typ: "OE", pos, rt: b.rate, txval: b.taxable,
+      camt: round2(b.tax / 2), samt: round2(b.tax - round2(b.tax / 2)), iamt: 0, csamt: 0,
+    })),
+    cdnr: [...cdnrByCtin.entries()].map(([ctin, nt2]) => ({ ctin, nt: nt2 })),
+    hsn: { data: [...hsnB2b.map((h, i) => hsnRow(h, i, "B2B")), ...hsnB2c.map((h, i) => hsnRow(h, hsnB2b.length + i, "B2C"))] },
+    doc_issue: {
+      doc_det: [{
+        doc_num: 1, doc_typ: "Invoices for outward supply",
+        docs: r1.docs.map((s, i) => ({ num: i + 1, from: s.from, to: s.to, totnum: s.total, cancel: s.cancelled, net_issue: s.total - s.cancelled })),
+      }],
+    },
   };
 }

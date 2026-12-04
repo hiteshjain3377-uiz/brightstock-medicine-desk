@@ -1024,7 +1024,27 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <div className="flex w-full items-center gap-2">
-        <TabsList className={PILL_TABS_LIST + " min-w-0 flex-1 flex-nowrap gap-0.5 sm:gap-1"}>
+        <div className="min-w-0 flex-1 md:hidden">
+          <Select value={invTab} onValueChange={setInvTab}>
+            <SelectTrigger aria-label="Inventory section" className="h-11 w-full text-base"><SelectValue /></SelectTrigger>
+            <SelectContent className="text-base">
+              <SelectItem value="inventory">Inventory</SelectItem>
+              <SelectItem value="low-stock">{`Low Stock${lowStockItems.length > 0 ? ` (${lowStockItems.length})` : ""}`}</SelectItem>
+              <SelectItem value="near-expiry">{`Near Expiry${batchAlerts.length > 0 ? ` (${batchAlerts.length})` : ""}`}</SelectItem>
+              <SelectItem value="stock-out-history">Stock Out History</SelectItem>
+              <SelectItem value="slow-moving">Dead / Slow-Moving Stock</SelectItem>
+              <SelectItem value="customer-returns">Customer Returns</SelectItem>
+              {dailyFreshEnabled && (
+                <>
+                  <SelectItem value="daily-stock">Daily Stock</SelectItem>
+                  <SelectItem value="daily-close">Daily Close</SelectItem>
+                  <SelectItem value="daily-report">Daily Report</SelectItem>
+                </>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+        <TabsList className={PILL_TABS_LIST + " hidden min-w-0 flex-1 flex-nowrap gap-0.5 md:flex sm:gap-1"}>
           <TabsTrigger value="inventory" className={invTabClass}>Inventory</TabsTrigger>
           <TabsTrigger value="low-stock" className={invTabClass}>Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}

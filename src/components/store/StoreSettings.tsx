@@ -1381,7 +1381,24 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 lg:overflow-visible">
+        <div className="mb-6 md:hidden w-full">
+          <Select value={activeTab} onValueChange={setActiveTab}>
+            <SelectTrigger className="h-11 w-full text-base">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="subscription-overview">Subscription</SelectItem>
+              <SelectItem value="general">General</SelectItem>
+              <SelectItem value="your-details">Your Details</SelectItem>
+              <SelectItem value="modules">Modules</SelectItem>
+              <SelectItem value="shared-links" disabled={isLocal}>
+                Shared Links{isLocal ? " (cloud plan only)" : ""}
+              </SelectItem>
+              <SelectItem value="subscription">Invoice History</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="mb-6 -mx-2 px-2 overflow-x-auto hidden md:block sm:mx-0 sm:px-0 lg:overflow-visible">
           <TabsList className={PILL_TABS_LIST + " inline-flex w-max lg:grid lg:w-full lg:grid-cols-6"}>
             <TabsTrigger value="subscription-overview" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />

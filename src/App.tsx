@@ -36,12 +36,7 @@ const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
 const StoreSignupPaymentCallback = lazyWithRetry(() => import("./pages/StoreSignupPaymentCallback"));
 const StoreSignupPay = lazyWithRetry(() => import("./pages/StoreSignupPay"));
-const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
-const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
-const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
-const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
 const CounterAppLauncher = lazyWithRetry(() => import("./pages/CounterAppLauncher"));
-const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
 const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
 
@@ -91,21 +86,12 @@ const App = () => (
               <Route path="/store-signup" element={<StoreSignupGate><StoreSignup /></StoreSignupGate>} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
-              <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
               <Route path="/addons" element={<Navigate to="/" replace />} />
-              
-              <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
-              <Route path="/loyalty-card/*" element={<LoyaltyCard />} />
-              <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />
-              <Route path="/loyality-card/*" element={<LoyaltyCard />} />
-              <Route path="/membership-card/:customerId" element={<MembershipCard />} />
-              <Route path="/wallet/:walletId" element={<CustomerWallet />} />
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />
               
               <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
               <Route path="/counter-app" element={<CounterAppLauncher />} />
-              <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />
               <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
               <Route path="/head-admin/login" element={<HeadAdminLogin />} />
               <Route path="/head-admin/dashboard" element={<HeadAdminDashboard />} />

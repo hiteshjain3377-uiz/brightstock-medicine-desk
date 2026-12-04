@@ -79,7 +79,6 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
@@ -3890,22 +3889,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         onOrderCreated={fetchData}
       />
 
-      {/* Wallet Recharge Dialog */}
-      {hasWalletAddon && (
-        <WalletRechargeDialog
-          open={walletRechargeOpen}
-          onOpenChange={setWalletRechargeOpen}
-          storeId={storeId}
-          customerName={customerName}
-          customerPhone={customerPhone.replace(/[^0-9]/g, "")}
-          currencySymbol={cs}
-          counterName={selectedCounter}
-          onSuccess={(newBalance, customerId) => {
-            setWalletBalance(newBalance);
-            if (customerId) setWalletCustomerId(customerId);
-          }}
-        />
-      )}
 
       {/* Customization / Add-ons picker */}
       <Dialog open={!!modifierDialog} onOpenChange={(o) => { if (!o) setModifierDialog(null); }}>

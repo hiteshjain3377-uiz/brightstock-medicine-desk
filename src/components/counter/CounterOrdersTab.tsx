@@ -816,21 +816,6 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                       <MessageCircle className="w-4 h-4" />
                     </Button>
                   )}
-                  {order.customer_phone && stampModuleEnabled && (
-                    <Button size="sm" variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(order)} title="Share loyalty card on WhatsApp">
-                      <Gift className="w-4 h-4" />
-                    </Button>
-                  )}
-                  {order.customer_phone && membershipModuleEnabled && (
-                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(order)} title="Share membership card on WhatsApp">
-                      <Crown className="w-4 h-4" />
-                    </Button>
-                  )}
-                  {order.customer_phone && walletModuleEnabled && (
-                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(order)} title="Share wallet link on WhatsApp">
-                      <WalletIcon className="w-4 h-4" />
-                    </Button>
-                  )}
                 </div>
 
             </div>
@@ -1003,21 +988,6 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                 {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
                   <Button variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(selectedOrder)}>
                     <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp Bill
-                  </Button>
-                )}
-                {stampModuleEnabled && selectedOrder.customer_phone && (
-                  <Button variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(selectedOrder)}>
-                    <Gift className="w-4 h-4 mr-1" /> Loyalty Card
-                  </Button>
-                )}
-                {membershipModuleEnabled && selectedOrder.customer_phone && (
-                  <Button variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(selectedOrder)}>
-                    <Crown className="w-4 h-4 mr-1" /> Membership Card
-                  </Button>
-                )}
-                {walletModuleEnabled && selectedOrder.customer_phone && (
-                  <Button variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(selectedOrder)}>
-                    <WalletIcon className="w-4 h-4 mr-1" /> Wallet Link
                   </Button>
                 )}
               </div>

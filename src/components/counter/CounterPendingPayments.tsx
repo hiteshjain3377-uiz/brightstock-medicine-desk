@@ -9,7 +9,6 @@ import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
-import { WalletRechargeDialog } from "@/components/store/WalletRechargeDialog";
 import { MarkAsDueDialog } from "@/components/store/MarkAsDueDialog";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { SplitPaymentDialog } from "@/components/store/SplitPaymentDialog";
@@ -329,16 +328,6 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         );
       })}
 
-      <WalletRechargeDialog
-        open={!!rechargeOrder}
-        onOpenChange={(o) => { if (!o) setRechargeOrder(null); }}
-        storeId={storeId}
-        customerName={rechargeOrder?.customer_name || ""}
-        customerPhone={String(rechargeOrder?.customer_phone || "").replace(/\D/g, "").slice(-10)}
-        currencySymbol={cs}
-        counterName={counterName}
-        onSuccess={() => { setRechargeOrder(null); fetchPendingPayments(); }}
-      />
       <SplitPaymentDialog
         order={splitOrder}
         storeId={storeId}

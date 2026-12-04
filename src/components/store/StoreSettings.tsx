@@ -56,7 +56,6 @@ import { isReceiptPopupEnabled, setReceiptPopupEnabled, syncReceiptPopupFromDb }
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
 import { LoggedInDevices } from "./LoggedInDevices";
-import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
@@ -2142,43 +2141,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         <RoundOffSettingCard storeId={storeId} />
         <DailyFreshStockSettingCard storeId={storeId} />
 
-        {/* Cash Counters */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Monitor className="w-5 h-5" />
-              Cash Counters
-            </CardTitle>
-            <CardDescription>Enable or disable the Cash Counters tab for managing multiple billing counters</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium">Enable Cash Counters</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, a Cash Counters tab will appear in the navigation where you can manage multiple billing counters with employee access links.
-                </p>
-              </div>
-              <Switch
-                checked={counterLimit > 0 && settings.cash_counters_enabled}
-                disabled={counterLimit === 0 || tierLoading}
-                onCheckedChange={(checked) => {
-                  if (counterLimit === 0 || tierLoading) return;
-                  handleChange("cash_counters_enabled", checked);
-                  onCashCountersSettingChange?.(checked);
-                }}
-              />
-            </div>
-            {counterLimit === 0 && <p className="text-sm text-muted-foreground">Cash counters require Starter or Pro. Starter includes one counter; Pro includes multiple counters.</p>}
-            {counterLimit > 0 && settings.cash_counters_enabled && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Cash Counters is active. The Cash Counters tab will appear in the sidebar after saving.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Bargain Price */}
         <BargainPriceSettingCard storeId={storeId} />
         <GstPricingModeCard storeId={storeId} />
@@ -2248,198 +2210,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         </Card>
 
 
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Coins className="w-5 h-5" />
-              Stamp Card Reward
-            </CardTitle>
-            <CardDescription>Reward repeat customers with stamps redeemable for a flat discount, % off, or a free catalog item</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Enable Stamp Card Reward
-                  {!hasLoyaltyAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, the Stamp Card Reward configuration becomes active. Manage stamps required and reward type from the Promotions page.
-                  {!hasLoyaltyAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Requires the Loyalty Card add-on.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={hasLoyaltyAddon && stampModuleEnabled}
-                disabled={stampModuleSaving}
-                onCheckedChange={(checked) => {
-                  if (!hasLoyaltyAddon && checked) {
-                    setAddonDialogKey("loyalty_card");
-                    return;
-                  }
-                  handleStampModuleToggle(checked);
-                }}
-              />
-            </div>
-            {stampModuleEnabled && hasLoyaltyAddon && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Stamp Card Reward is active. Configure stamps required and reward type in the Promotions page.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Membership Plans */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Crown className="w-5 h-5" />
-              Membership Plans
-            </CardTitle>
-            <CardDescription>Sell paid Bronze / Silver / Gold memberships with special discounts and birthday rewards</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Enable Membership Plans
-                  {!hasMembershipAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
-                  {!hasMembershipAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Requires the Membership add-on.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={hasMembershipAddon && membershipModuleEnabled}
-                disabled={membershipModuleSaving}
-                onCheckedChange={(checked) => {
-                  if (!hasMembershipAddon && checked) {
-                    setAddonDialogKey("membership");
-                    return;
-                  }
-                  handleMembershipModuleToggle(checked);
-                }}
-              />
-            </div>
-            {membershipModuleEnabled && hasMembershipAddon && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Membership Plans is active. Configure tiers and pricing in the Promotions page.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Virtual Wallet */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wallet className="w-5 h-5" />
-              Virtual Wallet
-            </CardTitle>
-            <CardDescription>Let customers prepay and pay from a digital wallet balance on every visit</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Enable Virtual Wallet
-                  {!hasWalletAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, the counter can recharge a customer's wallet from POS and deduct from the balance on future purchases. Each customer gets a shareable wallet link.
-                  {!hasWalletAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Requires the Virtual Wallet add-on.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={hasWalletAddon && settings.wallet_enabled}
-                onCheckedChange={(checked) => {
-                  if (!hasWalletAddon && checked) {
-                    setAddonDialogKey("virtual_wallet");
-                    return;
-                  }
-                  handleChange("wallet_enabled", checked);
-                }}
-              />
-            </div>
-            {settings.wallet_enabled && hasWalletAddon && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Virtual Wallet is active. Recharge wallets and deduct from balance via POS billing.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* WhatsApp Billing */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Phone className="w-5 h-5" />
-              WhatsApp Billing
-            </CardTitle>
-            <CardDescription>Send digital bills directly to your customers on WhatsApp</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Enable WhatsApp Billing
-                  {!hasWhatsAppAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Show "Send Bill to WhatsApp" button after order completion. Opens WhatsApp with a pre-filled bill message.
-                  {!hasWhatsAppAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Requires the WhatsApp Bill Sharing add-on.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={hasWhatsAppAddon && settings.whatsapp_bill_enabled}
-                onCheckedChange={(checked) => {
-                  if (!hasWhatsAppAddon && checked) {
-                    setAddonDialogKey("whatsapp_bill");
-                    return;
-                  }
-                  handleChange("whatsapp_bill_enabled", checked);
-                }}
-              />
-            </div>
-
-            {settings.whatsapp_bill_enabled && hasWhatsAppAddon && (
-              <div className="space-y-2 p-4 bg-muted/50 rounded-lg">
-                <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
-                <Input
-                  id="business_whatsapp"
-                  type="tel" inputMode="tel" maxLength={15} value={settings.business_whatsapp_number || ""}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9+]/g, '');
-                    handleChange("business_whatsapp_number", val);
-                  }}
-                  placeholder="e.g. 9876543210"
-                />
-                <p className="text-xs text-muted-foreground">
-                  This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
       </div>
         </TabsContent>
@@ -2543,13 +2313,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </div>
         </DialogContent>
       </Dialog>
-
-      <AddonRequiredDialog
-        open={addonDialogKey !== null}
-        onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
-        addonKey={addonDialogKey}
-        canPurchase={isPro && !tierLoading}
-      />
 
       {/* Headless add-on purchase listener — opens Razorpay directly when AddonRequiredDialog dispatches the event */}
       <AddonPurchaseListener storeId={storeId} />

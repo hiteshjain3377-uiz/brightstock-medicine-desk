@@ -21,7 +21,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
-import { MembershipPlansSection } from "./MembershipPlansSection";
 import { DefaultPromotionCard } from "./DefaultPromotionCard";
 import { DEFAULT_PROMOTION_CODE, isValidPromotionValue } from "@/lib/default-promotion";
 
@@ -971,27 +970,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         </CardContent>
         )}
       </Card>
-
-      {/* Membership Plans (Bronze / Silver / Gold) */}
-      {membershipModuleEnabled ? (
-        <MembershipPlansSection storeId={storeId} />
-      ) : (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Crown className="w-5 h-5" />
-                Membership Plans
-              </CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">
-                Sell paid Bronze / Silver / Gold memberships with special discounts, members-only offers and birthday rewards.
-              </p>
-            </div>
-          </CardHeader>
-        </Card>
-      )}
-
-      {/* Loyalty Discounts (Visit-Based) section removed per request */}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

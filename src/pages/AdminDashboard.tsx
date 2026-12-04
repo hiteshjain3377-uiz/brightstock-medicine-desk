@@ -24,7 +24,6 @@ import { POSKeyboardShortcutsHelp } from "@/components/store/POSKeyboardShortcut
 import { OrderManagement } from "@/components/store/OrderManagement";
 import { PromotionManagement } from "@/components/store/PromotionManagement";
 import { StoreAnalytics } from "@/components/store/StoreAnalytics";
-import { CashRegisterReport } from "@/components/store/CashRegisterReport";
 import { StoreSettings } from "@/components/store/StoreSettings";
 
 
@@ -103,8 +102,6 @@ const AdminDashboard = () => {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Bills", icon: ClipboardList },
-    { id: "cashregister", label: "Cash Register", icon: Wallet },
-    ...(cashCountersEnabled && counterLimit > 0 ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
@@ -350,8 +347,7 @@ const AdminDashboard = () => {
 
   const renderContent = () => {
     if (!tier) return <p className="text-muted-foreground">An active subscription is required to use store features.</p>;
-    if ((activeTab === "cashcounters" && counterLimit === 0) ||
-        (isLocal && LOCAL_HIDDEN_TABS.includes(activeTab)) ||
+    if ((isLocal && LOCAL_HIDDEN_TABS.includes(activeTab)) ||
         (!isPro && ["repeat-customers"].includes(activeTab))) {
       return <p className="text-muted-foreground">This feature is not included in your subscription plan.</p>;
     }
@@ -393,10 +389,6 @@ const AdminDashboard = () => {
         return <DiscountsReport storeId={storeData.id} />;
       case "repeat-customers":
         return <RepeatCustomersReport storeId={storeData.id} />;
-      case "cashregister":
-        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters", "analytics"]} />;
-      case "cashcounters":
-        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register"]} isPro={isPro} />;
       case "operational-expenses":
         return <ExpensesOperational storeId={storeData.id} />;
       case "inventory-expenses":
@@ -416,7 +408,7 @@ const AdminDashboard = () => {
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":
-        return <StoreSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
+        return <StoreSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onCustomerSettingChange={setCustomerDetailsEnabled} />;
       default:
         return <StoreDashboard storeId={storeData.id} />;
     }

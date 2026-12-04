@@ -13,27 +13,15 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
-import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
-import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
-import MembershipShowcase from "@/components/MembershipShowcase";
-import VirtualWalletShowcase from "@/components/VirtualWalletShowcase";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
 const ADDON_HIGHLIGHT = "hsl(var(--primary))";
-
-const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
-  whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
-  loyalty_card:   { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
-  membership:     { src: "/videos/membership-card.mp4",       title: "Membership — Demo" },
-  virtual_wallet: { src: "/videos/virtual-wallet.mp4",        title: "Virtual Wallet — Demo" },
-};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -42,7 +30,6 @@ const Index = () => {
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
   const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
-  const [videoAddon, setVideoAddon] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -185,23 +172,6 @@ const Index = () => {
           <FAQSection />
           <ContactQueryFooterSection />
         </main>
-
-        <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
-            </DialogHeader>
-            {videoAddon && (
-              <video
-                src={ADDON_VIDEOS[videoAddon].src}
-                controls
-                autoPlay
-                playsInline
-                className="w-full rounded-lg bg-black"
-              />
-            )}
-          </DialogContent>
-        </Dialog>
 
         <footer className="relative z-10 bg-primary py-6 px-4 -mt-px">
           <div className="w-full px-4 md:px-8 flex flex-col sm:flex-row items-center sm:justify-between gap-6 sm:gap-4 md:gap-8">

@@ -3,7 +3,7 @@ import {
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
   CalendarDays, BookOpen, BarChart3, Monitor, Store, KeyRound,
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
-  Bot, Blocks, Download, Bike, Stamp, Crown
+  Bot, Blocks, Download, Bike, Stamp, Crown, Briefcase, TrendingUp, Scale, Receipt
 } from "lucide-react";
 import { settingsModuleKnowledge } from "./settings-module-knowledge";
 import { pharmacyGuideSections } from "./pharmacy-guide-sections";
@@ -1647,9 +1647,251 @@ const inventorySubTabsGuide: GuideSection = {
   tips: ["Tap the info (i) button beside the sub-tabs for a quick explanation of the tab you are on."],
 };
 
+const accountancyGuideSections: GuideSection[] = [
+  {
+    id: "operational-expenses",
+    title: "Operational Expenses",
+    icon: Briefcase,
+    description: "Record day-to-day business costs such as rent, electricity, salaries and transport, with GST and payee details.",
+    subGuides: [
+      {
+        tab: "Add an Expense",
+        steps: [
+          "Open Operational Expenses from the sidebar and click Add Expense.",
+          "Choose a category, enter what the expense was for and the date.",
+          "Enter the payee (who was paid) and their GSTIN if the bill has one.",
+          "Enter the amount and GST. Tick Has GST bill when the bill carries GST.",
+          "Tick Recurring expense for costs that repeat, or Reimbursable for money owed back to staff.",
+          "Optionally add a receipt link and internal notes, then save.",
+          "Use the edit or delete icon on a row to change or remove an entry."
+        ]
+      },
+      {
+        tab: "Find & Export",
+        steps: [
+          "Search by description, payee, category or invoice number.",
+          "The header shows this month's total and the total of the filtered list.",
+          "Export the filtered period to Excel."
+        ]
+      },
+      {
+        tab: "Analytics",
+        steps: [
+          "Switch to the Analytics tab to see expenses by category and period.",
+          "Use it to spot costs that are growing faster than sales."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "Operational expenses are saved in the local database on this device (IndexedDB), so they work offline.",
+          "They feed the P&L Statement and Balance Sheet automatically.",
+          "Any schema change for these records is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: ["Record an expense on the day it is paid so the P&L stays accurate."]
+  },
+  {
+    id: "inventory-expenses",
+    title: "Inventory Expenses",
+    icon: Package,
+    description: "Purchases of medicines and stock from your vendors, with GST and payment status.",
+    subGuides: [
+      {
+        tab: "Purchase Entries",
+        steps: [
+          "Open Inventory Expenses from the sidebar.",
+          "Each purchase shows the vendor, amount, GST and payment status.",
+          "Unpaid amounts are added to that vendor's dues in Vendors."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "Purchases are saved in the local database on this device (IndexedDB).",
+          "Purchase GST flows into the GST Reports purchase register.",
+          "Any schema change for these records is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: ["Enter the supplier's invoice number so the purchase can be matched later in GSTR-2B."]
+  },
+  {
+    id: "vendors",
+    title: "Vendors",
+    icon: Truck,
+    description: "Every supplier you buy from or pay, with total spend, dues and settlement history.",
+    subGuides: [
+      {
+        tab: "Vendor Summary",
+        steps: [
+          "Open Vendors from the sidebar.",
+          "Summary cards show total and active vendors, total entries, total spent, total dues and vendors with dues.",
+          "Vendors with dues are highlighted so you can plan payments."
+        ]
+      },
+      {
+        tab: "Vendor Transactions",
+        steps: [
+          "Open a vendor to see its transactions.",
+          "The totals show the number of transactions, total amount, total paid and outstanding dues.",
+          "Filter by period to check what was bought and paid in that period."
+        ]
+      },
+      {
+        tab: "Settle Dues",
+        steps: [
+          "Record a payment against the vendor to reduce its outstanding dues.",
+          "Each settlement is kept in Vendor Settlement History.",
+          "Settlements are recorded on this device only; nothing is sent to the vendor."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "Vendor records and settlements are saved in the local database on this device (IndexedDB).",
+          "Any schema change for vendors is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: ["Use the same vendor name every time so spend and dues add up correctly."]
+  },
+  {
+    id: "pnl",
+    title: "P&L Statement",
+    icon: TrendingUp,
+    description: "Profit and loss for a chosen period: sales, cost of medicines, expenses and net profit.",
+    subGuides: [
+      {
+        tab: "Reading the Statement",
+        steps: [
+          "Open P&L Statement and choose the period.",
+          "Sales (ex. GST) is shown first, less customer returns, giving net revenue.",
+          "Less the cost of medicines sold gives gross profit.",
+          "Less operating expenses gives net profit.",
+          "Expenses by vendor shows where your spend went.",
+          "A warning appears when expenses are higher than net revenue."
+        ]
+      },
+      {
+        tab: "Export",
+        steps: [
+          "Export the statement to Excel for your accountant.",
+          "The Excel file uses the same figures as the screen."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "The statement is calculated from bills, returns, purchases and expenses saved on this device (IndexedDB).",
+          "Any schema change for these figures is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: ["Check the P&L after entering the month's expenses to confirm the profit makes sense."]
+  },
+  {
+    id: "balance-sheet",
+    title: "Balance Sheet",
+    icon: Scale,
+    description: "A snapshot of what the business holds, what it owes and its net position.",
+    subGuides: [
+      {
+        tab: "Using It",
+        steps: [
+          "Open Balance Sheet and choose the period or date from the filter at the top.",
+          "Review assets, liabilities and equity for that date.",
+          "Vendor dues and unpaid expenses appear as liabilities."
+        ]
+      },
+      {
+        tab: "Export",
+        steps: [
+          "Export the balance sheet to Excel for your accountant."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "The balance sheet is built from data saved on this device (IndexedDB).",
+          "Any schema change for these figures is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: ["Settle vendor dues regularly so the liabilities shown are current."]
+  },
+  {
+    id: "gst-reports",
+    title: "GST Reports",
+    icon: Receipt,
+    description: "GSTR-1, GSTR-3B, HSN summary, registers, debit notes, GSTR-2B matching, ITC reversal and filing history.",
+    subGuides: [
+      {
+        tab: "Tabs Overview",
+        steps: [
+          "Open GST Reports and choose the period.",
+          "Summary shows the key GST figures for the period.",
+          "GSTR-1 lists B2B invoices, B2C totals by rate, credit notes and documents issued by invoice series.",
+          "GSTR-3B shows the outward supply and eligible ITC figures.",
+          "HSN summary lists B2B and B2C totals by HSN code, quantity, value and tax.",
+          "Sales register, Credit notes and Purchase register show the underlying entries.",
+          "Checks flags missing or inconsistent data before you file.",
+          "Excel export is available on the report tabs."
+        ]
+      },
+      {
+        tab: "Debit Notes & Purchase Returns",
+        steps: [
+          "Open the Debit notes tab to record goods sent back to a vendor.",
+          "GST comes off input credit; the value reduces what you owe the vendor, except any refund received now.",
+          "Print the debit note for the vendor."
+        ]
+      },
+      {
+        tab: "GSTR-2B Matching",
+        steps: [
+          "Open the GSTR-2B tab and import the GSTR-2B file from the GST portal.",
+          "Purchases are matched against your purchase register.",
+          "Unmatched lines are listed so you can follow up with the vendor before claiming credit."
+        ]
+      },
+      {
+        tab: "ITC Reversal",
+        steps: [
+          "Open the ITC reversal tab to see eligible ITC and the exempt share of turnover.",
+          "It shows the Rule 42 reversal, the monthly Rule 43 reversal on capital goods and the total ITC to reverse.",
+          "ITC after reversal is the figure to use for GSTR-3B."
+        ]
+      },
+      {
+        tab: "Filing History & Mark as Filed",
+        steps: [
+          "Open the Filing history tab after you file a period on the GST portal.",
+          "Click Mark as filed for that period.",
+          "A filed period is locked, so its figures cannot be changed from the accounts.",
+          "Use the filing history as your record of what was filed and when."
+        ]
+      },
+      {
+        tab: "Where Data Is Stored",
+        steps: [
+          "GST reports, debit notes, GSTR-2B matches, ITC reversals and filing records are saved in the local database on this device (IndexedDB).",
+          "Any schema change for these records is added only as a new file in supabase/migrations/."
+        ]
+      }
+    ],
+    tips: [
+      "Run the Checks tab before you prepare GSTR-1 or GSTR-3B.",
+      "Mark a period as filed only after the return is actually filed on the portal."
+    ]
+  },
+];
+
 const rawGuideSections: GuideSection[] = [
   ...pharmacyGuideSections,
   inventorySubTabsGuide,
+  ...accountancyGuideSections,
   ...legacyGuideSections.filter((g) => !pharmacyIds.has(g.id) && !HIDDEN_GUIDE_IDS.has(g.id)),
 ];
 

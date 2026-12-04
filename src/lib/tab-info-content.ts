@@ -73,3 +73,66 @@ export const INVENTORY_TAB_INFO: Record<string, TabInfo> = {
     howItWorks: ['Choose a business date.', 'Use Print or Export Excel to share the report.'],
   },
 };
+
+export const ACCOUNTANCY_TAB_INFO: Record<string, TabInfo> = {
+  'operational-expenses': {
+    title: 'Operational Expenses',
+    purpose: 'Day-to-day business costs such as rent, electricity, salaries and transport.',
+    usedFor: ['Recording expenses by category, payee and GST', 'Tracking recurring costs and reimbursements', 'Feeding the P&L Statement and Balance Sheet'],
+    howItWorks: ['Click Add Expense, pick a category and enter the amount and GST.', 'Tick Has GST bill when the bill carries GST, and Recurring for costs that repeat.', 'Search the list or export the period to Excel. Saved on this device (IndexedDB).'],
+  },
+  'inventory-expenses': {
+    title: 'Inventory Expenses',
+    purpose: 'Purchases of medicines and stock bought from your vendors.',
+    usedFor: ['Recording stock bought from vendors with its GST', 'Tracking what is still owed to each vendor'],
+    howItWorks: ['Each purchase shows the vendor, amount, GST and payment status.', 'Unpaid amounts appear in Vendors as dues.', 'Saved on this device (IndexedDB).'],
+  },
+  vendors: {
+    title: 'Vendors',
+    purpose: 'Every supplier you have bought from or paid, with total spend and dues.',
+    usedFor: ['Checking total spend and outstanding dues per vendor', 'Recording payments that settle vendor dues', 'Reviewing settlement history'],
+    howItWorks: ['Summary cards show total and active vendors, total spent, total dues and vendors with dues.', 'Open a vendor to see its transactions with total, paid and outstanding amounts.', 'Record a settlement to reduce dues; past settlements stay in Vendor Settlement History.'],
+  },
+  pnl: {
+    title: 'P&L Statement',
+    purpose: 'Shows sales, cost, expenses and profit for the period you choose.',
+    usedFor: ['Checking whether the store made a profit', 'Reviewing expenses by vendor', 'Sharing the statement with your accountant'],
+    howItWorks: ['Sales are shown ex-GST, less customer returns, giving net revenue.', 'Less the cost of medicines sold gives gross profit; less operating expenses gives net profit.', 'A warning appears when expenses are higher than net revenue. Export to Excel from the screen.'],
+  },
+  'balance-sheet': {
+    title: 'Balance Sheet',
+    purpose: 'A snapshot of what the business holds, what it owes and its net position.',
+    usedFor: ['Reviewing assets, liabilities and equity', 'Sharing a position statement with your accountant'],
+    howItWorks: ['Choose the period or date from the filter at the top.', 'Figures come from your bills, purchases, expenses and vendor dues on this device.', 'Export to Excel from the screen.'],
+  },
+  'gst-reports': {
+    title: 'GST Reports',
+    purpose: 'GST returns and registers for the chosen period, in one place.',
+    usedFor: ['Preparing GSTR-1 and GSTR-3B figures', 'Reviewing the HSN summary and sales, credit and purchase registers', 'Matching purchases, reversing ITC and marking returns as filed'],
+    howItWorks: ['Tabs: Summary, GSTR-1, GSTR-3B, HSN summary, Sales register, Credit notes, Purchase register, Debit notes, GSTR-2B, ITC reversal, Filing history and Checks.', 'Report tabs can be exported to Excel.', 'Checks flags missing or inconsistent data before you file.'],
+  },
+  'debit-notes': {
+    title: 'Debit Notes & Purchase Returns',
+    purpose: 'Records goods you send back to a vendor.',
+    usedFor: ['Recording purchase returns', 'Reducing input GST and the amount you owe the vendor', 'Printing a debit note for the vendor'],
+    howItWorks: ['Create the debit note in the Debit notes tab and print it.', 'GST comes off input credit; the value reduces what you owe the vendor, except any refund received now.', 'Cash, payables and purchase totals update from the note.'],
+  },
+  gstr2b: {
+    title: 'GSTR-2B Matching',
+    purpose: 'Compares the GSTR-2B file from the GST portal with your purchase register.',
+    usedFor: ['Finding purchases the supplier has not filed', 'Claiming only matched input credit'],
+    howItWorks: ['Import the GSTR-2B file in the GSTR-2B tab.', 'Purchases are matched against your purchase register.', 'Unmatched lines are listed so you can follow up with the vendor.'],
+  },
+  'itc-reversal': {
+    title: 'ITC Reversal',
+    purpose: 'Calculates input tax credit (ITC) that must be reversed for exempt or nil-rated turnover.',
+    usedFor: ['Working out Rule 42 and Rule 43 reversals', 'Seeing the ITC left after reversal for GSTR-3B'],
+    howItWorks: ['Shows eligible ITC, total turnover and the exempt share.', 'Shows the Rule 42 reversal, the monthly Rule 43 reversal on capital goods and the total to reverse.', 'Figures update with the selected period.'],
+  },
+  'filing-history': {
+    title: 'Filing History',
+    purpose: 'Records which GST periods have been filed and locks them against changes.',
+    usedFor: ['Keeping a record of filed returns', 'Preventing changes to a period that is already filed'],
+    howItWorks: ['Click Mark as filed once you have filed the period on the portal.', 'A filed period is locked, so its figures cannot be changed from the accounts.', 'Filing records are stored on this device (IndexedDB).'],
+  },
+};

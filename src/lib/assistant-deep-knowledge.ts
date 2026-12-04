@@ -2,7 +2,7 @@
 // 100% deterministic: no AI, no external calls. Each entry is matched by the
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
-import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS } from "./tab-info-content";
+import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS, ACCOUNTANCY_TAB_INFO } from "./tab-info-content";
 
 const inventoryTabAnswer = (key: string): string => {
   const i = INVENTORY_TAB_INFO[key];
@@ -23,6 +23,33 @@ export interface DeepKnowledgeEntry {
   suggestedQuestion: string;
   answer: string;
 }
+
+const accountancyKnowledge: DeepKnowledgeEntry[] = ([
+  ["operational-expenses", ["operational expenses", "add expense", "expense entry", "expenses tab", "rent expense", "recurring expense", "reimbursable expense"]],
+  ["inventory-expenses", ["inventory expenses", "purchase entry", "stock purchase", "vendor purchase", "purchases tab"]],
+  ["vendors", ["vendors", "vendor", "vendor dues", "supplier dues", "vendor settlement", "pay vendor", "settle vendor"]],
+  ["pnl", ["p&l", "pnl", "p and l", "profit and loss", "profit & loss", "net profit", "gross profit", "pnl statement", "p&l statement"]],
+  ["balance-sheet", ["balance sheet", "assets and liabilities", "net worth", "net position"]],
+  ["gst-reports", ["gst reports", "gst report tab", "gstr-1", "gstr1", "gstr-3b", "gstr3b", "gst filing", "hsn summary", "gst checks"]],
+  ["debit-notes", ["debit note", "debit notes", "purchase return", "purchase returns", "return to vendor", "vendor return"]],
+  ["gstr2b", ["gstr-2b", "gstr2b", "gstr 2b", "2b import", "itc matching"]],
+  ["itc-reversal", ["itc reversal", "input tax credit reversal", "rule 42", "rule 43"]],
+  ["filing-history", ["filing history", "mark as filed", "mark filed", "period lock", "lock period", "locked period", "filed returns"]],
+] as [string, string[]][]).map(([key, keywords]): DeepKnowledgeEntry => {
+  const i = ACCOUNTANCY_TAB_INFO[key];
+  return {
+    id: `accountancy-tab-${key}`,
+    title: i.title,
+    keywords,
+    suggestedQuestion: `What is the ${i.title} tab?`,
+    answer: [
+      `**${i.title}**`,
+      i.purpose,
+      `**Used for:**\n${i.usedFor.map((s) => `• ${s}`).join("\n")}`,
+      `**How it works:**\n${i.howItWorks.map((s) => `• ${s}`).join("\n")}`,
+    ].join("\n\n"),
+  };
+});
 
 export const deepKnowledge: DeepKnowledgeEntry[] = [
   {
@@ -89,7 +116,7 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
       "what is this software used for", "what does medico do", "what is the use of medico",
     ],
     suggestedQuestion: "What is MEDIco and what can it do?",
-    answer: `**About MEDIco (by Bisionn)**\n\nMEDIco is an all-in-one pharmacy / retail management software: billing, inventory, customers, reports and growth tools in one place.\n\n**Core modules:**\n• **Dashboard & Analytics** – sales today, bills, average bill, top medicines and manufacturers\n• **POS / Billing** – search or barcode scan, strips & loose tablets, FEFO batch selling, GST, discounts\n• **Inventory** – add medicine, restock, near expiry, low stock, batch stock-out, dead stock, Excel import/export\n• **Bills** – reprint, share on WhatsApp, correct payment mode, deletion history\n• **Customers & Dues (Khata)** – customer profiles, pending dues, reminders\n• **Cash Register & Counters** – opening balance, cash in/out, closing reconciliation\n• **Promotions** – promo codes, milestones, combos, bargain price\n• **Add-ons** – WhatsApp Bill, Virtual Wallet, Loyalty Card / Stamps, Membership (Bronze/Silver/Gold)\n• **Settings** – store info, GST, printers, receipt options, shared links, logged-in devices, multi-store\n• **Help & Guide + this Assistant** – step-by-step guides and live store data\n\n**Plans:** Starter, Pro and Local (Desktop). Ask *"Show my subscription status"* for live pricing.\n\n💡 Ask me about any module by name, e.g. *"How does FEFO work?"* or *"How to restock?"*.`,
+    answer: `**About MEDIco (by Bisionn)**\n\nMEDIco is an all-in-one pharmacy / retail management software: billing, inventory, customers, reports and growth tools in one place.\n\n**Core modules:**\n• **Dashboard & Analytics** – sales today, bills, average bill, top medicines and manufacturers\n• **POS / Billing** – search or barcode scan, strips & loose tablets, FEFO batch selling, GST, discounts\n• **Inventory** – add medicine, restock, near expiry, low stock, batch stock-out, dead stock, Excel import/export\n• **Bills** – reprint, share on WhatsApp, correct payment mode, deletion history\n• **Customers & Dues (Khata)** – customer profiles, pending dues, reminders\n• **Cash Register & Counters** – opening balance, cash in/out, closing reconciliation\n• **Accountancy** – operational and inventory expenses, vendors and dues, P&L Statement, Balance Sheet and GST Reports (GSTR-1, GSTR-3B, HSN, debit notes, GSTR-2B matching, ITC reversal, filing history)\n• **Promotions** – promo codes, milestones, combos, bargain price\n• **Add-ons** – WhatsApp Bill, Virtual Wallet, Loyalty Card / Stamps, Membership (Bronze/Silver/Gold)\n• **Settings** – store info, GST, printers, receipt options, shared links, logged-in devices, multi-store\n• **Help & Guide + this Assistant** – step-by-step guides and live store data\n\n**Plans:** Starter, Pro and Local (Desktop). Ask *"Show my subscription status"* for live pricing.\n\n💡 Ask me about any module by name, e.g. *"How does FEFO work?"* or *"How to restock?"*.`,
   },
   {
     id: "getting-started",
@@ -294,7 +321,7 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
     ],
     suggestedQuestion: "What do the common terms mean?",
     // (more module entries are appended below via moduleKnowledge)
-    answer: `**Glossary**\n\n• **Batch** – a lot of one medicine with its own number, expiry, MRP and stock\n• **FEFO** – First-Expiry-First-Out; the soonest-expiring batch is sold first\n• **MRP** – Maximum Retail Price printed on the pack\n• **Near Expiry** – batches expiring within 15/30/60/90 days\n• **Low Stock** – stock at or below the minimum level you set\n• **Dead / Slow-moving stock** – items with no sales in 30/60/90 days\n• **Stock Out** – removing stock from a batch with a reason (expired, damaged, supplier return)\n• **Khata / Dues** – money a customer owes you\n• **Quarantined batch** – held aside and never sold\n• **Rack** – shelf or location of a medicine\n• **GSTIN** – a business's GST registration number\n• **Round-off** – rounding the grand total to a whole amount\n• **Bargain price** – a negotiated line price applied at billing where allowed\n• **Shared Link** – password-protected link giving staff one module only\n• **Frozen store** – a store paused after subscription expiry; data is kept`,
+    answer: `**Glossary**\n\n• **Batch** – a lot of one medicine with its own number, expiry, MRP and stock\n• **FEFO** – First-Expiry-First-Out; the soonest-expiring batch is sold first\n• **MRP** – Maximum Retail Price printed on the pack\n• **Near Expiry** – batches expiring within 15/30/60/90 days\n• **Low Stock** – stock at or below the minimum level you set\n• **Dead / Slow-moving stock** – items with no sales in 30/60/90 days\n• **Stock Out** – removing stock from a batch with a reason (expired, damaged, supplier return)\n• **Khata / Dues** – money a customer owes you\n• **Quarantined batch** – held aside and never sold\n• **Rack** – shelf or location of a medicine\n• **GSTIN** – a business's GST registration number\n• **Round-off** – rounding the grand total to a whole amount\n• **Bargain price** – a negotiated line price applied at billing where allowed\n• **Shared Link** – password-protected link giving staff one module only\n• **Frozen store** – a store paused after subscription expiry; data is kept\n• **Debit note** – a note recording goods returned to a vendor, reducing input GST and what you owe them\n• **ITC** – input tax credit, the GST you can claim back on purchases\n• **GSTR-2B** – the monthly purchase statement from the GST portal, matched against your purchase register\n• **HSN** – the code that classifies each product for GST; required when adding a medicine\n• **P&L** – profit and loss: sales less cost and expenses over a period`,
   },
   {
     id: "module-dashboard", title: "Dashboard & Analytics",
@@ -481,5 +508,13 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
     keywords: ["wrong stock", "stock not matching", "stock mismatch", "stock incorrect", "duplicate medicine", "duplicate item", "wrong expiry", "wrong mrp", "change price", "edit price", "change mrp", "update price", "undo", "mistake", "slow", "app slow", "not loading", "page not loading", "refresh", "update app", "new version", "clear cache"],
     suggestedQuestion: "How do I fix common mistakes (wrong price, stock, expiry)?",
     answer: `**Quick Fixes**\n\n• **Wrong price / MRP** – edit the medicine's batch in Inventory; old bills keep their saved price\n• **Wrong stock count** – use *Add Stock* to add, or *Batch Stock Out* with a reason to reduce; with Daily Fresh Stock use *Count correction*\n• **Wrong expiry / batch** – edit the batch; a different MRP or expiry for the same batch number stays as a separate batch\n• **Duplicate medicine** – keep one, move its stock, and disable the other\n• **Wrong payment mode on a bill** – correct it from Orders\n• **App not loading / old screen** – check your internet, refresh the page; the app updates itself when a new version is ready\n• **Still stuck** – raise a Support Ticket with a screenshot\n\n💡 Never delete a bill just to fix stock — use returns or stock-out so history stays clean.`,
+  },
+  ...accountancyKnowledge,
+  {
+    id: "accountancy-data-storage",
+    title: "Where Accounts Data Is Stored",
+    keywords: ["where is expense data stored", "where are expenses stored", "accounts data storage", "accountancy data stored", "is accounts data saved", "gst data stored", "vendor data stored", "schema change", "supabase migrations"],
+    suggestedQuestion: "Where is my expense, vendor and GST data stored?",
+    answer: `**Where Accounts Data Is Stored**\n\n• **Expenses** (operational and inventory), **vendors**, **P&L**, **Balance Sheet**, **GST reports**, **debit notes**, **GSTR-2B matches**, **ITC reversals** and **filing history** are saved in the local database on this device (IndexedDB)\n• Accounts figures are calculated from that saved data, so they work offline\n• Any change to the database structure is added only as a new file in supabase/migrations/\n\n💡 Export the P&L, Balance Sheet and GST reports to Excel regularly as a backup copy.`,
   },
 ];

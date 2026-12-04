@@ -1,4 +1,4 @@
-import { LayoutDashboard, BarChart3, ShoppingCart, Package, ClipboardList, Pill, CalendarClock, AlertTriangle, PackageMinus, PackagePlus, Hourglass, FileText, Search } from "lucide-react";
+import { LayoutDashboard, BarChart3, ShoppingCart, Package, ClipboardList, Pill, CalendarClock, AlertTriangle, PackageMinus, PackagePlus, Hourglass, FileText, Search, Receipt } from "lucide-react";
 import type { GuideSection } from "./guide-sections";
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
 
@@ -198,6 +198,34 @@ export const pharmacyGuideSections: GuideSection[] = [
         "Save — it now appears on printed receipts, digital bills and stock-out slips.",
       ] },
     ],
+  },
+  {
+    id: "purchase-tax", title: "Purchases, Batches & Tax Mode", icon: Receipt,
+    description: "Tax mode, HSN, expiry and batch rules for the medicines you buy and sell.",
+    subGuides: [
+      { tab: "Tax Mode", steps: [
+        "New medicines and new purchases use GST Inclusive by default: the price you enter already contains GST.",
+        "Switch to Exclusive in the Add Medicine or purchase form when the supplier bills GST on top of the price.",
+        "The default can be changed in Settings → Modules → GST Pricing Inclusive/Exclusive.",
+        "Medicines saved before a change keep their existing tax mode; their prices and history are not rewritten.",
+      ] },
+      { tab: "HSN Code", steps: [
+        "HSN is required when adding a medicine.",
+        "Enter the HSN code shown on the supplier's invoice.",
+        "HSN codes feed the HSN summary in GST Reports.",
+      ] },
+      { tab: "Expiry & Batches", steps: [
+        "Every batch needs a batch number and an expiry date.",
+        "Expired batches are never sold in POS and appear in Near Expiry.",
+        "Receiving the same batch, expiry and MRP again merges into the existing batch.",
+      ] },
+      { tab: "Purchases & Accounts", steps: [
+        "Each purchase from a vendor is recorded in Inventory Expenses with its GST.",
+        "Goods sent back to a vendor are recorded as debit notes in GST Reports.",
+        "Accounts data is stored on this device; any schema change is added only as a file in supabase/migrations/.",
+      ] },
+    ],
+    tips: ["Check the tax mode and HSN on the supplier invoice before you save the purchase."],
   },
   {
     id: "medicine-search", title: "Medicine Name Suggestions", icon: Search,

@@ -2265,7 +2265,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Stamp Card Reward configuration becomes active. Manage stamps required and reward type from the Promotions page.
                   {!hasLoyaltyAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
+                    <span className="block mt-1 text-muted-foreground font-medium">
                       Requires the Loyalty Card add-on.
                     </span>
                   )}
@@ -2311,7 +2311,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
                   {!hasMembershipAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
+                    <span className="block mt-1 text-muted-foreground font-medium">
                       Requires the Membership add-on.
                     </span>
                   )}
@@ -2357,7 +2357,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <p className="text-sm text-muted-foreground">
                   When enabled, the counter can recharge a customer's wallet from POS and deduct from the balance on future purchases. Each customer gets a shareable wallet link.
                   {!hasWalletAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
+                    <span className="block mt-1 text-muted-foreground font-medium">
                       Requires the Virtual Wallet add-on.
                     </span>
                   )}
@@ -2402,7 +2402,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <p className="text-sm text-muted-foreground">
                   Show "Send Bill to WhatsApp" button after order completion. Opens WhatsApp with a pre-filled bill message.
                   {!hasWhatsAppAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
+                    <span className="block mt-1 text-muted-foreground font-medium">
                       Requires the WhatsApp Bill Sharing add-on.
                     </span>
                   )}

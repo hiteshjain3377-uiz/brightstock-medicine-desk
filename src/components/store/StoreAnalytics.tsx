@@ -1057,24 +1057,6 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
 
       {/* Revenue Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        {/* Mobile only: KPI for the date picked in the filter, full row */}
-        <Card className="col-span-full w-full md:hidden min-w-0">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium leading-5 text-muted-foreground flex items-center gap-2 min-w-0">
-              <CurrencyIcon className="w-4 h-4 shrink-0" />
-              <span className="break-words min-w-0">Revenue ({selectedRangeLabel})</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-lg font-bold break-words min-w-0 leading-tight">
-              {formatCurrency(allOrders.reduce((sum, o) => {
-                const d = new Date(o.created_at);
-                return d >= dateRange.from && d <= dateRange.to ? sum + Number(o.total_amount || 0) : sum;
-              }, 0))}
-            </div>
-            <div className="text-xs text-muted-foreground">Selected date range</div>
-          </CardContent>
-        </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">

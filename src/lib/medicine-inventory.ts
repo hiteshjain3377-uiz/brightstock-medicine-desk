@@ -13,12 +13,21 @@ export const TAX_MODES = [
 ] as const;
 export type TaxMode = (typeof TAX_MODES)[number]["value"];
 
+/** HSN is mandatory for a new medicine: 4 to 8 digits (the GST report and GSTR-1 need it). */
+export function medicineHsnError(hsn: string): string | null {
+  const v = String(hsn ?? "").replace(/\s/g, "");
+  if (!v) return "HSN code is required. Enter the 4 to 8 digit HSN of this medicine.";
+  if (!/^\d{4,8}$/.test(v)) return "HSN must be 4 to 8 digits.";
+  return null;
+}
+
+/** Tax mode defaults to inclusive (tax is inside the MRP) unless exclusive is chosen. */
 export function medicineCommercialDetails(form: { cost_price: string; tax_mode: string }) {
   const raw = form.cost_price.trim();
   const cost = raw === "" ? NaN : Number(raw);
   return {
     cost_price: Number.isFinite(cost) && cost >= 0 ? cost : null,
-    tax_mode: (form.tax_mode === "inclusive" ? "inclusive" : "exclusive") as TaxMode,
+    tax_mode: (form.tax_mode === "exclusive" ? "exclusive" : "inclusive") as TaxMode,
   };
 }
 

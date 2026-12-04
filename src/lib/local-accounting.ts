@@ -27,6 +27,7 @@ import { batchesFromRow } from "@/lib/medicine-batches";
 /** IndexedDB stores this module reads. Missing ones are created on first use. */
 export const ACCOUNTING_STORES = [
   "orders", "order_items", "catalog_items", "customer_returns", "customer_due_ledger",
+  "purchase_returns", "gst_filings", "gstr2b_invoices",
 ] as const;
 
 /** Bill statuses that never count as sales. */
@@ -117,6 +118,9 @@ export interface LedgerData {
   purchases: InventoryExpenseRow[];
   opex: OperationalExpense[];
   vendors: ExpenseVendor[];
+  purchaseReturns: PurchaseReturnRow[];
+  filings: GstFiling[];
+  gstr2b: Gstr2bRow[];
 }
 
 // ---------------------------------------------------------------------------
@@ -229,6 +233,9 @@ export async function loadLedgerData(storeId: string): Promise<LedgerData> {
   const catalog = (await db.getAll("catalog_items")) as CatalogRow[];
   const returns = (await db.getAll("customer_returns")) as ReturnRow[];
   const ledger = (await db.getAll("customer_due_ledger")) as DueLedgerRow[];
+  const purchaseReturns = (await db.getAll("purchase_returns")) as PurchaseReturnRow[];
+  const filings = (await db.getAll("gst_filings")) as GstFiling[];
+  const gstr2b = (await db.getAll("gstr2b_invoices")) as Gstr2bRow[];
   const [stockItems, purchases, opex, vendors] = await Promise.all([
     listStockItems(storeId),
     listInventoryExpenseRows(storeId),
@@ -271,7 +278,7 @@ export async function loadLedgerData(storeId: string): Promise<LedgerData> {
     orders, itemsByOrder, returns, dueClears, costByItem, hsnByItem,
     medicineStockValue: round2(medicineStockValue),
     stockItemValue: round2(stockItemValue),
-    purchases, opex, vendors,
+    purchases, opex, vendors, purchaseReturns, filings, gstr2b,
   };
 }
 
@@ -393,6 +400,10 @@ export function buildPnl(d: LedgerData, from: string, to: string): PnlReport {
 
   const purchaseRows = d.purchases.filter((p) => inPeriod(p.date, from, to));
   for (const p of purchaseRows) gstInput += round2(p.gst);
+  // Debit notes (purchase returns) give back input credit.
+  for (const r of d.purchaseReturns) {
+    if (inPeriod(r.return_date, from, to)) gstInput -= purchaseReturnFacts(r).tax;
+  }
 
   const spend = vendorSpend(d.vendors, opexRows, purchaseRows);
   const vendors = d.vendors
@@ -485,6 +496,15 @@ export function buildBalanceSheet(d: LedgerData, capital: number, asOf: string):
     purchGst += p.gst;
     purchBase += p.base;
   }
+  // Debit notes reduce purchases: the vendor refund is cash in, the rest reduces what we owe.
+  for (const r of d.purchaseReturns) {
+    if (!upTo(r.return_date)) continue;
+    const f = purchaseReturnFacts(r);
+    purchBase -= f.taxable;
+    purchGst -= f.tax;
+    purchPaid -= f.refund;
+    purchDue -= f.payableReduction;
+  }
 
   let opexPaid = 0;
   let opexGst = 0;
@@ -532,7 +552,7 @@ export function buildBalanceSheet(d: LedgerData, capital: number, asOf: string):
 
 export interface GstLine {
   key: string;
-  kind: "sale" | "return" | "purchase";
+  kind: "sale" | "return" | "purchase" | "debit";
   date: string;
   doc: string;
   party: string;
@@ -683,6 +703,20 @@ export function buildGst(d: LedgerData, from: string, to: string): GstReport {
       party: e.payee || e.category,
       rate: snapRate(e.gst_rate, gst, taxable),
       taxable, tax: gst,
+    });
+  }
+
+  // Debit notes (purchase returns) are negative purchase lines: they reduce input credit.
+  for (const r of d.purchaseReturns) {
+    if (!inPeriod(r.return_date, from, to)) continue;
+    const f = purchaseReturnFacts(r);
+    purchaseLines.push({
+      key: `debit-${r.id}`, kind: "debit", date: r.return_date,
+      doc: r.debit_note_number || r.id.slice(0, 8),
+      party: r.vendor_name || "Vendor",
+      rate: snapRate(r.gst_rate, f.tax, f.taxable),
+      taxable: -f.taxable, tax: -f.tax,
+      qty: -num(r.quantity), name: r.item_name || "",
     });
   }
 
@@ -882,6 +916,262 @@ export function buildTieOut(d: LedgerData, g: GstReport, from: string, to: strin
     row("Input tax credit", g.inTax, "GST report", pnl.gstInput, "P&L"),
     row("Input tax credit", g.inTax, "GST report", bsEnd.gstInput - bsStart.gstInput, "Balance Sheet movement"),
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Debit notes (purchase returns), filing history and period locks
+// ---------------------------------------------------------------------------
+
+export interface PurchaseReturnRow {
+  id: string;
+  return_date: string;
+  debit_note_number: string;
+  vendor_name: string;
+  purchase_reference: string;
+  item_name: string;
+  quantity: number;
+  taxable_amount: number;
+  gst_rate: number;
+  tax_amount: number;
+  /** Money the vendor paid back now. The rest is taken off what we owe the vendor. */
+  refund_amount: number;
+  refund_mode: string;
+  reason: string;
+  created_at: string;
+}
+
+export interface PurchaseReturnFacts {
+  taxable: number;
+  tax: number;
+  total: number;
+  refund: number;
+  payableReduction: number;
+}
+
+export function purchaseReturnFacts(r: PurchaseReturnRow): PurchaseReturnFacts {
+  const taxable = round2(num(r.taxable_amount));
+  const tax = round2(num(r.tax_amount));
+  const total = round2(taxable + tax);
+  const refund = round2(Math.min(total, Math.max(0, num(r.refund_amount))));
+  return { taxable, tax, total, refund, payableReduction: round2(total - refund) };
+}
+
+export function nextDebitNoteNumber(rows: PurchaseReturnRow[]): string {
+  let max = 0;
+  for (const r of rows) {
+    const m = /(\d+)$/.exec(r.debit_note_number || "");
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `DN-${String(max + 1).padStart(4, "0")}`;
+}
+
+export function purchaseReturnError(r: PurchaseReturnRow): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.return_date)) return "Pick the return date.";
+  if (!r.vendor_name.trim()) return "Enter the vendor name.";
+  if (!(r.taxable_amount > 0)) return "Enter the taxable value of the goods returned.";
+  if (r.tax_amount < 0) return "GST cannot be negative.";
+  if (num(r.refund_amount) < 0) return "The refund cannot be negative.";
+  if (num(r.refund_amount) > purchaseReturnFacts(r).total + 0.005) return "The refund cannot be more than the return value.";
+  return null;
+}
+
+export interface GstFiling {
+  /** Return month, YYYY-MM. One filing per month; a filed month is locked. */
+  id: string;
+  period_from: string;
+  period_to: string;
+  filed_on: string;
+  arn: string;
+  output_tax: number;
+  itc_available: number;
+  itc_reversal: number;
+  itc_carried: number;
+  net_payable: number;
+  created_at: string;
+}
+
+export const monthOfISO = (iso: string) => String(iso || "").slice(0, 7);
+export const monthLabelOf = (ym: string) => `${ym.slice(5, 7)}/${ym.slice(0, 4)}`;
+
+export function filingForDate(filings: GstFiling[], date: string): GstFiling | undefined {
+  const m = monthOfISO(date);
+  return filings.find((f) => f.id === m);
+}
+
+/** Throws when the month of `date` has already been marked as filed. */
+export function assertPeriodOpen(filings: GstFiling[], date: string): void {
+  const f = filingForDate(filings, date);
+  if (f) throw new Error(`GST for ${monthLabelOf(f.id)} is filed and locked. Entries dated in that month cannot be added or changed.`);
+}
+
+export async function savePurchaseReturn(storeId: string, row: PurchaseReturnRow): Promise<void> {
+  const db = await ensureLocalStore(storeId, "purchase_returns", [...ACCOUNTING_STORES]);
+  const err = purchaseReturnError(row);
+  if (err) throw new Error(err);
+  assertPeriodOpen((await db.getAll("gst_filings")) as GstFiling[], row.return_date);
+  await db.put("purchase_returns", row);
+}
+
+export async function deletePurchaseReturn(storeId: string, id: string): Promise<void> {
+  const db = await ensureLocalStore(storeId, "purchase_returns", [...ACCOUNTING_STORES]);
+  const row = (await db.get("purchase_returns", id)) as PurchaseReturnRow | undefined;
+  if (!row) return;
+  assertPeriodOpen((await db.getAll("gst_filings")) as GstFiling[], row.return_date);
+  await db.delete("purchase_returns", id);
+}
+
+export async function markPeriodFiled(storeId: string, filing: Omit<GstFiling, "created_at">): Promise<void> {
+  const db = await ensureLocalStore(storeId, "gst_filings", [...ACCOUNTING_STORES]);
+  if (await db.get("gst_filings", filing.id)) throw new Error(`GST for ${monthLabelOf(filing.id)} is already marked as filed.`);
+  await db.put("gst_filings", { ...filing, created_at: new Date().toISOString() });
+}
+
+export interface Gstr2bRow {
+  /** return period | kind | supplier GSTIN | normalised invoice number */
+  id: string;
+  /** Return month of the GSTR-2B, YYYY-MM. */
+  period: string;
+  gstin: string;
+  party: string;
+  invoice_number: string;
+  invoice_date: string;
+  invoice_value: number;
+  taxable: number;
+  tax: number;
+  kind: "invoice" | "credit_note";
+}
+
+/** Replaces the imported GSTR-2B invoices of one return month. */
+export async function replaceGstr2bPeriod(storeId: string, period: string, rows: Gstr2bRow[]): Promise<void> {
+  const db = await ensureLocalStore(storeId, "gstr2b_invoices", [...ACCOUNTING_STORES]);
+  const tx = db.transaction("gstr2b_invoices", "readwrite");
+  for (const old of (await tx.store.getAll()) as Gstr2bRow[]) {
+    if (old.period === period) await tx.store.delete(old.id);
+  }
+  for (const r of rows) await tx.store.put(r);
+  await tx.done;
+}
+
+export const normInvoiceNo = (s: string) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+export interface Gstr2bMatchRow {
+  status: "matched" | "amount_differs" | "not_in_books" | "not_in_2b";
+  invoice_number: string;
+  party: string;
+  date: string;
+  tax2b: number;
+  taxBooks: number;
+  /** ITC that can be claimed on this invoice: the lower of books and GSTR-2B (rule 36(4)). */
+  eligible: number;
+}
+
+export interface Gstr2bReconciliation {
+  rows: Gstr2bMatchRow[];
+  matched: number;
+  amountDiffers: number;
+  notInBooks: number;
+  notIn2b: number;
+  itcEligible: number;
+  /** Tax on purchases in the books that the supplier has not reported in GSTR-2B. */
+  itcAtRisk: number;
+  /** Tax in GSTR-2B for invoices that are not entered in the books yet. */
+  twoBNotBooked: number;
+}
+
+/** Matches purchase and expense bills in the books against the imported GSTR-2B, by invoice number. */
+export function reconcileGstr2b(books: GstLine[], rows: Gstr2bRow[]): Gstr2bReconciliation {
+  const byNo = new Map<string, GstLine[]>();
+  for (const l of books) {
+    const k = normInvoiceNo(l.doc);
+    if (k) byNo.set(k, [...(byNo.get(k) ?? []), l]);
+  }
+  const used = new Set<string>();
+  const out: Gstr2bMatchRow[] = [];
+  for (const r of rows) {
+    const tax2b = round2(r.tax);
+    const cand = (byNo.get(normInvoiceNo(r.invoice_number)) ?? []).find((l) => !used.has(l.key));
+    if (!cand) {
+      out.push({ status: "not_in_books", invoice_number: r.invoice_number, party: r.party, date: r.invoice_date, tax2b, taxBooks: 0, eligible: 0 });
+      continue;
+    }
+    used.add(cand.key);
+    const taxBooks = round2(cand.tax);
+    const same = Math.abs(taxBooks - tax2b) <= 1;
+    out.push({
+      status: same ? "matched" : "amount_differs",
+      invoice_number: r.invoice_number, party: r.party || cand.party, date: r.invoice_date,
+      tax2b, taxBooks, eligible: round2(Math.max(0, Math.min(taxBooks, tax2b))),
+    });
+  }
+  for (const l of books) {
+    if (used.has(l.key)) continue;
+    out.push({ status: "not_in_2b", invoice_number: l.doc, party: l.party, date: l.date, tax2b: 0, taxBooks: round2(l.tax), eligible: 0 });
+  }
+  const count = (s: Gstr2bMatchRow["status"]) => out.filter((x) => x.status === s).length;
+  const sumOf = (s: Gstr2bMatchRow["status"], pick: (x: Gstr2bMatchRow) => number) =>
+    round2(out.filter((x) => x.status === s).reduce((a, x) => a + pick(x), 0));
+  return {
+    rows: out,
+    matched: count("matched"),
+    amountDiffers: count("amount_differs"),
+    notInBooks: count("not_in_books"),
+    notIn2b: count("not_in_2b"),
+    itcEligible: round2(out.reduce((a, x) => a + x.eligible, 0)),
+    itcAtRisk: sumOf("not_in_2b", (x) => x.taxBooks),
+    twoBNotBooked: sumOf("not_in_books", (x) => x.tax2b),
+  };
+}
+
+export interface ItcReversalInput {
+  /** % of purchase ITC used only for taxable supplies (so it is not a common input). */
+  exclusiveTaxablePct: number;
+  /** ITC availed on capital goods in this period (rule 43). */
+  capitalItc: number;
+}
+
+export interface ItcReversalReport {
+  eligibleItc: number;
+  taxableTurnover: number;
+  exemptTurnover: number;
+  exemptPct: number;
+  thresholdApplies: boolean;
+  commonItc: number;
+  rule42: number;
+  capitalItc: number;
+  rule43Monthly: number;
+  totalReversal: number;
+  itcAfterReversal: number;
+}
+
+/**
+ * Rule 42 and rule 43 reversal for medicines that are nil-rated or exempt.
+ * Common ITC x (exempt turnover / total turnover). If exempt turnover is 5% or less of
+ * total turnover, no reversal is needed. Capital goods ITC is reversed over 60 months.
+ */
+export function buildItcReversal(g: GstReport, input: ItcReversalInput): ItcReversalReport {
+  const turnover = round2(g.outTaxable);
+  const exempt = round2(g.outBuckets.filter((b) => b.rate === 0).reduce((s, b) => s + b.taxable, 0));
+  const ratio = turnover > 0 ? Math.min(1, Math.max(0, exempt / turnover)) : 0;
+  const thresholdApplies = ratio <= 0.05;
+  const pct = Math.min(100, Math.max(0, num(input.exclusiveTaxablePct)));
+  const common = round2(g.inTax * (1 - pct / 100));
+  const cap = round2(Math.max(0, num(input.capitalItc)));
+  const rule42 = thresholdApplies ? 0 : round2(common * ratio);
+  const rule43Monthly = thresholdApplies ? 0 : round2((cap * ratio) / 60);
+  const totalReversal = round2(rule42 + rule43Monthly);
+  return {
+    eligibleItc: round2(g.inTax),
+    taxableTurnover: turnover,
+    exemptTurnover: exempt,
+    exemptPct: round2(ratio * 100),
+    thresholdApplies,
+    commonItc: common,
+    rule42,
+    capitalItc: cap,
+    rule43Monthly,
+    totalReversal,
+    itcAfterReversal: round2(g.inTax - totalReversal),
+  };
 }
 
 /** GSTN-style GSTR-1 JSON for the offline upload tool. */

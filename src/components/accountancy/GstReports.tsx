@@ -13,6 +13,12 @@ import {
 } from "@/lib/local-accounting";
 import { useAccountingLedger } from "@/components/accountancy/useAccountingLedger";
 import { AccountingPeriodFilter, defaultPeriod, periodLabel, type Period } from "@/components/accountancy/AccountingPeriodFilter";
+import { PurchaseReturnsPanel } from "@/components/accountancy/PurchaseReturnsPanel";
+import { Gstr2bPanel } from "@/components/accountancy/Gstr2bPanel";
+import { ItcReversalPanel } from "@/components/accountancy/ItcReversalPanel";
+import { FilingHistoryPanel } from "@/components/accountancy/FilingHistoryPanel";
+import { buildItcReversal, filingForDate, type ItcReversalInput } from "@/lib/local-accounting";
+import { buildTallyFiles, downloadTallyFile } from "@/lib/tally-export";
 
 const Th = ({ children, right }: { children: ReactNode; right?: boolean }) => (
   <th className={`px-3 py-2 text-xs font-medium text-muted-foreground whitespace-nowrap bg-muted/50 ${right ? "text-right" : "text-left"}`}>{children}</th>
@@ -153,6 +159,7 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
   const [hsnDigits, setHsnDigits] = useState(4);
   const [ownGstin, setOwnGstin] = useState("");
   const [stateCode, setStateCode] = useState("");
+  const [itcInput, setItcInput] = useState<ItcReversalInput>({ exclusiveTaxablePct: 0, capitalItc: 0 });
 
   // Saved on this device only, so the choice survives restarts of the desktop app.
   useEffect(() => {
@@ -161,6 +168,8 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
       if ([4, 6, 8].includes(d)) setHsnDigits(d);
       setOwnGstin(localStorage.getItem("gst_own_gstin") || "");
       setStateCode(localStorage.getItem("gst_state_code") || "");
+      const itc = JSON.parse(localStorage.getItem("gst_itc_inputs") || "null");
+      if (itc) setItcInput({ exclusiveTaxablePct: Number(itc.exclusiveTaxablePct) || 0, capitalItc: Number(itc.capitalItc) || 0 });
     } catch { /* storage unavailable */ }
   }, []);
   const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
@@ -174,6 +183,8 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
   const hsnB2c = useMemo(() => (g ? buildHsnSummary(g, hsnDigits, "b2c") : []), [g, hsnDigits]);
   const checks = useMemo(() => (data && g && r1 ? buildChecks(data, g, r1, hsnDigits) : []), [data, g, r1, hsnDigits]);
   const tie = useMemo(() => (data && g ? buildTieOut(data, g, period.from, period.to) : []), [data, g, period.from, period.to]);
+  const itcRev = useMemo(() => (g ? buildItcReversal(g, itcInput) : null), [g, itcInput]);
+  const filedMonth = data ? filingForDate(data.filings, period.from) : undefined;
   const label = periodLabel(period);
   const hasData = !!g && (g.salesLines.length > 0 || g.returnLines.length > 0 || g.purchaseLines.length > 0);
 
@@ -236,6 +247,28 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
     ], `GST_${period.from}_${period.to}.xlsx`);
   };
 
+  const saveItcInput = (next: ItcReversalInput) => {
+    setItcInput(next);
+    save("gst_itc_inputs", JSON.stringify(next));
+  };
+
+  // Tally: one file of ledger masters and one of vouchers. Import the masters first.
+  const exportTally = () => {
+    if (!g) return;
+    const storeName = (() => {
+      try { return String(JSON.parse(localStorage.getItem("currentStore") || "null")?.name || ""); } catch { return ""; }
+    })();
+    const files = buildTallyFiles({
+      sales: g.salesLines,
+      creditNotes: g.returnLines,
+      purchases: g.purchaseLines.filter((l) => l.kind === "purchase"),
+      debitNotes: g.purchaseLines.filter((l) => l.kind === "debit"),
+    }, storeName);
+    if (files.count === 0) return;
+    downloadTallyFile(`Tally_Masters_${period.from}_${period.to}.xml`, files.ledgers);
+    downloadTallyFile(`Tally_Vouchers_${period.from}_${period.to}.xml`, files.vouchers);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3">
@@ -257,6 +290,9 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
           </Button>
           <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={exportJson} disabled={loading || !hasData}>
             <Download className="w-4 h-4 mr-1" /> GSTR-1 JSON
+          </Button>
+          <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={exportTally} disabled={loading || !hasData}>
+            <Download className="w-4 h-4 mr-1" /> Tally XML
           </Button>
         </div>
       </div>
@@ -305,6 +341,10 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
                 <TabsTrigger value="sales">Sales register</TabsTrigger>
                 <TabsTrigger value="credit">Credit notes</TabsTrigger>
                 <TabsTrigger value="purchases">Purchase register</TabsTrigger>
+                <TabsTrigger value="debit">Debit notes</TabsTrigger>
+                <TabsTrigger value="gstr2b">GSTR-2B</TabsTrigger>
+                <TabsTrigger value="itc">ITC reversal</TabsTrigger>
+                <TabsTrigger value="filing">Filing history</TabsTrigger>
                 <TabsTrigger value="checks">Checks</TabsTrigger>
               </TabsList>
             </div>
@@ -417,6 +457,22 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
 
             <TabsContent value="purchases" className="mt-4">
               <Card2 title="Purchase register (GST on purchases and expenses)"><LineRegister lines={g.purchaseLines} empty="No purchases or expenses with GST in this period." /></Card2>
+            </TabsContent>
+
+            <TabsContent value="debit" className="mt-4">
+              {data && <PurchaseReturnsPanel storeId={storeId} data={data} period={period} reload={reload} />}
+            </TabsContent>
+
+            <TabsContent value="gstr2b" className="mt-4">
+              {data && <Gstr2bPanel storeId={storeId} data={data} g={g} period={period} reload={reload} />}
+            </TabsContent>
+
+            <TabsContent value="itc" className="mt-4">
+              {itcRev && <ItcReversalPanel input={itcInput} report={itcRev} onChange={saveItcInput} locked={!!filedMonth} />}
+            </TabsContent>
+
+            <TabsContent value="filing" className="mt-4">
+              {data && itcRev && <FilingHistoryPanel storeId={storeId} data={data} g={g} itc={itcRev} period={period} reload={reload} />}
             </TabsContent>
 
             <TabsContent value="checks" className="mt-4 space-y-4">

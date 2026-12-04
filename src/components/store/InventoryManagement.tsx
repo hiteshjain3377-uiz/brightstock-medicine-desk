@@ -50,7 +50,7 @@ import { type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { batchesFromRow, batchPayload, batchTotal, batchExpiryAlerts, type BatchAlert, type MedicineBatch } from "@/lib/medicine-batches";
 import { packOptionsFromRow, packOptionsPayload } from "@/lib/medicine-packaging";
 import { applyMedicineCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
-import { medicineDetails, medicineCommercialDetails } from "@/lib/medicine-inventory";
+import { medicineDetails, medicineCommercialDetails, medicineHsnError } from "@/lib/medicine-inventory";
 import { MedicineNameInput } from "./MedicineNameInput";
 import { medicineNameKey, previousMedicineDetails } from "@/lib/medicine-suggestions";
 import { medicineCategoryChoices, defaultMedicineCategoryName } from "@/lib/medicine-categories";
@@ -109,7 +109,7 @@ const EMPTY_FORM = {
   stock: "",
   purchase_unit: "",
   cost_price: "",
-  tax_mode: "exclusive",
+  tax_mode: "inclusive",
   price: "",
   barcode: "",
   hsn_code: "",
@@ -577,6 +577,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       } });
     }
     for (const e of entries) {
+      if (!editItem) {
+        const hsnError = medicineHsnError(e.form.hsn_code);
+        if (hsnError) { toast({ title: `${e.label}: ${hsnError}`, variant: "destructive" }); return; }
+      }
       if (e.form.base_unit || e.form.stock_qty !== "") {
         const per = Math.floor(Number(e.form.units_per_pack));
         if (!per || per < 1) { toast({ title: `${e.label}: units per pack must be a whole number of at least 1`, variant: "destructive" }); return; }
@@ -1363,7 +1367,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     {renderBarcodeInput("main", formData.barcode, v => setFormData(f => ({ ...f, barcode: v })))}
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">HSN Code</Label>
+                    <Label className="text-xs">HSN Code *</Label>
                     <Input value={formData.hsn_code} onChange={e => setFormData(f => ({ ...f, hsn_code: e.target.value }))} placeholder="HSN" />
                   </div>
                   <div className="space-y-1.5">

@@ -63,6 +63,8 @@ import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
 import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode";
 import { LabelPrinterSettingsCard } from "./LabelPrinterSettingsCard";
+import { AppUpdateCard } from "@/components/local/AppUpdateCard";
+import { isLocalDesktopRuntime } from "@/lib/local-desktop";
 
 interface StoreSettingsProps {
   storeId: string;
@@ -1435,6 +1437,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         </TabsContent>
 
         <TabsContent value="general">
+          {isLocalDesktopRuntime() && <div className="mb-6"><AppUpdateCard /></div>}
       <div className="grid gap-6 md:grid-cols-2">
         {/* Business Details */}
         <Card>

@@ -8,6 +8,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Input } from "@/components/ui/input";
 import {
   BookOpen, TicketPlus, HelpCircle, Search
@@ -81,12 +82,12 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid max-w-md w-full grid-cols-2">
-          <TabsTrigger value="guide" className="flex items-center gap-2">
+        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
+          <TabsTrigger value="guide" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
             <BookOpen className="h-4 w-4" />
             Featured Guide
           </TabsTrigger>
-          <TabsTrigger value="tickets" className="flex items-center gap-2">
+          <TabsTrigger value="tickets" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
             <TicketPlus className="h-4 w-4" />
             Support Tickets
           </TabsTrigger>
@@ -151,9 +152,9 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
                             }
                             className="w-full"
                           >
-                            <TabsList className="flex h-auto flex-wrap gap-1 bg-muted/50 p-1">
+                            <TabsList className={PILL_TABS_LIST}>
                               {section.subGuides.map((sub) => (
-                                <TabsTrigger key={sub.tab} value={sub.tab} className="text-xs sm:text-sm">
+                                <TabsTrigger key={sub.tab} value={sub.tab} className={PILL_TAB_TRIGGER}>
                                   {sub.tab}
                                 </TabsTrigger>
                               ))}

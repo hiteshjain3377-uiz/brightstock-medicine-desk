@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Download, Eye, History, Pencil, Plus, ReceiptText, Save, Search, Trash2, Users, Wallet, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -438,14 +439,14 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
       </div>
 
       <Tabs defaultValue="directory" className="min-w-0 space-y-4">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="directory" className="gap-2">
+        <TabsList className={PILL_TABS_LIST}>
+          <TabsTrigger value="directory" className={PILL_TAB_TRIGGER + " gap-2"}>
             <Users className="h-4 w-4" /> Vendor Directory
           </TabsTrigger>
-          <TabsTrigger value="settlements" className="gap-2">
+          <TabsTrigger value="settlements" className={PILL_TAB_TRIGGER + " gap-2"}>
             <History className="h-4 w-4" /> Settlement History
           </TabsTrigger>
-          <TabsTrigger value="transactions" className="gap-2">
+          <TabsTrigger value="transactions" className={PILL_TAB_TRIGGER + " gap-2"}>
             <ReceiptText className="h-4 w-4" /> Vendor Transactions
           </TabsTrigger>
         </TabsList>

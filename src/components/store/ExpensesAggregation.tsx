@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -392,12 +393,12 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <div className="overflow-x-auto">
-            <TabsList className="grid grid-cols-5 w-full min-w-[560px] max-w-3xl">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="inventory">Inventory</TabsTrigger>
-              <TabsTrigger value="operational">Operational</TabsTrigger>
-              <TabsTrigger value="raw_material">Raw Materials</TabsTrigger>
-              <TabsTrigger value="vendors">Vendor-wise</TabsTrigger>
+            <TabsList className={PILL_TABS_LIST + " grid grid-cols-5 min-w-[560px] max-w-3xl"}>
+              <TabsTrigger value="overview" className={PILL_TAB_TRIGGER}>Overview</TabsTrigger>
+              <TabsTrigger value="inventory" className={PILL_TAB_TRIGGER}>Inventory</TabsTrigger>
+              <TabsTrigger value="operational" className={PILL_TAB_TRIGGER}>Operational</TabsTrigger>
+              <TabsTrigger value="raw_material" className={PILL_TAB_TRIGGER}>Raw Materials</TabsTrigger>
+              <TabsTrigger value="vendors" className={PILL_TAB_TRIGGER}>Vendor-wise</TabsTrigger>
             </TabsList>
           </div>
 

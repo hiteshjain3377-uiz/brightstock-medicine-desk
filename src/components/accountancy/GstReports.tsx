@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from "lucide-react";
 import { exportSheetsToExcel } from "@/lib/excel";
 import { round2 } from "@/lib/money";
@@ -287,19 +288,19 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
 
           <Tabs value={tab} onValueChange={setTab}>
             <div className="overflow-x-auto -mx-1 px-1">
-              <TabsList className="h-auto w-max justify-start flex-nowrap">
-                <TabsTrigger value="summary">Summary</TabsTrigger>
-                <TabsTrigger value="gstr1">GSTR-1</TabsTrigger>
-                <TabsTrigger value="gstr3b">GSTR-3B</TabsTrigger>
-                <TabsTrigger value="hsn">HSN summary</TabsTrigger>
-                <TabsTrigger value="sales">Sales register</TabsTrigger>
-                <TabsTrigger value="credit">Credit notes</TabsTrigger>
-                <TabsTrigger value="purchases">Purchase register</TabsTrigger>
-                <TabsTrigger value="debit">Debit notes</TabsTrigger>
-                <TabsTrigger value="gstr2b">GSTR-2B</TabsTrigger>
-                <TabsTrigger value="itc">ITC reversal</TabsTrigger>
-                <TabsTrigger value="filing">Filing history</TabsTrigger>
-                <TabsTrigger value="checks">Checks</TabsTrigger>
+              <TabsList className={PILL_TABS_LIST + " w-max flex-nowrap justify-start"}>
+                <TabsTrigger value="summary" className={PILL_TAB_TRIGGER}>Summary</TabsTrigger>
+                <TabsTrigger value="gstr1" className={PILL_TAB_TRIGGER}>GSTR-1</TabsTrigger>
+                <TabsTrigger value="gstr3b" className={PILL_TAB_TRIGGER}>GSTR-3B</TabsTrigger>
+                <TabsTrigger value="hsn" className={PILL_TAB_TRIGGER}>HSN summary</TabsTrigger>
+                <TabsTrigger value="sales" className={PILL_TAB_TRIGGER}>Sales register</TabsTrigger>
+                <TabsTrigger value="credit" className={PILL_TAB_TRIGGER}>Credit notes</TabsTrigger>
+                <TabsTrigger value="purchases" className={PILL_TAB_TRIGGER}>Purchase register</TabsTrigger>
+                <TabsTrigger value="debit" className={PILL_TAB_TRIGGER}>Debit notes</TabsTrigger>
+                <TabsTrigger value="gstr2b" className={PILL_TAB_TRIGGER}>GSTR-2B</TabsTrigger>
+                <TabsTrigger value="itc" className={PILL_TAB_TRIGGER}>ITC reversal</TabsTrigger>
+                <TabsTrigger value="filing" className={PILL_TAB_TRIGGER}>Filing history</TabsTrigger>
+                <TabsTrigger value="checks" className={PILL_TAB_TRIGGER}>Checks</TabsTrigger>
               </TabsList>
             </div>
 

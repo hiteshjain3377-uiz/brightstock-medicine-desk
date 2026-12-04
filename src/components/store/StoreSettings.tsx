@@ -27,6 +27,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Settings2, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -1382,22 +1383,22 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 lg:overflow-visible">
-          <TabsList className="inline-flex w-max lg:grid lg:w-full lg:grid-cols-6">
-            <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+          <TabsList className={PILL_TABS_LIST + " inline-flex w-max lg:grid lg:w-full lg:grid-cols-6"}>
+            <TabsTrigger value="subscription-overview" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription
             </TabsTrigger>
-            <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+            <TabsTrigger value="general" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <Settings2 className="w-3.5 h-3.5 hidden sm:inline" />
               General
             </TabsTrigger>
-            <TabsTrigger value="your-details" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+            <TabsTrigger value="your-details" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
               Your Details
             </TabsTrigger>
             <TabsTrigger
               value="modules"
-              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
+              className={PILL_TAB_TRIGGER + " gap-1.5 data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"}
             >
               <ToggleLeft className="w-3.5 h-3.5 hidden sm:inline" />
               Modules
@@ -1411,13 +1412,13 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   toast({ title: "Not available on Local plan", description: "Shared Links require a cloud plan.", variant: "destructive" });
                 }
               }}
-              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
+              className={PILL_TAB_TRIGGER + " gap-1.5 data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"}
             >
               <Link2 className="w-3.5 h-3.5 hidden sm:inline" />
               Shared Links
               {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
             </TabsTrigger>
-            <TabsTrigger value="subscription" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+            <TabsTrigger value="subscription" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <Receipt className="w-3.5 h-3.5 hidden sm:inline" />
               Invoice History
             </TabsTrigger>

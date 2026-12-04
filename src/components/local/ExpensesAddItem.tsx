@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -312,9 +313,9 @@ export function ExpensesAddItem({
 
         <form onSubmit={handleSubmit} className="min-w-0">
           <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="min-w-0">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
+            <TabsList className={PILL_TABS_LIST + " grid grid-cols-2 sm:grid-cols-4"}>
               {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value} type="button" className="whitespace-normal text-sm">
+                <TabsTrigger key={t.value} value={t.value} type="button" className={PILL_TAB_TRIGGER + " whitespace-normal"}>
                   {t.label}
                 </TabsTrigger>
               ))}

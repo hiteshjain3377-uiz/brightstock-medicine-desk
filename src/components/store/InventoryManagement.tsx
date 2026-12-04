@@ -41,6 +41,7 @@ import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatE
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
 import { MedicineStockFields } from "./MedicineStockFields";
 import { MedicinePaymentFields } from "./MedicinePaymentFields";
@@ -151,8 +152,7 @@ const EMPTY_FORM = {
 type ItemForm = typeof EMPTY_FORM;
 type BlockKey = "main" | number;
 
-const invTabClass =
-  "flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm";
+const invTabClass = PILL_TAB_TRIGGER + " gap-2";
 
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
@@ -1024,7 +1024,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <div className="flex w-full items-center gap-2">
-        <TabsList className="h-auto min-w-0 w-full flex-1 flex-wrap justify-start gap-1 rounded-xl bg-muted p-1.5 text-foreground">
+        <TabsList className={PILL_TABS_LIST + " min-w-0 flex-1"}>
           <TabsTrigger value="inventory" className={invTabClass}>Inventory</TabsTrigger>
           <TabsTrigger value="low-stock" className={invTabClass}>Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}
@@ -1239,7 +1239,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Batches Expiring Within {expiryWindow} Days</CardTitle>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Tabs value={String(expiryWindow)} onValueChange={v => { setExpiryWindow(Number(v)); setSelectedBatches([]); }}><TabsList aria-label="Batch expiry window">{[15, 30, 60, 90].map(days => <TabsTrigger key={days} value={String(days)}>{days} days</TabsTrigger>)}</TabsList></Tabs>
+                <Tabs value={String(expiryWindow)} onValueChange={v => { setExpiryWindow(Number(v)); setSelectedBatches([]); }}><TabsList aria-label="Batch expiry window" className={PILL_TABS_LIST + " w-auto"}>{[15, 30, 60, 90].map(days => <TabsTrigger key={days} value={String(days)} className={PILL_TAB_TRIGGER}>{days} days</TabsTrigger>)}</TabsList></Tabs>
                 <Button variant="outline" size="sm" disabled={!selectedBatches.length} onClick={() => setBatchTargets(batchAlerts.filter(a => selectedBatches.includes(`${a.itemId}:${a.batchId}`)))}><PackageMinus className="w-4 h-4 mr-1" /> Stock Out Selected ({selectedBatches.length})</Button>
               </div>
             </CardHeader>
@@ -1311,10 +1311,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <DialogTitle>{editItem ? "Edit Item" : "Add Medicine"}</DialogTitle>
           </DialogHeader>
           <Tabs value={dialogTab} onValueChange={v => setDialogTab(v as typeof dialogTab)}>
-            <TabsList className="grid w-full grid-cols-3 h-auto">
-              <TabsTrigger value="basics" className="whitespace-normal text-xs sm:text-sm">Basics</TabsTrigger>
-              <TabsTrigger value="payment" className="whitespace-normal text-xs sm:text-sm">Payment</TabsTrigger>
-              <TabsTrigger value="vendor" className="whitespace-normal text-xs sm:text-sm">Vendor &amp; Receipt</TabsTrigger>
+            <TabsList className={PILL_TABS_LIST + " grid grid-cols-3"}>
+              <TabsTrigger value="basics" className={PILL_TAB_TRIGGER + " whitespace-normal"}>Basics</TabsTrigger>
+              <TabsTrigger value="payment" className={PILL_TAB_TRIGGER + " whitespace-normal"}>Payment</TabsTrigger>
+              <TabsTrigger value="vendor" className={PILL_TAB_TRIGGER + " whitespace-normal"}>Vendor &amp; Receipt</TabsTrigger>
             </TabsList>
             <TabsContent value="basics">
           <div>

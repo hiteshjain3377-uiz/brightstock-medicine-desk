@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +7,7 @@ import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from "lucid
 import { exportSheetsToExcel } from "@/lib/excel";
 import { round2 } from "@/lib/money";
 import {
-  buildChecks, buildGst, buildGstr1, buildHsnSummary, buildTieOut, dmy, gstr1Json, inr, isValidGstin,
+  buildChecks, buildGst, buildGstr1, buildHsnSummary, buildTieOut, dmy, inr,
   type GstBucket, type GstLine, type HsnRow, type InvoiceRow,
 } from "@/lib/local-accounting";
 import { useAccountingLedger } from "@/components/accountancy/useAccountingLedger";
@@ -18,7 +17,6 @@ import { Gstr2bPanel } from "@/components/accountancy/Gstr2bPanel";
 import { ItcReversalPanel } from "@/components/accountancy/ItcReversalPanel";
 import { FilingHistoryPanel } from "@/components/accountancy/FilingHistoryPanel";
 import { buildItcReversal, filingForDate, type ItcReversalInput } from "@/lib/local-accounting";
-import { buildTallyFiles, downloadTallyFile } from "@/lib/tally-export";
 
 const Th = ({ children, right }: { children: ReactNode; right?: boolean }) => (
   <th className={`px-3 py-2 text-xs font-medium text-muted-foreground whitespace-nowrap bg-muted/50 ${right ? "text-right" : "text-left"}`}>{children}</th>
@@ -143,22 +141,11 @@ const HsnTable = ({ rows }: { rows: HsnRow[] }) => {
   );
 };
 
-const downloadJson = (obj: unknown, name: string) => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-};
-
 export const GstReports = ({ storeId }: { storeId: string }) => {
   const { data, loading, error, reload } = useAccountingLedger(storeId);
   const [period, setPeriod] = useState<Period>(defaultPeriod);
   const [tab, setTab] = useState("summary");
   const [hsnDigits, setHsnDigits] = useState(4);
-  const [ownGstin, setOwnGstin] = useState("");
-  const [stateCode, setStateCode] = useState("");
   const [itcInput, setItcInput] = useState<ItcReversalInput>({ exclusiveTaxablePct: 0, capitalItc: 0 });
 
   // Saved on this device only, so the choice survives restarts of the desktop app.
@@ -166,8 +153,6 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
     try {
       const d = Number(localStorage.getItem("gst_hsn_digits"));
       if ([4, 6, 8].includes(d)) setHsnDigits(d);
-      setOwnGstin(localStorage.getItem("gst_own_gstin") || "");
-      setStateCode(localStorage.getItem("gst_state_code") || "");
       const itc = JSON.parse(localStorage.getItem("gst_itc_inputs") || "null");
       if (itc) setItcInput({ exclusiveTaxablePct: Number(itc.exclusiveTaxablePct) || 0, capitalItc: Number(itc.capitalItc) || 0 });
     } catch { /* storage unavailable */ }
@@ -191,14 +176,6 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
   // GSTR-3B style: the output and input GST are split equally into CGST and SGST.
   const cashCgst = g ? Math.max(0, round2(g.cgstOut - g.cgstIn)) : 0;
   const cashSgst = g ? Math.max(0, round2(g.sgstOut - g.sgstIn)) : 0;
-
-  const exportJson = () => {
-    if (!r1) return;
-    downloadJson(
-      gstr1Json(r1, hsnB2b, hsnB2c, { gstin: ownGstin.trim().toUpperCase(), stateCode: stateCode.trim(), from: period.from, to: period.to }),
-      `GSTR1_${period.from}_${period.to}.json`,
-    );
-  };
 
   const exportExcel = () => {
     if (!g) return;
@@ -227,9 +204,9 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
         { Metric: "Reconciled", Value: g.reconciled ? "Yes" : "No" },
       ] },
       { name: "GSTR-3B", data: [
-        { Section: "3.1(a) Outward taxable supplies", Taxable: round2(g.outTaxable), CGST: round2(g.cgstOut), SGST: round2(g.sgstOut) },
-        { Section: "4 Eligible ITC", Taxable: round2(g.inTax), CGST: round2(g.cgstIn), SGST: round2(g.sgstIn) },
-        { Section: "6.1 Tax payable in cash", Taxable: "", CGST: cashCgst, SGST: cashSgst },
+        { Section: "3.1(a) Outward taxable supplies", Taxable: round2(g.outTaxable), IGST: 0, CGST: round2(g.cgstOut), SGST: round2(g.sgstOut) },
+        { Section: "4 Eligible ITC", Taxable: round2(g.purchaseLines.reduce((a, l) => a + l.taxable, 0)), IGST: 0, CGST: round2(g.cgstIn), SGST: round2(g.sgstIn) },
+        { Section: "6.1 Tax payable in cash", Taxable: "", IGST: 0, CGST: cashCgst, SGST: cashSgst },
       ] },
       ...(r1 ? [
         { name: "GSTR-1 B2B", data: invRows(r1.b2b) },
@@ -252,23 +229,6 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
     save("gst_itc_inputs", JSON.stringify(next));
   };
 
-  // Tally: one file of ledger masters and one of vouchers. Import the masters first.
-  const exportTally = () => {
-    if (!g) return;
-    const storeName = (() => {
-      try { return String(JSON.parse(localStorage.getItem("currentStore") || "null")?.name || ""); } catch { return ""; }
-    })();
-    const files = buildTallyFiles({
-      sales: g.salesLines,
-      creditNotes: g.returnLines,
-      purchases: g.purchaseLines.filter((l) => l.kind === "purchase"),
-      debitNotes: g.purchaseLines.filter((l) => l.kind === "debit"),
-    }, storeName);
-    if (files.count === 0) return;
-    downloadTallyFile(`Tally_Masters_${period.from}_${period.to}.xml`, files.ledgers);
-    downloadTallyFile(`Tally_Vouchers_${period.from}_${period.to}.xml`, files.vouchers);
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3">
@@ -287,12 +247,6 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
           </Button>
           <Button variant="default" size="sm" className="h-11 sm:h-9" onClick={exportExcel} disabled={loading || !hasData}>
             <Download className="w-4 h-4 mr-1" /> Export Excel
-          </Button>
-          <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={exportJson} disabled={loading || !hasData}>
-            <Download className="w-4 h-4 mr-1" /> GSTR-1 JSON
-          </Button>
-          <Button variant="outline" size="sm" className="h-11 sm:h-9" onClick={exportTally} disabled={loading || !hasData}>
-            <Download className="w-4 h-4 mr-1" /> Tally XML
           </Button>
         </div>
       </div>
@@ -357,22 +311,7 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
             </TabsContent>
 
             <TabsContent value="gstr1" className="mt-4 space-y-4">
-              <Card2 title="Details for the JSON file">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="text-xs text-muted-foreground space-y-1 block">
-                    Your GSTIN
-                    <Input className="text-base uppercase" value={ownGstin} maxLength={15} placeholder="27AAAAA0000A1Z5"
-                      onChange={(e) => { setOwnGstin(e.target.value); save("gst_own_gstin", e.target.value); }} />
-                    {ownGstin && !isValidGstin(ownGstin.trim().toUpperCase()) && <span className="text-destructive">Not a valid GSTIN.</span>}
-                  </label>
-                  <label className="text-xs text-muted-foreground space-y-1 block">
-                    State code (place of supply, e.g. 27)
-                    <Input className="text-base" value={stateCode} inputMode="numeric" maxLength={2} placeholder="27"
-                      onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); setStateCode(v); save("gst_state_code", v); }} />
-                  </label>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">Bills are all within your state, so everything is CGST + SGST. B2C Large (inter-state above 1 lakh) does not apply.</p>
-              </Card2>
+              <p className="text-xs text-muted-foreground">Bills are all within your state, so everything is CGST + SGST. B2C Large (inter-state above 1 lakh) does not apply.</p>
               {r1 && (
                 <>
                   <div className="grid grid-cols-2 gap-3">

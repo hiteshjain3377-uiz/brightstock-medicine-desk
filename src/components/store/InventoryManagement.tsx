@@ -152,7 +152,7 @@ const EMPTY_FORM = {
 type ItemForm = typeof EMPTY_FORM;
 type BlockKey = "main" | number;
 
-const invTabClass = PILL_TAB_TRIGGER + " gap-2";
+const invTabClass = PILL_TAB_TRIGGER + " min-w-0 truncate gap-1 px-1.5 text-[11px] sm:gap-2 sm:px-3 sm:text-sm";
 
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
@@ -1024,7 +1024,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <div className="flex w-full items-center gap-2">
-        <TabsList className={PILL_TABS_LIST + " min-w-0 flex-1"}>
+        <TabsList className={PILL_TABS_LIST + " min-w-0 flex-1 flex-nowrap gap-0.5 sm:gap-1"}>
           <TabsTrigger value="inventory" className={invTabClass}>Inventory</TabsTrigger>
           <TabsTrigger value="low-stock" className={invTabClass}>Low Stock
             {lowStockItems.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{lowStockItems.length}</Badge>}

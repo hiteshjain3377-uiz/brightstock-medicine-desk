@@ -10,7 +10,7 @@ import { LocalDesktopGate } from "@/components/local/LocalDesktopGate";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Percent, Repeat, Boxes, Briefcase, Truck
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Percent, Repeat, Boxes, Briefcase, Truck, Scale, Receipt, TrendingUp
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -45,6 +45,9 @@ import { SoftwareManager } from "@/components/store/SoftwareManager";
 import { ExpensesOperational } from "@/components/local/ExpensesOperational";
 import { ExpensesInventory } from "@/components/local/ExpensesInventory";
 import { ExpensesVendors } from "@/components/local/ExpensesVendors";
+import { PnlStatement } from "@/components/accountancy/PnlStatement";
+import { BalanceSheet } from "@/components/accountancy/BalanceSheet";
+import { GstReports } from "@/components/accountancy/GstReports";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +112,9 @@ const AdminDashboard = () => {
     { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
     { id: "inventory-expenses", label: "Inventory Expenses", icon: Package },
     { id: "vendors", label: "Vendors", icon: Truck },
+    { id: "pnl", label: "P&L Statement", icon: TrendingUp },
+    { id: "balance-sheet", label: "Balance Sheet", icon: Scale },
+    { id: "gst-reports", label: "GST Reports", icon: Receipt },
     { id: "customers", label: "Customers", icon: Users },
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
@@ -123,7 +129,7 @@ const AdminDashboard = () => {
   const navItems = allNavItems
     .filter(item => !hiddenAdminTabs.includes(item.id))
     // Operational, inventory and vendor expenses are Local-plan only (plus Demo Mode), like the Expenses tab.
-    .filter(item => !["operational-expenses", "inventory-expenses", "vendors"].includes(item.id) || isLocal || isDemoSession())
+    .filter(item => !["operational-expenses", "inventory-expenses", "vendors", "pnl", "balance-sheet", "gst-reports"].includes(item.id) || isLocal || isDemoSession())
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,
@@ -401,6 +407,12 @@ const AdminDashboard = () => {
         return <ExpensesInventory storeId={storeData.id} />;
       case "vendors":
         return <ExpensesVendors storeId={storeData.id} />;
+      case "pnl":
+        return <PnlStatement storeId={storeData.id} />;
+      case "balance-sheet":
+        return <BalanceSheet storeId={storeData.id} />;
+      case "gst-reports":
+        return <GstReports storeId={storeData.id} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "softwares":

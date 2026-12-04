@@ -46,7 +46,8 @@ export type LocalStoreName =
   | "expense_vendors"
   | "inventory_purchases"
   | "stock_items"
-  | "vendor_settlements";
+  | "vendor_settlements"
+  | "customer_returns";
 
 const handles = new Map<string, Promise<IDBPDatabase>>();
 const upgradeLocks = new Map<string, Promise<IDBPDatabase>>();

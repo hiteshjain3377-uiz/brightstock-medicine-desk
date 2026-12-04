@@ -45,6 +45,7 @@ const TABLE_MAP: Record<string, string> = {
   medico_customers: "customers",
   medico_customer_dues: "customer_dues",
   medico_customer_due_ledger: "customer_due_ledger",
+  medico_customer_returns: "customer_returns",
   medico_dues_audit_log: "dues_audit_log",
   medico_customer_memberships: "customer_memberships",
   medico_membership_plans: "membership_plans",

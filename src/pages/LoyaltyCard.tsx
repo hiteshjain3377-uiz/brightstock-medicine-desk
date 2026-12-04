@@ -238,16 +238,6 @@ const LoyaltyCard = () => {
           )}
         </div>
 
-        {data.storeSlug && ready && (
-          <a
-            href={`/catalog/${data.storeSlug}`}
-            className="block w-full text-center py-3 px-4 font-semibold rounded-2xl text-white transition-transform hover:scale-[1.01] active:scale-[0.99]"
-            style={{ backgroundColor: BRAND }}
-          >
-            Claim Your Reward
-          </a>
-        )}
-
         <div className="flex justify-center pt-2">
           <ProfileDigitalFooter />
         </div>

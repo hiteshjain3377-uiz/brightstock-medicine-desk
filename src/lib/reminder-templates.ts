@@ -18,7 +18,6 @@ export interface ReminderContext {
   stamps_required?: number | null;
   reward?: string;
   loyalty_link?: string;
-  menu_link?: string;
   dues_amount?: string;
   wallet_balance?: string;
   last_visit?: string;
@@ -26,7 +25,7 @@ export interface ReminderContext {
 
 export const REMINDER_PLACEHOLDERS = [
   "customer_name", "store_name", "stamps", "stamps_required", "stamps_left", "reward",
-  "loyalty_link", "menu_link", "dues_amount", "wallet_balance", "last_visit",
+  "loyalty_link", "dues_amount", "wallet_balance", "last_visit",
 ] as const;
 
 export const BUILTIN_STAMP_TEMPLATE_ID = "builtin-stamps";
@@ -63,7 +62,6 @@ export function renderReminder(body: string, links: ReminderLink[], ctx: Reminde
     stamps_left: stampsLeft(ctx) == null ? "" : String(stampsLeft(ctx)),
     reward: ctx.reward || "your reward",
     loyalty_link: ctx.loyalty_link || "",
-    menu_link: ctx.menu_link || "",
     dues_amount: ctx.dues_amount || "",
     wallet_balance: ctx.wallet_balance || "",
     last_visit: ctx.last_visit || "",

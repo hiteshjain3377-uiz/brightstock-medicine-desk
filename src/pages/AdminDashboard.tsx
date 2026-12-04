@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { LocalDesktopGate } from "@/components/local/LocalDesktopGate";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
-  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
+  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, BarChart3, Wallet,
   ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Percent, Repeat, Boxes, Briefcase, Truck, Scale, Receipt, TrendingUp
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
@@ -26,7 +26,6 @@ import { PromotionManagement } from "@/components/store/PromotionManagement";
 import { StoreAnalytics } from "@/components/store/StoreAnalytics";
 import { CashRegisterReport } from "@/components/store/CashRegisterReport";
 import { StoreSettings } from "@/components/store/StoreSettings";
-import QRCodeManager from "@/components/store/QRCodeManager";
 
 
 import { CustomerManagement } from "@/components/store/CustomerManagement";
@@ -106,7 +105,6 @@ const AdminDashboard = () => {
     { id: "orders", label: "Bills", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled && counterLimit > 0 ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    { id: "qrcodes", label: "QR Catalog", icon: QrCode },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
@@ -125,7 +123,7 @@ const AdminDashboard = () => {
   ];
 
   // Presentation-only hiding: keep the modules intact for future restoration.
-  const hiddenAdminTabs = ["qrcodes", "discounts", "repeat-customers"];
+  const hiddenAdminTabs = ["discounts", "repeat-customers"];
   const navItems = allNavItems
     .filter(item => !hiddenAdminTabs.includes(item.id))
     // Operational, inventory and vendor expenses are Local-plan only (plus Demo Mode), like the Expenses tab.
@@ -385,8 +383,6 @@ const AdminDashboard = () => {
         );
       case "orders":
         return <OrderManagement storeId={storeData.id} />;
-      case "qrcodes":
-        return <QRCodeManager storeId={storeData.id} />;
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "unique-items":

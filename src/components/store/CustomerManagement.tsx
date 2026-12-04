@@ -472,7 +472,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     stamps_required: stampEnabled ? stampsRequired : null,
     reward: rewardLabel || undefined,
     loyalty_link: stampEnabled ? buildLoyaltyCardUrl(storeId, c.phone) : "",
-    menu_link: storeSlug ? `${window.location.origin}/menu/${storeSlug}` : "",
     dues_amount: c.dues_balance && c.dues_balance > 0 ? `${cs}${c.dues_balance.toFixed(2)}` : "",
     wallet_balance: c.wallet_balance != null ? `${cs}${Number(c.wallet_balance).toFixed(2)}` : "",
   });

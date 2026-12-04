@@ -29,7 +29,6 @@ function lazyWithRetry<T extends ComponentType<any>>(
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
 const DemoDashboard = lazyWithRetry(() => import("./pages/DemoDashboard"));
-const DigitalCatalog = lazyWithRetry(() => import("./pages/DigitalMenu"));
 const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
@@ -82,7 +81,6 @@ const App = () => (
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/demo/dashboard" element={<DemoDashboard />} />
-              <Route path="/catalog/:slug" element={<DigitalCatalog />} />
               <Route path="/bill/:storeSlug/:orderNumber" element={<BillView />} />
               <Route path="/checkout/subscription" element={<SubscriptionCheckout />} />
               <Route path="/subscription" element={<SubscriptionPage />} />

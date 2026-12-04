@@ -104,15 +104,6 @@ export const FeaturesGrid = () => {
           </div>
         </div>
 
-        {/* Connect everything image */}
-        <div className="mt-10 md:mt-14">
-          <img
-            src="/subida-348c7679.webp"
-            alt="Connect everything, manage anything with MEDIco"
-            className="w-full h-auto max-w-full"
-            loading="lazy"
-          />
-        </div>
       </div>
     </section>
   );

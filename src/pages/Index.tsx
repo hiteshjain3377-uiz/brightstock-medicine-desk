@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
+import { FeaturesOverview } from "@/components/home/FeaturesOverview";
 
 import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
@@ -78,6 +79,7 @@ const Index = () => {
         <main className="relative z-10 flex-1">
           <Hero195 />
           <FeaturesGrid />
+          <FeaturesOverview />
 
 
 

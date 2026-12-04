@@ -994,23 +994,23 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted p-1.5 text-foreground [&>button]:flex-1 [&>button]:min-w-[100px] [&>button]:rounded-lg [&>button]:data-[state=active]:bg-background [&>button]:data-[state=active]:shadow-sm">
-          <TabsTrigger value="all" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">
+        <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-2xl border bg-background p-1.5 text-foreground">
+          <TabsTrigger value="all" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">
             ALL ({orderCounts.all})
           </TabsTrigger>
-          <TabsTrigger value="pending" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-yellow-500">
+          <TabsTrigger value="pending" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-yellow-500 data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">
             PENDING ({orderCounts.pending})
           </TabsTrigger>
-          <TabsTrigger value="accepted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-green-500">
+          <TabsTrigger value="accepted" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-green-500 data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">
             ACCEPTED ({orderCounts.accepted})
           </TabsTrigger>
-          <TabsTrigger value="rejected" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-primary">
+          <TabsTrigger value="rejected" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">
             REJECTED ({orderCounts.rejected})
           </TabsTrigger>
-          <TabsTrigger value="completed" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-blue-500">
+          <TabsTrigger value="completed" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:text-sm">
             COMPLETED ({orderCounts.completed})
           </TabsTrigger>
-          <TabsTrigger value="deleted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-destructive data-[state=active]:text-destructive">DELETED ORDERS</TabsTrigger>
+          <TabsTrigger value="deleted" className="min-w-fit flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-destructive data-[state=active]:bg-primary data-[state=active]:text-destructive data-[state=active]:shadow-none sm:text-sm">DELETED ORDERS</TabsTrigger>
         </TabsList>
       </Tabs>
       {statusFilter === "deleted" && <DeletedOrdersHistory storeId={storeId} onChanged={() => { void fetchOrders(); }} />}

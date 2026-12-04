@@ -991,7 +991,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Bell className="w-4 h-4 mr-1" /> Alerts
           </Button>
           
-          <Button size="sm" onClick={() => { resetForm(); setEditItem(null); setAddDialogOpen(true); }}>
+          <Button size="sm" className="w-full sm:w-auto" onClick={() => { resetForm(); setEditItem(null); setAddDialogOpen(true); }}>
             <Plus className="w-4 h-4 mr-1" /> Add Medicine
           </Button>
         </div>

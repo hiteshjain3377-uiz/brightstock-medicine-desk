@@ -623,12 +623,12 @@ const AdminDashboard = () => {
           <SheetTrigger asChild>
             <button
               className={cn(
-                "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
+                "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gray-500 hover:bg-gray-600 text-white shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
                 assistantOpen && "scale-0 opacity-0"
               )}
               aria-label="Open Assistant"
             >
-              <img src="/subida-cabc1f53.png" alt="Assistant logo" className="w-8 h-8 max-w-full object-contain" />
+              <img src="/subida-cabc1f53.png" alt="Assistant logo" className="w-8 h-8 max-w-full object-contain grayscale" />
             </button>
           </SheetTrigger>
           <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">

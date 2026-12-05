@@ -53,7 +53,6 @@ import { isBillQrEnabled, setBillQrEnabled, syncBillQrFromDb } from "@/lib/bill-
 import { isReceiptPopupEnabled, setReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
-import { LoggedInDevices } from "./LoggedInDevices";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
@@ -1995,9 +1994,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Tab: Your Details */}
         <TabsContent value="your-details">
-          <YourDetailsTab storeId={storeId}>
-            <LoggedInDevices storeId={storeId} />
-          </YourDetailsTab>
+          <YourDetailsTab storeId={storeId} />
         </TabsContent>
 
         {/* Tab 3: Modules */}

@@ -151,9 +151,9 @@ export function CashRegisterReport({ storeId }: { storeId: string }) {
         <p className="text-muted-foreground">Daily closing and payment breakdown</p>
       </div>
       <Tabs defaultValue="register">
-        <TabsList className={PILL_TABS_LIST}>
-          <TabsTrigger value="register" className={PILL_TAB_TRIGGER}><IndianRupee className="mr-1.5 h-4 w-4" />Cash Register</TabsTrigger>
-          <TabsTrigger value="history" className={PILL_TAB_TRIGGER}><History className="mr-1.5 h-4 w-4" />History</TabsTrigger>
+        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
+          <TabsTrigger value="register" className={PILL_TAB_TRIGGER + " items-center gap-2"}><IndianRupee className="h-4 w-4" />Cash Register</TabsTrigger>
+          <TabsTrigger value="history" className={PILL_TAB_TRIGGER + " items-center gap-2"}><History className="h-4 w-4" />History</TabsTrigger>
         </TabsList>
         <TabsContent value="register" className="mt-4 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

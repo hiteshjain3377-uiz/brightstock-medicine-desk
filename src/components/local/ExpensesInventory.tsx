@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { ExpensesAnalytics } from "@/components/local/ExpensesAnalytics";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, Calendar, CalendarDays, Download, Filter, Package, Search, Trash2, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -170,25 +171,18 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Medicines saved with Add Medicine appear here with their vendor, quantity, cost, GST and payment</p>
       </div>
 
-      <div role="tablist" aria-label="Inventory expenses view" className={PILL_TABS_LIST + " w-auto max-w-full"}>
-        {([
-          { key: "expenses", label: "Expenses", Icon: Package },
-          { key: "analytics", label: "Analytics", Icon: BarChart3 },
-        ] as const).map(({ key, label, Icon }) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={subTab === key}
-            data-state={subTab === key ? "active" : "inactive"}
-            onClick={() => setSubTab(key)}
-            className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as "expenses" | "analytics")} className="w-full">
+        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
+          <TabsTrigger value="expenses" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <Package className="h-4 w-4" />
+            Expenses
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <BarChart3 className="h-4 w-4" />
+            Analytics
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {subTab === "analytics" && <ExpensesAnalytics kind="inventory" rows={rows} />}
 

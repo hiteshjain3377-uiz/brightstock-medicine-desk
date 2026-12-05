@@ -6,6 +6,7 @@ import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle, Pencil } from "lucide-react";
@@ -816,14 +817,18 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Customer views" className={PILL_TABS_LIST + " w-auto max-w-full"}>
-        <button type="button" role="tab" aria-selected={view === "list"} data-state={view === "list" ? "active" : "inactive"} onClick={() => setView("list")} className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}>
-          <Users className="h-3.5 w-3.5" />Customer List
-        </button>
-        <button type="button" role="tab" aria-selected={view === "insights"} data-state={view === "insights" ? "active" : "inactive"} onClick={() => setView("insights")} className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}>
-          <TrendingUp className="h-3.5 w-3.5" />Customer Insights
-        </button>
-      </div>
+      <Tabs value={view} onValueChange={(v) => setView(v as "list" | "insights")} className="w-full">
+        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
+          <TabsTrigger value="list" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <Users className="h-4 w-4" />
+            Customer List
+          </TabsTrigger>
+          <TabsTrigger value="insights" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <TrendingUp className="h-4 w-4" />
+            Customer Insights
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {view === "insights" && (
         <>

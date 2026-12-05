@@ -416,7 +416,7 @@ export function ExpensesVendors({ storeId }: { storeId: string }) {
   return (
     <div className="min-w-0 space-y-4">
       <div data-admin-page-header>
-        <h3 className="text-lg font-semibold tracking-tight">Vendors</h3>
+        <h3 className="text-xl font-bold">Vendors</h3>
         <p className="text-sm text-muted-foreground">Manage your suppliers and track spend per vendor</p>
       </div>
 

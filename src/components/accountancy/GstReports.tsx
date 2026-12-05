@@ -234,7 +234,7 @@ export const GstReports = ({ storeId }: { storeId: string }) => {
     <div className="space-y-4">
       <div className="flex flex-col gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">GST Reports</h2>
+          <h2 className="text-xl font-bold">GST Reports</h2>
           <p className="mt-1 text-sm text-muted-foreground break-words">
             GST on bills, returns and purchases for {label} ({dmy(period.from)} to {dmy(period.to)}).
           </p>

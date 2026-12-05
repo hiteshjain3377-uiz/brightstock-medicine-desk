@@ -1,9 +1,3 @@
-import desktopAsset from "@/assets/features/pharmacy-desktop.png.asset.json";
-import tabletAsset from "@/assets/features/pharmacy-tablet.png.asset.json";
-import mobileAsset from "@/assets/features/pharmacy-mobile.png.asset.json";
-const featuresBentoDesktop = desktopAsset.url;
-const featuresBentoTablet = tabletAsset.url;
-const featuresBentoMobile = mobileAsset.url;
 import S5 from "@/assets/features/S5.png";
 import { BookOpen, MessageSquare, Gift, Handshake, WifiOff } from "lucide-react";
 
@@ -51,28 +45,20 @@ export const FeaturesGrid = () => {
             we handle the tech so you can focus on selling.
           </p>
         </div>
-        <div className="w-full">
-          {/* Desktop (1024px+) */}
-          <img
-            src={featuresBentoDesktop}
-            alt="MEDIco pharmacy features — desktop"
-            className="hidden lg:block w-full h-auto rounded-2xl"
-            loading="lazy"
-          />
-          {/* Tablet (640px–1023px) */}
-          <img
-            src={featuresBentoTablet}
-            alt="MEDIco pharmacy features — tablet"
-            className="hidden sm:block lg:hidden w-full h-auto rounded-2xl"
-            loading="lazy"
-          />
-          {/* Mobile (<640px) */}
-          <img
-            src={featuresBentoMobile}
-            alt="MEDIco pharmacy features — mobile"
-            className="block sm:hidden w-full h-auto rounded-2xl"
-            loading="lazy"
-          />
+        <div className="w-full min-w-0">
+          <picture className="block w-full max-w-full">
+            {/* Mobile (up to 767px) */}
+            <source media="(max-width: 767px)" srcSet="/subida-f5c2a7da.webp" />
+            {/* Tablet (768px–1023px) */}
+            <source media="(min-width: 768px) and (max-width: 1023px)" srcSet="/subida-a1789a95.webp" />
+            {/* Desktop (1024px+) */}
+            <img
+              src="/subida-ba71ca63.webp"
+              alt="MEDIco pharmacy features: medicine units, batch stock with expiry, drug licence on bills, dead and slow-moving stock reports, substitute suggestions, and GST and accounting"
+              className="block w-full max-w-full h-auto rounded-2xl"
+              loading="lazy"
+            />
+          </picture>
         </div>
 
         {/* Add-on features left + Monitor mockup right */}

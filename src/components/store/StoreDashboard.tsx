@@ -252,8 +252,8 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
       <div data-admin-page-header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
            <p className="text-3xl font-semibold text-muted-foreground mt-64">HII!!</p>
-           <h2 className="text-xl font-bold text-muted-foreground uppercase">{storeName || "Store"}</h2>
-            <p className="text-sm text-muted-foreground mt-1">Dashboard Overview</p>
+           <h2 className="text-5xl font-semibold text-muted-foreground tracking-tight uppercase">{storeName || "Store"}</h2>
+            <p className="text-xl font-bold tracking-tight text-foreground mt-1">Dashboard Overview</p>
            <p className="text-sm text-muted-foreground">{format(new Date(), "EEEE, MMMM d, yyyy")} — Live business snapshot</p>
         </div>
       </div>

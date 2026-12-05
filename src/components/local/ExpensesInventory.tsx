@@ -181,7 +181,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   return (
     <div className="min-w-0 space-y-4">
       <div data-admin-page-header className="min-w-0">
-        <h3 className="text-xl font-bold">Inventory Expenses</h3>
+        <h3 className="text-lg font-semibold tracking-tight">Inventory Expenses</h3>
         <p className="text-sm text-muted-foreground">Medicines saved with Add Medicine appear here with their vendor, quantity, cost, GST and payment</p>
       </div>
 

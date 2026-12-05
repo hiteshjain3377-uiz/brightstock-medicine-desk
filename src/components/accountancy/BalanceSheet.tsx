@@ -120,7 +120,7 @@ export const BalanceSheet = ({ storeId }: { storeId: string }) => {
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">Balance Sheet</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">Balance Sheet</h2>
           <p className="mt-1 text-sm text-muted-foreground break-words">
             Assets, liabilities and equity as of {dmy(asOf)}, from this device&apos;s books.
           </p>

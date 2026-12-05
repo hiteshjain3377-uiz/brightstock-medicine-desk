@@ -7,6 +7,7 @@ import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import pharmacySidebarLogo from "@/assets/medico/sidebar-pharmacy.webp.asset.json";
 import { useNavigate } from "react-router-dom";
 import { LocalDesktopGate } from "@/components/local/LocalDesktopGate";
+import { CashRegisterReport } from "@/components/store/CashRegisterReport";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, BarChart3, Wallet,
@@ -102,6 +103,7 @@ const AdminDashboard = () => {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Bills", icon: ClipboardList },
+    { id: "cash-register", label: "Cash Register", icon: Wallet },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
@@ -377,6 +379,8 @@ const AdminDashboard = () => {
             <POSBilling storeId={storeData.id} counterName={activeCounterName} />
           </div>
         );
+      case "cash-register":
+        return <CashRegisterReport storeId={storeData.id} />;
       case "orders":
         return <OrderManagement storeId={storeData.id} />;
       case "inventory":

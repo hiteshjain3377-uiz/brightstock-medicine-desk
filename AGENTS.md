@@ -49,3 +49,4 @@
 - Medicine batches/pack sizes are catalog-row JSON; stock is the base-unit batch total, host trigger deducts FEFO.
 - Pharmacy reports page scoped Local/demo-aware reads; last valid sale or creation dates determine inactivity, so partial history never implies dead stock.
 
+

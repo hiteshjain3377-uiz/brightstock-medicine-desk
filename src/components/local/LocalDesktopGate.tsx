@@ -3,7 +3,7 @@ import { Database, FolderOpen, FolderPlus, LockKeyhole, LogIn } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { chooseLocalDirectory, isLocalDesktopRuntime, localDesktopCommand, type LocalDesktopStatus } from "@/lib/local-desktop";
+import { chooseLocalDirectory, isLocalDesktopRuntime, isLocalPhoneRuntime, localDesktopCommand, type LocalDesktopStatus } from "@/lib/local-desktop";
 import { currentDesktopStatus, hydrateFromDesktopFile } from "@/lib/local-desktop-session";
 import { getDesktopUnlock, rememberDataPassword, type DesktopUnlock } from "@/lib/desktop-unlock-cache";
 import { onDesktopMirrorFailure, setDesktopMirrorActive } from "@/data/indexeddb/desktop-mirror";
@@ -34,6 +34,26 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
     setPhase("ready");
   };
 
+  /** Phone: no folder choice. Data lives in the app's private storage and opens with the store password used at sign-in. */
+  const openPhoneData = async (entry: DesktopUnlock | null) => {
+    try {
+      const folder = await chooseLocalDirectory();
+      if (!folder) throw new Error("Could not open the pharmacy data on this phone.");
+      let opened: LocalDesktopStatus | null = null;
+      for (const secret of secretsFor(entry)) {
+        try { opened = await localDesktopCommand<LocalDesktopStatus>("local_open", { folder, storeId, password: secret }); break; } catch { /* try the next saved password */ }
+      }
+      if (!opened) {
+        if (!entry?.loginPassword) throw new Error("Sign in again to set up your pharmacy data.");
+        opened = await localDesktopCommand<LocalDesktopStatus>("local_create", { folder, storeId, password: entry.loginPassword });
+      }
+      await finish(opened);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setPhase("unlock");
+    }
+  };
+
   useEffect(() => {
     if (!desktop || !isLocal) return;
     onDesktopMirrorFailure(setSaveError);
@@ -45,7 +65,10 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
       setSaved(entry);
       setStatus(s);
       if (!entry) { setPhase("relogin"); return; }
-      if (!s || s.store_id !== storeId) { setPhase("setup"); return; }
+      if (!s || s.store_id !== storeId) {
+        if (isLocalPhoneRuntime()) { await openPhoneData(entry); return; }
+        setPhase("setup"); return;
+      }
       if (s.unlocked) {
         try { await finish(s); } catch (e) { setError(e instanceof Error ? e.message : String(e)); setPhase("unlock"); }
         return;
@@ -114,7 +137,7 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
       <p className="text-sm text-muted-foreground">Your data folder was created with an older data password. Enter it once; after that you will not be asked again.</p>
       <p className="text-sm text-muted-foreground">Data folder: {status?.folder}</p>
       <div className="max-w-sm"><Label htmlFor="local-unlock-password">Data password</Label><Input id="local-unlock-password" type="password" className="text-base" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && password && void unlock()} /></div>
-      <div className="flex flex-wrap gap-2"><Button disabled={busy || !password} onClick={() => void unlock()}><LockKeyhole className="mr-2 h-4 w-4" />{busy ? "Opening…" : "Continue"}</Button><Button variant="outline" disabled={busy} onClick={() => setPhase("setup")}>Use another folder</Button></div>
+      <div className="flex flex-wrap gap-2"><Button disabled={busy || !password} onClick={() => void unlock()}><LockKeyhole className="mr-2 h-4 w-4" />{busy ? "Opening…" : "Continue"}</Button>{!isLocalPhoneRuntime() && <Button variant="outline" disabled={busy} onClick={() => setPhase("setup")}>Use another folder</Button>}</div>
     </section>}
     {phase === "setup" && <section className="space-y-6">
       <div className="space-y-2"><h2 className="text-xl font-semibold">Set up pharmacy data on this computer</h2><p className="text-sm text-muted-foreground">Bills, medicines and stock are saved only in the folder you choose, for example D:\MEDIco Data. The folder opens with your store password, so you are not asked for a separate data password.</p></div>

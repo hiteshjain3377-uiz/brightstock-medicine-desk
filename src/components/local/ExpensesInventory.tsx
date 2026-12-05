@@ -185,7 +185,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Medicines saved with Add Medicine appear here with their vendor, quantity, cost, GST and payment</p>
       </div>
 
-      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as InventorySubTab)} className="w-full min-w-0">
+      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as InventorySubTab)} className="hidden w-full min-w-0 md:block">
         <TabsList className={PILL_TABS_LIST + " max-w-full"}>
           {INVENTORY_SUB_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className={PILL_TAB_TRIGGER + " items-center gap-2"}>
@@ -195,6 +195,21 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
           ))}
         </TabsList>
       </Tabs>
+
+      <div className="w-full min-w-0 md:hidden">
+        <Select value={subTab} onValueChange={(v) => setSubTab(v as InventorySubTab)}>
+          <SelectTrigger aria-label="Choose a section" className="w-full text-base">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {INVENTORY_SUB_TABS.map((t) => (
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {subTab === "analytics" && <ExpensesAnalytics kind="inventory" rows={rows} />}
       {subTab === "vendors" && <ExpensesVendors storeId={storeId} />}

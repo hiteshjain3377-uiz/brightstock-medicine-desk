@@ -402,7 +402,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
         </Button>
       </div>
 
-      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as ExpenseSubTab)} className="w-full min-w-0">
+      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as ExpenseSubTab)} className="hidden w-full min-w-0 md:block">
         <TabsList className={PILL_TABS_LIST + " max-w-full"}>
           {EXPENSE_SUB_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className={PILL_TAB_TRIGGER + " items-center gap-2"}>
@@ -412,6 +412,21 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
           ))}
         </TabsList>
       </Tabs>
+
+      <div className="w-full min-w-0 md:hidden">
+        <Select value={subTab} onValueChange={(v) => setSubTab(v as ExpenseSubTab)}>
+          <SelectTrigger aria-label="Choose a section" className="w-full text-base">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {EXPENSE_SUB_TABS.map((t) => (
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {subTab === "analytics" && <ExpensesAnalytics rows={rows} />}
       {subTab === "vendors" && <ExpensesVendors storeId={storeId} />}

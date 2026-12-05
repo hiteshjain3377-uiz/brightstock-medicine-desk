@@ -43,7 +43,7 @@ const Index = () => {
     addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
-  const localPlanName = localPlan?.name || "Local";
+  const localPlanName = "COMPLETE";
 
   const pickLocalFeatures = (names: string[]) => LOCAL_FEATURES.filter((f) => names.includes(f));
 

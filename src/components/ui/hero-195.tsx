@@ -90,7 +90,8 @@ export const Hero195 = () => {
           {/* Subtitle */}
           <p className="max-w-[20rem] text-sm text-muted-foreground sm:max-w-2xl md:text-base leading-relaxed">
             <span className="sm:hidden">
-              All-in-one platform for pharmacy billing, inventory, customers and
+              An all-in-one pharmacy management platform for modern
+              pharmacies. Effortlessly manage billing, inventory, customers and
               branches.
             </span>
             <span className="hidden sm:inline">

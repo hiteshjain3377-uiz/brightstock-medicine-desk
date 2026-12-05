@@ -436,7 +436,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
               <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">{pendingRecurring.length}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              These recurring expenses are due this period. Approve to post them (edit the amount if needed).
+              Due this period. Approve to post.
             </p>
             {pendingRecurring.map((p) => (
               <div

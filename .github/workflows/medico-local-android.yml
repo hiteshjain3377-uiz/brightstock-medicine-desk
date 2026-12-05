@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -59,8 +59,29 @@ jobs:
             done
           done
           exit $FAIL
+      # Saves downloaded Android build libraries between runs, so later runs ask the public
+      # library servers for far less and are much less likely to be rate-limited (HTTP 429).
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build the APK
-        run: npx tauri android build --apk --debug --target aarch64
+        env:
+          # Retry individual library downloads with backoff when a server answers "Too Many Requests".
+          GRADLE_OPTS: >-
+            -Dorg.gradle.internal.repository.max.retries=8
+            -Dorg.gradle.internal.repository.initial.backoff=2000
+            -Dorg.gradle.internal.http.connectionTimeout=120000
+            -Dorg.gradle.internal.http.socketTimeout=120000
+        run: |
+          # The public library servers occasionally rate-limit GitHub's shared machines; wait and retry.
+          for attempt in 1 2 3; do
+            if npx tauri android build --apk --debug --target aarch64; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::APK build attempt $attempt failed; retrying in $((attempt * 90)) seconds"
+              sleep $((attempt * 90))
+            fi
+          done
+          exit 1
       - name: Sign and verify the APK
         env:
           MEDICO_ANDROID_KEYSTORE: ${{ secrets.MEDICO_ANDROID_KEYSTORE }}

@@ -451,7 +451,7 @@ const AdminDashboard = () => {
                 isLocked
                   ? "text-muted-foreground/50 cursor-not-allowed"
                   : isActive 
-                    ? "bg-primary/10 text-primary" 
+                    ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 !isMobile && sidebarCollapsed && "justify-center px-2"
               )}
@@ -463,7 +463,8 @@ const AdminDashboard = () => {
               )}
               {item.id === "orders" && pendingOrderCount > 0 && !isLocked && (
                 <Badge className={cn(
-                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-primary text-primary-foreground",
+                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs",
+                  isActive ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
                   newOrderAlertCount > 0 && "animate-pulse ring-2 ring-destructive/40",
                   !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
                 )}>

@@ -45,8 +45,6 @@ const Index = () => {
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
   const localPlanName = localPlan?.name || "Local";
 
-  const [activeSegmentId, setActiveSegmentId] = useState<string>("billing-pos");
-
   const pickLocalFeatures = (names: string[]) => LOCAL_FEATURES.filter((f) => names.includes(f));
 
   const featureSegments = [
@@ -123,8 +121,7 @@ const Index = () => {
     },
   ];
 
-  const activeSegment = featureSegments.find((s) => s.id === activeSegmentId) ?? featureSegments[0];
-  const visibleGroups = [activeSegment];
+  const visibleGroups = featureSegments;
 
   return (
     <ReactLenis root>
@@ -346,32 +343,6 @@ const Index = () => {
                     </table>
                   </div>
                 </div>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Plan feature segments"
-                className="mt-6 flex w-full max-w-full flex-wrap justify-center gap-2"
-              >
-                {featureSegments.map((segment) => {
-                  const isActive = segment.id === activeSegment.id;
-                  return (
-                    <button
-                      key={segment.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveSegmentId(segment.id)}
-                      className={`max-w-full rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                        isActive
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "bg-secondary text-muted-foreground hover:bg-muted border border-border"
-                      }`}
-                    >
-                      {segment.label}
-                    </button>
-                  );
-                })}
               </div>
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6">

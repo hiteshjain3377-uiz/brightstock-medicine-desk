@@ -196,15 +196,19 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         </TabsList>
       </Tabs>
 
-      <div className="w-full min-w-0 md:hidden">
+      <div className="w-full min-w-0 space-y-1.5 md:hidden">
+        <Label>Section</Label>
         <Select value={subTab} onValueChange={(v) => setSubTab(v as InventorySubTab)}>
-          <SelectTrigger aria-label="Choose a section" className="w-full text-base">
+          <SelectTrigger aria-label="Choose a section" className="h-11 w-full text-base">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {INVENTORY_SUB_TABS.map((t) => (
               <SelectItem key={t.value} value={t.value}>
-                {t.label}
+                <span className="flex items-center gap-2">
+                  <t.icon className="h-4 w-4" />
+                  {t.label}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>

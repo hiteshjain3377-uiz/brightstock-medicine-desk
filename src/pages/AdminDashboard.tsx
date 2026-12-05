@@ -25,7 +25,6 @@ import { OrderManagement } from "@/components/store/OrderManagement";
 import { PromotionManagement } from "@/components/store/PromotionManagement";
 import { StoreAnalytics } from "@/components/store/StoreAnalytics";
 import { StoreSettings } from "@/components/store/StoreSettings";
-import { CashHistoryReport } from "@/components/store/CashHistoryReport";
 
 
 import { CustomerManagement } from "@/components/store/CustomerManagement";
@@ -103,7 +102,6 @@ const AdminDashboard = () => {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Bills", icon: ClipboardList },
-    { id: "cash-register", label: "Cash Register", icon: Wallet },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "operational-expenses", label: "Operational Expenses", icon: Briefcase },
@@ -381,8 +379,6 @@ const AdminDashboard = () => {
         );
       case "orders":
         return <OrderManagement storeId={storeData.id} />;
-      case "cash-register":
-        return <CashHistoryReport storeId={storeData.id} counterName={activeCounterName} />;
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "unique-items":

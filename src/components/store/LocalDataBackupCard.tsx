@@ -55,8 +55,11 @@ export function LocalDataBackupCard({ storeId, initialStatus }: { storeId: strin
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => void run(refresh)}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
           <Button disabled={busy || !status?.unlocked} onClick={() => void run(async () => { await localDesktopCommand("local_backup"); await refresh(); toast({ title: "Backup saved" }); })}><ShieldCheck className="mr-2 h-4 w-4" />Back Up Now</Button>
-          <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) setRestoreFolder(folder); })}>Restore Backup</Button>
-          {/* Phones keep data in the app's private storage, so there is no other location to move to. */}
+          {isLocalPhoneRuntime()
+            /* Phones have no folder picker: restore the newest backup kept beside this phone's data. */
+            ? <Button variant="outline" disabled={busy || !status?.unlocked || !status?.last_backup} onClick={() => { if (status?.last_backup) setRestoreFolder(`${status.folder}/backups/${status.last_backup}`); }}>Restore Latest Backup</Button>
+            : <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) setRestoreFolder(folder); })}>Restore Backup</Button>}
+          {/* Phones keep data in the place chosen at first setup; there is no folder picker to move it. */}
           {!isLocalPhoneRuntime() && <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) { await localDesktopCommand("local_move", { destination: folder }); await refresh(); } })}><FolderOpen className="mr-2 h-4 w-4" />Change Data Location</Button>}
         </div>
       </>}

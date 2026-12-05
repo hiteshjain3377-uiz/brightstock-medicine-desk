@@ -62,6 +62,9 @@ jobs:
       - name: Build the APK
         run: npx tauri android build --apk --debug --target aarch64
       - name: Sign and verify the APK
+        env:
+          MEDICO_ANDROID_KEYSTORE: ${{ secrets.MEDICO_ANDROID_KEYSTORE }}
+          MEDICO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.MEDICO_ANDROID_KEYSTORE_PASSWORD }}
         run: |
           BT="$ANDROID_HOME/build-tools/35.0.0"
           APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
@@ -69,17 +72,17 @@ jobs:
             echo "::error::No APK was produced"
             exit 1
           fi
-          # Debug builds are normally signed by Gradle; sign with the debug keystore only if they are not.
-          if ! "$BT/apksigner" verify "$APK" > /dev/null 2>&1; then
-            KS="$HOME/.android/debug.keystore"
-            mkdir -p "$HOME/.android"
-            if [ ! -f "$KS" ]; then
-              keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
-                -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
-            "$BT/apksigner" sign --ks "$KS" --ks-key-alias androiddebugkey \
-              --ks-pass pass:android --key-pass pass:android "$APK"
+          # Every version must carry the same signature, or Android refuses to install it over the
+          # previous one and the pharmacy data on the phone could only be kept by not updating.
+          if [ -n "$MEDICO_ANDROID_KEYSTORE" ] && [ -n "$MEDICO_ANDROID_KEYSTORE_PASSWORD" ]; then
+            KS="$RUNNER_TEMP/medico-local.keystore"
+            echo "$MEDICO_ANDROID_KEYSTORE" | base64 -d > "$KS"
+            "$BT/apksigner" sign --ks "$KS" --ks-key-alias medicolocal \
+              --ks-pass env:MEDICO_ANDROID_KEYSTORE_PASSWORD --key-pass env:MEDICO_ANDROID_KEYSTORE_PASSWORD "$APK"
+            rm -f "$KS"
+          else
+            echo "::error::The MEDICO_ANDROID_KEYSTORE secrets are missing, so this APK could not be installed over earlier versions."
+            exit 1
           fi
           "$BT/apksigner" verify --print-certs "$APK"
           mkdir -p medico-local-apk

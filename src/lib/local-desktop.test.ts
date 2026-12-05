@@ -23,3 +23,26 @@ describe("Local desktop isolation", () => {
     await expect(localDesktopCommand("local_status")).rejects.toThrow("pharmacy computer");
   });
 });
+describe("Phone detection", () => {
+  it("an Android install is recognised from the app itself, even when the browser text hides it", async () => {
+    vi.resetModules();
+    vi.doMock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async (cmd: string) => (cmd === "local_platform" ? "android" : null)) }));
+    vi.stubGlobal("__APP_TARGET__", "desktop");
+    vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" });
+    const m = await import("./local-desktop");
+    expect(await m.detectLocalPhone()).toBe(true);
+    expect(m.isLocalPhoneRuntime()).toBe(true);
+    vi.doUnmock("@tauri-apps/api/core");
+  });
+  it("the Windows app is never treated as a phone", async () => {
+    vi.resetModules();
+    vi.doMock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => "windows") }));
+    vi.stubGlobal("__APP_TARGET__", "desktop");
+    vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Windows NT 10.0)" });
+    const m = await import("./local-desktop");
+    expect(await m.detectLocalPhone()).toBe(false);
+    vi.doUnmock("@tauri-apps/api/core");
+  });
+});

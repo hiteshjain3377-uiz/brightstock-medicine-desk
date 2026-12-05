@@ -24,6 +24,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             local_pick_folder,
+            local_platform,
             local_status,
             local_unlock,
             local_lock,

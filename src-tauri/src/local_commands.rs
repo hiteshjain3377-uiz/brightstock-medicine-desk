@@ -46,13 +46,40 @@ pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
         .and_then(|p| p.into_path().ok())
         .map(|p| p.to_string_lossy().into())
 }
-/// Phones have no folder picker; keep the pharmacy data in the app's private storage on the device.
+/// Phones have no folder picker. `place` is "app" (private app storage, default) or "storage"
+/// (the app's own folder in phone storage); neither needs a storage permission. Each store gets its own subfolder.
 #[cfg(any(target_os = "android", target_os = "ios"))]
 #[tauri::command]
-pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
-    let dir = app.path().app_data_dir().ok()?.join("pharmacy-data");
+pub fn local_pick_folder(
+    app: tauri::AppHandle,
+    place: Option<String>,
+    store_id: Option<String>,
+) -> Option<String> {
+    let base = match place.as_deref() {
+        Some("storage") => app.path().document_dir().ok()?.join("MEDIco Data"),
+        _ => app.path().app_data_dir().ok()?.join("pharmacy-data"),
+    };
+    let dir = match store_id {
+        Some(id) => {
+            let safe: String = id
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+                .collect();
+            if safe.is_empty() {
+                base
+            } else {
+                base.join(safe)
+            }
+        }
+        None => base,
+    };
     fs::create_dir_all(&dir).ok()?;
     Some(dir.to_string_lossy().into())
+}
+/// Operating system of the running app ("windows", "android", ...), so the screen can offer phone setup.
+#[tauri::command]
+pub fn local_platform() -> &'static str {
+    std::env::consts::OS
 }
 #[tauri::command]
 pub fn local_status(state: State<NativeLocalState>) -> Result<Status, String> {

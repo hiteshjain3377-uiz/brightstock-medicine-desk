@@ -93,7 +93,7 @@ const Index = () => {
           <TestimonialsSection />
 
           <section id="pricing" className="py-8 md:py-12">
-            <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
+            <div className="w-full min-w-0 px-4 sm:px-6 md:px-8 lg:px-12">
               <div className="text-center mb-4">
                 <span className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-gray-700 shadow-sm mb-4">
                   Pricing
@@ -126,7 +126,7 @@ const Index = () => {
                 ))}
               </div>
 
-              <div className="mx-auto max-w-3xl w-full min-w-0">
+              <div className="w-full min-w-0">
                 <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                   <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
                     <p className="text-xs font-medium text-foreground">Complete Plan Features</p>

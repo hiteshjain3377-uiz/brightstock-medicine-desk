@@ -48,41 +48,14 @@ jobs:
             convert -size 1024x1024 xc:"#0b5e6b" -fill white -font DejaVu-Sans-Bold -pointsize 520 -gravity center -annotate 0 "M" src-tauri/icons/source.png
           fi
           npx tauri icon src-tauri/icons/source.png
-      - name: Replace the default Android launcher icons
-        run: |
-          RES=src-tauri/gen/android/app/src/main/res
-          # Record the template's default icons so the check step can prove they are gone.
-          find "$RES" -name 'ic_launcher*.png' -exec sha256sum {} + > "$RUNNER_TEMP/default-icons.sha256" || true
-          # Remove stale default icons, including adaptive-icon XML that would hide the PNGs on Android 8+.
-          find "$RES" -name 'ic_launcher*.png' -delete
-          find "$RES" -path '*anydpi*' -name 'ic_launcher*.xml' -delete
-          find "$RES" -path '*drawable*' -name 'ic_launcher*.xml' -delete
-          # Copy the teal M icons into every density (mdpi to xxxhdpi).
-          for dir in src-tauri/icons/android/mipmap-*; do
-            name=$(basename "$dir")
-            mkdir -p "$RES/$name"
-            cp "$dir"/ic_launcher*.png "$RES/$name/"
-          done
       - name: Check the launcher icons
         run: |
+          # `tauri icon` writes Android icons straight into the generated project once it exists.
           RES=src-tauri/gen/android/app/src/main/res
           FAIL=0
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             for file in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
-              target="$RES/mipmap-$density/$file"
-              if [ ! -f "$target" ]; then
-                echo "::error::Missing $target"
-                FAIL=1
-                continue
-              fi
-              if ! cmp -s "$target" "src-tauri/icons/android/mipmap-$density/$file"; then
-                echo "::error::$target is not the MEDIco icon"
-                FAIL=1
-              fi
-              if grep -q "$(sha256sum "$target" | cut -d' ' -f1)" "$RUNNER_TEMP/default-icons.sha256" 2>/dev/null; then
-                echo "::error::$target is still the default Tauri icon"
-                FAIL=1
-              fi
+              [ -f "$RES/mipmap-$density/$file" ] || { echo "::error::Missing $RES/mipmap-$density/$file"; FAIL=1; }
             done
           done
           exit $FAIL

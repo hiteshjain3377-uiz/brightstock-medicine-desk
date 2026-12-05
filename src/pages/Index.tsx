@@ -13,10 +13,10 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
-import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
+import { Check, Shield, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
+import { LOCAL_FEATURES } from "@/lib/subscription-plans";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
@@ -27,8 +27,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { localPlans } = useDbPlans();
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
-  const [showAllFeatures, setShowAllFeatures] = useState(false);
-  const INITIAL_FEATURES_COUNT = 8;
   const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
 
   useEffect(() => {
@@ -45,17 +43,20 @@ const Index = () => {
     addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
+  const localPlanName = localPlan?.name || "Local";
 
-  const localSet = new Set(LOCAL_FEATURES);
-  const allFeatures = [
-    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
-    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true, local: false })),
-  ].filter((feature) =>
-    feature.name !== "Combo & Occasion Catalogs" && feature.name !== "Item Variants & Modifiers"
-  ).sort((a, b) => {
-    const count = (x: typeof a) => (x.local ? 1 : 0) + (x.starter ? 1 : 0) + (x.pro ? 1 : 0);
-    return count(b) - count(a);
-  });
+  const localFeatureGroups = [
+    {
+      id: "billing-pos",
+      label: "Billing & POS",
+      features: LOCAL_FEATURES.slice(0, 13),
+    },
+    {
+      id: "inventory-operations",
+      label: "Inventory & Operations",
+      features: LOCAL_FEATURES.slice(13),
+    },
+  ];
 
   return (
     <ReactLenis root>
@@ -125,38 +126,158 @@ const Index = () => {
                 ))}
               </div>
 
-              <div className="mx-auto max-w-xl rounded-2xl border-2 border-primary/30 bg-card p-6 sm:p-8 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-2xl font-bold text-foreground">Local</span>
-                  <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+              <div className="mx-auto max-w-3xl w-full min-w-0">
+                <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                  <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+                    <p className="text-xs font-medium text-foreground">Complete Plan Features</p>
+                    <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+                  </div>
+
+                  {/* Mobile stacked layout */}
+                  <div className="sm:hidden">
+                    <div className="relative border-b border-border bg-primary/10 px-4 py-5">
+                      <div className="absolute inset-x-0 top-0 h-0.5 bg-primary/70" />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-lg font-semibold text-foreground">{localPlanName}</span>
+                        {localPlan?.savings ? (
+                          <Badge variant="default" className="text-[10px] px-2 py-0.5">
+                            Save ₹{localPlan.savings.toLocaleString()}
+                          </Badge>
+                        ) : null}
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+                        <span className="text-3xl font-semibold tracking-tight text-foreground">
+                          ₹{localPlan?.price.toLocaleString() ?? "799"}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          for {selectedDuration} months · ₹{localPlan?.perMonth ?? "266"}/mo
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-muted-foreground break-words">
+                        Offline pharmacy software — your data stays on your computer
+                      </p>
+                      <Button
+                        className="mt-4 w-full rounded-md bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5"
+                        onClick={() => navigate("/admin/login")}
+                      >
+                        <span>Get Started</span>
+                        <ArrowUpRight className="size-3.5 shrink-0" />
+                      </Button>
+                    </div>
+
+                    <div className="divide-y divide-border/50">
+                      {localFeatureGroups.map((group) => (
+                        <div key={group.id}>
+                          <div className="border-y border-border bg-muted/90 px-4 py-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                            {group.label}
+                          </div>
+                          <ul className="divide-y divide-border/40">
+                            {group.features.map((feature) => (
+                              <li key={feature} className="flex items-start justify-between gap-3 px-4 py-2.5 text-xs text-foreground">
+                                <span className="min-w-0 flex-1 break-words leading-relaxed">{feature}</span>
+                                <span
+                                  aria-label="Included"
+                                  className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                                >
+                                  <Check className="size-3 stroke-[2.2]" />
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Desktop two-column spotlight comparison table */}
+                  <div className="relative isolate hidden sm:block overflow-hidden">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[38%] border-l border-primary/10 bg-primary/10"
+                    >
+                      <div className="absolute inset-x-0 top-0 h-0.5 bg-primary/70" />
+                      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-primary/10 to-transparent" />
+                    </div>
+                    <table className="relative z-10 w-full table-fixed border-collapse text-xs">
+                      <colgroup>
+                        <col className="w-[62%]" />
+                        <col className="w-[38%]" />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th scope="col" className="px-4 pb-4 pt-4 text-left align-bottom font-normal">
+                            <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                              The essentials
+                            </span>
+                            <span className="mt-1 block text-[11px] text-muted-foreground">
+                              {LOCAL_FEATURES.length} / {LOCAL_FEATURES.length} features included
+                            </span>
+                          </th>
+                          <th scope="col" className="px-4 py-4 text-left align-top font-normal">
+                            <div className="mb-1 flex min-h-4 items-center gap-2">
+                              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+                                Complete Plan
+                              </span>
+                              {localPlan?.savings ? (
+                                <span className="text-[10px] font-semibold text-primary">
+                                  Save ₹{localPlan.savings.toLocaleString()}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="text-base font-semibold text-foreground">{localPlanName}</div>
+                            <div className="mt-1 flex flex-wrap items-baseline gap-x-1">
+                              <span className="text-2xl font-semibold leading-7 tracking-tight text-foreground">
+                                ₹{localPlan?.price.toLocaleString() ?? "799"}
+                              </span>
+                              <span className="text-[11px] text-muted-foreground">
+                                / {selectedDuration} mo · ₹{localPlan?.perMonth ?? "266"}/mo
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground break-words">
+                              Offline pharmacy software — your data stays on your computer
+                            </p>
+                            <Button
+                              size="sm"
+                              className="mt-3 h-8 w-full rounded-md bg-primary text-xs font-medium text-primary-foreground hover:bg-primary/90 gap-1"
+                              onClick={() => navigate("/admin/login")}
+                            >
+                              <span>Get Started</span>
+                              <ArrowUpRight className="size-3.5 shrink-0" />
+                            </Button>
+                          </th>
+                        </tr>
+                      </thead>
+                      {localFeatureGroups.map((group) => (
+                        <tbody key={group.id}>
+                          <tr>
+                            <th
+                              scope="rowgroup"
+                              colSpan={2}
+                              className="h-8 border-y border-border bg-muted/90 px-4 text-left text-[10px] font-medium uppercase tracking-widest text-muted-foreground"
+                            >
+                              {group.label}
+                            </th>
+                          </tr>
+                          {group.features.map((feature) => (
+                            <tr key={feature} className="border-b border-border/40 last:border-b-0">
+                              <th scope="row" className="px-4 py-2 text-left font-normal text-foreground">
+                                <span className="block break-words whitespace-normal leading-snug">{feature}</span>
+                              </th>
+                              <td className="px-4 py-2 text-center">
+                                <div className="flex items-center justify-center">
+                                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                    <Check className="size-3 stroke-[2.2]" />
+                                  </span>
+                                  <span className="sr-only">Included</span>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      ))}
+                    </table>
+                  </div>
                 </div>
-                <div className="mt-2 text-sm text-muted-foreground">
-                  <span className="text-2xl font-extrabold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
-                  <span className="ml-1">for {selectedDuration} months · ₹{localPlan?.perMonth ?? "266"}/mo</span>
-                  {localPlan?.savings ? (
-                    <span className="ml-2 text-primary font-semibold">Save ₹{localPlan.savings.toLocaleString()}</span>
-                  ) : null}
-                  <span className="block mt-1 text-xs">Offline pharmacy software — your data stays on your computer</span>
-                </div>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {(showAllFeatures ? LOCAL_FEATURES : LOCAL_FEATURES.slice(0, INITIAL_FEATURES_COUNT)).map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-foreground">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                {LOCAL_FEATURES.length > INITIAL_FEATURES_COUNT && (
-                  <button
-                    onClick={() => setShowAllFeatures(!showAllFeatures)}
-                    className="w-full mt-4 py-2 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
-                  >
-                    {showAllFeatures ? <>Show Less <ChevronUp className="w-4 h-4" /></> : <>Show More <ChevronDown className="w-4 h-4" /></>}
-                  </button>
-                )}
-                <Button className="w-full rounded-full mt-6 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => navigate("/admin/login")}>
-                  Get Started
-                </Button>
               </div>
 
 

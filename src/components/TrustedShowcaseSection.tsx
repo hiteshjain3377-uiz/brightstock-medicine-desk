@@ -76,7 +76,7 @@ const TrustedShowcaseSection = () => {
           className="mt-3 text-center text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-tight break-words"
         >
           {s.heading}
-          {s.highlight && <span className="text-gray-700"> {s.highlight}</span>}
+          {s.highlight && <span className="text-primary"> {s.highlight}</span>}
         </h2>
         <div className="mt-8 md:mt-10">
           {img === DEFAULT_TRUSTED_IMAGE ? (

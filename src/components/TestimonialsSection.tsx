@@ -15,7 +15,7 @@ export const TestimonialAvatar = ({ name, photo, size = 32 }: { name: string; ph
   photo ? (
     <img src={photo} alt={name} width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
   ) : (
-    <div className="rounded-full bg-gray-200 text-gray-700 font-semibold flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+    <div className="rounded-full bg-primary/10 text-primary font-semibold flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       {name.trim().charAt(0).toUpperCase() || "?"}
     </div>
   );

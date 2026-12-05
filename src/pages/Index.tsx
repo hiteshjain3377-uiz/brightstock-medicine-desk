@@ -116,7 +116,7 @@ const Index = () => {
                     onClick={() => setSelectedDuration(d)}
                     className={`relative min-w-[92px] px-4 sm:px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 ${
                       selectedDuration === d
-                        ? "bg-gray-800 text-white shadow-md"
+                        ? "bg-primary text-primary-foreground shadow-md"
                         : "bg-secondary text-muted-foreground hover:bg-muted border border-border"
                     }`}
                   >
@@ -130,7 +130,7 @@ const Index = () => {
                 ))}
               </div>
 
-              <div className="mx-auto max-w-xl rounded-2xl border-2 border-gray-300 bg-card p-6 sm:p-8 shadow-sm">
+              <div className="mx-auto max-w-xl rounded-2xl border-2 border-primary/30 bg-card p-6 sm:p-8 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-2xl font-bold text-foreground">Local</span>
                   <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
@@ -139,14 +139,14 @@ const Index = () => {
                   <span className="text-2xl font-extrabold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
                   <span className="ml-1">for {selectedDuration} months · ₹{localPlan?.perMonth ?? "266"}/mo</span>
                   {localPlan?.savings ? (
-                    <span className="ml-2 text-gray-700 font-semibold">Save ₹{localPlan.savings.toLocaleString()}</span>
+                    <span className="ml-2 text-primary font-semibold">Save ₹{localPlan.savings.toLocaleString()}</span>
                   ) : null}
                   <span className="block mt-1 text-xs">Offline pharmacy software — your data stays on your computer</span>
                 </div>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {(showAllFeatures ? LOCAL_FEATURES : LOCAL_FEATURES.slice(0, INITIAL_FEATURES_COUNT)).map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-foreground">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-gray-600" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -159,7 +159,7 @@ const Index = () => {
                     {showAllFeatures ? <>Show Less <ChevronUp className="w-4 h-4" /></> : <>Show More <ChevronDown className="w-4 h-4" /></>}
                   </button>
                 )}
-                <Button className="w-full rounded-full mt-6 bg-gray-800 text-white hover:bg-gray-700" onClick={() => navigate("/admin/login")}>
+                <Button className="w-full rounded-full mt-6 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => navigate("/admin/login")}>
                   Get Started
                 </Button>
               </div>
@@ -176,7 +176,7 @@ const Index = () => {
           <ContactQueryFooterSection />
         </main>
 
-        <footer className="relative z-10 bg-gray-800 py-6 px-4 -mt-px">
+        <footer className="relative z-10 bg-primary py-6 px-4 -mt-px">
           <div className="w-full px-4 md:px-8 flex flex-col sm:flex-row items-center sm:justify-between gap-6 sm:gap-4 md:gap-8">
             
             {/* Left Section - Copyright and Policy Links */}

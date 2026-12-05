@@ -313,7 +313,7 @@ const AdminLogin = () => {
     <div className="min-h-screen bg-background flex flex-col">
 
       {/* Header */}
-      <header className="relative z-10 flex items-center justify-between px-8 py-6">
+      <header className="relative z-10 flex items-center justify-between px-3 py-4 sm:px-8 sm:py-6">
         <Button variant="ghost" onClick={() => navigate("/")} className="gap-2">
           <ArrowLeft className="w-4 h-4" />
           Back
@@ -322,19 +322,19 @@ const AdminLogin = () => {
       </header>
 
       {/* Main content */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-6">
-        <div className="w-full max-w-md animate-fade-in">
+      <main className="relative z-10 flex-1 flex items-start justify-center px-5 pb-10 sm:items-center sm:px-6">
+        <div className="w-full max-w-md min-w-0 animate-fade-in">
           <div className="text-center mb-8">
-            <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 mx-auto mb-4" />
-            <h1 className="text-3xl font-bold text-foreground mb-2">Store Admin</h1>
-            <p className="text-muted-foreground">
+            <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-14 max-w-full mx-auto mb-5" />
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">Store Admin</h1>
+            <p className="text-base text-muted-foreground">
               Enter your credentials to continue
             </p>
           </div>
 
           <form onSubmit={handleCodeSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="storeCode">Store Access Code</Label>
+              <Label htmlFor="storeCode" className="text-base font-medium text-foreground">Store Access Code</Label>
               <div className="relative">
                 <Key className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
@@ -343,7 +343,7 @@ const AdminLogin = () => {
                   placeholder="ENTER YOUR STORE CODE"
                   value={storeCode}
                   onChange={(e) => setStoreCode(e.target.value.toUpperCase())}
-                  className="h-14 bg-card border-border focus:border-primary pl-12 text-base font-mono tracking-widest uppercase placeholder:tracking-widest placeholder:text-muted-foreground/60"
+                  className="h-14 w-full min-w-0 rounded-xl bg-card border-border focus:border-primary pl-12 text-base font-mono tracking-normal sm:tracking-widest uppercase placeholder:tracking-normal sm:placeholder:tracking-widest placeholder:text-muted-foreground/60"
                   required
                   disabled={isLoading}
                 />
@@ -351,7 +351,7 @@ const AdminLogin = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-base font-medium text-foreground">Password</Label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
@@ -360,7 +360,7 @@ const AdminLogin = () => {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-14 bg-card border-border focus:border-primary pl-12 pr-12 text-lg"
+                  className="h-14 w-full min-w-0 rounded-xl bg-card border-border focus:border-primary pl-12 pr-12 text-base"
                   required
                   disabled={isLoading}
                 />
@@ -374,7 +374,7 @@ const AdminLogin = () => {
               </div>
             </div>
 
-            <Button type="submit" variant="hero" size="xl" className="w-full" disabled={isLoading}>
+            <Button type="submit" variant="hero" size="xl" className="w-full h-14 rounded-xl text-lg font-semibold shadow-lg shadow-primary/20" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -385,19 +385,19 @@ const AdminLogin = () => {
               )}
             </Button>
 
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
               <button
                 type="button"
                 onClick={() => setForgotPasswordOpen(true)}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                className="whitespace-nowrap text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 Forgot Password
               </button>
-              <span className="text-muted-foreground">|</span>
+              <span className="hidden text-muted-foreground sm:inline">|</span>
               <button
                 type="button"
                 onClick={() => setShowForgotAccessCodeDialog(true)}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                className="whitespace-nowrap text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 Forgot Access Code
               </button>
@@ -410,7 +410,7 @@ const AdminLogin = () => {
             </p>
             <Button 
               variant="outline" 
-              className="w-full gap-2"
+              className="w-full h-12 gap-2 rounded-xl text-base font-semibold"
               onClick={() => navigate("/create-store")}
             >
               <Plus className="w-4 h-4" />

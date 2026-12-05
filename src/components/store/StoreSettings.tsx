@@ -33,7 +33,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { MultiStoreManagement } from "./MultiStoreManagement";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import { AddonExpiryStatus } from "./AddonExpiryStatus";
 import { HoldStoreCard } from "./HoldStoreCard";
@@ -48,7 +47,6 @@ import { usePwaInstall } from "@/hooks/usePwaInstall";
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 
 import { Lock } from "lucide-react";
-import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { BargainPriceSettingCard } from "./BargainPriceSettingCard";
 import { GstPricingModeCard } from "./GstPricingModeCard";
 import { isBillQrEnabled, setBillQrEnabled, syncBillQrFromDb } from "@/lib/bill-qr-visibility";
@@ -2072,74 +2070,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </CardContent>
         </Card>
 
-        {/* External Platforms - moved directly below Change Password */}
-        <FoodAggregatorsCard storeId={storeId} />
-
-        {hasFeature("Multi-Store Management") && <MultiStoreManagement storeId={storeId} />}
-
         {/* Install App Section */}
         {isLocal && <LocalDataBackupCard storeId={storeId} />}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Download className="w-5 h-5" />
-              Download MEDIco App
-            </CardTitle>
-            <CardDescription>
-              Install MEDIco on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {isInstalled ? (
-              <div className="flex items-center gap-2 text-green-600 font-medium">
-                <CheckCircle2 className="w-5 h-5" />
-                MEDIco is installed on your device
-              </div>
-            ) : (
-              <>
-                <Button
-                  onClick={async () => {
-                    if (canInstall) {
-                      const accepted = await promptInstall();
-                      if (accepted) {
-                        toast({ title: "MEDIco installed successfully!", description: "You can now launch MEDIco from your home screen or desktop." });
-                      }
-                    } else {
-                      toast({ title: "Install via browser", description: "Use Chrome or Edge and look for the install icon (⊕) in your browser's address bar. On iOS, use Safari → Share → Add to Home Screen." });
-                    }
-                  }}
-                  className="gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  Install App
-                </Button>
-                {!canInstall && (
-                  <p className="text-xs text-muted-foreground">
-                    Use Chrome or Edge on desktop, or Safari on iOS to install the app.
-                  </p>
-                )}
-              </>
-            )}
-
-            <div className="border-t pt-4 space-y-3">
-              <h4 className="text-sm font-semibold">Platform-Specific Instructions</h4>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <div>
-                  <span className="font-medium text-foreground">Windows/Mac (Chrome/Edge):</span>{" "}
-                  Click the Install App button above, or look for the install icon (⊕) in your browser's address bar.
-                </div>
-                <div>
-                  <span className="font-medium text-foreground">iPhone/iPad (Safari):</span>{" "}
-                  Tap the Share button → scroll down → tap "Add to Home Screen" → tap Add.
-                </div>
-                <div>
-                  <span className="font-medium text-foreground">Android (Chrome):</span>{" "}
-                  Tap the catalog (⋮) → tap "Add to Home screen" → tap Add.
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
       </div>
         </TabsContent>

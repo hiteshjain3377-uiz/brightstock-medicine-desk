@@ -12,7 +12,6 @@ import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import ExploreProductsSection from "@/components/ExploreProductsSection";
 import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -93,8 +92,6 @@ const Index = () => {
           <TrustedShowcaseSection />
 
           <TestimonialsSection />
-
-          <ExploreProductsSection />
 
           <section id="pricing" className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">

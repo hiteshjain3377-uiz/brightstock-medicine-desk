@@ -173,6 +173,14 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "789": ["How to change registration fee?", "How does store checkout work?"],
   "hero banner": ["How to upload a banner?", "How to customize my catalog theme?"],
   "banner": ["How to upload a hero banner?", "How to customize my catalog theme?"],
+  "balance sheet": ["How do GST Reports work?", "How does the Profit & Loss statement work?", "How to manage Expenses and Vendors?"],
+  "gst report": ["What does the Balance Sheet show?", "How to reconcile GSTR-2B?", "How does ITC Reversal work?"],
+  "unique item": ["How to add a new medicine or item?", "How to add inventory or restock?"],
+  "add inventory": ["How to add a new medicine or item?", "How to add and view a unique item?"],
+  "expense": ["What does the Balance Sheet show?", "How does the Profit & Loss statement work?"],
+  "gstr 2b": ["How does ITC Reversal work?", "How to record Purchase Returns (Debit Notes)?"],
+  "itc": ["How to reconcile GSTR-2B?", "How do GST Reports work?"],
+  "purchase return": ["How to reconcile GSTR-2B?", "How to manage Expenses and Vendors?"],
 };
 
 function getFollowUps(query: string, suggestedAlternatives?: string[]): string[] {

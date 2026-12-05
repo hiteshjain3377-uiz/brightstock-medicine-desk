@@ -215,7 +215,7 @@ const TOKEN_ALIASES: Record<string, string> = {
   "softwar": "software", "sofware": "software", "softwere": "software", "sotware": "software",
   "softrware": "software", "softwear": "software", "saftware": "software", "softwre": "software",
   "inventry": "inventory", "inventary": "inventory", "invetory": "inventory", "inventroy": "inventory",
-  "inventoy": "inventory", "invantory": "inventory", "inventery": "inventory", "stok": "stock", "stck": "stock", "stoc": "stock",
+  "inventoy": "inventory", "invantory": "inventory", "inventery": "inventory", "invntory": "inventory", "stok": "stock", "stck": "stock", "stoc": "stock",
   "biling": "billing", "bilng": "billing", "bils": "bill", "bil": "bill", "biill": "bill",
   "walet": "wallet", "wallat": "wallet", "walett": "wallet", "wolet": "wallet",
   "membrship": "membership", "memebership": "membership", "mebership": "membership", "memership": "membership",
@@ -227,7 +227,7 @@ const TOKEN_ALIASES: Record<string, string> = {
   "expired": "expiry", "expiring": "expiry",
   "loyality": "loyalty", "loyal": "loyalty", "loylty": "loyalty", "loyalti": "loyalty",
   "discout": "discount", "discoun": "discount", "dicount": "discount", "diskount": "discount",
-  "reprt": "report", "reprot": "report", "rport": "report", "reportes": "report", "riport": "report", "reprts": "report",
+  "reprt": "report", "reprot": "report", "rport": "report", "reportes": "report", "riport": "report", "reprts": "report", "rept": "report", "repts": "report",
   "setings": "settings", "settngs": "settings", "setting": "settings", "settin": "settings",
   "pritner": "printer", "printr": "printer", "prnter": "printer", "pinter": "printer", "printing": "print",
   "subscripton": "subscription", "subscrption": "subscription", "subcription": "subscription",
@@ -467,8 +467,8 @@ export function detectQueryIntent(rawQuery: string): "data" | "guidance" | "neut
 
   // "how many orders today" / "how much cash" is strongly data even if "how" appears
   if (/\b(how many|how much)\b/.test(norm)) dataHits += 2;
-  // "how to ..." is strongly guidance
-  if (/\b(how to|how do i|how can i|steps to|guide|set up|setup|enable|disable|configure|install|download|connect|change password|forgot password)\b/.test(norm)) {
+  // "how to ..." / "how do i ..." / "what is ..." is strongly guidance
+  if (/\b(how to|how do i|how can i|what is|what are|steps to|guide|set up|setup|enable|disable|configure|install|download|connect|change password|forgot password|add stock|add inventory|add item|add unique item)\b/.test(norm)) {
     guidanceHits += 2;
   }
 
@@ -560,10 +560,10 @@ export class KnowledgeBaseMatcher<T = unknown> {
       for (const kw of entry.normalizedKeywords) {
         let kwScore = 0;
 
-        // 1. Exact phrase match with word boundaries
+        // 1. Exact phrase / exact tab or feature name match with word boundaries
         if (paddedQuery.includes(` ${kw.raw} `)) {
           const idfSum = kw.tokens.reduce((s, t) => s + this.weightFor(t), 0);
-          kwScore = (3.2 + idfSum) * Math.max(1, kw.tokens.length * 0.85);
+          kwScore = (4.5 + idfSum) * Math.max(1, kw.tokens.length * 0.95);
         }
         // 2. Concatenated phrase match (handles missing/extra spaces like "roundoff", "lowstock")
         else if (kw.joined.length >= 5 && joinedQuery.includes(kw.joined)) {

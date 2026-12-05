@@ -123,10 +123,15 @@ const Index = () => {
 
   const visibleGroups = featureSegments;
 
+  // Only the first two segments start open; the rest start collapsed.
+  const DEFAULT_OPEN_SEGMENT_IDS = ["billing-pos", "inventory-operations"];
   const [openSegments, setOpenSegments] = useState<Record<string, boolean>>({});
-  const isSegmentOpen = (id: string) => openSegments[id] ?? true;
+  const isSegmentOpen = (id: string) => openSegments[id] ?? DEFAULT_OPEN_SEGMENT_IDS.includes(id);
   const toggleSegment = (id: string) =>
-    setOpenSegments((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+    setOpenSegments((prev) => ({
+      ...prev,
+      [id]: !(prev[id] ?? DEFAULT_OPEN_SEGMENT_IDS.includes(id)),
+    }));
 
   return (
     <ReactLenis root>

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{fs, path::PathBuf, sync::Mutex};
 use tauri::{Manager, State};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri_plugin_dialog::DialogExt;
 
 pub struct NativeLocalState(pub Mutex<Option<LocalDatabase>>);
@@ -36,6 +37,7 @@ pub fn load(app: &tauri::AppHandle) -> Result<Option<LocalDatabase>, String> {
         .map_err(|e| e.to_string())?;
     LocalDatabase::open(&location.folder, &location.store_id).map(Some)
 }
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
     app.dialog()
@@ -43,6 +45,14 @@ pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
         .blocking_pick_folder()
         .and_then(|p| p.into_path().ok())
         .map(|p| p.to_string_lossy().into())
+}
+/// Phones have no folder picker; keep the pharmacy data in the app's private storage on the device.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub fn local_pick_folder(app: tauri::AppHandle) -> Option<String> {
+    let dir = app.path().app_data_dir().ok()?.join("pharmacy-data");
+    fs::create_dir_all(&dir).ok()?;
+    Some(dir.to_string_lossy().into())
 }
 #[tauri::command]
 pub fn local_status(state: State<NativeLocalState>) -> Result<Status, String> {

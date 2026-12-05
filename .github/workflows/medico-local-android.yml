@@ -35,7 +35,13 @@ jobs:
           workspaces: "src-tauri -> target"
       - run: npm ci || npm install
       - name: Generate MEDIco app icons
-        run: npx tauri icon src-tauri/icons/source.png
+        run: |
+          mkdir -p src-tauri/icons
+          if [ ! -f src-tauri/icons/source.png ]; then
+            # No icon source is committed yet, so create a placeholder 1024x1024 PNG.
+            convert -size 1024x1024 xc:"#0b5e6b" -fill white -font DejaVu-Sans-Bold -pointsize 520 -gravity center -annotate 0 "M" src-tauri/icons/source.png
+          fi
+          npx tauri icon src-tauri/icons/source.png
       - name: Create the Android project
         run: npx tauri android init --ci
       - name: Build the APK

@@ -145,6 +145,17 @@ const Index = () => {
 
 
 
+          <section className="relative z-10 w-full bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 px-4 sm:px-6 md:px-8 lg:px-12">
+            <div className="mx-auto w-full max-w-4xl min-w-0">
+              <img
+                src="/subida-5b435df8.webp"
+                alt="Everything works on your device"
+                className="block w-full max-w-full h-auto mx-auto"
+                loading="lazy"
+              />
+            </div>
+          </section>
+
           <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden pointer-events-none">
             <div className="block md:hidden bg-background">
               <img

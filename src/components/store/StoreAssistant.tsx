@@ -1515,11 +1515,11 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
   return (
     <div className="flex flex-col h-full max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
-        <div className="flex items-center gap-3">
-          <img src={bisionnAssistantIcon.url} alt="Bisionn" className="w-9 h-9 object-contain" />
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">BISIONN ASSISTANT</h2>
+      <div className="flex items-center justify-between gap-2 pb-4 pr-8 border-b border-border mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <img src={bisionnAssistantIcon.url} alt="Bisionn" className="w-9 h-9 object-contain shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-base font-bold uppercase tracking-wide text-foreground">BISIONN ASSISTANT</h2>
             <p className="text-xs text-muted-foreground">Your guide to managing your store</p>
           </div>
         </div>
@@ -1533,15 +1533,15 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-4 pr-1">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center px-4">
-            <h3 className="text-lg font-semibold text-foreground mb-1">How can I help you today?</h3>
-            <p className="text-sm text-muted-foreground mb-6 max-w-md">
-              Ask about store settings, printers, billing, bills and sales.
+          <div className="flex flex-col items-center justify-center h-full text-center px-1 py-6">
+            <h3 className="text-xl font-bold text-foreground mb-2">How can I help you today?</h3>
+            <p className="text-sm text-muted-foreground mb-6 max-w-xs leading-relaxed">
+              Ask about features, get how-to guides, or check your live store data — orders, sales, stock &amp; more.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
+            <div className="grid grid-cols-2 gap-2.5 w-full">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => sendMessage(s)}
-                  className="text-left text-sm px-4 py-3 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-foreground">
+                  className="text-left text-sm leading-snug break-words min-h-[4.5rem] px-3.5 py-3.5 rounded-xl border border-border bg-card hover:bg-muted/60 transition-colors text-foreground">
                   {billify(s)}
                 </button>
               ))}
@@ -1608,7 +1608,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything about your store..."
-            className="flex-1 bg-muted rounded-xl px-4 py-3 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+            className="flex-1 min-w-0 h-11 bg-muted/60 rounded-xl px-4 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
             disabled={isLoading}
           />
           <Button type="submit" size="icon" className="rounded-xl h-11 w-11 shrink-0" disabled={!input.trim() || isLoading}>

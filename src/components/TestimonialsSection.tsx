@@ -15,7 +15,7 @@ export const TestimonialAvatar = ({ name, photo, size = 32 }: { name: string; ph
   photo ? (
     <img src={photo} alt={name} width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
   ) : (
-    <div className="rounded-full bg-primary/10 text-primary font-semibold flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+    <div className="rounded-full bg-gray-200 text-gray-700 font-semibold flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       {name.trim().charAt(0).toUpperCase() || "?"}
     </div>
   );
@@ -88,7 +88,7 @@ const TestimonialsSection = () => {
         @media (prefers-reduced-motion: reduce) { .testimonial-track { animation: none; } }
       `}</style>
       <div className="text-center mb-8 px-4">
-        <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary shadow-sm mb-4">
+        <span className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-gray-700 shadow-sm mb-4">
           Testimonials
         </span>
         <h2 className="text-3xl md:text-5xl font-extrabold text-foreground leading-tight">What Our Customers Say</h2>

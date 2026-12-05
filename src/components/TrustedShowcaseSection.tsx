@@ -67,7 +67,7 @@ const TrustedShowcaseSection = () => {
     <section className="py-8 md:py-12 overflow-hidden" aria-labelledby="trusted-showcase-heading">
       <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
         <div className="flex justify-center">
-          <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+          <span className="inline-block rounded-full border border-gray-300 bg-gray-100 px-4 py-1 text-xs font-bold uppercase tracking-wider text-gray-700">
             Trusted
           </span>
         </div>
@@ -76,7 +76,7 @@ const TrustedShowcaseSection = () => {
           className="mt-3 text-center text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-tight break-words"
         >
           {s.heading}
-          {s.highlight && <span className="text-primary"> {s.highlight}</span>}
+          {s.highlight && <span className="text-gray-700"> {s.highlight}</span>}
         </h2>
         <div className="mt-8 md:mt-10">
           {img === DEFAULT_TRUSTED_IMAGE ? (

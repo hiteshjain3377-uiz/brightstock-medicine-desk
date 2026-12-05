@@ -61,7 +61,7 @@ export const Hero195 = () => {
         <Button
           variant="default"
           size="sm"
-          className="h-7 rounded-full px-3 text-[10px] font-bold uppercase tracking-wide sm:h-10 sm:px-6 sm:text-xs"
+          className="h-7 rounded-full bg-gray-800 px-3 text-[10px] font-bold uppercase tracking-wide text-white hover:bg-gray-700 sm:h-10 sm:px-6 sm:text-xs"
           onClick={() => navigate("/admin/login")}
         >
           Access In
@@ -84,7 +84,7 @@ export const Hero195 = () => {
             <br className="hidden sm:block" />
             Management{" "}
             <br className="sm:hidden" />
-            <span className="text-primary">Made Simple</span>
+            <span className="text-gray-700">Made Simple</span>
           </h1>
 
           {/* Subtitle */}
@@ -104,7 +104,7 @@ export const Hero195 = () => {
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <Button
               size="default"
-              className="h-8 gap-1.5 rounded-full px-[14px] text-[10px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
+              className="h-8 gap-1.5 rounded-full bg-gray-800 px-[14px] text-[10px] font-bold uppercase tracking-wide text-white hover:bg-gray-700 sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
               onClick={() => navigate("/create-store")}
             >
               Get Started
@@ -112,7 +112,7 @@ export const Hero195 = () => {
             <Button
               size="default"
               variant="outline"
-              className="h-8 gap-1.5 rounded-full border border-primary bg-transparent px-[14px] text-[10px] font-bold uppercase tracking-wide text-primary hover:bg-primary/10 hover:text-primary sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
+              className="h-8 gap-1.5 rounded-full border border-gray-400 bg-transparent px-[14px] text-[10px] font-bold uppercase tracking-wide text-gray-800 hover:bg-gray-100 hover:text-gray-900 sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
               onClick={() => navigate("/demo/dashboard")}
             >
               View Live Demo
@@ -149,7 +149,7 @@ export const Hero195 = () => {
                   onClick={() => setActiveTab(tab.value)}
                   className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-medium transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
                     activeTab === tab.value
-                      ? "border-primary bg-primary text-primary-foreground"
+                      ? "border-gray-800 bg-gray-800 text-white"
                       : "border-border bg-card text-foreground hover:bg-muted"
                   }`}
                 >

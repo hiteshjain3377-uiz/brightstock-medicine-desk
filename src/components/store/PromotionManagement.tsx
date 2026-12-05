@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp, Crown } from "lucide-react";
+import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,6 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import {
@@ -72,19 +71,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [newLoyaltyDiscount, setNewLoyaltyDiscount] = useState("");
   const [savingLoyalty, setSavingLoyalty] = useState(false);
 
-  // Stamp Card Reward state
-  type RewardType = "flat" | "percentage" | "free_item";
-  const [stampSettingsId, setStampSettingsId] = useState<string | null>(null);
-  const [stampEnabled, setStampEnabled] = useState(false);
-  const [stampsRequired, setStampsRequired] = useState("10");
-  const [rewardType, setRewardType] = useState<RewardType>("flat");
-  const [rewardValue, setRewardValue] = useState("");
-  const [rewardMaxDiscount, setRewardMaxDiscount] = useState("");
-  const [rewardItemId, setRewardItemId] = useState<string>("");
-  const [rewardLabel, setRewardLabel] = useState("");
-  const [minOrderValue, setMinOrderValue] = useState("");
-  const [catalogItemsForReward, setCatalogItemsForReward] = useState<{ id: string; name: string }[]>([]);
-  const [savingStamp, setSavingStamp] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
 
   // New promo code form state
@@ -108,8 +94,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       fetchPromoCodes(),
       fetchLoyaltyDiscounts(),
       fetchStoreSettings(),
-      fetchStampSettings(),
-      fetchCatalogItemsForReward(),
       fetchMembershipModule(),
     ]);
     setLoading(false);
@@ -122,36 +106,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       .eq("store_id", storeId)
       .maybeSingle();
     setMembershipModuleEnabled(!!data?.is_enabled);
-  };
-
-  const fetchStampSettings = async () => {
-    const { data } = await supabase
-      .from("medico_stamp_settings")
-      .select("*")
-      .eq("store_id", storeId)
-      .maybeSingle();
-
-    if (data) {
-      setStampSettingsId(data.id);
-      setStampEnabled(!!data.is_enabled);
-      setStampsRequired(String(data.stamps_required ?? 10));
-      setRewardType((data.reward_type as RewardType) || "flat");
-      setRewardValue(data.reward_value != null ? String(data.reward_value) : "");
-      setRewardMaxDiscount(data.reward_max_discount != null ? String(data.reward_max_discount) : "");
-      setRewardItemId(data.reward_item_id || "");
-      setRewardLabel(data.reward_label || "");
-      setMinOrderValue((data as any).min_order_value != null && Number((data as any).min_order_value) > 0 ? String((data as any).min_order_value) : "");
-    }
-  };
-
-  const fetchCatalogItemsForReward = async () => {
-    const { data } = await supabase
-      .from("medico_catalog_items")
-      .select("id, name")
-      .eq("store_id", storeId)
-      .eq("is_available", true)
-      .order("name", { ascending: true });
-    setCatalogItemsForReward(data || []);
   };
 
   const fetchStoreSettings = async () => {
@@ -460,93 +414,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     }
   };
 
-  const saveStampSettings = async () => {
-    const stamps = parseInt(stampsRequired);
-    if (isNaN(stamps) || stamps <= 0) {
-      toast.error("Please enter a valid number of stamps required");
-      return;
-    }
-
-    let value = 0;
-    let maxDiscount: number | null = null;
-    let itemId: string | null = null;
-    const label: string | null = rewardLabel.trim() || null;
-
-    if (rewardType === "flat") {
-      value = parseFloat(rewardValue);
-      if (isNaN(value) || value <= 0) {
-        toast.error(`Enter a valid ${cs} amount for the flat discount`);
-        return;
-      }
-    } else if (rewardType === "percentage") {
-      value = parseFloat(rewardValue);
-      if (isNaN(value) || value <= 0 || value > 100) {
-        toast.error("Enter a valid percentage (1-100)");
-        return;
-      }
-      if (rewardMaxDiscount.trim() !== "") {
-        const cap = parseFloat(rewardMaxDiscount);
-        if (isNaN(cap) || cap <= 0) {
-          toast.error("Max discount cap must be a positive number");
-          return;
-        }
-        maxDiscount = cap;
-      }
-    } else if (rewardType === "free_item") {
-      if (!rewardItemId) {
-        toast.error("Please select a free catalog item to reward");
-        return;
-      }
-      itemId = rewardItemId;
-      value = 0;
-    }
-
-    setSavingStamp(true);
-    try {
-      const minOrder = minOrderValue.trim() === "" ? 0 : parseFloat(minOrderValue);
-      if (isNaN(minOrder) || minOrder < 0) {
-        toast.error("Min. bill value must be a non-negative number");
-        setSavingStamp(false);
-        return;
-      }
-      const payload = {
-        store_id: storeId,
-        is_enabled: stampEnabled,
-        stamps_required: stamps,
-        reward_type: rewardType,
-        reward_value: value,
-        reward_max_discount: maxDiscount,
-        reward_item_id: itemId,
-        reward_label: label,
-        min_order_value: minOrder,
-      };
-
-      let error;
-      if (stampSettingsId) {
-        ({ error } = await supabase
-          .from("medico_stamp_settings")
-          .update(payload)
-          .eq("id", stampSettingsId));
-      } else {
-        const res = await supabase
-          .from("medico_stamp_settings")
-          .insert(payload)
-          .select("id")
-          .single();
-        error = res.error;
-        if (res.data?.id) setStampSettingsId(res.data.id);
-      }
-
-      if (error) throw error;
-      toast.success("Stamp card reward saved!");
-    } catch (err) {
-      console.error("Error saving stamp settings:", err);
-      toast.error("Failed to save stamp card reward");
-    } finally {
-      setSavingStamp(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -800,175 +667,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             )}
           </Button>
         </CardContent>
-      </Card>
-
-      {/* Stamp Card Reward Section */}
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Stamp className="w-5 h-5" />
-              Stamp Card Reward
-            </CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
-              Reward customers after they collect a set number of stamps. Choose how the reward is delivered.
-            </p>
-          </div>
-        </CardHeader>
-        {stampEnabled && (
-        <CardContent className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <Label className="text-sm font-medium mb-1 block">Stamps required</Label>
-              <Input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="e.g., 10"
-                value={stampsRequired}
-                onChange={(e) => setStampsRequired(e.target.value.replace(/[^0-9]/g, ""))}
-              />
-            </div>
-            <div>
-              <Label className="text-sm font-medium mb-1 block">Reward label (optional)</Label>
-              <Input
-                placeholder="e.g., Loyalty Reward"
-                value={rewardLabel}
-                onChange={(e) => setRewardLabel(e.target.value)}
-                maxLength={60}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label className="text-sm font-medium mb-1 block">Min. bill value ({cs}) — optional</Label>
-            <Input
-              type="text"
-              inputMode="decimal"
-              placeholder="e.g., 200 (leave empty for no minimum)"
-              value={minOrderValue}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === "" || /^\d*\.?\d*$/.test(v)) setMinOrderValue(v);
-              }}
-              onWheel={(e) => (e.target as HTMLInputElement).blur()}
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Customers earn a stamp only when their order total is at least this amount.
-            </p>
-          </div>
-
-          <div>
-            <Label className="text-sm font-medium mb-2 block">Reward type</Label>
-            <RadioGroup
-              value={rewardType}
-              onValueChange={(v) => setRewardType(v as RewardType)}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-            >
-              <label
-                htmlFor="reward-flat"
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "flat" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
-              >
-                <RadioGroupItem value="flat" id="reward-flat" className="mt-1" />
-                <div>
-                  <div className="font-medium text-sm">Flat {cs} off</div>
-                  <div className="text-xs text-muted-foreground">Fixed amount discount</div>
-                </div>
-              </label>
-              <label
-                htmlFor="reward-percentage"
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "percentage" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
-              >
-                <RadioGroupItem value="percentage" id="reward-percentage" className="mt-1" />
-                <div>
-                  <div className="font-medium text-sm">% off</div>
-                  <div className="text-xs text-muted-foreground">Optional max cap</div>
-                </div>
-              </label>
-              <label
-                htmlFor="reward-free-item"
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "free_item" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
-              >
-                <RadioGroupItem value="free_item" id="reward-free-item" className="mt-1" />
-                <div>
-                  <div className="font-medium text-sm">Free catalog item</div>
-                  <div className="text-xs text-muted-foreground">Pick from your catalog</div>
-                </div>
-              </label>
-            </RadioGroup>
-          </div>
-
-          {rewardType === "flat" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label className="text-sm font-medium mb-1 block">Discount amount ({cs})</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="e.g., 100"
-                  value={rewardValue}
-                  onChange={(e) => setRewardValue(e.target.value)}
-                />
-              </div>
-            </div>
-          )}
-
-          {rewardType === "percentage" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label className="text-sm font-medium mb-1 block">Discount %</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={100}
-                  placeholder="e.g., 20"
-                  value={rewardValue}
-                  onChange={(e) => setRewardValue(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label className="text-sm font-medium mb-1 block">Max cap ({cs}) — optional</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="e.g., 200"
-                  value={rewardMaxDiscount}
-                  onChange={(e) => setRewardMaxDiscount(e.target.value)}
-                />
-              </div>
-            </div>
-          )}
-
-          {rewardType === "free_item" && (
-            <div>
-              <Label className="text-sm font-medium mb-1 block">Free catalog item</Label>
-              <Select value={rewardItemId} onValueChange={setRewardItemId}>
-                <SelectTrigger>
-                  <SelectValue placeholder={catalogItemsForReward.length === 0 ? "No catalog items available" : "Select an item"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {catalogItemsForReward.map((mi) => (
-                    <SelectItem key={mi.id} value={mi.id}>
-                      {mi.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          <Button onClick={saveStampSettings} disabled={savingStamp} className="w-full">
-            {savingStamp ? (
-              <span className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Saving...
-              </span>
-            ) : (
-              "Save Stamp Card Reward"
-            )}
-          </Button>
-        </CardContent>
-        )}
       </Card>
 
       {/* Delete Confirmation Dialog */}

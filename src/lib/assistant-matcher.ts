@@ -215,7 +215,7 @@ const TOKEN_ALIASES: Record<string, string> = {
   "softwar": "software", "sofware": "software", "softwere": "software", "sotware": "software",
   "softrware": "software", "softwear": "software", "saftware": "software", "softwre": "software",
   "inventry": "inventory", "inventary": "inventory", "invetory": "inventory", "inventroy": "inventory",
-  "inventoy": "inventory", "stok": "stock", "stck": "stock", "stoc": "stock",
+  "inventoy": "inventory", "invantory": "inventory", "inventery": "inventory", "stok": "stock", "stck": "stock", "stoc": "stock",
   "biling": "billing", "bilng": "billing", "bils": "bill", "bil": "bill", "biill": "bill",
   "walet": "wallet", "wallat": "wallet", "walett": "wallet", "wolet": "wallet",
   "membrship": "membership", "memebership": "membership", "mebership": "membership", "memership": "membership",
@@ -227,7 +227,7 @@ const TOKEN_ALIASES: Record<string, string> = {
   "expired": "expiry", "expiring": "expiry",
   "loyality": "loyalty", "loyal": "loyalty", "loylty": "loyalty", "loyalti": "loyalty",
   "discout": "discount", "discoun": "discount", "dicount": "discount", "diskount": "discount",
-  "reprt": "report", "reprot": "report", "rport": "report", "reportes": "report",
+  "reprt": "report", "reprot": "report", "rport": "report", "reportes": "report", "riport": "report", "reprts": "report",
   "setings": "settings", "settngs": "settings", "setting": "settings", "settin": "settings",
   "pritner": "printer", "printr": "printer", "prnter": "printer", "pinter": "printer", "printing": "print",
   "subscripton": "subscription", "subscrption": "subscription", "subcription": "subscription",
@@ -236,6 +236,20 @@ const TOKEN_ALIASES: Record<string, string> = {
   "dashbord": "dashboard", "dashboad": "dashboard", "dashbaord": "dashboard", "dasboard": "dashboard",
   "catalouge": "catalog", "catlog": "catalog", "catalogue": "catalog",
   "manufacter": "manufacturer", "manufactuer": "manufacturer", "manifacturer": "manufacturer",
+  "balence": "balance", "balanc": "balance", "blnce": "balance", "balamce": "balance", "balanse": "balance",
+  "shet": "sheet", "sheat": "sheet",
+  "uniq": "unique", "unqiue": "unique", "uniuqe": "unique", "unike": "unique", "uniqe": "unique", "uneek": "unique",
+  "itm": "item", "itms": "item", "itam": "item", "itams": "item",
+  "expeness": "expense", "expences": "expense", "expence": "expense", "expens": "expense", "xpndly": "expense",
+  "proft": "profit", "profitt": "profit", "pnl": "profit loss", "los": "loss", "loass": "loss",
+  "gstr2b": "gstr 2b", "2b": "gstr 2b", "gstr1": "gst report", "gstr3b": "gst report",
+  "reversl": "reversal", "reversel": "reversal", "itc": "itc",
+  "retun": "return", "retuns": "return", "retrn": "return",
+  "acounting": "accountancy", "acountancy": "accountancy", "accountng": "accountancy", "accounting": "accountancy",
+  "vender": "vendor", "vendr": "vendor", "suplier": "vendor", "suppler": "vendor", "supplier": "vendor",
+  "addd": "add", "creat": "create", "cretae": "create", "crate": "create",
+  "exprot": "export", "exprt": "export", "downlaod": "download", "downlod": "download",
+  "divison": "division", "divsion": "division", "tab": "tabs",
   "kaam": "work", "faida": "benefit", "faide": "benefit", "fayda": "benefit",
   "benifit": "benefit", "benifits": "benefit", "benefits": "benefit", "advantage": "benefit", "advantages": "benefit",
   "feture": "feature", "featuer": "feature", "fetures": "feature", "features": "feature",
@@ -374,8 +388,19 @@ export function tokenSimilarity(queryToken: string, targetToken: string): number
     return 0.85;
   }
 
-  // Short words (<= 3 chars) must match exactly (after alias/stem) to prevent false positives
-  if (minLen <= 3) return 0;
+  // Allow 1 edit on 3-char words when starting letter matches or letters are transposed (e.g. "gst"/"gts", "pnl"/"pln")
+  if (minLen <= 3) {
+    if (
+      maxLen <= 4 &&
+      damerauLevenshtein(queryToken, targetToken) === 1 &&
+      (queryToken[0] === targetToken[0] ||
+        (queryToken.length === targetToken.length &&
+          queryToken.split("").sort().join("") === targetToken.split("").sort().join("")))
+    ) {
+      return 0.72;
+    }
+    return 0;
+  }
 
   // Sound-alike spelling mistakes: same first letter and same consonant skeleton
   // (e.g. "perpos" ~ "purpose", "solv" ~ "solve", "inventry" ~ "inventory")
@@ -392,13 +417,13 @@ export function tokenSimilarity(queryToken: string, targetToken: string): number
 
   // Adaptive threshold
   if (refLen === 4) {
-    // Allow 1 edit only if first char matches or it's an adjacent transposition
+    // Allow 1 edit on 4-char words (higher score if first char matches or transposed)
     if (dist === 1) {
       const sameStart = queryToken[0] === targetToken[0];
       const isTransposition =
         queryToken.length === targetToken.length &&
         queryToken.split("").sort().join("") === targetToken.split("").sort().join("");
-      if (sameStart || isTransposition) return 0.78;
+      return sameStart || isTransposition ? 0.8 : 0.7;
     }
     return 0;
   }

@@ -1,6 +1,12 @@
-import { LayoutDashboard, BarChart3, ShoppingCart, Package, ClipboardList, Pill, CalendarClock, AlertTriangle, PackageMinus, PackagePlus, Hourglass, FileText, Search, Receipt } from "lucide-react";
+import { LayoutDashboard, BarChart3, ShoppingCart, Package, ClipboardList, Pill, CalendarClock, AlertTriangle, PackageMinus, PackagePlus, Hourglass, FileText, Search, Receipt, Scale, Wallet, Sparkles } from "lucide-react";
 import type { GuideSection } from "./guide-sections";
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
+import { findSettingsModuleKnowledge } from "./settings-module-knowledge";
+
+const moduleGuideSteps = (id: string): string[] => {
+  const mod = findSettingsModuleKnowledge(id);
+  return mod ? [...mod.setup, ...mod.usage] : [];
+};
 
 /** MEDIco pharmacy feature guides shown first in Help & Guide. */
 export const pharmacyGuideSections: GuideSection[] = [
@@ -236,6 +242,62 @@ export const pharmacyGuideSections: GuideSection[] = [
         "Suggestions are reference names only — they never add stock.",
         "Picking a medicine you saved before fills its stable details, not stock or batch dates.",
       ] },
+    ],
+  },
+  {
+    id: "unique-items", title: "Unique Items", icon: Sparkles,
+    description: "Add, list, filter, and export distinct items/SKUs with batch and HSN details.",
+    subGuides: [
+      { tab: "Add & List Unique Items", steps: moduleGuideSteps("unique item") },
+    ],
+  },
+  {
+    id: "expenses", title: "Expenses & Vendors", icon: Wallet,
+    description: "Record operational expenses, inventory purchases, stock items, and vendor dues.",
+    subGuides: [
+      { tab: "Expenses & Vendors", steps: moduleGuideSteps("expenses") },
+    ],
+  },
+  {
+    id: "balance-sheet", title: "Balance Sheet", icon: Scale,
+    description: "Assets, liabilities, and equity snapshot with period filter and export.",
+    subGuides: [
+      { tab: "Balance Sheet", steps: moduleGuideSteps("balance sheet") },
+    ],
+  },
+  {
+    id: "gst-reports", title: "GST Reports", icon: FileText,
+    description: "GSTR-1, GSTR-3B, and HSN summary reports with period filter and export.",
+    subGuides: [
+      { tab: "GST Reports", steps: moduleGuideSteps("gst report") },
+    ],
+  },
+  {
+    id: "pnl-statement", title: "Profit & Loss (P&L)", icon: BarChart3,
+    description: "Revenue, COGS, gross margin, operating expenses, and net profit.",
+    subGuides: [
+      { tab: "Profit & Loss", steps: moduleGuideSteps("profit and loss") },
+    ],
+  },
+  {
+    id: "purchase-returns", title: "Purchase Returns (Debit Notes)", icon: PackageMinus,
+    description: "Return goods to suppliers with automatic batch stock and ITC reversal.",
+    subGuides: [
+      { tab: "Purchase Returns", steps: moduleGuideSteps("purchase return") },
+    ],
+  },
+  {
+    id: "gstr-2b", title: "GSTR-2B Reconciliation", icon: Receipt,
+    description: "Match vendor purchases against the GST portal's GSTR-2B statement.",
+    subGuides: [
+      { tab: "GSTR-2B Matching", steps: moduleGuideSteps("gstr 2b") },
+    ],
+  },
+  {
+    id: "itc-reversal", title: "ITC Reversal", icon: AlertTriangle,
+    description: "Calculate Rule 42 and Rule 43 Input Tax Credit reversals for GSTR-3B.",
+    subGuides: [
+      { tab: "ITC Reversal", steps: moduleGuideSteps("itc reversal") },
     ],
   },
 ];

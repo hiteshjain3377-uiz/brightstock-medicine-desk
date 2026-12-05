@@ -1275,15 +1275,52 @@ const PHARMACY_KEYWORDS: Record<string, { keywords: string[]; suggestedQuestion:
       "add medicine", "new medicine", "create medicine", "medicine entry", "add tablet",
       "add strip", "packing", "strip of 10", "loose tablet", "manufacturer", "rack location",
       "rack", "mfg date", "expiry date", "batch number", "add multiple medicine", "add many medicine",
+      "add item", "how to add item", "how to add medicine",
     ],
-    suggestedQuestion: "How to add a new medicine?",
+    suggestedQuestion: "How to add a new medicine or item?",
   },
   "add-stock": {
     keywords: [
       "add stock", "restock", "receive stock", "new batch", "purchase stock", "stock inward",
       "stock movement", "stock movements", "refill stock", "add medicine stock", "merge batch",
+      "add inventory", "how to add inventory",
     ],
-    suggestedQuestion: "How to add stock or restock?",
+    suggestedQuestion: "How to add inventory or restock?",
+  },
+  "unique-items": {
+    keywords: [
+      "unique item", "unique items", "add unique item", "how to add unique item",
+      "unique item listing", "unique sku", "serial item",
+    ],
+    suggestedQuestion: "How to add and view a unique item?",
+  },
+  "balance-sheet": {
+    keywords: ["balance sheet", "assets", "liabilities", "equity", "financial position"],
+    suggestedQuestion: "What does the Balance Sheet show?",
+  },
+  "gst-reports": {
+    keywords: ["gst report", "gst reports", "gstr 1", "gstr 3b", "hsn summary", "gst return"],
+    suggestedQuestion: "How do GST Reports work?",
+  },
+  "pnl-statement": {
+    keywords: ["profit and loss", "pnl", "p&l", "net profit", "gross profit"],
+    suggestedQuestion: "How does the Profit & Loss statement work?",
+  },
+  "purchase-returns": {
+    keywords: ["purchase return", "debit note", "return to vendor", "supplier return"],
+    suggestedQuestion: "How to record Purchase Returns (Debit Notes)?",
+  },
+  "gstr-2b": {
+    keywords: ["gstr 2b", "gstr-2b", "2b matching", "gstr2b"],
+    suggestedQuestion: "How to reconcile GSTR-2B?",
+  },
+  "itc-reversal": {
+    keywords: ["itc reversal", "rule 42", "rule 43", "reverse itc"],
+    suggestedQuestion: "How does ITC Reversal work?",
+  },
+  "expenses": {
+    keywords: ["expense", "expenses", "operational expense", "vendor", "vendors", "expense analytics"],
+    suggestedQuestion: "How to manage Expenses and Vendors?",
   },
   "near-expiry": {
     keywords: [
@@ -1421,7 +1458,7 @@ const ASSISTANT_CANDIDATES: MatchCandidate<AssistantPayload>[] = [
 const ASSISTANT_MATCHER = new KnowledgeBaseMatcher<AssistantPayload>(ASSISTANT_CANDIDATES);
 
 const FALLBACK_HELP_MESSAGE =
-  `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Catalog, Categories, Modifiers & Variants\n• POS, Billing, Strips/Loose Tablets & FEFO Batches\n• Add Medicine, Restock, Near Expiry, Stock Out & Dead Stock\n• Drug License Number & Medicine Suggestions\n• Orders & Operations Display\n• Promotions, Combos, Loyalty & Stamp Card\n• Membership Plans & Minimum Bill Value\n• Dues / Khata & Virtual Wallet\n• Bargain Price, GST Pricing & Grand Total Round-off\n• Bluetooth Printer, RawBT Printer & Receipt Pop-up\n• Payment QR on Bill, Bill Formats & WhatsApp Billing\n• Settings, Logged-in Devices & Shared Links for Staff\n• Multi-Store Management, Change Password & Security\n• Customer Reminder Messages & Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Catalog summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+  `I couldn't find an exact match for that question, so please try rephrasing or pick one of these topics:\n\n**How-to Guides & Tabs:**\n• Dashboard, POS Billing, Bills & Analytics\n• Add Item / Medicine, Unique Items, Add Inventory & Restock\n• Near Expiry, Low Stock, Batch Stock Out & Dead Stock\n• Accountancy: Balance Sheet, Profit & Loss (P&L) & GST Reports\n• GSTR-2B Reconciliation, ITC Reversal & Purchase Returns (Debit Notes)\n• Expenses: Operational Expenses, Purchases, Stock Items & Vendors\n• Customers, Dues / Khata, Virtual Wallet & Promotions\n• Cash Register, Settings, Printers & Drug License Number\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "Top selling items" — bestsellers\n• "Low stock alerts" — stock warnings\n• "Cash register today" — cash status\n• "Subscription status" — plan info`;
 
 // Determine the best matching knowledge-base or live-data answer with typo & rephrasing tolerance
 async function findAnswer(
@@ -1444,15 +1481,22 @@ async function findAnswer(
     } else {
       answer = await payload.fetch(storeId, cs);
     }
+    if (result.confidence === "low") {
+      const guess = result.best.title || result.best.suggestedQuestion || "this topic";
+      return {
+        answer: `Did you mean **${guess}**?\n\n${answer}`,
+        alternatives: altQuestions,
+      };
+    }
     return {
       answer,
-      alternatives: result.confidence === "low" ? altQuestions : [],
+      alternatives: [],
     };
   }
 
   if (altQuestions.length > 0) {
     return {
-      answer: `I wasn't completely sure what you meant — did you want one of these topics? Tap a suggestion below or rephrase your question.\n\n${FALLBACK_HELP_MESSAGE}`,
+      answer: `I wasn't completely sure what you meant — did you mean one of these topics? Tap a suggestion below or rephrase your question.\n\n${FALLBACK_HELP_MESSAGE}`,
       alternatives: altQuestions,
     };
   }

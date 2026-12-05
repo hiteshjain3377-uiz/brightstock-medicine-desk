@@ -53,9 +53,6 @@ export const Hero195 = () => {
 
   return (
     <section className="relative overflow-hidden">
-      {/* Pink background block */}
-      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-secondary dark:bg-primary/10 -z-10" />
-
       {/* Access In button - fixed top right, inside pink block */}
       <div className="absolute top-9 right-8 md:top-16 md:right-16 lg:top-20 lg:right-20 z-10">
         <Button
@@ -79,7 +76,7 @@ export const Hero195 = () => {
           />
 
           {/* Heading */}
-          <h1 className="max-w-3xl px-2 sm:px-0 text-balance break-words text-[clamp(1rem,5.2vw,1.25rem)] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
+          <h1 className="max-w-3xl px-2 sm:px-0 text-balance break-words text-[clamp(1.75rem,8vw,3.75rem)] font-bold tracking-tight text-foreground leading-[1.08]">
             Pharmacy{" "}
             <br className="hidden sm:block" />
             Management{" "}

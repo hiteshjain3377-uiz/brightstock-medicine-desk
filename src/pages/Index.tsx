@@ -45,18 +45,86 @@ const Index = () => {
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
   const localPlanName = localPlan?.name || "Local";
 
-  const localFeatureGroups = [
+  const [activeSegmentId, setActiveSegmentId] = useState<string>("billing-pos");
+
+  const pickLocalFeatures = (names: string[]) => LOCAL_FEATURES.filter((f) => names.includes(f));
+
+  const featureSegments = [
     {
       id: "billing-pos",
       label: "Billing & POS",
-      features: LOCAL_FEATURES.slice(0, 13),
+      features: pickLocalFeatures([
+        "POS Billing",
+        "Order Management",
+        "Easy GST Billing",
+        "Barcode Scanner Billing",
+        "Item-level GST",
+        "Bargain Price",
+        "Promo Codes & Default Discounts",
+        "Customer Returns & Refunds",
+        "Cash Register",
+        "Customer Dues (Khata) Management",
+        "Combo & Occasion Catalogs",
+      ]),
     },
     {
       id: "inventory-operations",
       label: "Inventory & Operations",
-      features: LOCAL_FEATURES.slice(13),
+      features: pickLocalFeatures([
+        "Inventory Management",
+        "Barcode Generation & Label Printing",
+        "Product Details (Unit, Batch, MFG & Expiry Date)",
+        "Stock Out & Near-Expiry Tracking",
+        "Low-Stock Alerts & Stock Adjustments",
+        "Item Variants & Modifiers",
+        "Analytics Dashboard",
+        "Store Assistant (AI)",
+        "Settings & Customization",
+        "Offline Mode Support",
+        "Basic Reports & Export",
+        "Priority Support",
+      ]),
+    },
+    {
+      id: "accountancy",
+      label: "Accountancy",
+      features: [
+        "Profit & Loss Statement",
+        "Balance Sheet",
+        "Operational Expense Tracking",
+        "Expense Analytics",
+        "GSTR-2B Import & Reconciliation",
+        "ITC Reversal Tracking",
+        "Excel Export of Accounts",
+      ],
+    },
+    {
+      id: "vendors",
+      label: "Vendors",
+      features: [
+        "Vendor List & Profiles",
+        "Quick Vendor Add",
+        "Vendor-wise Purchase Spend",
+        "Vendor Purchase Dues",
+        "Purchase Returns to Vendors",
+      ],
+    },
+    {
+      id: "gst",
+      label: "GST",
+      features: [
+        "GST Reports",
+        "GST Summary by Tax Rate",
+        "HSN-wise Tax Summary",
+        "Item-level GST Rates",
+        "Input Tax Credit (ITC) Tracking",
+        "GST Report Export",
+      ],
     },
   ];
+
+  const activeSegment = featureSegments.find((s) => s.id === activeSegmentId) ?? featureSegments[0];
+  const visibleGroups = [activeSegment];
 
   return (
     <ReactLenis root>
@@ -166,7 +234,7 @@ const Index = () => {
                     </div>
 
                     <div className="divide-y divide-border/50">
-                      {localFeatureGroups.map((group) => (
+                      {visibleGroups.map((group) => (
                         <div key={group.id}>
                           <div className="border-y border-border bg-muted/90 px-4 py-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                             {group.label}
@@ -247,7 +315,7 @@ const Index = () => {
                           </th>
                         </tr>
                       </thead>
-                      {localFeatureGroups.map((group) => (
+                      {visibleGroups.map((group) => (
                         <tbody key={group.id}>
                           <tr>
                             <th
@@ -280,6 +348,31 @@ const Index = () => {
                 </div>
               </div>
 
+              <div
+                role="tablist"
+                aria-label="Plan feature segments"
+                className="mt-6 flex w-full max-w-full flex-wrap justify-center gap-2"
+              >
+                {featureSegments.map((segment) => {
+                  const isActive = segment.id === activeSegment.id;
+                  return (
+                    <button
+                      key={segment.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveSegmentId(segment.id)}
+                      className={`max-w-full rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-primary text-primary-foreground shadow-md"
+                          : "bg-secondary text-muted-foreground hover:bg-muted border border-border"
+                      }`}
+                    >
+                      {segment.label}
+                    </button>
+                  );
+                })}
+              </div>
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6">
                 <Shield className="w-4 h-4" />

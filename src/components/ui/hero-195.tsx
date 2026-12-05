@@ -79,26 +79,17 @@ export const Hero195 = () => {
           />
 
           {/* Heading */}
-          <h1 className="max-w-3xl px-2 sm:px-0 text-balance break-words text-[clamp(1rem,5.2vw,1.25rem)] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
-            Pharmacy{" "}
+          <h1 className="max-w-4xl px-2 sm:px-0 text-balance break-words text-[clamp(1.25rem,5.2vw,1.65rem)] font-semibold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground leading-[1.08]">
+            The Smart Operating{" "}
             <br className="hidden sm:block" />
-            Management{" "}
-            <br className="sm:hidden" />
-            <span className="text-primary">Made Simple</span>
+            System for{" "}
+            <span className="text-primary">Modern Pharmacies</span>
           </h1>
 
           {/* Subtitle */}
-          <p className="max-w-[20rem] text-sm text-muted-foreground sm:max-w-2xl md:text-base leading-relaxed">
-            <span className="sm:hidden">
-              An all-in-one pharmacy management platform for modern
-              pharmacies. Effortlessly manage billing, inventory, customers and
-              branches.
-            </span>
-            <span className="hidden sm:inline">
-              An all-in-one pharmacy management platform for modern
-              pharmacies. Effortlessly manage billing, inventory, customers and
-              branches.
-            </span>
+          <p className="max-w-[21rem] px-2 sm:px-0 text-sm text-muted-foreground sm:max-w-2xl md:text-base leading-relaxed break-words">
+            Master billing, inventory, and branch operations, plus full
+            accounting, expense tracking, and revenue management—all end-to-end.
           </p>
 
           {/* CTAs */}

@@ -320,7 +320,7 @@ const SubscriptionInvoice = ({
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10mm;">
           <div>
-            <img src="${window.location.origin}${SALEzyLogo}" alt="${escapeHtml(seller.name)}" style="height:64px;display:block;" onerror="this.style.display='none'" />
+            <img src="${new URL(SALEzyLogo, window.location.origin).href}" alt="${escapeHtml(seller.name)}" style="height:64px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
             <p style="font-size:36px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 6px;line-height:1;">Invoice</p>
@@ -445,7 +445,7 @@ const SubscriptionInvoice = ({
               <p style="margin:0;color:#374151;font-weight:600;font-size:15px;">${escapeHtml(seller.name)}</p>
               <p style="margin:2px 0 0;color:#9ca3af;font-size:14px;letter-spacing:0.06em;">${escapeHtml(seller.tagline)}</p>
             </div>
-            <img src="${window.location.origin}${bisionnLogo}" alt="Bisionn" style="height:26px;display:block;" onerror="this.style.display='none'" />
+            <img src="${new URL(bisionnLogo, window.location.origin).href}" alt="Bisionn" style="height:26px;display:block;" onerror="this.style.display='none'" />
           </div>
         </div>
       </div>

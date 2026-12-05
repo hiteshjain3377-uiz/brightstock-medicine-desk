@@ -4,6 +4,9 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
+/** Published site that serves CDN assets to the installed Windows and Android apps. */
+const DESKTOP_ASSET_ORIGIN = (process.env.MEDICOLOCAL_ASSET_ORIGIN || "https://brightstock-medicine-desk.lovable.app").replace(/\/$/, "");
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // "desktop" mode (set via `vite build --mode desktop`) produces the bundle
@@ -30,6 +33,15 @@ export default defineConfig(({ mode }) => {
       resolveId(source: string) {
         if (source === "@/integrations/supabase/client") return path.resolve(__dirname, "src/lib/medicolocal-service-client.ts");
         return null;
+      },
+    },
+    // Installed apps load from tauri://localhost, where site-relative CDN asset paths do not exist.
+    // Point them at the published site so pictures and medicine-name data load from the internet.
+    isDesktop && {
+      name: "medicolocal-absolute-assets",
+      transform(code: string, id: string) {
+        if (id.includes("node_modules") || !code.includes("/__l5e/")) return null;
+        return { code: code.replace(/(["'`])\/__l5e\//g, `$1${DESKTOP_ASSET_ORIGIN}/__l5e/`), map: null };
       },
     },
     react(),

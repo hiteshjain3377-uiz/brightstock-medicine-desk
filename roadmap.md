@@ -1,3 +1,9 @@
+# Installed apps (Windows + Android) — online pictures and phone data
+- [x] Ask once where to save data on the phone, reopen it without asking, and sign every APK with one fixed key so updates keep data.
+- [x] Load CDN pictures and medicine-name data in installed apps from the published site.
+- [x] Banners: owner will upload new Local banners from Head Admin (old MEDIco banners not copied).
+- [ ] Owner checks on a real phone and PC that a test bill survives a full close and reopen; this sandbox cannot run the installed apps.
+
 # Head Admin Local subscriptions
 - [x] Fix Local assignment and require a 3/6/12-month subscription during Add Store, without a free trial.
 - [x] Verify real Head Admin assignment/readback, disposable new-store subscription and store login; PHARMA LOCAL assigned the owner-selected 3-month plan. Windows installer must be rebuilt; native/licence release gates remain below.

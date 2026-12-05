@@ -9,7 +9,7 @@ import { Loader } from "@/components/ui/loader";
 import { useToast } from "@/hooks/use-toast";
 import { dumpLocalDb } from "@/data/indexeddb/db";
 import { hydrateFromDesktopFile } from "@/lib/local-desktop-session";
-import { isLocalDesktopRuntime, localDesktopCommand, chooseLocalDirectory, type LocalDesktopStatus } from "@/lib/local-desktop";
+import { isLocalDesktopRuntime, isLocalPhoneRuntime, localDesktopCommand, chooseLocalDirectory, type LocalDesktopStatus } from "@/lib/local-desktop";
 
 export function LocalDataBackupCard({ storeId, initialStatus }: { storeId: string; initialStatus?: LocalDesktopStatus }) {
   const { toast } = useToast();
@@ -56,7 +56,8 @@ export function LocalDataBackupCard({ storeId, initialStatus }: { storeId: strin
           <Button variant="outline" disabled={busy} onClick={() => void run(refresh)}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
           <Button disabled={busy || !status?.unlocked} onClick={() => void run(async () => { await localDesktopCommand("local_backup"); await refresh(); toast({ title: "Backup saved" }); })}><ShieldCheck className="mr-2 h-4 w-4" />Back Up Now</Button>
           <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) setRestoreFolder(folder); })}>Restore Backup</Button>
-          <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) { await localDesktopCommand("local_move", { destination: folder }); await refresh(); } })}><FolderOpen className="mr-2 h-4 w-4" />Change Data Location</Button>
+          {/* Phones keep data in the app's private storage, so there is no other location to move to. */}
+          {!isLocalPhoneRuntime() && <Button variant="outline" disabled={busy || !status?.unlocked} onClick={() => void run(async () => { const folder = await chooseLocalDirectory(); if (folder) { await localDesktopCommand("local_move", { destination: folder }); await refresh(); } })}><FolderOpen className="mr-2 h-4 w-4" />Change Data Location</Button>}
         </div>
       </>}
     </CardContent>

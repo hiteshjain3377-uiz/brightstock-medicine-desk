@@ -6,7 +6,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { isLocalDesktopRuntime } from "@/lib/local-desktop";
+import { isLocalDesktopRuntime, isLocalPhoneRuntime } from "@/lib/local-desktop";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import {
   checkForUpdate,
@@ -24,7 +24,8 @@ const messageOf = (failure: unknown) => (failure instanceof Error ? failure.mess
 
 /** Settings card for updating the desktop app from inside the app. Renders nothing outside the desktop app. */
 export function AppUpdateCard() {
-  const native = isLocalDesktopRuntime();
+  // Phones update by installing a newer APK; the in-app updater exists only on the computer.
+  const native = isLocalDesktopRuntime() && !isLocalPhoneRuntime();
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
   const [info, setInfo] = useState<AppUpdateInfo | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");

@@ -3,6 +3,10 @@ export function isLocalDesktopRuntime(): boolean {
   return typeof __APP_TARGET__ !== "undefined" && __APP_TARGET__ === "desktop" &&
     typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
+/** True inside the installed Android/iPhone app, which has no in-app updater or folder picker. */
+export function isLocalPhoneRuntime(): boolean {
+  return isLocalDesktopRuntime() && typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent);
+}
 export interface LocalDesktopStatus {
   folder: string;
   store_id: string;

@@ -5,7 +5,7 @@
  * lives in the folder the user picked (outside the app install folder), so
  * installing an update never touches it.
  */
-import { isLocalDesktopRuntime } from "@/lib/local-desktop";
+import { isLocalDesktopRuntime, isLocalPhoneRuntime } from "@/lib/local-desktop";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 
 export interface AppUpdateInfo {
@@ -54,7 +54,7 @@ export async function getCurrentVersion(): Promise<string | null> {
 
 /** Asks the update server whether a newer version exists. Returns null when up to date. */
 export async function checkForUpdate(): Promise<AppUpdateInfo | null> {
-  if (!isLocalDesktopRuntime()) return null;
+  if (!isLocalDesktopRuntime() || isLocalPhoneRuntime()) return null;
   if (!isOnlineNow()) throw new Error(OFFLINE_MESSAGE);
   const { check } = await import("@tauri-apps/plugin-updater");
   const update = (await check()) as unknown as NativeUpdate | null;

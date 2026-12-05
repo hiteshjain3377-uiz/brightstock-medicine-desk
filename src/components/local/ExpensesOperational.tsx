@@ -3,7 +3,9 @@ import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { QuickVendorDialog } from "@/components/local/QuickVendorDialog";
 import { ExpensesAnalytics } from "@/components/local/ExpensesAnalytics";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { BarChart3, Briefcase, CalendarClock, CheckCircle2, Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -386,25 +388,18 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
         </Button>
       </div>
 
-      <div className="inline-flex rounded-lg bg-muted p-1">
-        {([
-          { key: "expenses", label: "Expenses", Icon: Briefcase },
-          { key: "analytics", label: "Analytics", Icon: BarChart3 },
-        ] as const).map(({ key, label, Icon }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setSubTab(key)}
-            className={
-              "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
-              (subTab === key ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")
-            }
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as "expenses" | "analytics")} className="w-full">
+        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
+          <TabsTrigger value="expenses" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <Briefcase className="h-4 w-4" />
+            Expenses
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+            <BarChart3 className="h-4 w-4" />
+            Analytics
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {subTab === "analytics" && <ExpensesAnalytics rows={rows} />}
 

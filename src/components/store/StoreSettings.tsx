@@ -1375,8 +1375,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     <>
     <div className="space-y-6">
       <div data-admin-page-header>
-        <h2 className="text-2xl font-bold">Business Settings</h2>
-        <p className="text-muted-foreground">Configure your store details and billing</p>
+        <h2 className="text-xl font-bold">Business Settings</h2>
+        <p className="text-sm text-muted-foreground">Configure your store details and billing</p>
       </div>
 
 

@@ -193,8 +193,8 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Platform Integration Setup</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="text-xl font-bold">Platform Integration Setup</h1>
+        <p className="text-sm text-muted-foreground">
           Follow these guides to connect your Zomato and Swiggy accounts for unified order management.
         </p>
       </div>

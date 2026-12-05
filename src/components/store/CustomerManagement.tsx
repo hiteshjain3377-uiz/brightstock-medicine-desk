@@ -812,7 +812,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     <div className="space-y-6">
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Customers</h2>
+          <h2 className="text-xl font-bold">Customers</h2>
           <p className="text-sm text-muted-foreground">{view === "list" ? "Customer data from bills" : "Visit trends and customer activity"}</p>
         </div>
       </div>

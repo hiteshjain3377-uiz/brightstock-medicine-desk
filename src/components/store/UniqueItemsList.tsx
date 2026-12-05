@@ -212,8 +212,8 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
     <div className="space-y-6">
       <div data-admin-page-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">Unique Items</h2>
-          <p className="text-sm text-muted-foreground mt-1">Consolidated list of unique products in your inventory</p>
+          <h2 className="text-xl font-bold">Unique Items</h2>
+          <p className="text-sm text-muted-foreground">Consolidated list of unique products in your inventory</p>
         </div>
       </div>
 

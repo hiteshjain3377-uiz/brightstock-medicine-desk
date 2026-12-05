@@ -970,10 +970,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     <div className="space-y-6" aria-busy={isUploading}>
       <div className="flex flex-col items-start gap-4">
         <div data-admin-page-header>
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-xl font-bold">
             Inventory Management
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
+          <p className="text-sm text-muted-foreground">Stock-tracked products only · Auto-deduct on sales</p>
         </div>
         <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="flex gap-2 flex-wrap order-2 lg:order-1">

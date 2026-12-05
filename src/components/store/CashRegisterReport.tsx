@@ -147,8 +147,8 @@ export function CashRegisterReport({ storeId }: { storeId: string }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Cash Register Report</h1>
-        <p className="text-muted-foreground">Daily closing and payment breakdown</p>
+        <h1 className="text-xl font-bold">Cash Register Report</h1>
+        <p className="text-sm text-muted-foreground">Daily closing and payment breakdown</p>
       </div>
       <Tabs defaultValue="register">
         <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>

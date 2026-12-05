@@ -5,6 +5,7 @@ import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle, Pencil } from "lucide-react";
@@ -815,12 +816,12 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Customer views" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-muted p-1.5 text-foreground">
-        <button type="button" role="tab" aria-selected={view === "list"} data-state={view === "list" ? "active" : "inactive"} onClick={() => setView("list")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-          <Users className="w-4 h-4" />Customer List
+      <div role="tablist" aria-label="Customer views" className={PILL_TABS_LIST + " w-auto max-w-full"}>
+        <button type="button" role="tab" aria-selected={view === "list"} data-state={view === "list" ? "active" : "inactive"} onClick={() => setView("list")} className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}>
+          <Users className="h-3.5 w-3.5" />Customer List
         </button>
-        <button type="button" role="tab" aria-selected={view === "insights"} data-state={view === "insights" ? "active" : "inactive"} onClick={() => setView("insights")} className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-          <TrendingUp className="w-4 h-4" />Customer Insights
+        <button type="button" role="tab" aria-selected={view === "insights"} data-state={view === "insights" ? "active" : "inactive"} onClick={() => setView("insights")} className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}>
+          <TrendingUp className="h-3.5 w-3.5" />Customer Insights
         </button>
       </div>
 

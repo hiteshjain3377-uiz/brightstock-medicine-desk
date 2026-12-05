@@ -88,8 +88,13 @@ export const Hero195 = () => {
 
           {/* Subtitle */}
           <p className="max-w-[21rem] px-2 sm:px-0 text-sm text-muted-foreground sm:max-w-2xl md:text-base leading-relaxed break-words">
-            Master billing, inventory, and branch operations, plus full
-            accounting, expense tracking, and revenue management—all end-to-end.
+            <span className="sm:hidden">
+              Manage billing, inventory, full accounting, expenses, and earnings—all end-to-end in one place.
+            </span>
+            <span className="hidden sm:inline">
+              Master billing, inventory, and branch operations, plus full
+              accounting, expense tracking, and revenue management—all end-to-end.
+            </span>
           </p>
 
           {/* CTAs */}

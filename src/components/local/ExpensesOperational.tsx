@@ -399,9 +399,9 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
             aria-selected={subTab === key}
             data-state={subTab === key ? "active" : "inactive"}
             onClick={() => setSubTab(key)}
-            className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-2 flex-none"}
+            className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5" />
             {label}
           </button>
         ))}

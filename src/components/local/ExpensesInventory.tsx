@@ -2,9 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { ExpensesAnalytics } from "@/components/local/ExpensesAnalytics";
+import { ExpensesVendors } from "@/components/local/ExpensesVendors";
+import { PnlStatement } from "@/components/accountancy/PnlStatement";
+import { BalanceSheet } from "@/components/accountancy/BalanceSheet";
+import { GstReports } from "@/components/accountancy/GstReports";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Calendar, CalendarDays, Download, Filter, Package, Search, Trash2, Wallet } from "lucide-react";
+import { BarChart3, Calendar, CalendarDays, Download, Filter, Package, Receipt, Scale, Search, Trash2, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,6 +54,16 @@ function paymentLabel(r: InventoryExpenseRow): { text: string; due: boolean } {
   return { text: "Paid", due: false };
 }
 
+type InventorySubTab = "expenses" | "analytics" | "vendors" | "accountancy" | "gst";
+
+const INVENTORY_SUB_TABS: { value: InventorySubTab; label: string; icon: LucideIcon }[] = [
+  { value: "expenses", label: "Expenses", icon: Package },
+  { value: "analytics", label: "Analytics", icon: BarChart3 },
+  { value: "vendors", label: "Vendors", icon: Truck },
+  { value: "accountancy", label: "Accountancy", icon: Scale },
+  { value: "gst", label: "GST", icon: Receipt },
+];
+
 export function ExpensesInventory({ storeId }: { storeId: string }) {
   const { toast } = useToast();
   const [rows, setRows] = useState<InventoryExpenseRow[]>([]);
@@ -60,7 +74,7 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
   const [customTo, setCustomTo] = useState("");
   const [vendorFilter, setVendorFilter] = useState("all");
   const [search, setSearch] = useState("");
-  const [subTab, setSubTab] = useState<"expenses" | "analytics">("expenses");
+  const [subTab, setSubTab] = useState<InventorySubTab>("expenses");
 
   const refresh = async () => {
     const [expenseRows, vendorList] = await Promise.all([listInventoryExpenseRows(storeId), listVendors(storeId)]);
@@ -171,22 +185,28 @@ export function ExpensesInventory({ storeId }: { storeId: string }) {
         <p className="text-sm text-muted-foreground">Medicines saved with Add Medicine appear here with their vendor, quantity, cost, GST and payment</p>
       </div>
 
-      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as "expenses" | "analytics")} className="w-full">
-        <TabsList className={PILL_TABS_LIST + " grid max-w-md grid-cols-2"}>
-          <TabsTrigger value="expenses" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
-            <Package className="h-4 w-4" />
-            Expenses
-          </TabsTrigger>
-          <TabsTrigger value="analytics" className={PILL_TAB_TRIGGER + " items-center gap-2"}>
-            <BarChart3 className="h-4 w-4" />
-            Analytics
-          </TabsTrigger>
+      <Tabs value={subTab} onValueChange={(v) => setSubTab(v as InventorySubTab)} className="w-full min-w-0">
+        <TabsList className={PILL_TABS_LIST + " max-w-full"}>
+          {INVENTORY_SUB_TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value} className={PILL_TAB_TRIGGER + " items-center gap-2"}>
+              <t.icon className="h-4 w-4" />
+              {t.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
       </Tabs>
 
       {subTab === "analytics" && <ExpensesAnalytics kind="inventory" rows={rows} />}
+      {subTab === "vendors" && <ExpensesVendors storeId={storeId} />}
+      {subTab === "accountancy" && (
+        <div className="min-w-0 space-y-6">
+          <PnlStatement storeId={storeId} />
+          <BalanceSheet storeId={storeId} />
+        </div>
+      )}
+      {subTab === "gst" && <GstReports storeId={storeId} />}
 
-      <div className={subTab === "analytics" ? "hidden" : "min-w-0 space-y-4"}>
+      <div className={subTab !== "expenses" ? "hidden" : "min-w-0 space-y-4"}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaryCards.map((card) => (
           <Card key={card.label} className="min-w-0">

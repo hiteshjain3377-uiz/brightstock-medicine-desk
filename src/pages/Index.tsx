@@ -16,7 +16,7 @@ import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG, STARTER_PLANS, PRO_PLANS } from "@/lib/subscription-plans";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
@@ -25,7 +25,7 @@ const ADDON_HIGHLIGHT = "hsl(var(--primary))";
 
 const Index = () => {
   const navigate = useNavigate();
-  const { starterPlans, proPlans, localPlans } = useDbPlans();
+  const { localPlans } = useDbPlans();
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
@@ -44,9 +44,14 @@ const Index = () => {
   const getAddonPrice = (key: string) =>
     addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
-  const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
-  const proPlan = proPlans.find((p) => p.duration === selectedDuration);
+  const starterPlan = STARTER_PLANS.find((p) => p.duration === selectedDuration);
+  const proPlan = PRO_PLANS.find((p) => p.duration === selectedDuration);
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
+
+  const pricingCards = [
+    { name: "Starter", plan: starterPlan, intro: null, features: STARTER_FEATURES, popular: false },
+    { name: "Pro", plan: proPlan, intro: "Everything in Starter, plus:", features: PRO_FEATURES, popular: !!proPlan?.popular },
+  ];
 
   const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
@@ -124,6 +129,38 @@ const Index = () => {
                       </Badge>
                     )}
                   </button>
+                ))}
+              </div>
+
+              <div className="mx-auto max-w-4xl grid gap-6 md:grid-cols-2 mb-6">
+                {pricingCards.map((card) => (
+                  <div key={card.name} className="relative flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm min-w-0">
+                    {card.popular && (
+                      <Badge variant="default" className="absolute -top-2 right-4 text-[10px] px-2 py-0 h-4">
+                        Most popular
+                      </Badge>
+                    )}
+                    <span className="text-2xl font-bold text-foreground">{card.name}</span>
+                    <div className="mt-2 text-sm text-muted-foreground">
+                      <span className="text-2xl font-extrabold text-foreground">₹{card.plan?.price.toLocaleString() ?? "—"}</span>
+                      <span className="ml-1">for {selectedDuration} months · ₹{card.plan?.perMonth ?? "—"}/mo</span>
+                      {card.plan?.savings ? (
+                        <span className="ml-2 text-primary font-semibold">Save ₹{card.plan.savings.toLocaleString()}</span>
+                      ) : null}
+                    </div>
+                    {card.intro && <p className="mt-6 text-sm font-semibold text-foreground">{card.intro}</p>}
+                    <ul className={`${card.intro ? "mt-3" : "mt-6"} grid gap-3`}>
+                      {card.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2 text-sm text-foreground min-w-0">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <span className="break-words min-w-0">{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button className="w-full rounded-full mt-6 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => navigate("/admin/login")}>
+                      Get Started
+                    </Button>
+                  </div>
                 ))}
               </div>
 

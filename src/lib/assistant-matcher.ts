@@ -36,6 +36,10 @@ const STOP_WORDS = new Set([
   "gaya", "gya", "mein", "me", "pe", "ko", "ka", "ki", "ke", "se", "aur",
   "bhi", "mera", "meri", "mere", "apna", "apne", "chahiye", "batao", "bata",
   "dikhao", "dikha",
+  // Casual filler and grammar noise typed by real users
+  "wanna", "wana", "gonna", "gotta", "hv", "hve", "wud", "shud", "cud", "ya", "yaar",
+  "yr", "bhai", "hey", "hi", "hello", "dear", "okk", "thnx", "thanks", "thx", "basically",
+  "maybe", "um", "uh", "hmm", "like",
 ]);
 
 // Common shorthand, SMS spellings, Hinglish & frequent typos mapped before tokenization
@@ -258,6 +262,35 @@ const TOKEN_ALIASES: Record<string, string> = {
   "wats": "what", "wat": "what", "whats": "what", "wht": "what", "waht": "what",
   "dose": "does", "doo": "do", "wich": "which", "whihc": "which", "wihch": "which",
   "hu": "how", "hov": "how", "wil": "will", "wll": "will",
+  // Misspellings of the assistant's own vocabulary (questions, modules, tabs)
+  "hwo": "how", "hopw": "how", "hoe": "how",
+  "whta": "what", "watt": "what", "what": "what", "shwo": "show", "sho": "show", "shw": "show",
+  "hlep": "help", "hepl": "help", "halp": "help", "pleese": "please", "pleas": "please",
+  "bisionn": "bisionn", "bissionn": "bisionn", "bisinn": "bisionn", "bisoon": "bisionn", "bisonn": "bisionn",
+  "bisiion": "bisionn", "bisionm": "bisionn", "bisionnn": "bisionn", "bision": "bisionn", "bizionn": "bisionn",
+  "medco": "medico", "medic0": "medico", "medikco": "medico", "medioc": "medico", "medico": "medico",
+  "reciept": "receipt", "recipt": "receipt", "reciet": "receipt", "receit": "receipt", "recieept": "receipt",
+  "recieve": "receive", "recive": "receive", "recevie": "receive", "reeceive": "receive",
+  "cahs": "cash", "csh": "cash", "casg": "cash", "chas": "cash",
+  "regester": "register", "registr": "register", "registor": "register", "registar": "register",
+  "bach": "batch", "batc": "batch", "btch": "batch", "bactch": "batch",
+  "sumary": "summary", "summary": "summary", "summry": "summary", "sumarry": "summary",
+  "sale": "sales", "sails": "sales", "salse": "sales", "slaes": "sales", "saels": "sales",
+  "stokc": "stock", "sotck": "stock", "stock": "stock", "stoke": "stock", "stwck": "stock",
+  "stroe": "store", "sotre": "store", "stor": "store", "stoer": "store",
+  "oder": "order", "orde": "order", "ordr": "order", "ordrs": "orders", "odrer": "order",
+  "logut": "logout", "lgout": "logout", "lgin": "login", "logn": "login", "loginn": "login",
+  "bluetoth": "bluetooth", "bluetooh": "bluetooth", "blutooth": "bluetooth", "bluetoooth": "bluetooth",
+  "softwaer": "software", "softare": "software", "sofwtare": "software",
+  "abuot": "about", "abotu": "about",
+  "remider": "reminder", "reminde": "reminder", "remindr": "reminder", "remnd": "remind",
+  "medicne": "medicine", "medicien": "medicine", "medicene": "medicine",
+  "counr": "counter", "countr": "counter", "cuonter": "counter", "countter": "counter",
+  "dus": "dues", "duse": "dues",
+  "settng": "settings", "setigs": "settings", "settins": "settings",
+  "wallett": "wallet", "walllet": "wallet", "wallet": "wallet",
+  "batchs": "batches", "batchess": "batches",
+  "r": "are",
 };
 
 // Lightweight English stemmer tailored for retail/pharmacy/POS vocabulary
@@ -312,11 +345,13 @@ export function expandAliases(normalized: string): string {
   const rawTokens = normalized.split(" ");
   const expanded: string[] = [];
   for (const t of rawTokens) {
-    const alias = TOKEN_ALIASES[t];
+    // Users often stretch letters ("stockkk", "helppp", "heyyy"): collapse runs of 3+ into one
+    const collapsed = t.replace(/(.)\1{2,}/g, "$1");
+    const alias = TOKEN_ALIASES[t] ?? TOKEN_ALIASES[collapsed];
     if (alias) {
       expanded.push(...alias.split(" "));
     } else {
-      expanded.push(t);
+      expanded.push(collapsed);
     }
   }
   return expanded.join(" ");

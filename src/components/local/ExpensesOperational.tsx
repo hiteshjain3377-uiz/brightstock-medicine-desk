@@ -3,7 +3,6 @@ import { format } from "date-fns";
 import { DatePresetDropdown } from "@/components/store/DatePresetDropdown";
 import { QuickVendorDialog } from "@/components/local/QuickVendorDialog";
 import { ExpensesAnalytics } from "@/components/local/ExpensesAnalytics";
-import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { BarChart3, Briefcase, CalendarClock, CheckCircle2, Download, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -387,7 +386,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
         </Button>
       </div>
 
-      <div role="tablist" aria-label="Operational expenses view" className={PILL_TABS_LIST + " w-auto max-w-full"}>
+      <div className="inline-flex rounded-lg bg-muted p-1">
         {([
           { key: "expenses", label: "Expenses", Icon: Briefcase },
           { key: "analytics", label: "Analytics", Icon: BarChart3 },
@@ -395,13 +394,13 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
           <button
             key={key}
             type="button"
-            role="tab"
-            aria-selected={subTab === key}
-            data-state={subTab === key ? "active" : "inactive"}
             onClick={() => setSubTab(key)}
-            className={PILL_TAB_TRIGGER + " inline-flex items-center justify-center gap-1.5 flex-none"}
+            className={
+              "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
+              (subTab === key ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")
+            }
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon className="h-4 w-4" />
             {label}
           </button>
         ))}
@@ -436,7 +435,7 @@ export function ExpensesOperational({ storeId }: { storeId: string }) {
               <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">{pendingRecurring.length}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Due this period. Approve to post.
+              These recurring expenses are due this period. Approve to post them (edit the amount if needed).
             </p>
             {pendingRecurring.map((p) => (
               <div

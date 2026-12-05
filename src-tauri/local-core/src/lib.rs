@@ -165,8 +165,8 @@ impl LocalDatabase {
     pub fn create(root: &Path, store_id: &str, password: &str) -> Result<Self> {
         valid_store(store_id)?;
         validate_location(root)?;
-        if password.len() < 10 || password.len() > 128 {
-            return Err("Use a local password between 10 and 128 characters".into());
+        if password.is_empty() || password.len() > 128 {
+            return Err("Store password is missing; sign in again".into());
         }
         if root.join("data").join(DB_FILE).exists() || root.join("data").join(LEGACY_DB_FILE).exists() {
             return Err("A database already exists here; open or restore it instead".into());

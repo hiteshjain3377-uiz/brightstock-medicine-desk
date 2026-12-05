@@ -13,7 +13,7 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
-import { Check, Shield, ArrowUpRight } from "lucide-react";
+import { Check, Shield, ArrowUpRight, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LOCAL_FEATURES } from "@/lib/subscription-plans";
@@ -122,6 +122,11 @@ const Index = () => {
   ];
 
   const visibleGroups = featureSegments;
+
+  const [openSegments, setOpenSegments] = useState<Record<string, boolean>>({});
+  const isSegmentOpen = (id: string) => openSegments[id] ?? true;
+  const toggleSegment = (id: string) =>
+    setOpenSegments((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
 
   return (
     <ReactLenis root>
@@ -233,9 +238,19 @@ const Index = () => {
                     <div className="divide-y divide-border/50">
                       {visibleGroups.map((group) => (
                         <div key={group.id}>
-                          <div className="border-y border-border bg-muted/90 px-4 py-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                            {group.label}
-                          </div>
+                          <button
+                            type="button"
+                            aria-expanded={isSegmentOpen(group.id)}
+                            onClick={() => toggleSegment(group.id)}
+                            className="flex min-h-11 w-full items-center justify-between gap-2 border-y border-border bg-muted/90 px-4 py-2 text-left text-[10px] font-medium uppercase tracking-widest text-muted-foreground"
+                          >
+                            <span className="min-w-0 break-words">{group.label}</span>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={`size-4 shrink-0 transition-transform duration-200 ${isSegmentOpen(group.id) ? "rotate-180" : ""}`}
+                            />
+                          </button>
+                          {isSegmentOpen(group.id) && (
                           <ul className="divide-y divide-border/40">
                             {group.features.map((feature) => (
                               <li key={feature} className="flex items-start justify-between gap-3 px-4 py-2.5 text-xs text-foreground">
@@ -249,6 +264,7 @@ const Index = () => {
                               </li>
                             ))}
                           </ul>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -318,12 +334,23 @@ const Index = () => {
                             <th
                               scope="rowgroup"
                               colSpan={2}
-                              className="h-8 border-y border-border bg-muted/90 px-4 text-left text-[10px] font-medium uppercase tracking-widest text-muted-foreground"
+                              className="border-y border-border bg-muted/90 p-0 text-left text-[10px] font-medium uppercase tracking-widest text-muted-foreground"
                             >
-                              {group.label}
+                              <button
+                                type="button"
+                                aria-expanded={isSegmentOpen(group.id)}
+                                onClick={() => toggleSegment(group.id)}
+                                className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-left text-[10px] font-medium uppercase tracking-widest text-muted-foreground sm:min-h-8 sm:py-0"
+                              >
+                                <span className="min-w-0 break-words">{group.label}</span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={`size-4 shrink-0 transition-transform duration-200 ${isSegmentOpen(group.id) ? "rotate-180" : ""}`}
+                                />
+                              </button>
                             </th>
                           </tr>
-                          {group.features.map((feature) => (
+                          {isSegmentOpen(group.id) && group.features.map((feature) => (
                             <tr key={feature} className="border-b border-border/40 last:border-b-0">
                               <th scope="row" className="px-4 py-2 text-left font-normal text-foreground">
                                 <span className="block break-words whitespace-normal leading-snug">{feature}</span>

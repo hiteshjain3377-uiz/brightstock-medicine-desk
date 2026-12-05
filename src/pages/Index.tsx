@@ -16,7 +16,7 @@ import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG, PRO_PLANS } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
@@ -44,34 +44,7 @@ const Index = () => {
   const getAddonPrice = (key: string) =>
     addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
-  const proPlan = PRO_PLANS.find((p) => p.duration === selectedDuration);
   const localPlan = localPlans.find((p) => p.duration === selectedDuration);
-
-  // Single plan: the full Pro package (Starter features plus Pro features)
-  const singlePlanFeatures = [...STARTER_FEATURES, ...PRO_FEATURES];
-
-  const proHeader = (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-2xl font-bold text-foreground">Pro</span>
-        {proPlan?.popular && (
-          <Badge variant="default" className="text-[10px] px-2 py-0 h-4">
-            Most popular
-          </Badge>
-        )}
-      </div>
-      <div className="mt-2 text-sm text-muted-foreground">
-        <span className="text-2xl font-extrabold text-foreground">₹{proPlan?.price.toLocaleString() ?? "—"}</span>
-        <span className="ml-1">for {selectedDuration} months · ₹{proPlan?.perMonth ?? "—"}/mo</span>
-        {proPlan?.savings ? (
-          <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
-        ) : null}
-      </div>
-      <Button className="w-full rounded-full mt-6 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => navigate("/admin/login")}>
-        Get Started
-      </Button>
-    </>
-  );
 
   const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
@@ -150,40 +123,6 @@ const Index = () => {
                     )}
                   </button>
                 ))}
-              </div>
-
-              {/* Desktop: two-column feature table with the single plan on the right */}
-              <div className="hidden md:grid md:grid-cols-2 mx-auto max-w-4xl rounded-2xl border border-border bg-card overflow-hidden mb-6">
-                <div className="p-8 border-b border-border min-w-0">
-                  <h3 className="text-xl font-bold text-foreground">Key Features</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">Here are the key features that highlight our plans:</p>
-                </div>
-                <div className="relative flex flex-col p-8 border-b border-l border-primary/30 bg-primary/5 min-w-0">
-                  {proHeader}
-                </div>
-                {singlePlanFeatures.map((f) => (
-                  <div key={f} className="contents">
-                    <div className="flex items-center px-8 py-3 border-b border-border text-sm text-foreground min-w-0">
-                      <span className="break-words min-w-0">{f}</span>
-                    </div>
-                    <div className="flex items-center justify-center py-3 border-b border-l border-primary/30 bg-primary/5">
-                      <Check className="h-4 w-4 text-primary" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Phone: the plan card stacks with its feature list underneath */}
-              <div className="md:hidden mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm min-w-0 mb-6">
-                {proHeader}
-                <ul className="mt-6 grid gap-3">
-                  {singlePlanFeatures.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-foreground min-w-0">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      <span className="break-words min-w-0">{f}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               <div className="mx-auto max-w-xl rounded-2xl border-2 border-primary/30 bg-card p-6 sm:p-8 shadow-sm">

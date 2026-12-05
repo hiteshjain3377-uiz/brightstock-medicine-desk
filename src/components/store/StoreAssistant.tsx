@@ -1468,18 +1468,7 @@ const SUGGESTIONS = [
   "Show this week's revenue",
   "Show my subscription status",
   "Show peak hours",
-  "How to use Bargain Price?",
-  "How to set up GST Pricing?",
-  "How to manage Logged-in Devices?",
-  "How to connect a Bluetooth Printer?",
-  "How to set up RawBT?",
-  "How to use Order Receipt Pop-up?",
-  "How to show Payment QR on Bill?",
-  "What is MEDIco and what can it do?",
-  "How do I get started with my new store?",
-  "How does FEFO batch selling work?",
-  "My printer is not printing — what should I check?",
-  "Which plan is right for me — Starter, Pro or Local?",
+  "Show cash register today",
 ];
 
 export const StoreAssistant = ({ storeId }: { storeId: string }) => {
@@ -1538,10 +1527,10 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
             <p className="text-sm text-muted-foreground mb-6 max-w-xs leading-relaxed">
               Ask about features, get how-to guides, or check your live store data — orders, sales, stock &amp; more.
             </p>
-            <div className="grid grid-cols-2 gap-2.5 w-full">
+            <div className="grid grid-cols-2 gap-2 w-full">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => sendMessage(s)}
-                  className="text-left text-sm leading-snug break-words min-h-[4.5rem] px-3.5 py-3.5 rounded-xl border border-border bg-card hover:bg-muted/60 transition-colors text-foreground">
+                  className="text-left text-[15px] font-medium leading-snug break-words min-h-[4.25rem] px-4 py-3 rounded-2xl border border-border bg-card hover:bg-muted/60 transition-colors text-foreground">
                   {billify(s)}
                 </button>
               ))}
@@ -1608,7 +1597,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything about your store..."
-            className="flex-1 min-w-0 h-11 bg-muted/60 rounded-xl px-4 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+            className="flex-1 min-w-0 h-11 bg-muted/60 rounded-xl px-4 text-base outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
             disabled={isLoading}
           />
           <Button type="submit" size="icon" className="rounded-xl h-11 w-11 shrink-0" disabled={!input.trim() || isLoading}>

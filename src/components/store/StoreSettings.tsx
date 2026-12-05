@@ -25,7 +25,7 @@ import { Loader } from "@/components/ui/loader";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Settings2, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Clock, CheckCircle2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Settings2, ToggleLeft, CalendarDays, Download, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
@@ -171,71 +171,6 @@ const extractLatLngFromGoogleUrl = (url: string): { latitude: number; longitude:
   return null;
 };
 
-// Reusable shared link block with show/hide password toggle
-const SharedLinkBlock = ({ icon, label, passwordField, password, onChange, linkPath, toast }: {
-  icon: React.ReactNode;
-  label: string;
-  passwordField: string;
-  password: string;
-  onChange: (field: any, value: string) => void;
-  linkPath: string;
-  toast: (opts: any) => void;
-}) => {
-  const [showPassword, setShowPassword] = useState(false);
-  return (
-    <div className="space-y-3 p-4 border rounded-lg">
-      <div className="flex items-center gap-2">
-        {icon}
-        <Label className="font-medium text-base">{label}</Label>
-      </div>
-      <div className="space-y-2">
-        <Label>Password</Label>
-        <div className="relative">
-          <Input
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => onChange(passwordField, e.target.value)}
-            placeholder="Set a password for link access"
-            className="pr-10"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? <EyeOff className="w-4 h-4 text-muted-foreground" /> : <Eye className="w-4 h-4 text-muted-foreground" />}
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">Leave empty to disable password protection (not recommended).</p>
-      </div>
-      {password && (
-        <div className="space-y-2">
-          <Label className="text-sm text-muted-foreground">Shareable Link:</Label>
-          <div className="flex items-center gap-2">
-            <Input
-              readOnly
-              value={`${window.location.origin}${linkPath}`}
-              className="text-xs font-mono"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                navigator.clipboard.writeText(`${window.location.origin}${linkPath}`);
-                toast({ title: "Link copied!" });
-              }}
-            >
-              Copy
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
 export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChange, onCustomerSettingChange, onCashCountersSettingChange }: StoreSettingsProps) => {
   const navigate = useNavigate();
   const cs = useCurrency(storeId);
@@ -248,7 +183,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     syncBillQrFromDb(storeId).then(setBillQr);
     syncReceiptPopupFromDb(storeId).then(setReceiptPopup);
   }, [storeId]);
-  const { isPro, isLocal, hasFeature, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId);
+  const { isPro, isLocal, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId);
   const { hasAddon, isLoading: addonsLoading, refetch: refetchAddons } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
@@ -1389,15 +1324,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <SelectItem value="general">General</SelectItem>
               <SelectItem value="your-details">Your Details</SelectItem>
               <SelectItem value="modules">Modules</SelectItem>
-              <SelectItem value="shared-links" disabled={isLocal}>
-                Shared Links{isLocal ? " (cloud plan only)" : ""}
-              </SelectItem>
               <SelectItem value="subscription">Invoice History</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="mb-6 -mx-2 px-2 overflow-x-auto hidden md:block sm:mx-0 sm:px-0 lg:overflow-visible">
-          <TabsList className={PILL_TABS_LIST + " inline-flex w-max lg:grid lg:w-full lg:grid-cols-6"}>
+          <TabsList className={PILL_TABS_LIST + " inline-flex w-max lg:grid lg:w-full lg:grid-cols-5"}>
             <TabsTrigger value="subscription-overview" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription
@@ -1416,21 +1348,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             >
               <ToggleLeft className="w-3.5 h-3.5 hidden sm:inline" />
               Modules
-            </TabsTrigger>
-            <TabsTrigger
-              value="shared-links"
-              disabled={isLocal}
-              onClick={(e) => {
-                if (isLocal) {
-                  e.preventDefault();
-                  toast({ title: "Not available on Local plan", description: "Shared Links require a cloud plan.", variant: "destructive" });
-                }
-              }}
-              className={PILL_TAB_TRIGGER + " gap-1.5 data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"}
-            >
-              <Link2 className="w-3.5 h-3.5 hidden sm:inline" />
-              Shared Links
-              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
             </TabsTrigger>
             <TabsTrigger value="subscription" className={PILL_TAB_TRIGGER + " gap-1.5"}>
               <Receipt className="w-3.5 h-3.5 hidden sm:inline" />
@@ -2160,53 +2077,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
 
 
-      </div>
-        </TabsContent>
-
-        {/* Tab 4: Shared Links */}
-        <TabsContent value="shared-links">
-      <div className="grid gap-6 md:grid-cols-2" hidden={!hasFeature("Store Manager App")}>
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Link2 className="w-5 h-5" />
-              Shared External Links
-            </CardTitle>
-            <CardDescription>Share password-protected links for Inventory, Bills, and Customers with your staff</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <SharedLinkBlock
-              icon={<Package className="w-4 h-4 text-primary" />}
-              label="Inventory Management Link"
-              passwordField="inventory_link_password"
-              password={settings.inventory_link_password}
-              onChange={handleChange}
-              linkPath={`/shared/inventory/${storeId}`}
-              toast={toast}
-            />
-            <SharedLinkBlock
-              icon={<ClipboardList className="w-4 h-4 text-primary" />}
-              label="Bill Management Link"
-              passwordField="orders_link_password"
-              password={settings.orders_link_password}
-              onChange={handleChange}
-              linkPath={`/shared/orders/${storeId}`}
-              toast={toast}
-            />
-
-
-
-            <SharedLinkBlock
-              icon={<Users className="w-4 h-4 text-primary" />}
-              label="Customer Management Link"
-              passwordField="customer_link_password"
-              password={settings.customer_link_password}
-              onChange={handleChange}
-              linkPath={`/shared/customers/${storeId}`}
-              toast={toast}
-            />
-          </CardContent>
-        </Card>
       </div>
         </TabsContent>
 

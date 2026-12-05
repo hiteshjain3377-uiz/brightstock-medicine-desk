@@ -994,7 +994,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border bg-background p-1.5 text-foreground">
+        <TabsList className="grid h-auto w-full grid-cols-3 lg:grid-cols-6 gap-1 rounded-2xl border bg-background p-1.5 text-foreground">
           <TabsTrigger value="all" className="min-w-0 w-full truncate whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none sm:px-3 sm:text-sm">
             ALL ({orderCounts.all})
           </TabsTrigger>

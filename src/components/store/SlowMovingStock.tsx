@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { fetchPharmacyOrders, fetchManufacturerCatalog } from "@/lib/pharmacy-report-data";
 import { slowMovingStock, type PharmacyItem, type PharmacyOrder } from "@/lib/pharmacy-reports";
 import { formatStock, packagingFromRow } from "@/lib/medicine-packaging";
@@ -36,7 +37,7 @@ export function SlowMovingStock({ storeId, items }: { storeId: string; items: Ph
   return <section className="space-y-4 min-w-0" aria-label="Dead / Slow-Moving Stock">
     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
       <div><h3 className="text-lg font-semibold">Dead / Slow-Moving Stock</h3><p className="text-sm text-muted-foreground mt-1">No sales for {days}+ days · {loading || failed ? "—" : rows.length} medicines in stock</p></div>
-      <Tabs value={String(days)} onValueChange={value => setDays(Number(value) as 30 | 60 | 90)}><TabsList aria-label="No-sales period">{[30, 60, 90].map(value => <TabsTrigger key={value} value={String(value)}>{value} days</TabsTrigger>)}</TabsList></Tabs>
+      <Tabs value={String(days)} onValueChange={value => setDays(Number(value) as 30 | 60 | 90)} className="w-full min-w-0 sm:w-auto"><TabsList aria-label="No-sales period" className={PILL_TABS_LIST + " w-auto max-w-full"}>{[30, 60, 90].map(value => <TabsTrigger key={value} value={String(value)} className={PILL_TAB_TRIGGER}>{value} days</TabsTrigger>)}</TabsList></Tabs>
     </div>
     <div className="relative max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Search slow-moving medicines" placeholder="Search medicines, manufacturer or rack…" className="pl-9" value={search} onChange={event => setSearch(event.target.value)} /></div>
     {loading ? <p role="status" className="py-12 text-center text-muted-foreground">Loading sales history…</p>

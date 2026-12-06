@@ -9,6 +9,7 @@ import { medicoFourthKnowledge } from "./assistant-medico-fourth-knowledge";
 import { medicoFifthKnowledge } from "./assistant-medico-fifth-knowledge";
 import { medicoSixthKnowledge } from "./assistant-medico-sixth-knowledge";
 import { medicoSeventhKnowledge } from "./assistant-medico-seventh-knowledge";
+import { medicoEighthKnowledge } from "./assistant-medico-eighth-knowledge";
 import { salezyKnowledge } from "./assistant-salezy-knowledge";
 
 const entry = (
@@ -461,5 +462,6 @@ export const medicoKnowledge: DeepKnowledgeEntry[] = [
   ...medicoFifthKnowledge,
   ...medicoSixthKnowledge,
   ...medicoSeventhKnowledge,
+  ...medicoEighthKnowledge,
   ...salezyKnowledge,
 ];

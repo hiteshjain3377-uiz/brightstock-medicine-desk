@@ -5,6 +5,7 @@
 import type { DeepKnowledgeEntry } from "./assistant-deep-knowledge";
 import { medicoExtraKnowledge } from "./assistant-medico-extra-knowledge";
 import { medicoThirdKnowledge } from "./assistant-medico-third-knowledge";
+import { salezyKnowledge } from "./assistant-salezy-knowledge";
 
 const entry = (
   id: string,
@@ -452,4 +453,5 @@ export const medicoKnowledge: DeepKnowledgeEntry[] = [
   ...baseMedicoKnowledge,
   ...medicoExtraKnowledge,
   ...medicoThirdKnowledge,
+  ...salezyKnowledge,
 ];

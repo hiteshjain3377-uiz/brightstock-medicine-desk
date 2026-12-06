@@ -3,6 +3,7 @@
 // Keywords include common misspellings, shorthand and Hinglish so the matcher
 // still finds the right answer when staff type quickly or incorrectly.
 import type { DeepKnowledgeEntry } from "./assistant-deep-knowledge";
+import { medicoExtraKnowledge } from "./assistant-medico-extra-knowledge";
 
 const entry = (
   id: string,
@@ -23,7 +24,7 @@ const entry = (
   ].join("\n\n").replace(/\n\n• /g, "\n• "),
 });
 
-export const medicoKnowledge: DeepKnowledgeEntry[] = [
+const baseMedicoKnowledge: DeepKnowledgeEntry[] = [
   // ---------- Inventory: adding and editing medicines ----------
   entry("add-medicine-fields", "Fields When Adding a Medicine",
     ["medicine fields", "fields to fill", "what to enter for medicine", "add medicine details", "medicne fields", "medcine fields", "item details", "what details to add", "kya bharna hai medicine", "medicine ki details", "add item fields"],
@@ -443,4 +444,10 @@ export const medicoKnowledge: DeepKnowledgeEntry[] = [
     ["daily routine", "daily work", "daily checklist", "every day", "daily tasks", "start of day", "end of day routine", "roz ka kaam", "daily work kya", "daily steps"],
     "What is a good daily routine in MEDIco?",
     ["Open the Cash Register with the opening balance.", "Bill sales through POS and record any returns as they happen.", "Record cash in and cash out, then close the register and check the Dashboard totals."]),
+];
+
+// Combined MEDIco knowledge: the core list above plus the second batch.
+export const medicoKnowledge: DeepKnowledgeEntry[] = [
+  ...baseMedicoKnowledge,
+  ...medicoExtraKnowledge,
 ];

@@ -16,7 +16,10 @@
     "tauri:build": "tauri icon src-tauri/icons/source.png && tauri build",
     "android:init": "tauri android init",
     "android:dev": "tauri android dev",
-    "android:apk": "tauri android build --apk --debug --target aarch64"
+    "android:apk": "tauri android build --apk --debug --target aarch64",
+    "mac:build": "tauri build --bundles app dmg",
+    "ios:init": "tauri ios init",
+    "ios:build": "tauri ios build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

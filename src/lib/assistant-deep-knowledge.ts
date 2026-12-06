@@ -3,6 +3,7 @@
 // typo-tolerant KnowledgeBaseMatcher through its keywords.
 import { dailyFreshStockKnowledge } from "./daily-fresh-stock-knowledge";
 import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS, ACCOUNTANCY_TAB_INFO } from "./tab-info-content";
+import { smartKnowledge } from "./assistant-smart-knowledge";
 
 const inventoryTabAnswer = (key: string): string => {
   const i = INVENTORY_TAB_INFO[key];
@@ -517,4 +518,5 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
     suggestedQuestion: "Where is my expense, vendor and GST data stored?",
     answer: `**Where Accounts Data Is Stored**\n\n• **Expenses** (operational and inventory), **vendors**, **P&L**, **Balance Sheet**, **GST reports**, **debit notes**, **GSTR-2B matches**, **ITC reversals** and **filing history** are saved in the local database on this device (IndexedDB)\n• Accounts figures are calculated from that saved data, so they work offline\n• Any change to the database structure is added only as a new file in supabase/migrations/\n\n💡 Export the P&L, Balance Sheet and GST reports to Excel regularly as a backup copy.`,
   },
+  ...smartKnowledge,
 ];

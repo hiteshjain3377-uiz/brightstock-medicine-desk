@@ -8,6 +8,7 @@ import { medicoThirdKnowledge } from "./assistant-medico-third-knowledge";
 import { medicoFourthKnowledge } from "./assistant-medico-fourth-knowledge";
 import { medicoFifthKnowledge } from "./assistant-medico-fifth-knowledge";
 import { medicoSixthKnowledge } from "./assistant-medico-sixth-knowledge";
+import { medicoSeventhKnowledge } from "./assistant-medico-seventh-knowledge";
 import { salezyKnowledge } from "./assistant-salezy-knowledge";
 
 const entry = (
@@ -408,7 +409,7 @@ const baseMedicoKnowledge: DeepKnowledgeEntry[] = [
   entry("gst-inclusive-q", "GST Included or Added On Top",
     ["gst included", "gst inclusive", "gst exclusive", "gst on top", "price includes gst", "tax included in price", "exclusive or inclusive", "gst include ya nahi", "gst add", "gst extra"],
     "Are my prices including GST or is GST added on top?",
-    ["Check Settings → Modules → GST Pricing Inclusive/Exclusive.", "On means entered prices already include GST. Off means GST is added at checkout.", "You can override it for one bill at POS."]),
+    ["Check Settings �� Modules → GST Pricing Inclusive/Exclusive.", "On means entered prices already include GST. Off means GST is added at checkout.", "You can override it for one bill at POS."]),
   entry("tax-invoice", "Tax Invoice Details on Bills",
     ["tax invoice", "invoice details", "invoice number", "bill number", "bill no", "gst invoice", "invoice format gst", "gst bill details", "bill number kaise", "invoice number kaise"],
     "How are bill numbers and invoice details set?",
@@ -459,5 +460,6 @@ export const medicoKnowledge: DeepKnowledgeEntry[] = [
   ...medicoFourthKnowledge,
   ...medicoFifthKnowledge,
   ...medicoSixthKnowledge,
+  ...medicoSeventhKnowledge,
   ...salezyKnowledge,
 ];

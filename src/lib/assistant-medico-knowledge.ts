@@ -4,6 +4,7 @@
 // still finds the right answer when staff type quickly or incorrectly.
 import type { DeepKnowledgeEntry } from "./assistant-deep-knowledge";
 import { medicoExtraKnowledge } from "./assistant-medico-extra-knowledge";
+import { medicoThirdKnowledge } from "./assistant-medico-third-knowledge";
 
 const entry = (
   id: string,
@@ -450,4 +451,5 @@ const baseMedicoKnowledge: DeepKnowledgeEntry[] = [
 export const medicoKnowledge: DeepKnowledgeEntry[] = [
   ...baseMedicoKnowledge,
   ...medicoExtraKnowledge,
+  ...medicoThirdKnowledge,
 ];

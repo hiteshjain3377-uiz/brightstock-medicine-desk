@@ -1,3 +1,4 @@
+# GitHub retired the macos-14 runner configuration; use macos-15.
 # Builds the MEDIco Local macOS app (.dmg) and the iPhone/iPad build on GitHub's Mac computers.
 # Run it from GitHub → Actions → "MEDIco Local Apple builds" → Run workflow,
 # or push a new tag like local-v1.0.1.
@@ -27,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     permissions:
       contents: write
@@ -61,7 +62,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     permissions:
       contents: write
@@ -77,10 +78,6 @@ jobs:
         with:
           workspaces: "src-tauri -> target"
       - run: npm ci || npm install
-      - name: Create the iOS project
-        run: npx tauri ios init --ci
-      - name: Generate MEDIco app icons
-        run: npx tauri icon src-tauri/icons/source.png
       - name: Set up Apple signing (optional)
         id: signing
         env:
@@ -109,6 +106,10 @@ jobs:
           echo "$APPLE_PROVISIONING_PROFILE" | base64 -d > "$PROFILES/medico-local.mobileprovision"
           echo "APPLE_DEVELOPMENT_TEAM=$APPLE_TEAM_ID" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Create the iOS project
+        run: npx tauri ios init --ci
+      - name: Generate MEDIco app icons
+        run: npx tauri icon src-tauri/icons/source.png
       - name: Build the iPhone/iPad app (signed)
         if: steps.signing.outputs.signed == 'true'
         run: npx tauri ios build --export-method debugging

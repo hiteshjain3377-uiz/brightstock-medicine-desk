@@ -1,4 +1,6 @@
-# GitHub retired the macos-14 runner configuration; use macos-15.
+# GitHub's Apple-chip (arm64) Mac machines are often unavailable ("capacity constraints"),
+# so these builds default to GitHub's Intel Mac machine (macos-15-intel). The Mac machine can
+# be changed when starting a run (Run workflow → Mac machine).
 # Builds the MEDIco Local macOS app (.dmg) and the iPhone/iPad build on GitHub's Mac computers.
 # Run it from GitHub → Actions → "MEDIco Local Apple builds" → Run workflow,
 # or push a new tag like local-v1.0.1.
@@ -19,6 +21,16 @@
 name: MEDIco Local Apple builds
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac machine to build on"
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-latest
+          - macos-15
+          - macos-26
   push:
     tags: ["local-v*"]
 # Runs of this workflow for the same branch or tag go one after another. A run that is already
@@ -28,7 +40,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   macos:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 90
     permissions:
       contents: write
@@ -38,6 +50,8 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: "src-tauri -> target"
@@ -45,11 +59,11 @@ jobs:
       - name: Generate MEDIco app icons
         run: npx tauri icon src-tauri/icons/source.png
       - name: Build the macOS app
-        run: npx tauri build --bundles app dmg
+        run: npx tauri build --target universal-apple-darwin --bundles app dmg
       - name: Collect the macOS installer
         run: |
           mkdir -p medico-local-macos
-          DMG=$(find src-tauri/target/release/bundle/dmg -name '*.dmg' | head -n 1)
+          DMG=$(find src-tauri/target -path '*/bundle/dmg/*' -name '*.dmg' | head -n 1)
           if [ -z "$DMG" ]; then
             echo "::error::No .dmg was produced"
             exit 1
@@ -62,7 +76,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 90
     permissions:
       contents: write
@@ -73,7 +87,7 @@ jobs:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: "src-tauri -> target"
@@ -115,7 +129,10 @@ jobs:
         run: npx tauri ios build --export-method debugging
       - name: Build the simulator app (unsigned)
         if: steps.signing.outputs.signed != 'true'
-        run: npx tauri ios build --target aarch64-sim --debug
+        run: |
+          # The simulator build must match the Mac machine's chip.
+          if [ "$(uname -m)" = "arm64" ]; then SIM=aarch64-sim; else SIM=x86_64; fi
+          npx tauri ios build --target "$SIM" --debug
       - name: Collect the iOS build
         run: |
           mkdir -p medico-local-ios

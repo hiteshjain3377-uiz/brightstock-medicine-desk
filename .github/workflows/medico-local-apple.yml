@@ -10,7 +10,11 @@
 #   MEDICO_APPLE_CERTIFICATE_PASSWORD  password of that .p12 file
 #   MEDICO_IOS_PROVISIONING_PROFILE    base64 of the .mobileprovision profile for in.bisionn.medico.local
 #   MEDICO_APPLE_TEAM_ID               the 10-character Apple Team ID
-# Without these secrets the iPhone job still runs and produces a simulator build for testing.
+# Without these secrets the iPhone job still runs, but it only produces a simulator build
+# (MEDIco-Local-simulator.app.zip), which cannot be installed on a real iPhone.
+# Installing MEDIco-Local-iPhone.ipa needs an Apple Developer account (the signing secrets above),
+# or a sideload tool such as AltStore or Sideloadly that re-signs the .ipa with your own Apple ID.
+# The iPhone artifact is a .ipa file (a zip with a Payload/ folder), not an unpacked .app folder.
 name: MEDIco Local Apple builds
 on:
   workflow_dispatch:
@@ -109,11 +113,23 @@ jobs:
           mkdir -p medico-local-ios
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             IPA=$(find src-tauri/gen/apple -name '*.ipa' | head -n 1)
-            if [ -z "$IPA" ]; then
-              echo "::error::No .ipa was produced"
-              exit 1
+            if [ -n "$IPA" ]; then
+              cp "$IPA" medico-local-ios/MEDIco-Local-iPhone.ipa
+            else
+              # No .ipa file from the export step: package the signed device .app ourselves.
+              # An .ipa is a zip whose top folder is Payload/ containing the .app.
+              APP=$(find src-tauri/gen/apple/build -name '*.app' -type d | grep -vi sim | head -n 1)
+              if [ -z "$APP" ]; then
+                echo "::error::No .ipa or device .app was produced"
+                exit 1
+              fi
+              STAGE="$RUNNER_TEMP/ipa-stage"
+              rm -rf "$STAGE"
+              mkdir -p "$STAGE/Payload"
+              cp -R "$APP" "$STAGE/Payload/"
+              OUT="$PWD/medico-local-ios/MEDIco-Local-iPhone.ipa"
+              (cd "$STAGE" && zip -qr "$OUT" Payload)
             fi
-            cp "$IPA" medico-local-ios/MEDIco-Local-iPhone.ipa
           else
             APP=$(find src-tauri/gen/apple -name '*.app' -type d | grep -i sim | head -n 1)
             if [ -z "$APP" ]; then

@@ -2000,7 +2000,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Tab 3: Modules */}
         <TabsContent value="modules">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
 
         <RoundOffSettingCard storeId={storeId} />
         <DailyFreshStockSettingCard storeId={storeId} />

@@ -20,9 +20,15 @@ on:
   workflow_dispatch:
   push:
     tags: ["local-v*"]
+# Only one Apple build runs at a time; a newer run cancels an older one still waiting or running,
+# so a stuck run can never block the queue for the next trigger.
+concurrency:
+  group: medico-local-apple-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   macos:
-    runs-on: macos-latest
+    runs-on: macos-14
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
@@ -55,7 +61,8 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-14
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:

@@ -132,7 +132,13 @@ jobs:
         run: |
           # The simulator build must match the Mac machine's chip.
           if [ "$(uname -m)" = "arm64" ]; then SIM=aarch64-sim; else SIM=x86_64; fi
-          npx tauri ios build --target "$SIM" --debug
+          # Tauri builds the simulator app first and then tries to "archive" it. Archiving always
+          # asks for an Apple Developer team, so without the signing secrets that last step fails
+          # even though the simulator app was built ("BUILD SUCCEEDED"). Keep going when it fails
+          # and let the next step check that the simulator app really exists.
+          if ! npx tauri ios build --target "$SIM" --debug; then
+            echo "::warning::The archive step needs Apple signing; using the simulator app that was already built."
+          fi
       - name: Collect the iOS build
         run: |
           mkdir -p medico-local-ios
@@ -156,7 +162,9 @@ jobs:
               (cd "$STAGE" && zip -qr "$OUT" Payload)
             fi
           else
-            APP=$(find src-tauri/gen/apple -name '*.app' -type d | grep -i sim | head -n 1)
+            # Xcode puts the simulator app in its DerivedData folder, not inside the project.
+            APP=$(find src-tauri/gen/apple "$HOME/Library/Developer/Xcode/DerivedData" \
+              -path '*-iphonesimulator/*.app' -type d -prune 2>/dev/null | head -n 1)
             if [ -z "$APP" ]; then
               echo "::error::No simulator .app was produced"
               exit 1

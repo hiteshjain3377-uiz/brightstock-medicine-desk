@@ -7,3 +7,4 @@
 - Sign every Android APK with the fixed MEDICO_ANDROID_KEYSTORE GitHub secret; a changing signature blocks installing updates over the old app and would force an uninstall that deletes phone data.
 - Desktop/phone builds rewrite site-relative /__l5e/ CDN asset paths to the published origin (vite medicolocal-absolute-assets); installed apps load from tauri://localhost where those paths do not exist. Build URLs from asset imports with new URL(x, origin), never by string-concatenating origin.
 - Unsigned iOS CI builds tolerate Tauri's archive failure and collect the simulator .app from Xcode DerivedData; archiving always requires an Apple team, while the simulator build itself does not.
+- macOS CI builds only the .app with Tauri and packs the .dmg with `hdiutil create -srcfolder` (with retries); Tauri's bundle_dmg mount/eject fails with "Resource busy" on GitHub Macs.

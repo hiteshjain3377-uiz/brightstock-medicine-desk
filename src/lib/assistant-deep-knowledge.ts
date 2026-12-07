@@ -6,6 +6,7 @@ import { INVENTORY_TAB_INFO, INVENTORY_TAB_PREVENTS, ACCOUNTANCY_TAB_INFO } from
 import { smartKnowledge } from "./assistant-smart-knowledge";
 import { medicoKnowledge } from "./assistant-medico-knowledge";
 import { medicoExpandedKnowledge } from "./assistant-medico-expanded-knowledge";
+import { medicoGuideKnowledge } from "./assistant-medico-guide-knowledge";
 
 const inventoryTabAnswer = (key: string): string => {
   const i = INVENTORY_TAB_INFO[key];
@@ -523,4 +524,5 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
   ...smartKnowledge,
   ...medicoKnowledge,
   ...medicoExpandedKnowledge,
+  ...medicoGuideKnowledge,
 ];

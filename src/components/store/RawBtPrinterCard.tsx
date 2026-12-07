@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { ModuleCardHeader } from "@/components/store/ModuleCardHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -31,19 +32,16 @@ export function RawBtPrinterCard() {
 
   return (
     <Card className="md:col-span-2">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Printer className="w-5 h-5" />Built-in POS Printer (RawBT)</CardTitle>
-        <CardDescription>For Android POS machines with a built-in printer (Sunmi, iMin, Telpo and similar). Install the free "RawBT" app from Play Store, select the built-in printer in it, then turn this on. Off by default; only affects this device.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+      <ModuleCardHeader icon={Printer} title="Built-in POS Printer (RawBT)" description='For Android POS machines with a built-in printer (Sunmi, iMin, Telpo and similar). Install the free "RawBT" app from Play Store, select the built-in printer in it, then turn this on. Off by default; only affects this device.' />
+      <CardContent className="space-y-4 min-w-0">
         {!android ? (
           <p className="text-sm text-muted-foreground p-4 border rounded-lg">This option works only on Android devices. Open MEDIco on your Android POS machine to turn it on.</p>
         ) : (
           <>
             <div className="flex items-center justify-between p-4 border rounded-lg gap-3 flex-wrap">
               <div>
-                <Label className="font-medium">Print with RawBT</Label>
-                <p className="text-sm text-muted-foreground">Receipts print straight away without the print window</p>
+                <Label className="text-sm font-semibold">Print with RawBT</Label>
+                <p className="text-xs text-muted-foreground mt-1 break-words">Receipts print straight away without the print window</p>
               </div>
               <div className="flex items-center gap-2">
                 {cfg.enabled && <Button variant="outline" size="sm" onClick={test}>Test Print</Button>}
@@ -53,7 +51,7 @@ export function RawBtPrinterCard() {
             {cfg.enabled && (
               <>
                 <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <Label>Paper width</Label>
+                  <Label className="text-sm font-semibold">Paper width</Label>
                   <div className="flex gap-2">
                     {([58, 80] as const).map((w) => (
                       <Button key={w} size="sm" variant={cfg.width === w ? "default" : "outline"} onClick={() => update({ width: w })}>{w} mm</Button>
@@ -61,11 +59,11 @@ export function RawBtPrinterCard() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <Label>Auto cut paper (if supported)</Label>
+                  <Label className="text-sm font-semibold">Auto cut paper (if supported)</Label>
                   <Switch checked={cfg.cut} onCheckedChange={(v) => update({ cut: v })} />
                 </div>
                 <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <Label>Open cash drawer (if supported)</Label>
+                  <Label className="text-sm font-semibold">Open cash drawer (if supported)</Label>
                   <Switch checked={cfg.drawer} onCheckedChange={(v) => update({ drawer: v })} />
                 </div>
               </>

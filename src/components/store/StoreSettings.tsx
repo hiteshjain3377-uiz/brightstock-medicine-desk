@@ -27,6 +27,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Clock, CheckCircle2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Settings2, ToggleLeft, CalendarDays, Download, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ModuleCardHeader } from "@/components/store/ModuleCardHeader";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -2014,18 +2015,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Order Receipt Pop-up */}
         <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Receipt className="w-5 h-5" />
-              Order Receipt Pop-up
-            </CardTitle>
-            <CardDescription>Show or skip the receipt window after placing a bill from POS</CardDescription>
-          </CardHeader>
-          <CardContent>
+          <ModuleCardHeader icon={Receipt} title="Order Receipt Pop-up" description="Show or skip the receipt window after placing a bill from POS" />
+          <CardContent className="space-y-4 min-w-0">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Show receipt after bill</Label>
-                <p className="text-sm text-muted-foreground">
+                <Label className="text-sm font-semibold">Show receipt after bill</Label>
+                <p className="text-xs text-muted-foreground mt-1 break-words">
                   When off, the Order Receipt window won't appear. Orders are still saved and show in Orders, reports and records as usual.
                 </p>
               </div>
@@ -2044,18 +2039,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Payment QR on Bill */}
         <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Receipt className="w-5 h-5" />
-              Payment QR on Bill
-            </CardTitle>
-            <CardDescription>Show or hide the UPI payment QR code on printed bills</CardDescription>
-          </CardHeader>
-          <CardContent>
+          <ModuleCardHeader icon={Receipt} title="Payment QR on Bill" description="Show or hide the UPI payment QR code on printed bills" />
+          <CardContent className="space-y-4 min-w-0">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Show payment QR on bill</Label>
-                <p className="text-sm text-muted-foreground">
+                <Label className="text-sm font-semibold">Show payment QR on bill</Label>
+                <p className="text-xs text-muted-foreground mt-1 break-words">
                   When off, the "Scan to Pay" QR code is removed from all bills and receipts.
                 </p>
               </div>

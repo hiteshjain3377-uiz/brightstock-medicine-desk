@@ -4,7 +4,8 @@ import { readPosGstSettings, savePosGstSetting, type PosGstSettings } from "@/li
 import { useToast } from "@/hooks/use-toast";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import { getStorageModeSync } from "@/lib/storage-mode";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { ModuleCardHeader } from "@/components/store/ModuleCardHeader";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
@@ -56,18 +57,13 @@ export function GstPricingModeCard({ storeId, onSaved }: { storeId: string; onSa
 
   return (
     <Card className="md:col-span-2">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Receipt className="w-5 h-5 shrink-0" /> GST Pricing Inclusive/Exclusive
-        </CardTitle>
-        <CardDescription>Choose whether your item prices already include GST or GST is added on top at billing.</CardDescription>
-      </CardHeader>
-      <CardContent>
+      <ModuleCardHeader icon={Receipt} title="GST Pricing Inclusive/Exclusive" description="Choose whether your item prices already include GST or GST is added on top at billing." />
+      <CardContent className="space-y-4 min-w-0">
         {readError && <p role="alert" className="text-sm text-destructive mb-3">GST settings could not be loaded. Reopen this control to try again.</p>}
         <div className="flex items-center justify-between p-4 border rounded-lg">
           <div className="space-y-1 min-w-0">
-            <Label htmlFor={toggleId} className="font-medium">Prices Include GST</Label>
-            <p className="text-sm text-muted-foreground">
+            <Label htmlFor={toggleId} className="text-sm font-semibold">Prices Include GST</Label>
+            <p className="text-xs text-muted-foreground mt-1 break-words">
               On: prices include GST (₹118 at 18% → total ₹118). Off: GST is added on top (₹100 at 18% → total ₹118).
             </p>
           </div>

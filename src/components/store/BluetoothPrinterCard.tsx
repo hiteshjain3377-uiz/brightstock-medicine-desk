@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bluetooth, Loader2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { ModuleCardHeader } from "@/components/store/ModuleCardHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -53,11 +54,8 @@ export function BluetoothPrinterCard() {
 
   return (
     <Card className="md:col-span-2">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Bluetooth className="w-5 h-5" />Bluetooth Printer</CardTitle>
-        <CardDescription>Print receipts straight to a Bluetooth thermal printer from this device. Off until you connect one. If it fails, the normal print window opens instead.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+      <ModuleCardHeader icon={Bluetooth} title="Bluetooth Printer" description="Print receipts straight to a Bluetooth thermal printer from this device. Off until you connect one. If it fails, the normal print window opens instead." />
+      <CardContent className="space-y-4 min-w-0">
         {!supported ? (
           <p className="text-sm text-muted-foreground p-4 border rounded-lg">This browser doesn't support Bluetooth printing (for example iPhone/iPad or Firefox). Printing keeps using the normal print window. Use Chrome or Edge on Android, Windows, Mac or Chromebook.</p>
         ) : !cfg ? (
@@ -75,8 +73,8 @@ export function BluetoothPrinterCard() {
           <>
             <div className="flex items-center justify-between p-4 border rounded-lg gap-3 flex-wrap">
               <div>
-                <Label className="font-medium">{cfg.name}</Label>
-                <p className="text-sm text-muted-foreground">Connected on this device</p>
+                <Label className="text-sm font-semibold">{cfg.name}</Label>
+                <p className="text-xs text-muted-foreground mt-1 break-words">Connected on this device</p>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <Button variant="outline" size="sm" onClick={test} disabled={busy}>Test Print</Button>
@@ -85,7 +83,7 @@ export function BluetoothPrinterCard() {
               </div>
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
-              <Label>Paper width</Label>
+              <Label className="text-sm font-semibold">Paper width</Label>
               <div className="flex gap-2">
                 {([58, 80] as const).map((w) => (
                   <Button key={w} size="sm" variant={cfg.width === w ? "default" : "outline"} onClick={() => update({ width: w })}>{w} mm</Button>
@@ -93,11 +91,11 @@ export function BluetoothPrinterCard() {
               </div>
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
-              <Label>Auto cut paper (if supported)</Label>
+              <Label className="text-sm font-semibold">Auto cut paper (if supported)</Label>
               <Switch checked={cfg.cut} onCheckedChange={(v) => update({ cut: v })} />
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
-              <Label>Open cash drawer (if supported)</Label>
+              <Label className="text-sm font-semibold">Open cash drawer (if supported)</Label>
               <Switch checked={cfg.drawer} onCheckedChange={(v) => update({ drawer: v })} />
             </div>
           </>

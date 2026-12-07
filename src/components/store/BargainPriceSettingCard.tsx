@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Handshake, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { ModuleCardHeader } from "@/components/store/ModuleCardHeader";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
@@ -46,19 +47,12 @@ export function BargainPriceSettingCard({ storeId }: { storeId: string }) {
 
   return (
     <Card className="md:col-span-2">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Handshake className="w-5 h-5" /> Bargain Price
-        </CardTitle>
-        <CardDescription>
-          Let staff set a negotiated selling price for an item in the billing cart (e.g. MRP ₹1000, sold at ₹800).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      <ModuleCardHeader icon={Handshake} title="Bargain Price" description="Let staff set a negotiated selling price for an item in the billing cart (e.g. MRP ₹1000, sold at ₹800)." />
+      <CardContent className="space-y-4 min-w-0">
         <div className="flex items-center justify-between p-4 border rounded-lg">
           <div className="space-y-1">
-            <Label htmlFor="bargain-toggle" className="font-medium">Enable Bargain Price</Label>
-            <p className="text-sm text-muted-foreground">
+            <Label htmlFor="bargain-toggle" className="text-sm font-semibold">Enable Bargain Price</Label>
+            <p className="text-xs text-muted-foreground mt-1 break-words">
               When enabled, each item in the billing cart gets a <strong>Bargain price / unit</strong> box. Orders sold at a bargain price show both the original and the sold price.
             </p>
           </div>

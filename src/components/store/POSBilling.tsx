@@ -2463,9 +2463,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <span className="text-xs text-muted-foreground">{activePromoCodes(promoCodes).length} active</span>
           </Button>
           {!appliedPromo && (
-            <div className="flex gap-2">
+            <div className="space-y-2 w-full max-w-full">
+            <p className="text-sm font-medium text-foreground">Extra Discount</p>
+            <div className="flex w-full max-w-full items-center gap-2">
               <div className="relative flex-1 min-w-0">
                 <Input
+                  className="h-11 w-full rounded-xl text-base placeholder:text-muted-foreground/70"
                   role="combobox"
                   aria-label="Promo code"
                   aria-autocomplete="list"
@@ -2518,7 +2521,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </div>
                 )}
               </div>
-              <Button onClick={() => applyPromoCode()} variant="outline">Apply</Button>
+              <Button onClick={() => applyPromoCode()} variant="outline" className="h-11 shrink-0 rounded-xl px-5 text-base font-medium">Apply</Button>
+            </div>
             </div>
           )}
 

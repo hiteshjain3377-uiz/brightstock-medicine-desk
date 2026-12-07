@@ -45,8 +45,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
@@ -58,21 +58,43 @@ jobs:
       - run: npm ci || npm install
       - name: Generate MEDIco app icons
         run: npx tauri icon src-tauri/icons/source.png
+      # Tauri's own .dmg step mounts a temporary disk image and ejects it again. On GitHub's Mac
+      # machines that eject often fails with "hdiutil: couldn't eject disk2 - Resource busy"
+      # (run #13), even though the app itself built fine. So Tauri builds only the .app here and
+      # the next step packs it into a .dmg with hdiutil directly, which never mounts anything.
       - name: Build the macOS app
-        run: npx tauri build --target universal-apple-darwin --bundles app dmg
+        run: npx tauri build --target universal-apple-darwin --bundles app
       - name: Collect the macOS installer
         run: |
           mkdir -p medico-local-macos
-          DMG=$(find src-tauri/target -path '*/bundle/dmg/*' -name '*.dmg' | head -n 1)
-          if [ -z "$DMG" ]; then
-            echo "::error::No .dmg was produced"
+          APP=$(find src-tauri/target -path '*/bundle/macos/*' -name '*.app' -type d -prune | head -n 1)
+          if [ -z "$APP" ]; then
+            echo "::error::No macOS .app was produced"
             exit 1
           fi
-          cp "$DMG" medico-local-macos/MEDIco-Local-macOS.dmg
-      - uses: actions/upload-artifact@v4
+          STAGE="$RUNNER_TEMP/medico-dmg"
+          rm -rf "$STAGE" && mkdir -p "$STAGE"
+          cp -R "$APP" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          OUT=medico-local-macos/MEDIco-Local-macOS.dmg
+          for attempt in 1 2 3 4 5; do
+            rm -f "$OUT"
+            if hdiutil create -volname "MEDIco Local" -srcfolder "$STAGE" -ov -format UDZO "$OUT"; then
+              break
+            fi
+            echo "::warning::Creating the .dmg failed (attempt $attempt); retrying."
+            sleep $((attempt * 10))
+          done
+          if [ ! -s "$OUT" ]; then
+            echo "::error::Could not create the .dmg"
+            exit 1
+          fi
+          # Also keep a zipped copy of the app, in case a Mac blocks opening the .dmg.
+          ditto -c -k --keepParent "$APP" medico-local-macos/MEDIco-Local-macOS.app.zip
+      - uses: actions/upload-artifact@v5
         with:
           name: MEDIco-Local-macOS
-          path: medico-local-macos/MEDIco-Local-macOS.dmg
+          path: medico-local-macos/
           if-no-files-found: error
 
   ios:
@@ -81,8 +103,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
@@ -171,7 +193,7 @@ jobs:
             fi
             ditto -c -k --keepParent "$APP" medico-local-ios/MEDIco-Local-simulator.app.zip
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: MEDIco-Local-iOS
           path: medico-local-ios/*

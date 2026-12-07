@@ -12,6 +12,10 @@ import { medicoSeventhKnowledge } from "./assistant-medico-seventh-knowledge";
 import { medicoEighthKnowledge } from "./assistant-medico-eighth-knowledge";
 import { salezyKnowledge } from "./assistant-salezy-knowledge";
 import { medicoAccountingKnowledge } from "./assistant-medico-accounting-knowledge";
+import { medicoInventoryBatchKnowledge } from "./assistant-medico-inventory-batch-knowledge";
+import { medicoSalesPosKnowledge } from "./assistant-medico-sales-pos-knowledge";
+import { medicoPurchaseAccountsKnowledge } from "./assistant-medico-purchase-accounts-knowledge";
+import { medicoSetupAdminKnowledge } from "./assistant-medico-setup-admin-knowledge";
 
 const entry = (
   id: string,
@@ -465,5 +469,9 @@ export const medicoKnowledge: DeepKnowledgeEntry[] = [
   ...medicoSeventhKnowledge,
   ...medicoEighthKnowledge,
   ...medicoAccountingKnowledge,
+  ...medicoInventoryBatchKnowledge,
+  ...medicoSalesPosKnowledge,
+  ...medicoPurchaseAccountsKnowledge,
+  ...medicoSetupAdminKnowledge,
   ...salezyKnowledge,
 ];

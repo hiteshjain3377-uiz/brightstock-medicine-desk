@@ -120,8 +120,10 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
     {children}
   </>;
 
+  // While the pharmacy data opens, show only a plain spinner so the admin dashboard appears straight away.
+  if (phase === "checking") return <div className="flex min-h-screen items-center justify-center bg-background"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+
   return <Shell>
-    {phase === "checking" && <p className="text-sm text-muted-foreground">Opening your pharmacy data…</p>}
     {phase === "relogin" && <section className="space-y-4">
       <h2 className="text-xl font-semibold">Sign in again</h2>
       <p className="text-sm text-muted-foreground">Sign in with your store access code and password once, so MEDIco Local can open your pharmacy data on this {phone ? "phone" : "computer"}.</p>

@@ -72,7 +72,7 @@ const App = () => (
           <RouteLoadBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
-              <Route path="/" element={IS_DESKTOP ? <Navigate to="/admin/login" replace /> : <Index />} />
+              <Route path="/" element={IS_DESKTOP ? <Navigate to={localStorage.getItem("currentStore") ? "/admin/dashboard" : "/admin/login"} replace /> : <Index />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/demo/dashboard" element={<DemoDashboard />} />

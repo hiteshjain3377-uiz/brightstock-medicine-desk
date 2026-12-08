@@ -9,6 +9,7 @@ import { medicoExpandedKnowledge } from "./assistant-medico-expanded-knowledge";
 import { medicoGuideKnowledge } from "./assistant-medico-guide-knowledge";
 import { medicoBatchKnowledge } from "./assistant-medico-batch-knowledge";
 import { gstLawKnowledge } from "./assistant-gst-law-knowledge";
+import { deletedOrdersKnowledge } from "./assistant-deleted-orders-knowledge";
 
 const inventoryTabAnswer = (key: string): string => {
   const i = INVENTORY_TAB_INFO[key];
@@ -529,4 +530,5 @@ export const deepKnowledge: DeepKnowledgeEntry[] = [
   ...medicoGuideKnowledge,
   ...medicoBatchKnowledge,
   ...gstLawKnowledge,
+  ...deletedOrdersKnowledge,
 ];

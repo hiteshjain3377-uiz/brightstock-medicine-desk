@@ -355,4 +355,51 @@ export const gstLawKnowledge: DeepKnowledgeEntry[] = [
     ],
     "Medicines sold at the printed MRP follow the MRP rules; check the notification before changing prices after a rate change.",
   ),
+  entry(
+    "invoice-time-limit",
+    "Time Limit to Issue a Tax Invoice for Services",
+    ["invoice time limit", "time limit invoice", "30 days invoice", "45 days invoice", "invoice within 30 days", "service invoice time limit", "when to issue invoice for services", "invoice after supply of service", "insurer invoice time", "bank invoice time limit", "nbfc invoice time"],
+    "How long do I have to issue an invoice for a taxable service?",
+    [
+      "For a **taxable supply of services**, the invoice must be issued within **30 days** from the date the service is supplied.",
+      "**Insurers, banking companies, financial institutions (including non-banking financial companies)** have **45 days** from the date of supply to issue the invoice or any document in lieu of it.",
+      "**Distinct persons (section 25)**: where an insurer, bank, financial institution (including an NBFC) or telecom operator, or another class of supplier notified by the Government, makes taxable supplies of services between distinct persons under Entry 2 of Schedule I, it may issue the invoice **before or at the time** it records the supply in its books of account, or **before the end of the quarter** in which the supply was made.",
+      "The time limit is about when the invoice must be issued. The tax is still due in the tax period in which the supply takes place.",
+    ],
+    "Issue the invoice as soon as the service is delivered so you never miss the time limit.",
+  ),
+  entry(
+    "invoice-copies-goods",
+    "Invoice Copies for Supply of Goods",
+    ["invoice copies goods", "triplicate invoice", "three copies invoice", "invoice for goods copies", "original for recipient", "duplicate for transporter", "triplicate for supplier", "copies of tax invoice goods", "transporter copy"],
+    "How many copies of an invoice are made when I supply goods, and how are they marked?",
+    [
+      "For a **supply of goods**, the invoice is prepared in **triplicate** (three copies).",
+      "The **original** copy is marked **ORIGINAL FOR RECIPIENT** and goes to the buyer.",
+      "The **duplicate** copy is marked **DUPLICATE FOR TRANSPORTER** and goes with the goods.",
+      "The **triplicate** copy is marked **TRIPLICATE FOR SUPPLIER** and stays with you.",
+    ],
+  ),
+  entry(
+    "invoice-copies-services",
+    "Invoice Copies for Supply of Services",
+    ["invoice copies services", "duplicate invoice services", "two copies invoice", "invoice for services copies", "duplicate for supplier", "copies of service invoice", "service invoice copies"],
+    "How many copies of an invoice are made when I supply services, and how are they marked?",
+    [
+      "For a **supply of services**, the invoice is prepared in **duplicate** (two copies).",
+      "The **original** copy is marked **ORIGINAL FOR RECIPIENT** and goes to the customer.",
+      "The **duplicate** copy is marked **DUPLICATE FOR SUPPLIER** and stays with you.",
+    ],
+  ),
+  entry(
+    "gstr1-invoice-serial",
+    "Invoice Serial Numbers in GSTR-1",
+    ["gstr 1 serial number", "gstr1 serial number", "invoice serial numbers return", "serial numbers common portal", "furnish invoice serial numbers", "invoice numbers gstr 1", "serial number of invoices tax period"],
+    "Where are the serial numbers of my invoices reported?",
+    [
+      "The serial numbers of all invoices issued during a **tax period** must be furnished **electronically on the Common Portal** in **FORM GSTR-1**.",
+      "Keep the invoice series continuous and in order so that the serial numbers reported in GSTR-1 match the invoices you issued.",
+    ],
+    "Check that your sales invoice numbers run in order before you file GSTR-1.",
+  ),
 ];

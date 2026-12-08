@@ -44,7 +44,7 @@ export const gstLawKnowledge: DeepKnowledgeEntry[] = [
       "**Intrastate supply** (seller and buyer in the same state): **CGST + SGST**, each half of the total rate. Example: 12% GST = 6% CGST + 6% SGST.",
       "**Interstate supply** (buyer in another state): **IGST** at the full rate. Example: 12% IGST.",
       "**Imports** are charged IGST; goods imported into India also attract customs duty.",
-      "**Union territories** with no legislature (for example Chandigarh, Delhi for some purposes) use **UTGST** in place of SGST on intra-UT supplies.",
+      "**Union territories without a legislature** (for example Chandigarh, Andaman and Nicobar Islands, Lakshadweep, Dadra and Nagar Haveli and Daman and Diu, and Ladakh) use **UTGST** in place of SGST on intra-UT supplies. Delhi and Puducherry have legislatures and use SGST.",
       "The place of supply decides which tax applies (see the Place and Time of Supply entry).",
     ],
   ),

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export type OtpStatus = "idle" | "sent" | "verified";
@@ -188,7 +187,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
       setIsSending(true);
       setErrorMessage(null);
       try {
-        const { data, error } = await edgeClient.functions.invoke("send-store-otp", {
+        const { data, error } = await supabase.functions.invoke("send-store-otp", {
           body: {
             email: normalizedEmail,
             storeId: args.storeId ?? "new-store",
@@ -269,7 +268,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
     setIsVerifying(true);
     setErrorMessage(null);
     try {
-      const { data, error } = await edgeClient.functions.invoke("verify-store-otp", {
+      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
         body: { email, otp: code.trim() },
       });
 

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/lib/supabase";
 import { Loader2, KeyRound, Mail, CheckCircle2, Store, User } from "lucide-react";
 
 interface ForgotAccessCodeDialogProps {

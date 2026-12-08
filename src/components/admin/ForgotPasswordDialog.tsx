@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 interface ForgotPasswordDialogProps {

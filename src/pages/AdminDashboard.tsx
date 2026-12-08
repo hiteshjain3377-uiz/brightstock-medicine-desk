@@ -606,7 +606,7 @@ const AdminDashboard = () => {
           "min-h-screen min-w-0 pt-20 lg:pt-0 transition-all duration-300",
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
-          <div className={cn("min-w-0 px-3 pt-0 pb-24 sm:px-5 sm:pb-24 lg:px-6", activeTab === "pos" || activeTab === "dashboard" ? "lg:pb-6" : "lg:pb-24")}>
+          <div className={cn("min-w-0 px-3 pt-6 pb-24 sm:px-5 sm:pb-24 lg:px-6",activeTab === "pos" || activeTab === "dashboard" ? "lg:pb-6" : "lg:pb-24")}>
             <div ref={setContentShell} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
             {!isLocal && activeTab !== "softwares" && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-56 sm:max-w-60 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isOnHold && activeTab !== "settings" ? (

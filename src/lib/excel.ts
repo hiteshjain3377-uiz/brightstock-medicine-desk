@@ -1,11 +1,22 @@
 import * as XLSX from "xlsx";
 import { toast } from "@/hooks/use-toast";
+import { saveNativeExport } from "@/lib/native-export";
 
 /** Tells the user what was exported and where the device saves it. */
-const notifySaved = (fileName: string) => {
+const notifySaved = (fileName: string, savedPath?: string | null) => {
   toast({
     title: "Export saved",
-    description: `${fileName} was saved to your device's Downloads folder (or the folder you chose in the save dialog). On Android, open the Files app > Downloads.`,
+    description: savedPath
+      ? `Saved to ${savedPath}`
+      : `${fileName} was saved to your device's Downloads folder (or the folder you chose in the save dialog). On Android, open the Files app > Downloads.`,
+  });
+};
+
+const notifySaveFailed = (fileName: string, err: unknown) => {
+  toast({
+    title: "Export failed",
+    description: err instanceof Error ? err.message : `Could not save ${fileName}`,
+    variant: "destructive",
   });
 };
 
@@ -27,8 +38,17 @@ export const exportSheetsToExcel = (
     XLSX.utils.book_append_sheet(workbook, worksheet, name);
   });
 
-  XLSX.writeFile(workbook, fileName);
-  notifySaved(fileName);
+  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+  void saveNativeExport(fileName, new Uint8Array(buffer))
+    .then((res) => {
+      if (res.handled) {
+        if (res.savedPath) notifySaved(fileName, res.savedPath);
+        return;
+      }
+      XLSX.writeFile(workbook, fileName);
+      notifySaved(fileName);
+    })
+    .catch((err) => notifySaveFailed(fileName, err));
 };
 
 /** Escapes one CSV cell: quotes values with commas, quotes or line breaks. */
@@ -49,16 +69,25 @@ export const buildCsv = (headers: string[], rows: unknown[][]): string =>
  */
 export const downloadCsv = (baseName: string, headers: string[], rows: unknown[][]) => {
   const fileName = baseName.toLowerCase().endsWith(".csv") ? baseName : `${baseName}.csv`;
-  const blob = new Blob(["﻿" + buildCsv(headers, rows)], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  notifySaved(fileName);
+  const csvContent = "\uFEFF" + buildCsv(headers, rows);
+  void saveNativeExport(fileName, new TextEncoder().encode(csvContent))
+    .then((res) => {
+      if (res.handled) {
+        if (res.savedPath) notifySaved(fileName, res.savedPath);
+        return;
+      }
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      notifySaved(fileName);
+    })
+    .catch((err) => notifySaveFailed(fileName, err));
 };
 
 /** Downloads an array of plain objects as CSV, using the union of their keys as headers. */

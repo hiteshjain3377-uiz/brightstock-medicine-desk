@@ -1,4 +1,6 @@
 import type { OrderDeletion } from "./order-deletion";
+import { toast } from "@/hooks/use-toast";
+import { saveNativeExport } from "@/lib/native-export";
 
 export function filterDeletionRecords(rows: OrderDeletion[], status: string, search: string) {
   const query = search.toLowerCase();
@@ -24,12 +26,28 @@ export function deletionRecordsCsv(rows: OrderDeletion[], currency = "INR"): str
 }
 
 export function downloadDeletionCsv(csv: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  void saveNativeExport(filename, new TextEncoder().encode(csv))
+    .then((res) => {
+      if (res.handled) {
+        if (res.savedPath) {
+          toast({ title: "Export saved", description: `Saved to ${res.savedPath}` });
+        }
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    })
+    .catch((err) => {
+      toast({
+        title: "Export failed",
+        description: err instanceof Error ? err.message : `Could not save ${filename}`,
+        variant: "destructive",
+      });
+    });
 }

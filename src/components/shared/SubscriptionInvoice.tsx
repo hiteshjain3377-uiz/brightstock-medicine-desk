@@ -9,6 +9,7 @@ import { Printer, Loader2, Download } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { subscriptionInvoiceTax } from "@/lib/subscription-invoice-tax";
+import { saveNativeExport } from "@/lib/native-export";
 
 export interface InvoiceSubscription {
   id: string;
@@ -504,8 +505,16 @@ const SubscriptionInvoice = ({
       const pageHeight = pdf.internal.pageSize.getHeight();
       const imgHeight = (canvas.height * pageWidth) / canvas.width;
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pageWidth, Math.min(imgHeight, pageHeight));
-      pdf.save(`Invoice-${invoiceNumber}.pdf`);
-      toast.success("Invoice downloaded");
+      const fileName = `Invoice-${invoiceNumber}.pdf`;
+      const nativeRes = await saveNativeExport(fileName, new Uint8Array(pdf.output("arraybuffer")));
+      if (nativeRes.handled) {
+        if (nativeRes.savedPath) {
+          toast.success(`Invoice saved to ${nativeRes.savedPath}`);
+        }
+      } else {
+        pdf.save(fileName);
+        toast.success("Invoice downloaded");
+      }
     } catch (err) {
       console.error("Failed to generate invoice PDF:", err);
       toast.error("Could not generate the PDF");

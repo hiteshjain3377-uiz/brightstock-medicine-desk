@@ -225,3 +225,81 @@ pub fn local_dump(
         .as_ref().ok_or("No pharmacy database opened")?
         .dump()
 }
+
+fn sanitize_export_filename(filename: &str) -> String {
+    let base = std::path::Path::new(filename)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("export.bin");
+    let cleaned: String = base
+        .chars()
+        .map(|c| match c {
+            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
+            c if c.is_control() => '_',
+            c => c,
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches(|c: char| c == ' ' || c == '.');
+    if trimmed.is_empty() {
+        "export.bin".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[tauri::command]
+pub fn local_save_export(
+    app: tauri::AppHandle,
+    filename: String,
+    bytes: Vec<u8>,
+) -> Result<Option<String>, String> {
+    let safe_name = sanitize_export_filename(&filename);
+    let mut dialog = app.dialog().file().set_file_name(&safe_name);
+    if let Ok(dir) = app.path().download_dir() {
+        dialog = dialog.set_directory(dir);
+    }
+    let Some(file_path) = dialog.blocking_save_file() else {
+        return Ok(None);
+    };
+    let dest = file_path.into_path().map_err(|e| e.to_string())?;
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&dest, &bytes).map_err(|e| e.to_string())?;
+    Ok(Some(dest.to_string_lossy().into_owned()))
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+pub fn local_save_export(
+    app: tauri::AppHandle,
+    filename: String,
+    bytes: Vec<u8>,
+) -> Result<Option<String>, String> {
+    let safe_name = sanitize_export_filename(&filename);
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(dir) = app.path().download_dir() {
+        candidates.push(dir);
+    }
+    if let Ok(dir) = app.path().document_dir() {
+        candidates.push(dir.join("MEDIco Exports"));
+    }
+    if let Ok(dir) = app.path().app_data_dir() {
+        candidates.push(dir.join("exports"));
+    }
+
+    let mut last_err = String::from("No writable folder found on this device");
+    for dir in candidates {
+        if let Err(e) = fs::create_dir_all(&dir) {
+            last_err = e.to_string();
+            continue;
+        }
+        let dest = dir.join(&safe_name);
+        match fs::write(&dest, &bytes) {
+            Ok(()) => return Ok(Some(dest.to_string_lossy().into_owned())),
+            Err(e) => last_err = e.to_string(),
+        }
+    }
+    Err(last_err)
+}

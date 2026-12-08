@@ -56,6 +56,7 @@ export function applyMedicineCategory<T extends { category_id: string; packaging
     ...next, base_unit: preset.base_unit, pack_unit: preset.pack_unit,
     units_per_pack: String(preset.units_per_pack), allow_loose_sale: preset.allow_loose_sale,
     content_size_unit: preset.content_size_unit ?? "", packs_per_box: "", packaging_touched: false,
+    purchase_unit: preset.base_unit,
     stock_mode: preset.units_per_pack > 1 ? "pack" : "loose",
   };
 }

@@ -37,6 +37,14 @@ export function MedicineStockFields({ value, editing = false, isExtra = false, o
   const taxChoice = rate === "" ? STORE_TAX : Number(rate) === 0 ? NO_TAX : rate;
   const rateOptions = rate === "" || Number(rate) === 0 || GST_RATES.includes(rate) ? GST_RATES : [...GST_RATES, rate];
   const sellUnit = formToPackaging(value).units_per_pack > 1 ? (value.pack_unit || "Pack") : (value.base_unit || "Unit");
+  // Choosing a base unit also sets the purchase unit to the same value (the user can still change it).
+  const handlePackagingChange = (patch: Partial<PackagingFormValue> & { purchase_unit?: string }) =>
+    onChange(patch.base_unit !== undefined && patch.base_unit ? { ...patch, purchase_unit: patch.base_unit } : patch);
+  const purchaseValue = value.purchase_unit || value.base_unit || "";
+  const purchaseOptions = [
+    ...MEDICINE_UNITS.map(u => ({ value: u.value as string, label: u.label as string })),
+    ...(value.base_unit && !MEDICINE_UNITS.some(u => u.value === value.base_unit) ? [{ value: value.base_unit, label: value.base_unit }] : []),
+  ];
   return <>
     {value.base_unit && <MedicinePackOptionsFields
       options={value.pack_options}
@@ -48,7 +56,7 @@ export function MedicineStockFields({ value, editing = false, isExtra = false, o
       value={value}
       price={value.price}
       editing={editing}
-      onChange={onChange}
+      onChange={handlePackagingChange}
     />
     <div className="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-border bg-muted/30 p-3">
       <p className="col-span-full text-sm font-semibold">Pricing &amp; tax</p>
@@ -63,9 +71,9 @@ export function MedicineStockFields({ value, editing = false, isExtra = false, o
       </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Purchase Unit</Label>
-        <Select value={value.purchase_unit} onValueChange={v => onChange({ purchase_unit: v })}>
+        <Select value={purchaseValue} onValueChange={v => onChange({ purchase_unit: v })}>
           <SelectTrigger aria-label="Purchase unit" className="text-base"><SelectValue placeholder="Unit" /></SelectTrigger>
-          <SelectContent>{MEDICINE_UNITS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
+          <SelectContent>{purchaseOptions.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
       <div className="space-y-1.5">

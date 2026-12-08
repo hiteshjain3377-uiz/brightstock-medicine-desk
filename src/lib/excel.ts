@@ -1,4 +1,13 @@
 import * as XLSX from "xlsx";
+import { toast } from "@/hooks/use-toast";
+
+/** Tells the user what was exported and where the device saves it. */
+const notifySaved = (fileName: string) => {
+  toast({
+    title: "Export saved",
+    description: `${fileName} was saved to your device's Downloads folder (or the folder you chose in the save dialog). On Android, open the Files app > Downloads.`,
+  });
+};
 
 export const exportSheetsToExcel = (
   sheets: Array<{
@@ -19,6 +28,7 @@ export const exportSheetsToExcel = (
   });
 
   XLSX.writeFile(workbook, fileName);
+  notifySaved(fileName);
 };
 
 /** Escapes one CSV cell: quotes values with commas, quotes or line breaks. */
@@ -48,6 +58,7 @@ export const downloadCsv = (baseName: string, headers: string[], rows: unknown[]
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+  notifySaved(fileName);
 };
 
 /** Downloads an array of plain objects as CSV, using the union of their keys as headers. */

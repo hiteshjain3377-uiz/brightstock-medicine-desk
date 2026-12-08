@@ -10,6 +10,7 @@ import type { GuideSection } from "@/lib/guide-sections";
 import { KnowledgeBaseMatcher, type MatchCandidate, expandAliases, normalizeText, extractTokens, tokenSimilarity } from "@/lib/assistant-matcher";
 import { billify } from "@/lib/billify";
 import { deepKnowledge } from "@/lib/assistant-deep-knowledge";
+import { matchSmallTalk } from "@/lib/assistant-small-talk";
 
 // Users now say "bills"; the knowledge base still keys on "orders".
 const toKnowledgeQuery = (text: string) =>
@@ -1474,6 +1475,14 @@ async function findAnswer(
   storeId: string,
   cs: string = "₹"
 ): Promise<{ answer: string; alternatives: string[] }> {
+  const smallTalk = matchSmallTalk(query);
+  if (smallTalk) {
+    return {
+      answer: smallTalk.answer,
+      alternatives: smallTalk.followUps,
+    };
+  }
+
   const result = ASSISTANT_MATCHER.match(query);
   const altQuestions = result.alternatives
     .map((c) => c.suggestedQuestion)

@@ -7,6 +7,7 @@ import { Loader } from "@/components/ui/loader";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { downloadCsvText } from "@/lib/excel";
 import { CUSTOMER_TEMPLATE, customerEntrySchema, validateCustomerRows, type CustomerEntry } from "@/lib/customer-import";
 
 export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
@@ -23,14 +24,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const downloadTemplate = () => {
-    const url = URL.createObjectURL(new Blob([CUSTOMER_TEMPLATE], { type: "text/csv;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "SALEzy-Customer-Template.csv";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    downloadCsvText("SALEzy-Customer-Template.csv", CUSTOMER_TEMPLATE);
   };
 
   const saveEntries = async (entries: CustomerEntry[]) => {
@@ -103,7 +97,7 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
       <Button variant="outline" size="sm" onClick={downloadTemplate}><Download className="mr-2 h-4 w-4" />Download Template</Button>
       <Button variant="outline" size="sm" disabled={busy || uploading} onClick={() => inputRef.current?.click()}>{uploading || (busy && uploadOpen) ? <Loader size="sm" className="mr-2" /> : <Upload className="mr-2 h-4 w-4" />}Upload Template</Button>
       <Button size="sm" disabled={busy || uploading} onClick={() => { setError(""); setOpen(true); }}><UserPlus className="mr-2 h-4 w-4" />Add Customer</Button>
-      <input ref={inputRef} type="file" accept=".csv,.xlsx" aria-label="Upload customer template" className="hidden" onChange={event => { const file = event.target.files?.[0]; if (file) void readTemplate(file); }} />
+      <input ref={inputRef} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Upload customer template" className="hidden" onChange={event => { const file = event.target.files?.[0]; if (file) void readTemplate(file); }} />
     </div>
     <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
       <DialogContent className="max-w-md"><DialogHeader><DialogTitle>Add Customer</DialogTitle><DialogDescription>Customer details</DialogDescription></DialogHeader>

@@ -20,6 +20,21 @@ const notifySaveFailed = (fileName: string, err: unknown) => {
   });
 };
 
+/** Saves a workbook: native save dialog in the installed app, browser download otherwise. */
+export const downloadWorkbook = (workbook: XLSX.WorkBook, fileName: string) => {
+  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+  void saveNativeExport(fileName, new Uint8Array(buffer))
+    .then((res) => {
+      if (res.handled) {
+        if (res.savedPath) notifySaved(fileName, res.savedPath);
+        return;
+      }
+      XLSX.writeFile(workbook, fileName);
+      notifySaved(fileName);
+    })
+    .catch((err) => notifySaveFailed(fileName, err));
+};
+
 export const exportSheetsToExcel = (
   sheets: Array<{
     name: string;
@@ -38,17 +53,7 @@ export const exportSheetsToExcel = (
     XLSX.utils.book_append_sheet(workbook, worksheet, name);
   });
 
-  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
-  void saveNativeExport(fileName, new Uint8Array(buffer))
-    .then((res) => {
-      if (res.handled) {
-        if (res.savedPath) notifySaved(fileName, res.savedPath);
-        return;
-      }
-      XLSX.writeFile(workbook, fileName);
-      notifySaved(fileName);
-    })
-    .catch((err) => notifySaveFailed(fileName, err));
+  downloadWorkbook(workbook, fileName);
 };
 
 /** Escapes one CSV cell: quotes values with commas, quotes or line breaks. */
@@ -69,7 +74,11 @@ export const buildCsv = (headers: string[], rows: unknown[][]): string =>
  */
 export const downloadCsv = (baseName: string, headers: string[], rows: unknown[][]) => {
   const fileName = baseName.toLowerCase().endsWith(".csv") ? baseName : `${baseName}.csv`;
-  const csvContent = "\uFEFF" + buildCsv(headers, rows);
+  downloadCsvText(fileName, "\uFEFF" + buildCsv(headers, rows));
+};
+
+/** Saves ready-made CSV text (include any BOM yourself) through the native or browser download path. */
+export const downloadCsvText = (fileName: string, csvContent: string) => {
   void saveNativeExport(fileName, new TextEncoder().encode(csvContent))
     .then((res) => {
       if (res.handled) {

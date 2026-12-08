@@ -66,6 +66,7 @@ import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates
 import { medicineStockStatus, minimumStockError, canEnableMedicine, type MinimumStockUnit } from "@/lib/medicine-low-stock";
 import { validateNewMedicineDates } from "@/lib/medicine-entry-validation";
 import { medicineExcelWorkbook, medicineExcelExportRow, parseMedicineExcelRow } from "@/lib/medicine-excel";
+import { downloadWorkbook } from "@/lib/excel";
 
 interface InventoryItem {
   id: string;
@@ -828,12 +829,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       return;
     }
     const exportData = items.map(item => medicineExcelExportRow(item, item.category_name || categories.find(c => c.id === item.category_id)?.name || ""));
-    XLSX.writeFile(medicineExcelWorkbook(exportData), "medico_medicines_export.xlsx");
+    downloadWorkbook(medicineExcelWorkbook(exportData), "medico_medicines_export.xlsx");
     toast({ title: "Inventory exported!", description: `${exportData.length} medicines exported to Excel` });
   };
 
   const downloadExcelTemplate = () => {
-    XLSX.writeFile(medicineExcelWorkbook(), "medico_medicines_template.xlsx");
+    downloadWorkbook(medicineExcelWorkbook(), "medico_medicines_template.xlsx");
     toast({ title: "Template downloaded!", description: "Medicine fields and available options are included" });
   };
 
@@ -846,7 +847,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     const ws = XLSX.utils.json_to_sheet(errorData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Errors");
-    XLSX.writeFile(wb, "inventory_upload_errors.xlsx");
+    downloadWorkbook(wb, "inventory_upload_errors.xlsx");
   };
 
   const handleExcelUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -923,7 +924,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       fetchData();
     } catch (error) {
       console.error("Excel upload error:", error);
-      toast({ title: "Upload failed", description: "Please check your Excel file format", variant: "destructive" });
+      toast({ title: "Upload failed", description: "This file could not be read. Use the Template button, fill it in, and upload the .xlsx file again.", variant: "destructive" });
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -986,7 +987,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
             {isUploading ? <Loader size="sm" className="mr-1" /> : <Upload className="w-4 h-4 mr-1" />} {isUploading ? "Uploading..." : "Bulk Upload"}
           </Button>
-          <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleExcelUpload} className="hidden" />
+          <input ref={fileInputRef} type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onChange={handleExcelUpload} className="hidden" />
           <Button variant="outline" size="sm" onClick={() => setShowAlertConfig(true)}>
             <Bell className="w-4 h-4 mr-1" /> Alerts
           </Button>

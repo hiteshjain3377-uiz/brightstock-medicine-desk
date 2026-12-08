@@ -1,3 +1,5 @@
+import { round2 } from "./money";
+
 /** Pack/loose packaging for medicines. Stock is always stored in whole BASE units. */
 export const BASE_UNITS = ["Tablet", "Capsule", "Bottle", "Vial", "Ampoule", "Tube", "Sachet", "Piece", "Pair", "Roll", "Inhaler", "Patch", "Suppository", "Jar", "Bag", "Others"] as const;
 export const PACK_UNITS = ["Strip", "Packet", "Box", "Carton", "Bottle", "Pack", "Others"] as const;
@@ -113,6 +115,9 @@ export function formatStock(baseUnits: number | null | undefined, p: Packaging):
 /** Per-unit price derived from pack MRP (never stored). */
 export const unitPrice = (packPrice: number, unitsPerPack: number) => (Number(packPrice) || 0) / Math.max(1, unitsPerPack);
 
+/** Base-unit price derived from a pack price, rounded to paisa (e.g. ₹30 per strip of 10 = ₹3.00 per tablet). */
+export const basePriceFromPack = (packPrice: number, unitsPerPack: number) => round2(unitPrice(packPrice, unitsPerPack));
+
 export const formatINR = (n: number) => `₹${(Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Plain-language preview, e.g. "8 Strips = 80 Tablets in stock. ₹30.00 per Strip, ₹3.00 per Tablet." */
@@ -140,7 +145,7 @@ export function packagingPayload(p: Packaging) {
 
 /** POS line pricing: pack = MRP; loose = MRP / units_per_pack per unit. */
 export function linePrice(packPrice: number, mode: "pack" | "loose", p: Pick<Packaging, "units_per_pack">): number {
-  return mode === "loose" ? Math.round(unitPrice(packPrice, p.units_per_pack) * 100) / 100 : Number(packPrice) || 0;
+  return mode === "loose" ? round2(unitPrice(packPrice, p.units_per_pack)) : Number(packPrice) || 0;
 }
 
 /** Base units consumed by selling `qty` in the given mode. */

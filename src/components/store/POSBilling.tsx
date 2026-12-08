@@ -1180,6 +1180,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const line = cart.find(c => c.id === cartId);
     const pk = line && linePacking(line);
     if (!line || !pk || (line.sellMode ?? "pack") === mode) return;
+    // Loose units are only offered when the medicine has "Allow loose sale" on; sellChoices already omits them otherwise.
+    if (!sellChoices(line.catalogItem?.price || 0, pk, packOptionsFromRow(line.catalogItem as any)).some(c => c.mode === mode)) return;
     const next = { ...line, sellMode: mode, quantity: 1, bargainUnitPrice: undefined };
     const others = stockRows(cart.filter(c => c.id !== cartId));
     if (remainingMedicineStock(line.catalogItem!, undefined, others) < cartLineUnits(next)) {

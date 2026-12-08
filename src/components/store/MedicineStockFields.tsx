@@ -4,6 +4,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MEDICINE_UNITS, TAX_MODES, type TaxMode } from "@/lib/medicine-inventory";
 import { type MedicineBatch } from "@/lib/medicine-batches";
+import { basePriceFromPack } from "@/lib/medicine-packaging";
+import { fmtMoney } from "@/lib/money";
 import { MedicinePackOptionsFields, type PackOptionDraft } from "./MedicinePackOptionsFields";
 import { MedicinePackagingFields, formToPackaging, type PackagingFormValue } from "./MedicinePackagingFields";
 
@@ -36,7 +38,14 @@ export function MedicineStockFields({ value, editing = false, isExtra = false, o
   const rate = value.gst_rate ?? "";
   const taxChoice = rate === "" ? STORE_TAX : Number(rate) === 0 ? NO_TAX : rate;
   const rateOptions = rate === "" || Number(rate) === 0 || GST_RATES.includes(rate) ? GST_RATES : [...GST_RATES, rate];
-  const sellUnit = formToPackaging(value).units_per_pack > 1 ? (value.pack_unit || "Pack") : (value.base_unit || "Unit");
+  const pricing = formToPackaging(value);
+  // Medicines that come in packs have their price per pack unit; otherwise the price is per base unit.
+  const isPacked = pricing.units_per_pack > 1 && value.pack_unit !== value.base_unit;
+  const priceUnit = isPacked ? (value.pack_unit || "Pack") : (value.base_unit || "Unit");
+  const baseUnitName = value.base_unit || "Unit";
+  const perBaseHint = (raw: string) => raw === "" || !Number.isFinite(Number(raw)) || !isPacked ? null : fmtMoney(basePriceFromPack(Number(raw), pricing.units_per_pack));
+  const mrpPerBase = perBaseHint(value.price);
+  const costPerBase = perBaseHint(value.cost_price);
   // Choosing a base unit also sets the purchase unit to the same value (the user can still change it).
   const handlePackagingChange = (patch: Partial<PackagingFormValue> & { purchase_unit?: string }) =>
     onChange(patch.base_unit !== undefined && patch.base_unit ? { ...patch, purchase_unit: patch.base_unit } : patch);
@@ -61,13 +70,14 @@ export function MedicineStockFields({ value, editing = false, isExtra = false, o
     <div className="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-border bg-muted/30 p-3">
       <p className="col-span-full text-sm font-semibold">Pricing &amp; tax</p>
       <div className="space-y-1.5">
-        <Label htmlFor={`${fieldId}-cost`} className="text-xs">Cost (₹)</Label>
-        <Input id={`${fieldId}-cost`} type="number" min="0" step="0.01" value={value.cost_price} onChange={e => onChange({ cost_price: e.target.value })} placeholder="Cost price" className="text-base" />
+        <Label htmlFor={`${fieldId}-cost`} className="text-xs">Cost per {priceUnit} (₹)</Label>
+        <Input id={`${fieldId}-cost`} type="number" min="0" step="0.01" value={value.cost_price} onChange={e => onChange({ cost_price: e.target.value })} placeholder={`Cost per ${priceUnit}`} aria-label={`Cost per ${priceUnit}`} className="text-base" />
+        <p className="text-[11px] text-muted-foreground">{costPerBase ? `${costPerBase} per ${baseUnitName}` : `Per ${priceUnit}`}</p>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${fieldId}-selling`} className="text-xs">Selling (₹) *</Label>
-        <Input id={`${fieldId}-selling`} type="number" min="0" step="0.01" value={value.price} onChange={e => onChange({ price: e.target.value })} placeholder="Selling price" aria-label="Selling price" className="text-base" />
-        <p className="text-[11px] text-muted-foreground">Per {sellUnit}</p>
+        <Label htmlFor={`${fieldId}-selling`} className="text-xs">MRP per {priceUnit} (₹) *</Label>
+        <Input id={`${fieldId}-selling`} type="number" min="0" step="0.01" value={value.price} onChange={e => onChange({ price: e.target.value })} placeholder={`MRP per ${priceUnit}`} aria-label={`MRP per ${priceUnit}`} className="text-base" />
+        <p className="text-[11px] text-muted-foreground">{mrpPerBase ? `${mrpPerBase} per ${baseUnitName}` : `Per ${priceUnit}`}</p>
       </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Purchase Unit</Label>

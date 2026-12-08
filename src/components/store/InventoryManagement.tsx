@@ -596,7 +596,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         const err = !f.name.trim() || !f.category_id ? "Please fill Name and Category" : validateVariantRows(e.rows);
         if (err) { toast({ title: `${e.label}: ${err}`, variant: "destructive" }); return; }
       } else if (!f.name.trim() || !f.price || !f.category_id || f.stock === "") {
-        toast({ title: `Please fill required fields for ${e.label} (Name, Category, Stock, Selling Price)`, variant: "destructive" });
+        toast({ title: `Please fill required fields for ${e.label} (Name, Category, Stock, MRP)`, variant: "destructive" });
         return;
       }
     }

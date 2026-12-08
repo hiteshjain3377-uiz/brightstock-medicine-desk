@@ -308,4 +308,51 @@ export const gstLawKnowledge: DeepKnowledgeEntry[] = [
       "MEDIco does not file returns for you; file on the GST portal using the reports exported from the software.",
     ],
   ),
+  entry(
+    "composite-mixed",
+    "Composite and Mixed Supplies",
+    ["composite supply", "mixed supply", "gift pack gst", "combo pack gst", "bundled products gst", "principal supply", "combined bill gst"],
+    "How is GST charged when several items are sold together, such as a gift pack?",
+    [
+      "**Composite supply**: two or more goods or services naturally bundled and supplied together in the ordinary course of business (for example a medicine with its delivery). It is taxed at the rate of the **principal supply**.",
+      "**Mixed supply**: two or more items sold together for a single price that are not naturally bundled (for example a gift pack of unrelated products). It is taxed as if it were the item with the **highest rate** in the pack.",
+      "Each item in a pack should still be shown with its own HSN code and value on the invoice where possible.",
+    ],
+    "Price each component separately on the bill when you can, so the GST on every product is clear.",
+  ),
+  entry(
+    "job-work",
+    "Job Work",
+    ["job work", "job worker", "goods sent for processing", "send goods for processing", "section 143", "challan job work", "job work gst"],
+    "How is GST handled when goods are sent out for processing and returned?",
+    [
+      "Goods sent to a **job worker** for processing and returned to the principal can move without payment of tax, if sent under a delivery challan.",
+      "The goods must return within **1 year** (3 years for capital goods) under Section 143; otherwise the transfer is treated as a supply.",
+      "The job worker's processing charge is a taxable service, and the principal can claim ITC on the related invoices, subject to the usual conditions.",
+    ],
+  ),
+  entry(
+    "tds-tcs",
+    "TDS and TCS under GST",
+    ["tds gst", "tcs gst", "tax deducted at source gst", "tax collected at source", "section 51", "section 52", "e commerce tcs", "gst deduction"],
+    "What are TDS and TCS under GST?",
+    [
+      "**TDS (Section 51)**: certain government departments and notified bodies deduct part of the GST when paying a registered supplier, and deposit it with the government.",
+      "**TCS (Section 52)**: an **e-commerce operator** (such as a marketplace) collects a small percentage of the net value of supplies made through its platform and deposits it.",
+      "The TDS and TCS rates are set by notification and can change. The supplier receives credit for the amount deducted or collected when filing returns.",
+    ],
+    "If a marketplace or government buyer deducts GST from your payment, record it so your return and credit reconcile.",
+  ),
+  entry(
+    "anti-profiteering",
+    "Anti-Profiteering",
+    ["anti profiteering", "anti-profiteering", "section 171", "gst rate cut benefit", "pass on benefit gst", "gst price reduction", "rate cut passed to customers"],
+    "What is anti-profiteering and does it apply to my store?",
+    [
+      "Under **Section 171**, when GST rates fall or ITC benefits increase, the **benefit must be passed on** to the buyer through lower prices.",
+      "The rule applies to every registered business, so a rate cut on a product must be reflected in your selling price.",
+      "Keep dated records of the old and new GST rate of each product, and update MRP-based billing where the price is not fixed by law.",
+    ],
+    "Medicines sold at the printed MRP follow the MRP rules; check the notification before changing prices after a rate change.",
+  ),
 ];

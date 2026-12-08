@@ -54,6 +54,166 @@ const VOCATIVES =
 const LEADING_GREETING =
   /^(hi+|hello+|hey+|helo+|hlo+|howdy|yo|namaste|namaskar|hola|greetings|good\s+(morning|afternoon|evening|day))\s+/;
 
+const SMALL_TALK_TYPO_MAP: Record<string, string> = {
+  // Greetings & time of day
+  "helo": "hello", "helllo": "hello", "helloo": "hello", "hllo": "hello", "hallo": "hello",
+  "hlo": "hello", "heloo": "hello", "ello": "hello", "hii": "hi", "hiii": "hi", "hy": "hi",
+  "hyy": "hi", "hye": "hey", "heyy": "hey", "heyyy": "hey", "hay": "hey",
+  "howdyy": "howdy", "howdi": "howdy", "namstey": "namaste", "namste": "namaste",
+  "nmaste": "namaste", "namasthe": "namaste", "namaskaram": "namaskar", "nmaskar": "namaskar",
+  "greetngs": "greetings", "grettings": "greetings", "gretings": "greetings",
+  "gud": "good", "goood": "good", "gudd": "good", "gd": "good", "godd": "good",
+  "mornig": "morning", "mornng": "morning", "mrng": "morning", "morng": "morning",
+  "mornin": "morning", "mroning": "morning", "monring": "morning", "mrning": "morning",
+  "afternon": "afternoon", "aftrnoon": "afternoon", "afternooon": "afternoon", "afternun": "afternoon", "aftnoon": "afternoon",
+  "evning": "evening", "evng": "evening", "evenin": "evening", "evenng": "evening", "evnng": "evening",
+  "nite": "night", "nigt": "night", "nigth": "night", "nght": "night", "ni8": "night",
+  "wkend": "weekend", "weeknd": "weekend", "wekend": "weekend",
+  "hapy": "happy", "happpy": "happy", "hppy": "happy",
+  "mondy": "monday", "mnday": "monday", "tuesdy": "tuesday", "tusday": "tuesday",
+  "wednesdy": "wednesday", "wensday": "wednesday", "wednsday": "wednesday",
+  "thursdy": "thursday", "thrsday": "thursday", "fridy": "friday", "fryday": "friday",
+  "saturdy": "saturday", "satrday": "saturday", "sundy": "sunday", "snday": "sunday",
+
+  // Questions & pronouns
+  "hwo": "how", "hw": "how", "haw": "how", "hoew": "how", "howw": "how", "hov": "how",
+  "r": "are", "ar": "are", "aer": "are", "aree": "are",
+  "yuo": "you", "yu": "you", "youu": "you", "yoo": "you", "yaa": "you",
+  "yur": "your", "yor": "your", "youre": "you are", "yourr": "your",
+  "whu": "who", "wuo": "who", "whoo": "who", "hoo": "who",
+  "wat": "what", "wht": "what", "waht": "what", "whta": "what", "watt": "what", "whatt": "what",
+  "wher": "where", "whre": "where", "wehre": "where", "whr": "where",
+  "whyy": "why", "y": "why", "whi": "why",
+  "iss": "is", "iz": "is",
+  "evrything": "everything", "everythng": "everything", "evrythng": "everything", "everthing": "everything",
+  "thngs": "things", "tingz": "things", "tings": "things",
+  "doin": "doing", "doign": "doing", "duing": "doing", "dooing": "doing",
+  "goin": "going", "goign": "going", "giung": "going", "gooing": "going",
+  "tody": "today", "todya": "today", "todai": "today", "2day": "today", "tdy": "today",
+  "latelyy": "lately", "latly": "lately", "recntly": "recently", "recenty": "recently",
+  "wasup": "wassup", "wazzup": "wassup", "watsup": "wassup", "suppp": "sup",
+  "alrightt": "alright", "alrite": "alright", "alrigt": "alright", "alrigth": "alright", "alryt": "alright",
+  "okey": "okay", "okie": "okay", "okies": "okay", "oky": "okay", "okk": "ok", "okkk": "ok",
+
+  // Identity & capabilities
+  "nam": "name", "nme": "name", "naem": "name", "namee": "name",
+  "abt": "about", "abuot": "about", "abotu": "about", "abut": "about", "abaut": "about",
+  "urself": "yourself", "yorself": "yourself", "yuorself": "yourself", "yourslf": "yourself",
+  "introdce": "introduce", "introdue": "introduce", "introduc": "introduce",
+  "robt": "robot", "robbot": "robot", "robott": "robot",
+  "humn": "human", "huamn": "human", "humaan": "human",
+  "persn": "person", "peson": "person", "prson": "person",
+  "machne": "machine", "masheen": "machine", "machin": "machine",
+  "asistant": "assistant", "assitant": "assistant", "asst": "assistant", "assistent": "assistant", "assstant": "assistant",
+  "bision": "bisionn", "bissionn": "bisionn", "bisinn": "bisionn", "bisonn": "bisionn", "bizionn": "bisionn",
+  "medco": "medico", "medioc": "medico", "mediko": "medico",
+  "creatd": "created", "creted": "created", "creaed": "created",
+  "bulit": "built", "biult": "built", "bild": "built",
+  "devloped": "developed", "developd": "developed", "desgined": "designed", "designd": "designed",
+  "wrk": "work", "wrok": "work", "wrking": "working", "workng": "working", "workin": "working",
+  "langauge": "language", "langage": "language", "languge": "language", "lang": "language",
+  "speek": "speak", "spak": "speak", "spek": "speak",
+  "bday": "birthday", "birtday": "birthday", "birthdy": "birthday", "brithday": "birthday",
+  "felings": "feelings", "fealings": "feelings", "feling": "feeling", "feelin": "feeling",
+  "freinds": "friends", "frends": "friends", "frnds": "friends", "frnd": "friend",
+  "famly": "family", "famlily": "family", "famliy": "family",
+  "slep": "sleep", "sleap": "sleep", "sleepp": "sleep",
+
+  // Mood, praise & feelings
+  "gr8": "great", "gret": "great", "grate": "great", "graet": "great", "greeat": "great",
+  "awesom": "awesome", "awsome": "awesome", "awsum": "awesome", "awsm": "awesome", "awsme": "awesome",
+  "fantstic": "fantastic", "fntastic": "fantastic", "fantastc": "fantastic", "fntstc": "fantastic",
+  "wondeful": "wonderful", "wonderfull": "wonderful", "wnderful": "wonderful", "wondrful": "wonderful",
+  "amzing": "amazing", "amazng": "amazing", "amazin": "amazing", "amaising": "amazing",
+  "excelent": "excellent", "excellnt": "excellent", "exelent": "excellent", "excellant": "excellent",
+  "briliant": "brilliant", "brillant": "brilliant", "brillaint": "brilliant",
+  "genuis": "genius", "genious": "genius", "jenius": "genius",
+  "helpfull": "helpful", "helful": "helpful", "hlepful": "helpful", "hlpful": "helpful",
+  "usefull": "useful", "usfull": "useful", "usefl": "useful",
+  "coool": "cool", "kool": "cool", "kul": "cool",
+  "nicee": "nice", "nyce": "nice", "nyc": "nice",
+  "lovly": "lovely", "luvely": "lovely", "lovley": "lovely",
+  "fien": "fine", "fne": "fine", "fiine": "fine",
+  "welll": "well", "wel": "well",
+  "blesed": "blessed", "blessd": "blessed",
+  "exited": "excited", "exicted": "excited", "exctied": "excited",
+  "tirde": "tired", "tierd": "tired", "tyred": "tired", "tird": "tired",
+  "exhusted": "exhausted", "exahusted": "exhausted", "exhaused": "exhausted",
+  "busyy": "busy", "bussy": "busy", "bsuy": "busy", "bzy": "busy",
+  "strssed": "stressed", "stresed": "stressed", "strest": "stressed",
+  "slepy": "sleepy", "slpy": "sleepy", "sleppy": "sleepy",
+  "borred": "bored", "bord": "bored", "boored": "bored",
+  "overwhelmd": "overwhelmed", "overwelmed": "overwhelmed",
+  "hecticc": "hectic", "hektic": "hectic",
+  "headach": "headache", "hedache": "headache", "headche": "headache",
+
+  // Gratitude & apologies
+  "thnak": "thank", "tahnk": "thank", "thnk": "thank", "tank": "thank", "thnx": "thanks",
+  "thnks": "thanks", "thnaks": "thanks", "thanx": "thanks", "thanxs": "thanks", "tanks": "thanks",
+  "thanku": "thank you", "thnku": "thank you", "thankyou": "thank you", "tq": "thank you", "ty": "thank you", "tysm": "thank you",
+  "apreciate": "appreciate", "apprecite": "appreciate", "appeciate": "appreciate", "apprieciate": "appreciate",
+  "apreciated": "appreciated", "apprecited": "appreciated",
+  "gratefull": "grateful", "gratful": "grateful", "greatful": "grateful",
+  "lifesavr": "lifesaver", "lifsaver": "lifesaver",
+  "sory": "sorry", "sorri": "sorry", "srry": "sorry", "sry": "sorry", "sorrry": "sorry", "soory": "sorry",
+  "exuse": "excuse", "excse": "excuse", "excuze": "excuse",
+  "pardn": "pardon", "pardin": "pardon", "prdon": "pardon",
+  "apologes": "apologies", "apologis": "apologies", "apologys": "apologies",
+  "forgiv": "forgive", "forgv": "forgive",
+  "oopss": "oops", "opps": "oops", "ops": "oops",
+
+  // Help, presence & clarification
+  "hlep": "help", "halp": "help", "hepl": "help", "helpp": "help", "hlp": "help",
+  "asist": "assist", "asisst": "assist", "assit": "assist",
+  "pls": "please", "plz": "please", "pleas": "please", "pleese": "please", "plss": "please", "plse": "please",
+  "kndly": "kindly", "kindy": "kindly",
+  "understnd": "understand", "undrstand": "understand", "undestand": "understand", "understad": "understand",
+  "confusd": "confused", "confuzed": "confused", "cnfsed": "confused",
+  "expln": "explain", "explian": "explain", "explan": "explain",
+  "smply": "simply", "simpy": "simply",
+  "repat": "repeat", "repeet": "repeat", "repaet": "repeat",
+  "anybdy": "anybody", "anybodi": "anybody", "anyon": "anyone", "any1": "anyone",
+  "ther": "there", "thre": "there", "thare": "there",
+  "heer": "hear", "haer": "hear",
+  "testin": "testing", "tsting": "testing", "testt": "test", "tst": "test",
+  "pign": "ping", "pnig": "ping",
+
+  // Jokes, motivation, weather & breaks
+  "jok": "joke", "joks": "joke", "jokes": "joke", "joek": "joke", "jokee": "joke",
+  "funy": "funny", "funni": "funny", "funyy": "funny",
+  "laff": "laugh", "lagh": "laugh", "luagh": "laugh",
+  "motvate": "motivate", "motivte": "motivate", "motivatee": "motivate",
+  "inspre": "inspire", "inspier": "inspire", "inspirre": "inspire",
+  "qoute": "quote", "quot": "quote", "qote": "quote",
+  "intresting": "interesting", "intersting": "interesting", "intrestng": "interesting",
+  "positve": "positive", "postive": "positive", "posetive": "positive",
+  "wether": "weather", "wheather": "weather", "weathr": "weather", "waether": "weather",
+  "raning": "raining", "rainng": "raining", "rainin": "raining",
+  "suny": "sunny", "sunyy": "sunny",
+  "cofee": "coffee", "coffe": "coffee", "koffee": "coffee", "cofe": "coffee",
+  "teaa": "tea", "chaii": "chai", "chay": "chai",
+  "brekfast": "breakfast", "breakfst": "breakfast", "brkfast": "breakfast",
+  "luch": "lunch", "lunc": "lunch", "lnch": "lunch",
+  "dinr": "dinner", "diner": "dinner", "dinnr": "dinner",
+  "brek": "break", "braek": "break", "breka": "break",
+
+  // Farewells & closings
+  "byee": "bye", "byeee": "bye", "by": "bye", "bai": "bye",
+  "goodby": "goodbye", "godbye": "goodbye", "gudbye": "goodbye", "goodbyee": "goodbye", "gdbye": "goodbye",
+  "seeya": "see ya", "cyya": "cya", "cyu": "cya",
+  "tomorow": "tomorrow", "tommorow": "tomorrow", "tmrw": "tomorrow", "tmr": "tomorrow", "2moro": "tomorrow",
+  "latr": "later", "l8r": "later", "laterr": "later",
+  "sooon": "soon", "sn": "soon",
+  "leavng": "leaving", "leeving": "leaving", "leavin": "leaving",
+  "undrstood": "understood", "undestood": "understood", "understud": "understood", "understod": "understood",
+  "yess": "yes", "yeaa": "yeah", "yah": "yeah", "yupp": "yup", "yepp": "yep",
+  "nop": "nope", "nopee": "nope",
+  "nothng": "nothing", "nthng": "nothing", "nthing": "nothing",
+  "nevmind": "nevermind", "nevrmind": "nevermind", "nvrmind": "nevermind", "nvm": "nevermind",
+  "forgt": "forget", "frget": "forget",
+  "dne": "done", "don": "done",
+};
+
 const normalizeSmallTalk = (raw: string): string => {
   let text = raw
     .toLowerCase()
@@ -66,7 +226,20 @@ const normalizeSmallTalk = (raw: string): string => {
     text = text.replace(pattern, replacement);
   }
 
-  return text.replace(/'/g, "").replace(/\s+/g, " ").trim();
+  const cleaned = text.replace(/'/g, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+
+  const corrected = cleaned
+    .split(" ")
+    .flatMap((token) => {
+      const collapsed = token.replace(/(.)\1{2,}/g, "$1");
+      const mapped = SMALL_TALK_TYPO_MAP[token] ?? SMALL_TALK_TYPO_MAP[collapsed];
+      return (mapped ?? collapsed).split(" ");
+    })
+    .filter(Boolean)
+    .join(" ");
+
+  return corrected;
 };
 
 const stripVocatives = (text: string): string =>

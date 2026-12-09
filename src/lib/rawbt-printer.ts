@@ -64,7 +64,16 @@ export async function tryPrintHtmlViaRawBt(fullHtml: string): Promise<boolean> {
   try {
     const canvas = await renderHtml(fullHtml, cfg);
     const b64 = toBase64(canvasToEscPos(canvas, cfg));
-    window.location.href = `intent:base64,${b64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+    const url = `intent:base64,${b64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+    // An anchor click is handled by the installed app's WebView as an external-app launch;
+    // plain location changes are sometimes swallowed there.
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 1000);
     return true;
   } catch (err) {
     console.warn("RawBT print failed, using print window", err);

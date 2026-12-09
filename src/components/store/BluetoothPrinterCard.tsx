@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { isLocalDesktopRuntime } from "@/lib/local-desktop";
 import {
   connectBtPrinter, connectSerialPrinter, isSerialSupported, disconnectBtPrinter, getBtPrinterConfig, isBluetoothSupported,
   saveBtPrinterConfig, tryPrintHtmlViaBluetooth, type BtPrinterConfig,
@@ -39,7 +40,16 @@ export function BluetoothPrinterCard() {
       const c = m === "serial" ? await connectSerialPrinter() : await connectBtPrinter();
       toast({ title: "Printer connected", description: `${c.name} will print receipts on this device.` });
     } catch (e: any) {
-      if (e?.name !== "NotFoundError") toast({ title: "Couldn't connect", description: e?.message || "Make sure the printer is on and nearby.", variant: "destructive" });
+      if (e?.name !== "NotFoundError") {
+        const msg = String(e?.message || "");
+        const description =
+          e?.name === "SecurityError" || e?.name === "NotAllowedError" || /permission|denied/i.test(msg)
+            ? "Bluetooth permission was denied. Allow Bluetooth/Nearby devices for MEDIco in your device settings, then try again."
+            : /adapter|powered|off|unavailable/i.test(msg)
+              ? "Bluetooth looks switched off. Turn Bluetooth on, then try again."
+              : msg || "Make sure the printer is on and nearby.";
+        toast({ title: "Couldn't connect", description, variant: "destructive" });
+      }
     } finally {
       setBusy(false);
     }
@@ -57,7 +67,11 @@ export function BluetoothPrinterCard() {
       <ModuleCardHeader icon={Bluetooth} title="Bluetooth Printer" description="Print receipts straight to a Bluetooth thermal printer from this device. Off until you connect one. If it fails, the normal print window opens instead." />
       <CardContent className="space-y-4 min-w-0">
         {!supported ? (
-          <p className="text-sm text-muted-foreground p-4 border rounded-lg">This browser doesn't support Bluetooth printing (for example iPhone/iPad or Firefox). Printing keeps using the normal print window. Use Chrome or Edge on Android, Windows, Mac or Chromebook.</p>
+          <p className="text-sm text-muted-foreground p-4 border rounded-lg">
+            {isLocalDesktopRuntime()
+              ? "Direct Bluetooth isn't available inside this installed app on this device. Pair your printer in the device's Bluetooth settings and print through the system print window, or use the Built-in POS Printer (RawBT) option below on Android. Printing keeps working either way."
+              : "This browser doesn't support Bluetooth printing (for example iPhone/iPad or Firefox). Printing keeps using the normal print window. Use Chrome or Edge on Android, Windows, Mac or Chromebook."}
+          </p>
         ) : !cfg ? (
           <div className="space-y-2">
           <div className="flex items-center justify-between p-4 border rounded-lg gap-3 flex-wrap">

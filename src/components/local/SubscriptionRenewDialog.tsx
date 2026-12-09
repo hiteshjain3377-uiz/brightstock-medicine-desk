@@ -13,6 +13,15 @@ import { useToast } from "@/hooks/use-toast";
 import { useConnectivity } from "@/lib/offline/connectivity";
 import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import type { SubscriptionPlan } from "@/lib/subscription-plans";
+import { getStoreSessionToken } from "@/lib/medicolocal-store-session";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+
+const errorText = async (e: unknown) => {
+  if (e instanceof FunctionsHttpError) {
+    try { const b = await e.context.json(); return b?.error || e.message; } catch { return e.message; }
+  }
+  return (e as Error)?.message;
+};
 
 interface SubscriptionRenewDialogProps {
   open: boolean;
@@ -45,7 +54,6 @@ const loadRazorpayScript = (): Promise<boolean> =>
 export function SubscriptionRenewDialog({
   open,
   onOpenChange,
-  storeId,
   plans,
   currencySymbol: cs,
   onRenewed,
@@ -58,6 +66,12 @@ export function SubscriptionRenewDialog({
     if (!isOnline || payingId) return;
     setPayingId(plan.id);
     try {
+      const storeSession = getStoreSessionToken();
+      if (!storeSession) {
+        toast({ title: "Please sign in again", description: "Your store sign-in has expired. Sign in again, then extend your plan.", variant: "destructive" });
+        setPayingId(null);
+        return;
+      }
       const loaded = await loadRazorpayScript();
       const Checkout = getRazorpay();
       if (!loaded || !Checkout) {
@@ -71,13 +85,13 @@ export function SubscriptionRenewDialog({
       }
 
       const { data: order, error: orderError } = await edgeClient.functions.invoke(
-        "subscription-renew-create-order",
-        { body: { planId: plan.id, storeId } },
+        "medicolocal-renew-subscription",
+        { body: { action: "create_order", planId: plan.id, storeSession } },
       );
       if (orderError || !order?.orderId) {
         toast({
           title: "Could not start payment",
-          description: orderError?.message || "Please try again.",
+          description: (await errorText(orderError)) || "Please try again.",
           variant: "destructive",
         });
         setPayingId(null);
@@ -102,14 +116,15 @@ export function SubscriptionRenewDialog({
           razorpay_signature: string;
         }) => {
           const { data: verified, error: verifyError } = await edgeClient.functions.invoke(
-            "subscription-renew-verify-payment",
+            "medicolocal-renew-subscription",
             {
               body: {
+                action: "verify",
+                storeSession,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
                 planId: plan.id,
-                storeId,
               },
             },
           );
@@ -118,7 +133,7 @@ export function SubscriptionRenewDialog({
             toast({
               title: "Payment verification failed",
               description:
-                verifyError?.message ||
+                (await errorText(verifyError)) ||
                 `Keep this payment ID for support: ${response.razorpay_payment_id}`,
               variant: "destructive",
             });

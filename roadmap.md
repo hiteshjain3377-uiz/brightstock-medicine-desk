@@ -12,7 +12,8 @@
 - [x] Route this app's platform tables/services exclusively to medicolocal; reject device/business data before transport, disable legacy storage/realtime/integration fallbacks and retain Local adapters.
 - [x] Activate and verify the new Head Admin login, scoped dashboard/tab reads and unchanged settings save/readback; keep unaccepted payment/recovery/desktop actions safely blocked.
 - [x] Document acceptance limits and verify 19 isolation/Local tests, real Head Admin flow, public homepage and denied cross-product/anonymous requests; zero runtime errors.
-- [ ] Complete remaining paid signup/payment, account recovery, licence and desktop acceptance — existing staged implementations need security/parity work and Windows/printer acceptance; they remain unavailable rather than using another product.
+- [x] In-app Local plan renewal with Razorpay (web, Windows, Android) via medicolocal-renew-subscription.
+- [ ] Complete remaining paid signup/payment (Create Store / Store Signup checkout still staged), account recovery, licence and desktop acceptance — existing staged implementations need security/parity work and Windows/printer acceptance; they remain unavailable rather than using another product.
 
 # medicolocal namespace and complete installation package
 - [x] Approval received; user confirmed a fresh empty installation. Existing MEDIco and other products remain untouched; no record-copy script shipped.

@@ -63,6 +63,7 @@ import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode
 import { LabelPrinterSettingsCard } from "./LabelPrinterSettingsCard";
 import { AppUpdateCard } from "@/components/local/AppUpdateCard";
 import { isLocalDesktopRuntime } from "@/lib/local-desktop";
+// (logo saved as embedded image inside the installed app)
 
 interface StoreSettingsProps {
   storeId: string;
@@ -813,7 +814,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     if (!file || isUploadingLogo) return;
 
     // Validate file type
-    if (!file.type.startsWith('image/')) {
+    // Android pickers sometimes give an empty type, so also accept by extension.
+    if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|bmp)$/i.test(file.name)) {
       toast({
         title: "Invalid File",
         description: "Please upload an image file (JPG, PNG, etc.)",
@@ -825,6 +827,40 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     setIsUploadingLogo(true);
     const unblock = blockAppRefresh();
     try {
+      // Installed MEDIco Local app (Windows/Android): keep the logo inside the store record
+      // as a small embedded image, so it prints on every bill with no internet and no cloud storage.
+      if (isLocalDesktopRuntime()) {
+        const bitmapUrl = URL.createObjectURL(file);
+        let dataUrl = "";
+        try {
+          const img = new Image();
+          await new Promise<void>((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error("Could not read this image. Choose a JPG, PNG or WebP file."));
+            img.src = bitmapUrl;
+          });
+          const scale = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Image conversion is unavailable on this device.");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL("image/webp", 0.9);
+          if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/png");
+        } finally {
+          URL.revokeObjectURL(bitmapUrl);
+        }
+        const { error: localDbError } = await supabase
+          .from("medico_stores")
+          .update({ logo_url: dataUrl } as any)
+          .eq("id", storeId);
+        if (localDbError) throw localDbError;
+        setSettings(prev => ({ ...prev, logo_url: dataUrl }));
+        toast({ title: "Logo Uploaded", description: "Your store logo is saved and will print on all bills" });
+        return;
+      }
+
       const converted = await prepareUploadedImage(file);
       const fileExt = "webp";
       const fileName = `${storeId}-logo-${Date.now()}.${fileExt}`;

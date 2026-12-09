@@ -13,6 +13,7 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import TrustedShowcaseSection from "@/components/TrustedShowcaseSection";
+import PlatformSupportSection from "@/components/PlatformSupportSection";
 import { Check, Shield, ArrowUpRight, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -394,6 +395,8 @@ const Index = () => {
               </div>
             </div>
           </section>
+
+          <PlatformSupportSection />
 
           <FAQSection />
           <ContactQueryFooterSection />

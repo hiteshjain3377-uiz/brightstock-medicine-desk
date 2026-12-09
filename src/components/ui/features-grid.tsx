@@ -1,31 +1,31 @@
 import S5 from "@/assets/features/S5.png";
-import { BookOpen, MessageSquare, Gift, Handshake, WifiOff } from "lucide-react";
+import { BookOpen, CalendarClock, Pill, Truck, WifiOff } from "lucide-react";
 
 const addonFeatures = [
   {
-    icon: BookOpen,
-    title: "Customer Khata & Dues",
-    description: "Record credit sales and pending payments per customer, and clear dues on the next bill.",
-  },
-  {
-    icon: MessageSquare,
+    icon: CalendarClock,
     title: "Batch & Expiry Tracking",
-    description: "Track every batch with its expiry date and get alerts before medicines expire.",
+    description: "Keep every batch with its own MRP and expiry date, sell the earliest-expiring stock first and get alerts before medicines expire.",
   },
   {
-    icon: Gift,
+    icon: Pill,
     title: "Substitute Suggestions",
-    description: "When a medicine is out of stock, see in-stock substitutes with composition and uses.",
+    description: "When a medicine is out of stock, see in-stock substitutes with the same composition right at the billing counter.",
   },
   {
-    icon: Handshake,
-    title: "Bargain Pricing",
-    description: "Sell at a negotiated price while the bill shows both the original and the final price.",
+    icon: BookOpen,
+    title: "Customer Dues & Returns",
+    description: "Record credit sales and pending payments per customer, clear dues on the next bill and handle medicine returns with refunds.",
+  },
+  {
+    icon: Truck,
+    title: "Vendors, Purchases & GST Accounts",
+    description: "Log purchases and vendor payments, and get GST reports, profit and loss and a balance sheet from your own sales.",
   },
   {
     icon: WifiOff,
-    title: "Works Offline & Desktop App",
-    description: "Install MEDIco on your pharmacy computer — billing works without internet and data stays on your computer.",
+    title: "Works Offline on Android & Windows",
+    description: "Install MEDIco Local on your Android device or Windows computer. Billing keeps working without internet and your data stays on your device.",
   },
 ];
 
@@ -41,8 +41,8 @@ export const FeaturesGrid = () => {
             Powerful Tools for Modern Pharmacies
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm md:text-base text-muted-foreground">
-            Fast billing, barcode inventory, and smart analytics — 
-            we handle the tech so you can focus on selling.
+            Fast medicine billing, batch and expiry stock, and GST-ready accounts —
+            all in one app that works even when the internet is down.
           </p>
         </div>
         <div className="w-full min-w-0">

@@ -48,6 +48,19 @@ function buildPlatformQuery(table:string) {
     single() { state.single = true; return builder; },
     maybeSingle() { state.maybeSingle = true; return builder; },
     then(resolve: (result: Result) => unknown, reject?: (error: unknown) => unknown) {
+      // A signed-in store admin saves its own details through the verified account action.
+      const session = getStoreSessionToken();
+      if (state.table === 'medicolocal_stores' && state.operation === 'update' && session && !getHeadAdminCreds()) {
+        const idFilter = state.filters.find((f) => f.column === 'id' && f.op === 'eq');
+        return managedClient.functions.invoke('medicolocal-update-store-details', {
+          body: { payload: state.payload, store_id: idFilter?.value, storeSession: session },
+        }).then(async ({ data, error }) => {
+          if (!error) return data as Result;
+          let message = (error as { message?: string }).message || 'Could not save store details.';
+          try { const b = await (error as { context?: Response }).context?.json(); if (b?.error?.message) message = b.error.message; } catch { /* keep message */ }
+          return { data: null, error: { message } };
+        }).then(resolve, reject);
+      }
       return managedClient.functions.invoke('medicolocal-platform-data', {
         body: {...state, credentials: getHeadAdminCreds(), storeSession: getStoreSessionToken()},
       }).then(({data,error}) => error ? {data:null,error} : data as Result).then(resolve, reject);

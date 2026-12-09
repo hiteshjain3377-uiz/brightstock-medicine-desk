@@ -107,6 +107,7 @@ export function SubscriptionRenewDialog({
         order_id: order.orderId,
         modal: {
           ondismiss: () => {
+            document.body.style.pointerEvents = "";
             setPayingId(null);
           },
         },
@@ -147,7 +148,6 @@ export function SubscriptionRenewDialog({
             description: `Your Local plan now runs for ${plan.duration} more months.`,
           });
           setPayingId(null);
-          onOpenChange(false);
         },
       });
 
@@ -159,6 +159,11 @@ export function SubscriptionRenewDialog({
         });
         setPayingId(null);
       });
+      // Close our dialog first: while it is open it blocks clicks and focus
+      // everywhere else, including inside the Razorpay window.
+      onOpenChange(false);
+      await new Promise((r) => setTimeout(r, 250));
+      document.body.style.pointerEvents = "";
       checkout.open();
     } catch (err) {
       console.error(err);

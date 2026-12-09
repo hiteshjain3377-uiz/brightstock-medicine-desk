@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PILL_TABS_LIST, PILL_TAB_TRIGGER } from "@/lib/pill-tabs";
 import { Input } from "@/components/ui/input";
 import {
-  BookOpen, TicketPlus, HelpCircle, Search
+  BookOpen, TicketPlus, Search
 } from "lucide-react";
 import RaiseTicket from "./RaiseTicket";
 import { guideSections } from "@/lib/guide-sections";
@@ -97,7 +97,6 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <HelpCircle className="h-5 w-5 text-primary" />
                 Feature Guides
               </CardTitle>
               <CardDescription>

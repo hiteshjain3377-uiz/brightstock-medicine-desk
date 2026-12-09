@@ -61,6 +61,8 @@ interface SubscriptionInvoiceProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const A4_PX = 794; // 210mm at 96dpi
+const A4_HEIGHT_PX = 1123; // 297mm at 96dpi
 const ACCENT = SOFTWARE_PRIMARY_COLOR;
 const FOOTER_BG = SOFTWARE_SURFACE_COLOR;
 
@@ -126,6 +128,27 @@ const SubscriptionInvoice = ({
   const [downloading, setDownloading] = useState(false);
   const [snapshot, setSnapshot] = useState<InvoiceSnapshot | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(true);
+
+  const previewBoxRef = useRef<HTMLDivElement | null>(null);
+  const [previewScale, setPreviewScale] = useState(0.62);
+
+  useEffect(() => {
+    if (!open || loadingDetails) return;
+    const el = previewBoxRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.clientWidth - 16;
+      if (w > 0) setPreviewScale(Math.min(1, Math.max(0.2, w / A4_PX)));
+    };
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [open, loadingDetails]);
 
   const subscriptionId = subscription?.id;
   const isAddonSub = !!subscription?.plan_type?.startsWith("addon_");
@@ -509,7 +532,9 @@ const SubscriptionInvoice = ({
       const nativeRes = await saveNativeExport(fileName, new Uint8Array(pdf.output("arraybuffer")));
       if (nativeRes.handled) {
         if (nativeRes.savedPath) {
-          toast.success(`Invoice saved to ${nativeRes.savedPath}`);
+          toast.success(`Invoice saved to ${nativeRes.savedPath}`, { duration: 8000 });
+        } else {
+          toast.info("Save cancelled. The invoice was not saved.");
         }
       } else {
         pdf.save(fileName);
@@ -517,7 +542,8 @@ const SubscriptionInvoice = ({
       }
     } catch (err) {
       console.error("Failed to generate invoice PDF:", err);
-      toast.error("Could not generate the PDF");
+      const reason = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+      toast.error(reason ? `Could not save the invoice: ${reason}` : "Could not generate the PDF");
     } finally {
       holder.remove();
       setDownloading(false);
@@ -526,7 +552,7 @@ const SubscriptionInvoice = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-border max-w-[900px] w-[95vw] max-h-[95vh] overflow-hidden p-0">
+      <DialogContent className="bg-card border-border max-w-[900px] w-[95vw] max-h-[95dvh] overflow-hidden p-0">
         <DialogHeader className="px-4 sm:px-6 pt-5 pb-3">
           <DialogTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>Subscription Invoice</span>
@@ -550,9 +576,13 @@ const SubscriptionInvoice = ({
         ) : (
         <>
         {/* On-screen preview — the exact same A4 markup used for print / PDF, scaled to fit. */}
-        <div className="px-2 sm:px-4 pb-4 bg-[#f3f2ed] overflow-auto" style={{ maxHeight: "calc(95vh - 70px)" }}>
-          <div className="flex justify-center" style={{ height: `calc(297mm * 0.62)` }}>
-            <div style={{ transform: "scale(0.62)", transformOrigin: "top center" }}>
+        <div
+          ref={previewBoxRef}
+          className="px-2 sm:px-4 pb-4 bg-[#f3f2ed] overflow-y-auto overflow-x-hidden w-full max-w-full"
+          style={{ maxHeight: "calc(95vh - 70px)" }}
+        >
+          <div className="mx-auto" style={{ width: A4_PX * previewScale, height: A4_HEIGHT_PX * previewScale, maxWidth: "100%" }}>
+            <div style={{ width: A4_PX, transform: `scale(${previewScale})`, transformOrigin: "top left" }}>
               <div ref={printRef} dangerouslySetInnerHTML={{ __html: buildInvoiceHtml() }} />
             </div>
           </div>

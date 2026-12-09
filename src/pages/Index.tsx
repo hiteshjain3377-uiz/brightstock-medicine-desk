@@ -213,7 +213,7 @@ const Index = () => {
                 ))}
               </div>
 
-              <div className="w-full min-w-0">
+              <div className="mx-auto w-full max-w-4xl min-w-0">
                 <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                   <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
                     <p className="text-xs font-medium text-foreground">Complete Plan Features</p>

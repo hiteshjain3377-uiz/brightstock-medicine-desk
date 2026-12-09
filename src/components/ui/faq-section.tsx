@@ -8,34 +8,34 @@ import { Badge } from "@/components/ui/badge";
 
 const faqs = [
   {
-    question: "What is MEDIco and how does it work?",
+    question: "What is MEDIco Local and who is it for?",
     answer:
-      "MEDIco is an all-in-one pharmacy management platform. It brings fast POS billing, barcode-based inventory, customer khata and dues, loyalty, GST invoices and analytics together — accessible from any device with no app download required.",
+      "MEDIco Local is pharmacy billing and inventory software for medical stores. It brings medicine billing, batch and expiry tracking, customer dues, vendors and purchases, GST reports and accounts together in one app installed on your own device.",
   },
   {
-    question: "Can I bill quickly using barcodes?",
+    question: "Which devices does MEDIco Local run on?",
     answer:
-      "Yes. Scan or paste a barcode to add products to the bill instantly. MEDIco can also generate unique barcodes for your items and print labels in your custom sticker size.",
+      "MEDIco Local runs as an installed app on Android phones and tablets and on Windows computers. Install it on the device you use at the counter and start billing.",
   },
   {
-    question: "Can I manage multiple stores from one account?",
+    question: "Does it work without the internet?",
     answer:
-      "Absolutely. MEDIco's multi-store management lets you oversee inventory, sales, analytics, and staff across all your branches from a single dashboard.",
+      "Yes. Billing, stock and reports keep working when the internet is down, and your store data is kept on your device. You only need a connection for things like extending your subscription.",
   },
   {
-    question: "How does MEDIco help me manage stock?",
+    question: "How does MEDIco Local handle batches and expiry dates?",
     answer:
-      "Every sale updates your stock automatically. Track units, batches, MFG and expiry dates, HSN and SKU codes, and get a clear view of what's selling and what needs restocking.",
+      "Every medicine can carry several batches with their own MRP and expiry date. Sales use the earliest-expiring stock first, and you get alerts for near-expiry and low-stock medicines so you can act in time.",
   },
   {
-    question: "Is there a free trial available?",
+    question: "Can I bill quickly with barcodes and print GST bills?",
     answer:
-      "Yes! You can explore MEDIco with a free trial to experience all core features before committing to a subscription plan. No credit card required to get started.",
+      "Yes. Scan a barcode to add a medicine to the bill instantly, choose your bill format and print GST-ready invoices. You can also generate barcodes and print labels in your own sticker size.",
   },
   {
-    question: "How secure is my store data?",
+    question: "How do I extend my subscription?",
     answer:
-      "Your data is protected with enterprise-grade security, including encrypted connections and role-based access controls. Only authorized staff can access your dashboard and sensitive business information.",
+      "Open Settings, go to the Subscription tab and choose Extend Subscription. Pick a 3, 6 or 12 month plan and pay securely with Razorpay - your plan is extended as soon as the payment is confirmed.",
   },
 ];
 

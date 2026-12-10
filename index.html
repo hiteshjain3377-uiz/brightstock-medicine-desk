@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <title>MEDIco - Pharmacy Management &amp; POS</title>
-    <meta name="description" content="MEDIco - Complete pharmacy management &amp; POS system. Works offline too!">
+    <title>MEDIco Local - Pharmacy Management &amp; POS</title>
+    <meta name="description" content="MEDIco Local - Complete pharmacy management &amp; POS system. Works offline too!">
     <meta name="author" content="Lovable" />
     <meta name="theme-color" content="#01a0a6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="MEDIco" />
+    <meta name="apple-mobile-web-app-title" content="MEDIco Local" />
     <script>
       (function () {
         var isCustomerShare = /^\/(bill|loyalty-card|loyality-card|membership-card|wallet)\//.test(location.pathname);
@@ -34,8 +34,8 @@
           node.setAttribute(attribute, value);
         };
         document.querySelector("title").setAttribute("data-salezy-original", document.title);
-        document.title = "MEDIco Counter";
-        update('meta[name="apple-mobile-web-app-title"]', "content", "MEDIco Counter");
+        document.title = "MEDIco Local Counter";
+        update('meta[name="apple-mobile-web-app-title"]', "content", "MEDIco Local Counter");
         update('meta[name="theme-color"]', "content", "#01a0a6");
         update('link[rel="apple-touch-icon"]', "href", "/__l5e/assets-v1/e93d13f1-97d7-4804-af8a-ef2da6462390/medico-install-180.png");
         const protectCounterIdentity = () => {
@@ -71,10 +71,10 @@
   
   
   
-    <meta property="og:title" content="MEDIco - Pharmacy Management &amp; POS">
-  <meta name="twitter:title" content="MEDIco - Pharmacy Management &amp; POS">
-  <meta property="og:description" content="MEDIco - Complete pharmacy management &amp; POS system. Works offline too!">
-  <meta name="twitter:description" content="MEDIco - Complete pharmacy management &amp; POS system. Works offline too!">
+    <meta property="og:title" content="MEDIco Local - Pharmacy Management &amp; POS">
+  <meta name="twitter:title" content="MEDIco Local - Pharmacy Management &amp; POS">
+  <meta property="og:description" content="MEDIco Local - Complete pharmacy management &amp; POS system. Works offline too!">
+  <meta name="twitter:description" content="MEDIco Local - Complete pharmacy management &amp; POS system. Works offline too!">
   <script>
     if (/^\/(bill|loyalty-card|loyality-card|membership-card|wallet)\//.test(location.pathname)) {
       document.querySelectorAll('meta[property^="og:image"], meta[name^="twitter:image"], meta[itemprop="image"], link[rel="image_src"], link[rel="apple-touch-icon"], link[rel="icon"], link[rel="shortcut icon"]').forEach((el) => el.remove());

@@ -16,7 +16,7 @@ const NotFound = () => {
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
       <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full mx-auto">
         <a href="/" className="mb-1">
-          <img src={salezyLogo} alt="MEDIco logo" className="h-10 w-auto object-contain sm:h-12" />
+          <img src={salezyLogo} alt="MEDIco Local logo" className="h-10 w-auto object-contain sm:h-12" />
         </a>
         <div className="mb-4 w-full -mt-2">
           <img 

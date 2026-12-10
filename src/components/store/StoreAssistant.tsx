@@ -606,7 +606,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["whatsapp number", "business whatsapp", "contact whatsapp"],
-    answer: `**WhatsApp Number Setup:**\n\nMEDIco uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital catalog for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
+    answer: `**WhatsApp Number Setup:**\n\nMEDIco Local uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital catalog for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
   },
   {
     keywords: ["availability", "available", "unavailable", "hide item", "out of catalog", "item status"],

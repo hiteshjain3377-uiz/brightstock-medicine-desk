@@ -74,7 +74,7 @@ export const Hero195 = () => {
           {/* Logo */}
           <img
             src={SALEzyLogo}
-            alt="MEDIco by Bisionn"
+            alt="MEDIco Local by Bisionn"
             className="mt-2 h-12 select-none sm:h-16"
           />
 

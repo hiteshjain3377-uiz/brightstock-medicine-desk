@@ -325,7 +325,7 @@ const AdminLogin = () => {
       <main className="relative z-10 flex-1 flex items-start justify-center px-5 pb-10 sm:items-center sm:px-6">
         <div className="w-full max-w-md min-w-0 animate-fade-in">
           <div className="text-center mb-8">
-            <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-14 max-w-full mx-auto mb-5" />
+            <img src={salezyLogo} alt="MEDIco Local by Bisionn" className="h-14 max-w-full mx-auto mb-5" />
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">Store Admin</h1>
             <p className="text-base text-muted-foreground">
               Enter your credentials to continue

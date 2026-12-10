@@ -28,8 +28,8 @@ export function counterManifest(identity: CounterAppIdentity) {
   const path = counterStartUrl(identity);
   return {
     id: path,
-    name: `MEDIco Counter · ${identity.storeName?.trim() || identity.counterName} · ${identity.counterName}`,
-    short_name: "MEDIco Counter",
+    name: `MEDIco Local Counter · ${identity.storeName?.trim() || identity.counterName} · ${identity.counterName}`,
+    short_name: "MEDIco Local Counter",
     start_url: path,
     scope: path,
     display: "standalone",
@@ -84,10 +84,10 @@ export function applyCounterManifest(identity: CounterAppIdentity): () => void {
   }
   change('link[rel="apple-touch-icon"]', "link", "href", appleIcon.url, { rel: "apple-touch-icon" });
   change('link[rel="icon"]', "link", "href", "/subida-ff3b3e57.webp", { rel: "icon", type: "image/webp" });
-  change('meta[name="apple-mobile-web-app-title"]', "meta", "content", "MEDIco Counter", { name: "apple-mobile-web-app-title" });
+  change('meta[name="apple-mobile-web-app-title"]', "meta", "content", "MEDIco Local Counter", { name: "apple-mobile-web-app-title" });
   change('meta[name="theme-color"]', "meta", "content", COUNTER_THEME, { name: "theme-color" });
   const originalTitle = document.querySelector("title")?.getAttribute("data-salezy-original") ?? document.title;
-  document.title = `MEDIco Counter · ${identity.storeName?.trim() || ""} · ${identity.counterName}`;
+  document.title = `MEDIco Local Counter · ${identity.storeName?.trim() || ""} · ${identity.counterName}`;
   let link: HTMLLinkElement | undefined;
   if (!isIosDevice()) {
     link = document.createElement("link");

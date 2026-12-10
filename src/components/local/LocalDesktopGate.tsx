@@ -96,7 +96,7 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
   const usePhonePlace = (place: PhoneDataPlace) => run(async () => {
     if (!saved?.loginPassword) throw new Error("Sign in again to set up your pharmacy data.");
     const folder = await phoneDataFolder(place, storeId);
-    if (!folder) throw new Error(place === "storage" ? "Phone storage is not available. Choose \"Inside the MEDIco app\" instead." : "Could not open the pharmacy data on this phone.");
+    if (!folder) throw new Error(place === "storage" ? "Phone storage is not available. Choose \"Inside the MEDIco Local app\" instead." : "Could not open the pharmacy data on this phone.");
     let opened: LocalDesktopStatus | null = null;
     for (const secret of secretsFor(saved)) {
       try { opened = await localDesktopCommand<LocalDesktopStatus>("local_open", { folder, storeId, password: secret }); break; } catch { /* try the next saved password, then create */ }
@@ -115,7 +115,7 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
   };
 
   if (phase === "ready") return <>
-    {saveError && <div role="alert" className="sticky top-0 z-50 bg-destructive px-4 py-2 text-sm text-destructive-foreground">Your last change could not be saved to the pharmacy data file: {saveError}. Do not close MEDIco; make a backup and contact support.</div>}
+    {saveError && <div role="alert" className="sticky top-0 z-50 bg-destructive px-4 py-2 text-sm text-destructive-foreground">Your last change could not be saved to the pharmacy data file: {saveError}. Do not close MEDIco Local; make a backup and contact support.</div>}
     {notice && <div className="bg-accent px-4 py-2 text-sm text-accent-foreground">{notice} <button className="underline" onClick={() => setNotice("")}>Dismiss</button></div>}
     {children}
   </>;
@@ -137,16 +137,16 @@ export function LocalDesktopGate({ storeId, isLocal, children }: { storeId: stri
       <div className="flex flex-wrap gap-2"><Button disabled={busy || !password} onClick={() => void unlock()}><LockKeyhole className="mr-2 h-4 w-4" />{busy ? "Opening…" : "Continue"}</Button><Button variant="outline" disabled={busy} onClick={() => setPhase(phone ? "phone-setup" : "setup")}>{phone ? "Choose another place" : "Use another folder"}</Button></div>
     </section>}
     {phase === "phone-setup" && <section className="space-y-6">
-      <div className="space-y-2"><h2 className="text-xl font-semibold">Where should MEDIco save pharmacy data on this phone?</h2><p className="text-sm text-muted-foreground">You choose only once. After that, MEDIco opens your bills, medicines and stock straight away every time, using your store password. No extra permission is needed.</p></div>
+      <div className="space-y-2"><h2 className="text-xl font-semibold">Where should MEDIco Local save pharmacy data on this phone?</h2><p className="text-sm text-muted-foreground">You choose only once. After that, MEDIco Local opens your bills, medicines and stock straight away every time, using your store password. No extra permission is needed.</p></div>
       <div className="grid gap-3">
-        <Button className="h-auto justify-start whitespace-normal py-4 text-left" disabled={busy} onClick={() => void usePhonePlace("app")}><Smartphone className="mr-3 h-5 w-5 shrink-0" /><span><span className="block font-semibold">Inside the MEDIco app (recommended)</span><span className="block text-xs font-normal opacity-90">Private to MEDIco. Other apps cannot see or change it.</span></span></Button>
-        <Button variant="outline" className="h-auto justify-start whitespace-normal py-4 text-left" disabled={busy} onClick={() => void usePhonePlace("storage")}><HardDrive className="mr-3 h-5 w-5 shrink-0" /><span><span className="block font-semibold">In phone storage</span><span className="block text-xs font-normal text-muted-foreground">Saved in MEDIco's own folder in phone storage (Android › data), so it can be copied to a computer with a cable.</span></span></Button>
+        <Button className="h-auto justify-start whitespace-normal py-4 text-left" disabled={busy} onClick={() => void usePhonePlace("app")}><Smartphone className="mr-3 h-5 w-5 shrink-0" /><span><span className="block font-semibold">Inside the MEDIco Local app (recommended)</span><span className="block text-xs font-normal opacity-90">Private to MEDIco Local. Other apps cannot see or change it.</span></span></Button>
+        <Button variant="outline" className="h-auto justify-start whitespace-normal py-4 text-left" disabled={busy} onClick={() => void usePhonePlace("storage")}><HardDrive className="mr-3 h-5 w-5 shrink-0" /><span><span className="block font-semibold">In phone storage</span><span className="block text-xs font-normal text-muted-foreground">Saved in MEDIco Local's own folder in phone storage (Android › data), so it can be copied to a computer with a cable.</span></span></Button>
       </div>
       {busy && <p className="text-sm text-muted-foreground">Setting up your pharmacy data…</p>}
       <p className="text-sm text-muted-foreground">Uninstalling MEDIco Local deletes this data in both places. Make a backup from Settings before you uninstall.</p>
     </section>}
     {phase === "setup" && <section className="space-y-6">
-      <div className="space-y-2"><h2 className="text-xl font-semibold">Set up pharmacy data on this computer</h2><p className="text-sm text-muted-foreground">Bills, medicines and stock are saved only in the folder you choose, for example D:\MEDIco Data. The folder opens with your store password, so you are not asked for a separate data password.</p></div>
+      <div className="space-y-2"><h2 className="text-xl font-semibold">Set up pharmacy data on this computer</h2><p className="text-sm text-muted-foreground">Bills, medicines and stock are saved only in the folder you choose, for example D:\MEDIco Local Data. The folder opens with your store password, so you are not asked for a separate data password.</p></div>
       <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => void createData()}><FolderPlus className="mr-2 h-4 w-4" />Create new data in a folder</Button>
         <Button variant="outline" disabled={busy} onClick={() => void openExisting()}><FolderOpen className="mr-2 h-4 w-4" />Open existing data folder</Button>

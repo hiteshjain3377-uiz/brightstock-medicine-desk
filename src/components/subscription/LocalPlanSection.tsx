@@ -130,7 +130,7 @@ export default function LocalPlanSection({
           </div>
 
           <p className="text-[11px] text-muted-foreground leading-snug">
-            After purchase you'll receive a license key. Install the MEDIco desktop app (Windows / Mac), enter the key once, and your shop runs entirely on your machine.
+            After purchase you'll receive a license key. Install the MEDIco Local desktop app (Windows / Mac), enter the key once, and your shop runs entirely on your machine.
           </p>
         </CardContent>
       </Card>

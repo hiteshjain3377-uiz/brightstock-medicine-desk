@@ -12,7 +12,7 @@ import {
   saveBtPrinterConfig, tryPrintHtmlViaBluetooth, type BtPrinterConfig,
 } from "@/lib/bluetooth-printer";
 
-const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">MEDIco</div><div>Bluetooth test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
+const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">MEDIco Local</div><div>Bluetooth test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
 
 export function BluetoothPrinterCard() {
   const { toast } = useToast();
@@ -44,7 +44,7 @@ export function BluetoothPrinterCard() {
         const msg = String(e?.message || "");
         const description =
           e?.name === "SecurityError" || e?.name === "NotAllowedError" || /permission|denied/i.test(msg)
-            ? "Bluetooth permission was denied. Allow Bluetooth/Nearby devices for MEDIco in your device settings, then try again."
+            ? "Bluetooth permission was denied. Allow Bluetooth/Nearby devices for MEDIco Local in your device settings, then try again."
             : /adapter|powered|off|unavailable/i.test(msg)
               ? "Bluetooth looks switched off. Turn Bluetooth on, then try again."
               : msg || "Make sure the printer is on and nearby.";

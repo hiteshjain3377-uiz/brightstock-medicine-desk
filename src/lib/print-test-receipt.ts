@@ -37,7 +37,7 @@ export function printTestReceipt(format: BillFormat = "thermal58"): void {
   @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body><div class="wrap">
   <div class="center big">PRINTER TEST</div>
-  <div class="center">MEDIco Receipt Printer</div>
+  <div class="center">MEDIco Local Receipt Printer</div>
   <div class="hr"></div>
   <div class="row"><span>Date:</span><span>${stamp}</span></div>
   <div class="row"><span>Format:</span><span>${format}</span></div>
@@ -52,7 +52,7 @@ export function printTestReceipt(format: BillFormat = "thermal58"): void {
   <div class="center" style="font-size:9px">If you can read this clearly, your thermal printer is working correctly.</div>
   <div class="center" style="font-size:9px;margin-top:4px">Character test: ABCabc 0123 !@#&#8377;%</div>
   <div class="hr"></div>
-  <div class="center" style="font-size:8px;color:#555">MEDIco by Bisionn</div>
+  <div class="center" style="font-size:8px;color:#555">MEDIco Local by Bisionn</div>
 </div></body></html>`;
 
   printHtmlDocument(html);

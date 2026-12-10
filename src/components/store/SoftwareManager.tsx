@@ -583,12 +583,12 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="text-[10px] uppercase tracking-wide text-muted-foreground">Integration IDs</Label>
-                  <span className="text-[10px] text-muted-foreground">Paste into your add-on's MEDIco settings</span>
+                  <span className="text-[10px] text-muted-foreground">Paste into your add-on's MEDIco Local settings</span>
                 </div>
                 {[
                   { label: "Store ID", value: storeId },
                   { label: "Software ID", value: ps.id },
-                  { label: "MEDIco API Base URL", value: apiBaseUrl },
+                  { label: "MEDIco Local API Base URL", value: apiBaseUrl },
                 ].map((row) => (
                   <div key={row.label} className="space-y-1">
                     <Label className="text-[10px] text-muted-foreground">{row.label}</Label>
@@ -620,7 +620,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       <ShieldCheck className="w-5 h-5 text-green-600" /> {ps.name} is connected
                     </DialogTitle>
                     <DialogDescription>
-                      MEDIco stores only a hashed copy of your API key, so the full key cannot be shown again here. You can replace it with a new one or disconnect this software.
+                      MEDIco Local stores only a hashed copy of your API key, so the full key cannot be shown again here. You can replace it with a new one or disconnect this software.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
@@ -708,7 +708,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   <DialogDescription>
                     {isReplacing
                       ? `Generate a new API key inside ${ps.name} and paste it below. The previous key will be overwritten and stop working immediately.`
-                      : (<>Generate an API key inside <span className="font-semibold">{ps.name}</span> for this store, then paste it below. MEDIco will only store a hashed copy.</>)}
+                      : (<>Generate an API key inside <span className="font-semibold">{ps.name}</span> for this store, then paste it below. MEDIco Local will only store a hashed copy.</>)}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
@@ -730,7 +730,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       )}
                     </div>
                     <p className="text-[10px] text-muted-foreground">
-                      Open this app, generate an API key for this store, then paste it here. Also enter the three Integration IDs above into {ps.name}'s MEDIco connection settings.
+                      Open this app, generate an API key for this store, then paste it here. Also enter the three Integration IDs above into {ps.name}'s MEDIco Local connection settings.
                     </p>
                   </div>
 

@@ -312,7 +312,7 @@ const HeadAdminDashboard = () => {
         <div className="flex items-center gap-3">
           {(isMobile || !sidebarCollapsed) && (
             <div className="overflow-hidden">
-              <img src={salezyLogo} alt="MEDIco" className="h-12" />
+              <img src={salezyLogo} alt="MEDIco Local" className="h-12" />
               <span className="text-xs text-muted-foreground">Head Admin</span>
             </div>
           )}
@@ -372,7 +372,7 @@ const HeadAdminDashboard = () => {
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-card border-b border-border flex items-center justify-between px-4 z-50">
         <div className="flex items-center gap-3">
-          <img src={salezyLogo} alt="MEDIco" className="h-10" />
+          <img src={salezyLogo} alt="MEDIco Local" className="h-10" />
         </div>
         <Sheet open={mobileCatalogOpen} onOpenChange={setMobileCatalogOpen}>
           <SheetTrigger asChild>

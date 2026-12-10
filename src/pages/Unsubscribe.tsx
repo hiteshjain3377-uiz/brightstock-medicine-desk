@@ -23,7 +23,7 @@ const Unsubscribe = () => {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
-    document.title = "Unsubscribe — MEDIco";
+    document.title = "Unsubscribe — MEDIco Local";
     if (!token) {
       setState({ status: "invalid", message: "Missing unsubscribe token." });
       return;
@@ -103,7 +103,7 @@ const Unsubscribe = () => {
             <MailMinus className="w-6 h-6 text-primary" />
           </div>
           <CardTitle className="text-2xl">Email Preferences</CardTitle>
-          <CardDescription>Manage your subscription to MEDIco emails</CardDescription>
+          <CardDescription>Manage your subscription to MEDIco Local emails</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {state.status === "loading" && (
@@ -116,7 +116,7 @@ const Unsubscribe = () => {
           {state.status === "valid" && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground text-center">
-                Are you sure you want to unsubscribe? You'll stop receiving app emails from MEDIco.
+                Are you sure you want to unsubscribe? You'll stop receiving app emails from MEDIco Local.
               </p>
               <Button onClick={handleConfirm} className="w-full" size="lg">
                 Confirm Unsubscribe

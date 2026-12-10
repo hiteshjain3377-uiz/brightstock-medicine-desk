@@ -54,7 +54,7 @@ export const FeaturesGrid = () => {
             {/* Desktop (1024px+) */}
             <img
               src="/subida-ba71ca63.webp"
-              alt="MEDIco pharmacy features: medicine units, batch stock with expiry, drug licence on bills, dead and slow-moving stock reports, substitute suggestions, and GST and accounting"
+              alt="MEDIco Local pharmacy features: medicine units, batch stock with expiry, drug licence on bills, dead and slow-moving stock reports, substitute suggestions, and GST and accounting"
               className="block w-full max-w-full h-auto rounded-2xl"
               loading="lazy"
             />
@@ -83,7 +83,7 @@ export const FeaturesGrid = () => {
           <div className="flex justify-end">
             <img
               src={S5}
-              alt="MEDIco Pharmacy Management on Desktop"
+              alt="MEDIco Local Pharmacy Management on Desktop"
               className="w-full h-auto"
               loading="lazy"
             />

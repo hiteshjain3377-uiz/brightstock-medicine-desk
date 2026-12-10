@@ -60,7 +60,7 @@ const ExploreProductsSection = () => {
               <Plus className="h-4 w-4" />
             </span>
             <p className="text-xs md:text-sm leading-relaxed text-muted-foreground">
-              MEDIco develops a variety of products that improve human health and care for the environment.
+              MEDIco Local develops a variety of products that improve human health and care for the environment.
             </p>
           </div>
         </div>

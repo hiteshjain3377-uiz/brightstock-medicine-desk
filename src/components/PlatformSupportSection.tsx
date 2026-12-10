@@ -15,7 +15,7 @@ const PlatformSupportSection = () => {
             Runs on Android and Windows
           </h2>
           <p className="max-w-md text-sm text-muted-foreground md:text-base">
-            Install MEDIco on your Android phone or your Windows computer and run your pharmacy from
+            Install MEDIco Local on your Android phone or your Windows computer and run your pharmacy from
             either one, even when the internet is down.
           </p>
 

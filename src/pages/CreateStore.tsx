@@ -289,7 +289,7 @@ const CreateStore = () => {
       await edgeClient.functions.invoke("send-notification-email", {
         body: {
           to: storeEmail.trim().toLowerCase(),
-          subject: "🎉 Welcome to MEDIco — Your Store is Live!",
+          subject: "🎉 Welcome to MEDIco Local — Your Store is Live!",
           employeeName: ownerName.trim() || storeName.trim(),
           type: "store_created",
           details: {
@@ -729,7 +729,7 @@ const CreateStore = () => {
             <div className="text-center mb-8">
               <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Create Your Store</h1>
               <p className="text-muted-foreground mt-2">
-                Register your business on MEDIco in a few simple steps.
+                Register your business on MEDIco Local in a few simple steps.
               </p>
             </div>
 
@@ -857,7 +857,7 @@ const CreateStore = () => {
                 <Card className="border border-border lg:sticky lg:top-6">
                   <CardContent className="p-6 space-y-5">
                     <div className="flex justify-center pb-2">
-                      <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 w-auto" />
+                      <img src={salezyLogo} alt="MEDIco Local by Bisionn" className="h-12 w-auto" />
                     </div>
 
                     <div className="space-y-3">
@@ -910,7 +910,7 @@ const CreateStore = () => {
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={salezyLogo} alt="MEDIco" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
+                <img src={salezyLogo} alt="MEDIco Local" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
@@ -1176,7 +1176,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="MEDIco Local by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1321,7 +1321,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="MEDIco Local by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1519,7 +1519,7 @@ const CreateStore = () => {
           {/* Left Section - Copyright and Policy Links */}
           <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
             <p className="mb-1 text-white/80 text-[10px] sm:text-[11px] md:text-sm">
-              © 2025 MEDIco.
+              © 2025 MEDIco Local.
             </p>
             <div className="flex items-center gap-x-2 text-[10px] sm:text-[11px] md:text-sm whitespace-nowrap">
               <span className="text-white/40">•</span>
@@ -1592,7 +1592,7 @@ const CreateStore = () => {
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <p className="text-muted-foreground">
-              MEDIco charges a small one-time registration fee to keep the platform safe, reliable
+              MEDIco Local charges a small one-time registration fee to keep the platform safe, reliable
               and sustainable for genuine store owners. Here's exactly where it goes and why
               it matters:
             </p>

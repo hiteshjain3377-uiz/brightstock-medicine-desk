@@ -67,7 +67,7 @@ const ACCENT = SOFTWARE_PRIMARY_COLOR;
 const FOOTER_BG = SOFTWARE_SURFACE_COLOR;
 
 const DEFAULT_SELLER = {
-  name: "MEDIco by Bisionn",
+  name: "MEDIco Local by Bisionn",
   tagline: "Pharmacy Management Platform",
   address: "",
   city: "",

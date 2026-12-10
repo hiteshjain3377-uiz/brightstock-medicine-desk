@@ -54,7 +54,7 @@ export async function setupAppUpdates() {
       if (safe) { refreshing = true; location.reload(); }
       else if (!notified && isStandaloneApp() && document.visibilityState === "visible") {
         notified = true;
-        toast.info("MEDIco update ready", { description: "Finish your work, then close and reopen MEDIco to update." });
+        toast.info("MEDIco Local update ready", { description: "Finish your work, then close and reopen MEDIco Local to update." });
       }
     } catch { /* Never risk pending work when local storage cannot be checked. */ }
   };

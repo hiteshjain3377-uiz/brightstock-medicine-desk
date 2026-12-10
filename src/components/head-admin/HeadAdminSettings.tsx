@@ -316,7 +316,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
             <div className="space-y-2">
               <Label>Business / Company Name</Label>
               <Input
-                placeholder={loadingGst ? "Loading..." : "e.g. MEDIco by Bisionn"}
+                placeholder={loadingGst ? "Loading..." : "e.g. MEDIco Local by Bisionn"}
                 value={company.company_name}
                 onChange={(e) => setCompanyField("company_name", e.target.value)}
                 disabled={loadingGst}

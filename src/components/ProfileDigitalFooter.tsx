@@ -3,7 +3,7 @@ export function ProfileDigitalFooter() {
     <footer className="flex w-full flex-col items-center justify-center gap-2 bg-white px-5 pb-4 pt-3 text-center">
       <img
         src="/subida-21014f78.png"
-        alt="MEDIco by Bisionn"
+        alt="MEDIco Local by Bisionn"
         className="h-auto w-[110px] max-w-full object-contain"
       />
       <span className="text-[8px] font-bold uppercase leading-none tracking-[1.2px] text-neutral-500">

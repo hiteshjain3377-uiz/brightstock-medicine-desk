@@ -114,12 +114,12 @@ const ContactQueryFooterSection = () => {
 
         {/* Text content above form */}
         <div className="space-y-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Contact MEDIco</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Contact MEDIco Local</p>
           <h2 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">
             We&apos;d love to answer your questions
           </h2>
           <p className="max-w-lg text-base leading-7 text-muted-foreground">
-            Get a personalised online demo and see how MEDIco can help run your pharmacy better.
+            Get a personalised online demo and see how MEDIco Local can help run your pharmacy better.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5 pt-4">

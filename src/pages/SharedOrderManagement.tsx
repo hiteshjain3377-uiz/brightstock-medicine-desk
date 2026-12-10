@@ -178,7 +178,7 @@ const SharedOrderManagement = () => {
               <p className="text-xs text-muted-foreground">Bill Management</p>
             </div>
           </div>
-          <img src={SOFTWARE_LOGO_URL} alt="MEDIco" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src={SOFTWARE_LOGO_URL} alt="MEDIco Local" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         </div>
       </div>
       <div className="p-4 md:p-6">

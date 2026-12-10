@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 const Privacy = () => (
   <LegalPage title="Privacy Policy" effectiveDate="April 22, 2026">
     <h2>1. Introduction</h2>
-    <p>Bisionn Technology Pvt. Ltd. ("Bisionn", "we", "our", "us") operates bisionn.in and all associated software products including MEDIco, Salonfy, Attendy, and others (collectively "Products"). This Privacy Policy explains how we collect, use, store, and protect your personal information when you visit our website or use our Products.</p>
+    <p>Bisionn Technology Pvt. Ltd. ("Bisionn", "we", "our", "us") operates bisionn.in and all associated software products including MEDIco Local, Salonfy, Attendy, and others (collectively "Products"). This Privacy Policy explains how we collect, use, store, and protect your personal information when you visit our website or use our Products.</p>
 
     <h2>2. Information We Collect</h2>
     <h3>a. Information you provide</h3>

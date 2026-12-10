@@ -155,7 +155,7 @@ const TokenDisplay = () => {
           {/* Left Section - Copyright and Policy Links */}
           <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
             <p className="mb-1 text-white/80 text-[10px] sm:text-[11px] md:text-sm">
-              © 2025 MEDIco.
+              © 2025 MEDIco Local.
             </p>
             <div className="flex items-center gap-x-2 text-[10px] sm:text-[11px] md:text-sm whitespace-nowrap">
               <span className="text-white/40">•</span>

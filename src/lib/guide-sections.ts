@@ -1135,7 +1135,7 @@ const legacyGuideSections: GuideSection[] = [
       {
         tab: "Plan Overview",
         steps: [
-          "MEDIco offers three subscription tiers: Starter, Pro, and Local (Desktop).",
+          "MEDIco Local offers three subscription tiers: Starter, Pro, and Local (Desktop).",
           "Starter includes core POS, inventory, analytics, and digital catalog (1 theme).",
           "Pro includes everything in Starter PLUS Tables, Reservations, Operations Display (KDS), multiple counters, multiple catalog themes, geo-fencing, and advanced customer insights.",
           "Local is a desktop-only plan — all data stays on your PC via SQLite (no cloud).",
@@ -1333,50 +1333,50 @@ const legacyGuideSections: GuideSection[] = [
     id: "download-app",
     title: "Download & Install App",
     icon: Download,
-    description: "Install MEDIco on Windows, Mac, Android, and iOS devices.",
+    description: "Install MEDIco Local on Windows, Mac, Android, and iOS devices.",
     subGuides: [
       {
         tab: "Windows",
         steps: [
-          "Open MEDIco in Google Chrome or Microsoft Edge browser.",
+          "Open MEDIco Local in Google Chrome or Microsoft Edge browser.",
           "Look for the install icon (⊕) in the address bar at the top right.",
-          "Alternatively, click the 3-dot catalog (⋮) → 'Install MEDIco'.",
+          "Alternatively, click the 3-dot catalog (⋮) → 'Install MEDIco Local'.",
           "Click 'Install' in the confirmation popup.",
-          "MEDIco will now open as a standalone desktop app — no browser bars!",
-          "Find MEDIco in your Start Catalog or Desktop for quick access."
+          "MEDIco Local will now open as a standalone desktop app — no browser bars!",
+          "Find MEDIco Local in your Start Catalog or Desktop for quick access."
         ]
       },
       {
         tab: "Mac",
         steps: [
-          "Open MEDIco in Google Chrome browser.",
+          "Open MEDIco Local in Google Chrome browser.",
           "Click the install icon (⊕) in the address bar at the top right.",
-          "Or go to 3-dot catalog (⋮) → 'Install MEDIco'.",
+          "Or go to 3-dot catalog (⋮) → 'Install MEDIco Local'.",
           "Click 'Install' in the popup.",
-          "MEDIco appears in your Applications folder and Launchpad.",
+          "MEDIco Local appears in your Applications folder and Launchpad.",
           "Open it anytime like a native Mac app."
         ]
       },
       {
         tab: "Android",
         steps: [
-          "Open MEDIco in Google Chrome on your Android phone or tablet.",
+          "Open MEDIco Local in Google Chrome on your Android phone or tablet.",
           "You may see an 'Add to Home Screen' banner — tap it to install instantly.",
           "If no banner appears, tap the 3-dot catalog (⋮) at the top right.",
           "Tap 'Add to Home Screen' or 'Install App'.",
           "Tap 'Install' or 'Add' to confirm.",
-          "MEDIco icon will appear on your home screen — tap to open like any app."
+          "MEDIco Local icon will appear on your home screen — tap to open like any app."
         ]
       },
       {
         tab: "iOS / iPhone / iPad",
         steps: [
-          "Open MEDIco in Safari (must use Safari, not Chrome or other browsers).",
+          "Open MEDIco Local in Safari (must use Safari, not Chrome or other browsers).",
           "Tap the Share button (⬆️ square with arrow) at the bottom of the screen.",
           "Scroll down in the share catalog and tap 'Add to Home Screen'.",
           "Optionally edit the app name, then tap 'Add' in the top right.",
-          "MEDIco icon appears on your home screen.",
-          "Open it to use MEDIco as a full-screen app without Safari controls."
+          "MEDIco Local icon appears on your home screen.",
+          "Open it to use MEDIco Local as a full-screen app without Safari controls."
         ]
       },
       {
@@ -1392,7 +1392,7 @@ const legacyGuideSections: GuideSection[] = [
       }
     ],
     tips: [
-      "Install MEDIco on your billing device for the best POS experience.",
+      "Install MEDIco Local on your billing device for the best POS experience.",
       "On iOS, you must use Safari — other browsers don't support 'Add to Home Screen'.",
       "The installed app updates automatically, so you always have the latest features."
     ]

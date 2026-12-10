@@ -54,7 +54,6 @@ import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { callSessions, clearSessionToken, describeDevice } from "@/lib/admin-session";
 import { clearOrderStaffToken } from "@/lib/order-staff-session";
-import { DeletionRequestsBell } from "@/components/store/OrderDeletionUI";
 import { isDemoMode as isDemoSession } from "@/lib/demo-supabase";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
@@ -608,7 +607,7 @@ const AdminDashboard = () => {
         )}>
           <div className={cn("min-w-0 px-3 pt-6 pb-24 sm:px-5 sm:pb-24 lg:px-6",activeTab === "pos" || activeTab === "dashboard" ? "lg:pb-6" : "lg:pb-24")}>
             <div ref={setContentShell} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
-            {!isLocal && activeTab !== "softwares" && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-56 sm:max-w-60 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
+            {!isLocal && activeTab !== "softwares" && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-56 sm:max-w-60 justify-end items-center gap-1"><SyncStatusChip /></div>}
             {isOnHold && activeTab !== "settings" ? (
               <StoreHoldOverlay
                 variant="panel"
